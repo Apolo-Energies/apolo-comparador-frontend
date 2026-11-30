@@ -41,6 +41,7 @@ export class NavSectionsService {
     isSubUser: !!this.refreshTokenService.getParentUserIdFromToken(),
     // Lee el signal de módulos de la marca: se recalcula cuando termina de cargar.
     brandAllows: code => this.brandModules.brandAllows(code),
+    isBrandOwner: this.brandModules.isBrandOwner(),
   }));
 
   readonly accessFn = (access?: string[]): boolean => hasAccess(access, getUserRoles(this.auth.currentUser()));

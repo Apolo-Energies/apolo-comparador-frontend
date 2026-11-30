@@ -1,7 +1,7 @@
 <ui-dialog
   [open]="open()"
   [closeable]="!creating()"
-  maxWidth="max-w-2xl"
+  maxWidth="max-w-3xl"
   (openChange)="openChange.emit($event)"
 >
   <div class="flex flex-col" style="max-height: 90vh;">
@@ -18,7 +18,7 @@
       }
 
       @if (isEdit()) {
-        <nav class="mt-5 flex items-center gap-1 -mb-px">
+        <nav class="mt-5 flex flex-wrap items-center gap-1 -mb-px">
           <button
             type="button"
             class="px-4 py-2 text-sm font-medium border-b-2 transition-colors"
@@ -55,6 +55,24 @@
             [class.text-muted-foreground]="section() !== 'providers'"
             (click)="setSection('providers')"
           >Proveedores</button>
+          <button
+            type="button"
+            class="px-4 py-2 text-sm font-medium border-b-2 transition-colors"
+            [class.border-blue-500]="section() === 'comerciales'"
+            [class.text-foreground]="section() === 'comerciales'"
+            [class.border-transparent]="section() !== 'comerciales'"
+            [class.text-muted-foreground]="section() !== 'comerciales'"
+            (click)="setSection('comerciales')"
+          >Comerciales</button>
+          <button
+            type="button"
+            class="px-4 py-2 text-sm font-medium border-b-2 transition-colors"
+            [class.border-blue-500]="section() === 'apiCredentials'"
+            [class.text-foreground]="section() === 'apiCredentials'"
+            [class.border-transparent]="section() !== 'apiCredentials'"
+            [class.text-muted-foreground]="section() !== 'apiCredentials'"
+            (click)="setSection('apiCredentials')"
+          >API Keys</button>
           <button
             type="button"
             title="Va a la página de colores"
@@ -304,6 +322,26 @@
             />
           </div>
 
+          @if (selectedComerciales().length > 0) {
+            <div>
+              <p class="text-xs font-medium text-foreground mb-1.5">Comerciales a asignar (opcional)</p>
+              <div class="space-y-1.5">
+                @for (c of selectedComerciales(); track c.delegationId) {
+                  <label class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-border accent-blue-500"
+                      [checked]="isUserDelegationSelected(c.delegationId)"
+                      (change)="toggleUserDelegation(c.delegationId)"
+                    />
+                    <span class="text-sm text-foreground">{{ c.label || ('Comercial ' + c.delegationId) }}</span>
+                    <span class="text-xs text-muted-foreground ml-auto">#{{ c.delegationId }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+
         }
 
       } @else if (section() === 'providers') {
@@ -389,6 +427,119 @@
           </details>
         }
 
+      } @else if (section() === 'comerciales') {
+
+        <p class="text-xs text-muted-foreground">
+          Comerciales (Delegaciones de Energy Expert) disponibles para esta marca, ya creados
+          en el portal de EE — acá solo se registran para poder elegirlos al crear el
+          colaborador raíz. "Guardar comerciales" reemplaza el set completo.
+        </p>
+
+        @if (selectedComerciales().length === 0) {
+          <p class="text-sm text-muted-foreground text-center py-4">Sin comerciales asignados todavía.</p>
+        } @else {
+          <div class="space-y-2">
+            @for (c of selectedComerciales(); track $index; let i = $index) {
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0 text-xs text-muted-foreground text-center">#{{ c.delegationId }}</span>
+                <input
+                  type="text"
+                  placeholder="Etiqueta (ej. Norte)"
+                  class="flex-1 px-3 py-1.5 text-sm rounded-lg border bg-card border-border text-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                  [value]="c.label"
+                  (input)="setComercialLabel(i, $any($event.target).value)"
+                />
+                <button type="button" title="Quitar" class="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30" (click)="removeComercialRow(i)">✕</button>
+              </div>
+            }
+          </div>
+        }
+
+        <ui-button label="+ Agregar desde Energy Expert" size="sm" variant="secondary" (click)="openComercialPicker()" />
+
+        <app-delegation-picker-modal
+          [open]="comercialPickerOpen()"
+          (closed)="onComercialPickerClosed()"
+          (selected)="onComercialSelected($event)"
+        />
+
+      } @else if (section() === 'apiCredentials') {
+
+        <p class="text-xs text-muted-foreground">
+          Claves para que partners externos consuman la API en nombre de esta marca.
+          La clave completa solo se muestra una vez, justo después de crearla — guárdala en ese momento.
+        </p>
+
+        @if (justCreatedRawKey(); as rawKey) {
+          <div class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 space-y-2">
+            <p class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+              Copia esta clave ahora — no se va a volver a mostrar.
+            </p>
+            <div class="flex items-center gap-2">
+              <code class="flex-1 min-w-0 truncate text-xs bg-card border border-border rounded-md px-2.5 py-1.5 text-foreground">{{ rawKey }}</code>
+              <ui-button [label]="rawKeyCopied() ? 'Copiado ✓' : 'Copiar'" size="sm" variant="secondary" (click)="copyRawKey()" />
+              <ui-button label="Descargar CSV" size="sm" variant="secondary" (click)="downloadRawKeyCsv()" />
+            </div>
+            <button type="button" class="text-xs text-muted-foreground hover:text-foreground underline" (click)="dismissRawKey()">
+              Ya la copié, cerrar aviso
+            </button>
+          </div>
+        }
+
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <ui-input
+              label="Etiqueta (opcional)"
+              placeholder="Ej. Integración Partner X"
+              [value]="credentialLabel()"
+              (valueChange)="setCredentialLabel($event)"
+            />
+          </div>
+          <ui-button [label]="creatingCredential() ? 'Creando…' : 'Crear clave'" size="sm" [disabled]="creatingCredential()" (click)="createApiCredential()" />
+        </div>
+
+        @if (loadingCredentials()) {
+          <div class="py-8">
+            <app-brand-loader
+              [visible]="true"
+              [inline]="true"
+              [size]="64"
+              [showWordmark]="false"
+              [showDescription]="false"
+              [showBar]="false"
+              [showPercent]="false"
+              [showMicrocopy]="false"
+              title="Cargando claves…"
+            />
+          </div>
+        } @else if (credentials().length === 0) {
+          <p class="text-sm text-muted-foreground text-center py-4">Sin claves todavía.</p>
+        } @else {
+          <div class="space-y-2">
+            @for (c of credentials(); track c.id) {
+              <div class="rounded-lg border border-border bg-card p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-foreground truncate">{{ c.label || '(sin nombre)' }}</p>
+                  <p class="text-xs text-muted-foreground">Creada el {{ c.createdAt | date: 'dd/MM/yyyy' }}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  @if (c.isActive) {
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activa</span>
+                  } @else {
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-muted text-muted-foreground">Revocada</span>
+                  }
+                  <button
+                    type="button"
+                    class="h-8 px-3 inline-flex items-center justify-center rounded-md border border-border bg-card text-xs text-muted-foreground hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    [disabled]="!c.isActive"
+                    (click)="revokeApiCredential(c.id)"
+                  >Revocar</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
       }
     </div>
 
@@ -406,6 +557,8 @@
         <ui-button [label]="creatingUser() ? 'Creando…' : 'Crear usuario'" size="sm" [disabled]="creatingUser() || loadingUser()" (click)="createUser()" />
       } @else if (section() === 'providers') {
         <ui-button [label]="savingProviders() ? 'Guardando…' : 'Guardar proveedores'" size="sm" [disabled]="savingProviders() || loading()" (click)="saveProviders()" />
+      } @else if (section() === 'comerciales') {
+        <ui-button [label]="savingComerciales() ? 'Guardando…' : 'Guardar comerciales'" size="sm" [disabled]="savingComerciales() || loading()" (click)="saveComerciales()" />
       }
     </footer>
   </div>

@@ -69,6 +69,17 @@ export interface BrandConfig {
   providers:    BrandProvider[];
   tariffs:      BrandTariff[];
   products:     BrandProduct[];
+  delegations:  BrandDelegation[];
+}
+
+/**
+ * Comercial (Delegación de Energy Expert) disponible en el catálogo de la marca —
+ * PUT /brand/{id}/comerciales reemplaza el set completo. Al crear el colaborador raíz
+ * de la marca, se elige cuáles de estos quedan asignados.
+ */
+export interface BrandDelegation {
+  delegationId: number;
+  label?:       string;
 }
 
 /** Colaborador raíz asociado a la marca (GET /brand/{id}/user). null si todavía no tiene uno. */
@@ -77,6 +88,25 @@ export interface BrandUser {
   fullName: string;
   email:    string;
   role:     string;
+}
+
+/** Fila de GET /brand/{id}/api-credentials — nunca incluye la key ni su hash. */
+export interface BrandApiCredential {
+  id:        string;
+  label?:    string;
+  isActive:  boolean;
+  createdAt: string;
+}
+
+/**
+ * Respuesta de POST /brand/{id}/api-credentials. rawKey solo viaja acá, una
+ * vez — el backend solo guarda su hash SHA-256 y no se puede recuperar después.
+ */
+export interface CreateBrandApiCredentialResponse {
+  id:        string;
+  rawKey:    string;
+  label?:    string;
+  createdAt: string;
 }
 
 export interface CreateBrandRequest {
@@ -134,6 +164,7 @@ export const BRAND_MODULE_DEFS: BrandModuleDef[] = [
   { code: 'forgotPassword',  label: 'Recuperar contraseña', group: 'Acceso' },
   { code: 'resetPassword',   label: 'Restablecer contraseña', group: 'Acceso' },
   { code: 'support',         label: 'Soporte',              group: 'Soporte' },
+  { code: 'apiIntegration',  label: 'Integración API',      group: 'Integraciones' },
 ];
 
 /** Catálogo de "kind" de imagen, con etiqueta legible en vez del valor técnico que espera la API. */

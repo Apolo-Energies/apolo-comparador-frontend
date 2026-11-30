@@ -1,0 +1,81 @@
+<ui-alert />
+
+<ng-template #createdAtCellTpl let-row>
+  <span class="inline-flex items-center gap-1.5">
+    <lib-apolo-icons [icon]="dateIconSrc" class="flex items-center shrink-0" />
+    <span class="text-muted-foreground">{{ formatDate(row.createdAt) }}</span>
+  </span>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <!-- Sin reasignar a otro padre y sin "Enviar contrato": eso es exclusivo de usuarios de Apolo. -->
+  <app-user-actions-menu [user]="row" [allowContracts]="false" (updated)="load()" />
+</ng-template>
+
+<div class="p-6 space-y-6">
+
+  <header class="flex items-center justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="text-2xl font-bold text-foreground">Mis colaboradores</h1>
+      <p class="text-sm text-muted-foreground">Gestiona los colaboradores de tu marca.</p>
+    </div>
+    <ui-button label="Agregar colaborador" size="sm" (click)="openCreate()" />
+  </header>
+
+  <div class="border border-border rounded-lg overflow-hidden shadow-sm">
+
+    <div class="relative">
+      @if (loading()) {
+        <app-table-skeleton [cols]="8" [rows]="5" />
+      } @else if (loadError()) {
+        <div class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+          <p class="text-sm">No se pudo cargar el listado de colaboradores.</p>
+        </div>
+      } @else if (data().length === 0) {
+        <div class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+          <p class="text-sm">Todavía no tienes colaboradores. Crea el primero con el botón "Agregar colaborador".</p>
+        </div>
+      } @else {
+        <lib-data-table
+          [data]="data()"
+          [columns]="columns()"
+          rowKey="id"
+          [borderTop]="false"
+          [borderBottom]="true"
+          [borderLeft]="false"
+          [borderRight]="false"
+          [roundedTopLeft]="false"
+          [roundedTopRight]="false"
+          [roundedBottomLeft]="false"
+          [roundedBottomRight]="false"
+        />
+      }
+    </div>
+
+    <lib-paginator
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalCount]="totalCount()"
+      [pageSize]="pageSize()"
+      [borderTop]="false"
+      [borderBottom]="false"
+      [borderLeft]="false"
+      [borderRight]="false"
+      [roundedTopLeft]="false"
+      [roundedTopRight]="false"
+      [roundedBottomLeft]="false"
+      [roundedBottomRight]="false"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
+
+  </div>
+
+</div>
+
+<app-add-collaborator-modal
+  [open]="modalOpen()"
+  [saving]="saving()"
+  (saveRequested)="onCreate($event)"
+  (cancelled)="onCancel()"
+/>

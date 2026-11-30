@@ -26,6 +26,8 @@ export interface CreateUserRequest {
   parentUserId?:       string;
   /** Si el usuario pertenece a una marca blanca (colaborador raíz de esa marca). */
   brandId?:            string;
+  /** Comerciales (Delegaciones de EE) del catálogo de la marca a asignar al crear. */
+  delegationIds?:      number[];
 }
 
 export interface UpdateUserRequest {
@@ -33,8 +35,8 @@ export interface UpdateUserRequest {
   isActive?:         boolean;
   isEnergyExpert?:   boolean;
   providerId?:       number;
-  delegationId?:     number;
-  clearDelegation?:  boolean;
+  delegationIds?:     number[];
+  clearDelegations?:  boolean;
 }
 
 export interface CreateUserResponse {

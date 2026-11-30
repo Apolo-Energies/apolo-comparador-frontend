@@ -18,6 +18,10 @@ export interface UserDetail {
   parentUserId: string | null;
   /** Resuelto siempre fresco contra la base en cada llamada — nunca viene del JWT. */
   brandSlug: string | null;
+  /** null = usuario normal de Apolo; con valor, pertenece a esa marca blanca. */
+  brandId: string | null;
+  /** true solo para el primer usuario creado de la marca (sin padre) — administra sus colaboradores. */
+  isBrandOwner: boolean;
 }
 
 export interface UserDetailCommission {

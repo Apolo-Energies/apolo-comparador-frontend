@@ -9,6 +9,7 @@ export interface ProductStatusDeps {
   savingIds:            WritableSignal<Set<number>>;
   removeRow:            (id: number) => void;
   patchRowAvailability: (id: number, isAvailable: boolean) => void;
+  patchRowFeeAdjustment: (id: number, supportsFeeEnergia: boolean, supportsFeePotencia: boolean) => void;
 }
 
 /**
@@ -70,6 +71,31 @@ export class ProductStatusController {
       error: () => {
         this.deps.savingIds.update(s => { const n = new Set(s); n.delete(row.id); return n; });
         this.deps.alertService.show('Error al cambiar la disponibilidad', 'error');
+      },
+    });
+  }
+
+  // ── Fee ajustable (energía/potencia) — independientes entre sí ─────
+  toggleFeeEnergia(row: ProductRow): void {
+    this.patchFeeAdjustment(row, !row.supportsFeeEnergia, row.supportsFeePotencia);
+  }
+
+  toggleFeePotencia(row: ProductRow): void {
+    this.patchFeeAdjustment(row, row.supportsFeeEnergia, !row.supportsFeePotencia);
+  }
+
+  private patchFeeAdjustment(row: ProductRow, supportsFeeEnergia: boolean, supportsFeePotencia: boolean): void {
+    if (this.deps.savingIds().has(row.id)) return;
+    this.deps.savingIds.update(s => new Set(s).add(row.id));
+    this.deps.ratesService.patchFeeAdjustment(row.id, supportsFeeEnergia, supportsFeePotencia).subscribe({
+      next: () => {
+        this.deps.patchRowFeeAdjustment(row.id, supportsFeeEnergia, supportsFeePotencia);
+        this.deps.savingIds.update(s => { const n = new Set(s); n.delete(row.id); return n; });
+        this.deps.alertService.show('Ajuste de fee actualizado', 'success');
+      },
+      error: () => {
+        this.deps.savingIds.update(s => { const n = new Set(s); n.delete(row.id); return n; });
+        this.deps.alertService.show('Error al actualizar el ajuste de fee', 'error');
       },
     });
   }
