@@ -22,7 +22,6 @@ import { ComparadorCompareEvent } from '../dashboard/pages/comparator/comparator
 import { ComparatorProductsByTariff } from '../dashboard/pages/comparator/comparator-ui.model';
 import { environment } from '../../../environments/environment';
 import { EFFICIENCY_TIPS_LEAD, pickRandomEfficiencyTip } from '../../shared/constants/efficiency-tips';
-import { FEE_LOCKED_PRODUCTS } from '../../shared/constants/flat-commission-products';
 
 // Candidatos a "producto fijo ganador" por tarifa. Al recibir un OCR se simula el cálculo con
 // cada uno y se ofrece al cliente solo el que produce mayor ahorroEstudio.
@@ -95,7 +94,7 @@ export class PublicComparator implements AfterViewInit, OnDestroy {
     return result;
   });
 
-  readonly feeLockedProducts = FEE_LOCKED_PRODUCTS;
+  readonly tariffs = this.comparatorService.tariffs;
 
   // ── iframe auto-resize ──────────────────────────────────────────────────
   private resizeObserver?: ResizeObserver;

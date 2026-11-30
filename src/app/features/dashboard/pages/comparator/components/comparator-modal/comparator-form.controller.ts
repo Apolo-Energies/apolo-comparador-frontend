@@ -2,17 +2,18 @@ import { computed, signal } from '@angular/core';
 import { SelectOption } from '@apolo-energies/ui';
 import { ComparadorFormValue, FeeMode } from '../../../../../../core/models/comparator.model';
 import { ComparatorProductsByTariff } from '../../comparator-ui.model';
-import { isFixedNoAdjustmentProduct } from '../../../../../../shared/constants/fixed-no-adjustment-products';
+import { ProductFeeFlags } from '../../../../../../core/helpers/product-fee-flags.utils';
 import { emptyPeriods } from './comparator-modal.helpers';
 
 /** Dependencias externas (inputs del componente) que el controller necesita leer. */
 export interface ComparatorFormControllerContext {
-  productsByTariff:  () => ComparatorProductsByTariff;
-  feeLockedProducts: () => string[];
-  isReferrer:        () => boolean;
-  comisionBase:      () => number;
+  productsByTariff: () => ComparatorProductsByTariff;
+  /** Flags reales del producto (Product.supportsFeeEnergia/supportsFeePotencia) para esa tarifa+producto. */
+  getProductFlags:  (tariff: string, producto: string) => ProductFeeFlags;
+  isReferrer:       () => boolean;
+  comisionBase:     () => number;
   /** Se invoca tras cada cambio manual del colaborador (no en el reset por factura nueva). */
-  onChange:          () => void;
+  onChange:         () => void;
 }
 
 /**
@@ -67,12 +68,16 @@ export class ComparatorFormController {
     (this.ctx.productsByTariff()[this.tariff()] ?? []).map(p => ({ value: p, label: p }))
   );
 
-  readonly isFeeBlocked = computed(() =>
-    this.ctx.feeLockedProducts().includes(this.producto())
+  private readonly productFlags = computed<ProductFeeFlags>(() =>
+    this.ctx.getProductFlags(this.tariff(), this.producto())
   );
 
+  readonly isFeeEnergiaBlocked  = computed(() => !this.productFlags().supportsFeeEnergia);
+  readonly isFeePotenciaBlocked = computed(() => !this.productFlags().supportsFeePotencia);
+
+  /** Sin ningún servicio de ajuste: la fecha de activación pasa a ser siempre el 1 de enero. */
   readonly showFixedNoAdjustmentNotice = computed(() =>
-    isFixedNoAdjustmentProduct(this.producto())
+    this.isFeeEnergiaBlocked() && this.isFeePotenciaBlocked()
   );
 
   readonly effectiveComision = computed(() =>
@@ -132,7 +137,9 @@ export class ComparatorFormController {
   }
 
   onFeeModeChange(mode: FeeMode): void {
-    if (this.isFeeBlocked()) return;
+    // Las pestañas Global/Por período son compartidas por los dos fees: solo se
+    // bloquean si NINGUNO de los dos es ajustable (si uno sí lo es, sigue útil).
+    if (this.isFeeEnergiaBlocked() && this.isFeePotenciaBlocked()) return;
     // Al entrar en Periods por primera vez, inicializamos los inputs con el
     // valor global para que el usuario sólo modifique lo que necesite.
     if (mode === FeeMode.Periods) {
@@ -195,12 +202,17 @@ export class ComparatorFormController {
   }
 
   private applyFeeBlocking(producto: string): void {
-    if (this.ctx.feeLockedProducts().includes(producto)) {
+    const flags = this.ctx.getProductFlags(this.tariff(), producto);
+    if (!flags.supportsFeeEnergia) {
       this.feeEnergia.set(0);
-      this.feePotencia.set(0);
-      this.feeMode.set(FeeMode.Global);
       this.feeEnergiaByPeriod.set(emptyPeriods());
+    }
+    if (!flags.supportsFeePotencia) {
+      this.feePotencia.set(0);
       this.feePotenciaByPeriod.set(emptyPeriods());
+    }
+    if (!flags.supportsFeeEnergia && !flags.supportsFeePotencia) {
+      this.feeMode.set(FeeMode.Global);
     }
   }
 }

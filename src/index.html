@@ -1,7 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
+  <!-- El traductor del navegador reescribe el DOM alrededor de los sliders/inputs del
+       comparador y desincroniza los bindings de Angular, dejándolos sin responder. -->
+  <meta name="google" content="notranslate">
   <!-- Comparador público (iframe en la web): fondo claro desde el primer pintado, antes de que
        arranque Angular; si no, se ve un bloque oscuro mientras carga. -->
   <script>if (location.pathname.indexOf('/comparador-publico') === 0) document.documentElement.classList.add('apolo-public');</script>
@@ -15,7 +18,7 @@
   <script>try{var s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark')document.querySelector('meta[name="color-scheme"]').content=s;if(location.pathname.indexOf('/dashboard')===0){var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.add(d?'portal-boot-dark':'portal-boot-light')}}catch(e){}</script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
-<body class="dark">
+<body class="dark notranslate">
   <app-root></app-root>
 </body>
 </html>

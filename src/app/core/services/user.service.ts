@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { PotentialParent, UserFilters, UserPaged } from '../models/user.model';
-import { UserDetail } from '../models/user-detail.model';
+import { UserDetail, UserApiCredential, CreateUserApiCredentialResponse } from '../models/user-detail.model';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 
@@ -112,5 +112,20 @@ export class UserService {
 
   delete(userId: string): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/user/${userId}`);
+  }
+
+  /** Metadata de las API keys del colaborador — nunca incluye la key ni su hash. */
+  listApiCredentials(id: string): Observable<UserApiCredential[]> {
+    return this.http.get<UserApiCredential[]>(`${environment.apiUrl}/user/${id}/api-credentials`);
+  }
+
+  /** rawKey solo viaja en esta respuesta, una vez — no se puede recuperar después. */
+  createApiCredential(id: string, label?: string): Observable<CreateUserApiCredentialResponse> {
+    return this.http.post<CreateUserApiCredentialResponse>(`${environment.apiUrl}/user/${id}/api-credentials`, { label });
+  }
+
+  /** Revoca (isActive=false), no borra la fila. */
+  revokeApiCredential(credentialId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/user/api-credentials/${credentialId}`);
   }
 }

@@ -12,8 +12,9 @@ import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, LightningIcon, UiIconSou
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
 import { ComparadorDownloadEvent } from '../../comparator-events.model';
 import { ComparatorProductsByTariff } from '../../comparator-ui.model';
+import { Tariff } from '../../../../../../core/models/provider.model';
 import { PERIOD_NUMBERS } from '../../../../../../shared/constants/period';
-import { FIXED_NO_ADJUSTMENT_MESSAGE } from '../../../../../../shared/constants/fixed-no-adjustment-products';
+import { FIXED_NO_ADJUSTMENT_MESSAGE, getProductFeeFlags } from '../../../../../../core/helpers/product-fee-flags.utils';
 import { ComparatorFormController } from './comparator-form.controller';
 import {
   formatEurValue,
@@ -36,7 +37,8 @@ export class ComparatorModalComponent {
   readonly open               = input(false);
   readonly ocrResult          = input<OcrResult | null>(null);
   readonly productsByTariff   = input<ComparatorProductsByTariff>({});
-  readonly feeLockedProducts  = input<string[]>([]);
+  /** Catálogo completo (con Product.supportsFeeEnergia/supportsFeePotencia) para resolver el bloqueo de fee. */
+  readonly tariffs            = input<Tariff[]>([]);
   readonly isReferrer         = input(false);
   readonly comisionBase       = input(0);
   readonly referrerDefaultFee = input(0.3);
@@ -79,11 +81,11 @@ export class ComparatorModalComponent {
 
   // ── form (tariff / producto / fees / comisión) ──────────────────────────────
   private readonly form = new ComparatorFormController({
-    productsByTariff:  () => this.productsByTariff(),
-    feeLockedProducts: () => this.feeLockedProducts(),
-    isReferrer:        () => this.isReferrer(),
-    comisionBase:      () => this.comisionBase(),
-    onChange:          () => this.emitFormChange(),
+    productsByTariff: () => this.productsByTariff(),
+    getProductFlags:  (tariff, producto) => getProductFeeFlags(this.tariffs(), tariff, producto),
+    isReferrer:       () => this.isReferrer(),
+    comisionBase:     () => this.comisionBase(),
+    onChange:         () => this.emitFormChange(),
   });
 
   readonly tariff              = this.form.tariff;
@@ -107,7 +109,8 @@ export class ComparatorModalComponent {
 
   readonly tarifaOptions   = this.form.tarifaOptions;
   readonly productoOptions = this.form.productoOptions;
-  readonly isFeeBlocked    = this.form.isFeeBlocked;
+  readonly isFeeEnergiaBlocked  = this.form.isFeeEnergiaBlocked;
+  readonly isFeePotenciaBlocked = this.form.isFeePotenciaBlocked;
   readonly showFixedNoAdjustmentNotice = this.form.showFixedNoAdjustmentNotice;
 
   readonly effectiveComision = this.form.effectiveComision;

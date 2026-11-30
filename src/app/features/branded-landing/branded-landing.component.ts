@@ -21,7 +21,6 @@ import { ComparadorCompareEvent } from '../dashboard/pages/comparator/comparator
 import { ComparatorProductsByTariff } from '../dashboard/pages/comparator/comparator-ui.model';
 import { PublicLanding } from '../../core/models/landing.model';
 import { EFFICIENCY_TIPS_LEAD, pickRandomEfficiencyTip } from '../../shared/constants/efficiency-tips';
-import { FEE_LOCKED_PRODUCTS } from '../../shared/constants/flat-commission-products';
 
 const DEFAULT_FORM_TITLE = 'Calculamos tu ahorro por ti';
 const DEFAULT_FORM_SUBTITLE = 'Rellena los datos manualmente o sube tu última factura. Comparamos tu tarifa de luz para que sepas cuánto ahorrarías.';
@@ -95,7 +94,7 @@ export class BrandedLandingComponent {
     return { [p.tariffCode]: [p.name] };
   });
 
-  readonly feeLockedProducts = FEE_LOCKED_PRODUCTS;
+  readonly tariffs = this.comparatorService.tariffs;
 
   readonly landingSlug = computed(() => this.landing()?.slug ?? null);
 

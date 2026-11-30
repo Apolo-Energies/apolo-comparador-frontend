@@ -28,6 +28,8 @@ export class BrandModulesService {
   readonly isBrandOwner = signal(false);
   /** null = usuario normal de Apolo; con valor, pertenece a esa marca blanca. */
   readonly brandId = signal<string | null>(null);
+  /** true si el colaborador (sin marca) tiene su propia API key activa — ver "Integración API". */
+  readonly hasApiCredential = signal(false);
 
   private load$:     Observable<BrandConfig | null> | null = null;
   private loadedFor: string | null = null;
@@ -48,6 +50,7 @@ export class BrandModulesService {
       tap(user => {
         this.brandId.set(user.brandId);
         this.isBrandOwner.set(user.isBrandOwner);
+        this.hasApiCredential.set(user.hasActiveApiCredential);
       }),
       switchMap(user => (user.brandSlug ? this.brandService.getConfig(user.brandSlug) : of(null))),
       catchError(() => of(null)),
@@ -91,6 +94,7 @@ export class BrandModulesService {
     this.loadedFor = null;
     this.brandId.set(null);
     this.isBrandOwner.set(false);
+    this.hasApiCredential.set(false);
     this.apply(null);
   }
 }
