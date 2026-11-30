@@ -17,7 +17,7 @@ import { BrandLoaderComponent } from '../../../../shared/components/brand-loader
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { ComparatorProductsByTariff, ComparadorUser } from '../comparator/comparator-ui.model';
 import { PERIOD_NUMBERS } from '../../../../shared/constants/period';
-import { FIXED_NO_ADJUSTMENT_MESSAGE, isFixedNoAdjustmentProduct } from '../../../../shared/constants/fixed-no-adjustment-products';
+import { FIXED_NO_ADJUSTMENT_MESSAGE, getProductFeeFlags, getProductFeeFlagsByName } from '../../../../core/helpers/product-fee-flags.utils';
 import { environment } from '../../../../../environments/environment';
 import { MultiItem, getCups, truncateValue, getPrecioEnergia, getPrecioPotencia } from './comparator-multiple.helpers';
 import { UploadController } from './comparator-multiple-upload.controller';
@@ -84,10 +84,21 @@ export class ComparatorMultiple {
   readonly globalProducto    = this.results.globalProducto;
 
   readonly fixedNoAdjustmentMessage = FIXED_NO_ADJUSTMENT_MESSAGE;
-  readonly isFixedNoAdjustmentProduct = isFixedNoAdjustmentProduct;
-  readonly showGlobalFixedNoAdjustmentNotice = computed(() =>
-    isFixedNoAdjustmentProduct(this.globalProducto())
-  );
+
+  /** item.form trae tarifa+producto, así que se resuelve el flag exacto de esa tarifa. */
+  showFixedNoAdjustmentNotice(tariff: string, producto: string): boolean {
+    const flags = getProductFeeFlags(this.comparatorService.tariffs(), tariff, producto);
+    return !flags.supportsFeeEnergia && !flags.supportsFeePotencia;
+  }
+
+  // El producto "global" se aplica a facturas de distintas tarifas sin una tarifa propia —
+  // se busca por nombre en cualquier tarifa del catálogo (mismo criterio que globalProductoOptions).
+  readonly showGlobalFixedNoAdjustmentNotice = computed(() => {
+    const producto = this.globalProducto();
+    if (!producto) return false;
+    const flags = getProductFeeFlagsByName(this.comparatorService.tariffs(), producto);
+    return !flags.supportsFeeEnergia && !flags.supportsFeePotencia;
+  });
 
   readonly pendingFiles = this.upload.pendingFiles;
   readonly previewIndex = this.upload.previewIndex;

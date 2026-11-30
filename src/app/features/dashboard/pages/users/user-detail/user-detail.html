@@ -1,5 +1,5 @@
 <ui-alert />
-<app-account-hub-nav [section]="section()" [userId]="profileId()" />
+<app-account-hub-nav [section]="section()" [userId]="profileId()" [showApiKeysTab]="showApiKeysTab()" />
 <div class="mx-auto w-full space-y-6">
 
   <!-- ─── All docs ready alert (top, no button) ───────────────── -->
@@ -166,6 +166,76 @@
       (reload)="load()"
     />
   </div>
+
+  <!-- API Keys card (pestaña API Keys — solo colaborador raíz sin marca, Master only) -->
+  @if (showApiKeysTab()) {
+    <div class="bg-card border border-border rounded-lg p-6 space-y-4" [hidden]="section() !== 'api-keys'">
+
+      <p class="text-xs text-muted-foreground">
+        Clave para que este colaborador integre directo con la API, sin marca blanca detrás.
+        La clave completa solo se muestra una vez, justo después de crearla — guárdala en ese momento.
+      </p>
+
+      @if (justCreatedRawKey(); as rawKey) {
+        <div class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 space-y-2">
+          <p class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+            Copia esta clave ahora — no se va a volver a mostrar.
+          </p>
+          <div class="flex items-center gap-2">
+            <code class="flex-1 min-w-0 truncate text-xs bg-card border border-border rounded-md px-2.5 py-1.5 text-foreground">{{ rawKey }}</code>
+            <ui-button [label]="rawKeyCopied() ? 'Copiado ✓' : 'Copiar'" size="sm" variant="secondary" (click)="copyRawKey()" />
+            <ui-button label="Descargar CSV" size="sm" variant="secondary" (click)="downloadRawKeyCsv()" />
+          </div>
+          <button type="button" class="text-xs text-muted-foreground hover:text-foreground underline" (click)="dismissRawKey()">
+            Ya la copié, cerrar aviso
+          </button>
+        </div>
+      }
+
+      <div class="flex items-end gap-2">
+        <div class="flex-1">
+          <ui-input
+            label="Etiqueta (opcional)"
+            placeholder="Ej. Integración propia"
+            [value]="credentialLabel()"
+            (valueChange)="setCredentialLabel($event)"
+          />
+        </div>
+        <ui-button [label]="creatingCredential() ? 'Creando…' : 'Crear clave'" size="sm" [disabled]="creatingCredential()" (click)="createApiCredential()" />
+      </div>
+
+      @if (loadingCredentials()) {
+        <p class="text-sm text-muted-foreground text-center py-4">Cargando claves…</p>
+      } @else if (credentials().length === 0) {
+        <p class="text-sm text-muted-foreground text-center py-4">Sin claves todavía.</p>
+      } @else {
+        <div class="space-y-2">
+          @for (c of credentials(); track c.id) {
+            <div class="rounded-lg border border-border bg-card p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-foreground truncate">{{ c.label || '(sin nombre)' }}</p>
+                <p class="text-xs text-muted-foreground">Creada el {{ c.createdAt | date: 'dd/MM/yyyy' }}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                @if (c.isActive) {
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activa</span>
+                } @else {
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-muted text-muted-foreground">Revocada</span>
+                }
+                <button
+                  type="button"
+                  class="h-8 px-3 inline-flex items-center justify-center rounded-md border border-border bg-card text-xs text-muted-foreground hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  [disabled]="!c.isActive"
+                  (click)="revokeApiCredential(c.id)"
+                >Revocar</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+  }
 
   <!-- ─── Non-master contract action banners ───────────────────── -->
   @if (!isMaster()) {

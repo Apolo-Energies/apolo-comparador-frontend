@@ -22,6 +22,27 @@ export interface UserDetail {
   brandId: string | null;
   /** true solo para el primer usuario creado de la marca (sin padre) — administra sus colaboradores. */
   isBrandOwner: boolean;
+  /** true si este colaborador tiene al menos una API key propia activa (sin marca). */
+  hasActiveApiCredential: boolean;
+}
+
+/** Fila de GET /user/{id}/api-credentials — nunca incluye la key ni su hash. */
+export interface UserApiCredential {
+  id:        string;
+  label?:    string;
+  isActive:  boolean;
+  createdAt: string;
+}
+
+/**
+ * Respuesta de POST /user/{id}/api-credentials. rawKey solo viaja acá, una
+ * vez — el backend solo guarda su hash SHA-256 y no se puede recuperar después.
+ */
+export interface CreateUserApiCredentialResponse {
+  id:        string;
+  rawKey:    string;
+  label?:    string;
+  createdAt: string;
 }
 
 export interface UserDetailCommission {

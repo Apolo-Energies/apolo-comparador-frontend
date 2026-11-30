@@ -9,6 +9,7 @@ import { Layout } from '../../layout/layout';
 import { permissionGuard } from '../../core/guards/permission.guard';
 import { featureGuard } from '../../core/guards/feature.guard';
 import { brandOwnerGuard, notBrandOwnerGuard } from '../../core/guards/brand-owner.guard';
+import { apiIntegrationGuard } from '../../core/guards/api-integration.guard';
 import { openCollaboratorDialogGuard } from '../../core/guards/open-collaborator-dialog.guard';
 import { ForbiddenComponent } from '../forbidden/forbidden';
 import { SipsPageComponent } from './pages/sips/sips-page';
@@ -164,11 +165,11 @@ export const DASHBOARD_ROUTES: Routes = [
             .then(m => m.MyBrandCollaboratorsPage),
       },
 
-      // Admin de marca blanca only, y solo si Master le activó el módulo a su marca
+      // Admin de marca blanca con el módulo habilitado, O colaborador sin marca al que Master
+      // le generó su propia API key directo (ver apiIntegrationGuard).
       {
         path: 'settings/api-integration',
-        canActivate: [brandOwnerGuard, featureGuard],
-        data: { brandModule: 'apiIntegration' },
+        canActivate: [apiIntegrationGuard],
         loadComponent: () =>
           import('./pages/api-integration/api-integration-page')
             .then(m => m.ApiIntegrationPage),

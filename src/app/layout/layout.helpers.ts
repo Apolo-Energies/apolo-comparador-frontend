@@ -28,6 +28,10 @@ export interface BuildSidebarSectionsParams {
   brandAllows: (code: string) => boolean;
   /** true solo para el admin de la marca blanca (BrandModulesService.isBrandOwner). */
   isBrandOwner: boolean;
+  /** true si el usuario pertenece a una marca blanca (BrandModulesService.brandId). */
+  hasBrand: boolean;
+  /** true si el colaborador (sin marca) tiene su propia API key activa. */
+  hasApiCredential: boolean;
 }
 
 /**
@@ -37,7 +41,7 @@ export interface BuildSidebarSectionsParams {
  * copied as-is, same conditionals, same order, no behavior change.
  */
 export function buildSidebarSections(params: BuildSidebarSectionsParams): SidebarSection[] {
-  const { roles, isApolo, userId, isSubUser, brandAllows, isBrandOwner } = params;
+  const { roles, isApolo, userId, isSubUser, brandAllows, isBrandOwner, hasBrand, hasApiCredential } = params;
   const isColaborador = (roles.includes('Colaborador') || roles.includes('Colaborador - Referenciador')) && !roles.includes('Master');
 
   const ajustesChildren: SidebarChildItem[] = isColaborador && isApolo
@@ -54,8 +58,10 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
           { title: 'Mis colaboradores', url: '/dashboard/settings/my-collaborators', access: ['settings.colaborador:view'] },
         ] : []),
         // Solo si Master le activó el módulo a esta marca (lo hace cuando le crea una API key) —
-        // sin eso, no tiene nada que ver en esa página.
-        ...(isBrandOwner && brandAllows('apiIntegration') ? [
+        // sin eso, no tiene nada que ver en esa página. Un colaborador sin marca entra por la
+        // otra condición: Master le generó su propia key directo (ver CreateUserApiCredentialUseCase),
+        // sin concepto de "módulo" de por medio.
+        ...((isBrandOwner && brandAllows('apiIntegration')) || (!hasBrand && hasApiCredential) ? [
           { title: 'Integración API', url: '/dashboard/settings/api-integration', access: ['settings.colaborador:view'] },
         ] : []),
       ]
