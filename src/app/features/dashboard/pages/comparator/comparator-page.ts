@@ -16,7 +16,6 @@ import { ComparadorFormValue } from '../../../../core/models/comparator.model';
 import { ComparadorCompareEvent, ComparadorDownloadEvent } from './comparator-events.model';
 import { ComparadorUser, ComparatorProductsByTariff } from './comparator-ui.model';
 import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
-import { FEE_LOCKED_PRODUCTS } from '../../../../shared/constants/flat-commission-products';
 import { environment } from '../../../../../environments/environment';
 import { ComparisonController } from './comparator-comparison.controller';
 import { buildProductsByTariff, shortIsoDate } from './comparator.helpers';
@@ -67,8 +66,8 @@ export class Comparator {
     buildProductsByTariff(this.comparatorService.tariffs())
   );
 
-  readonly feeLockedProducts = FEE_LOCKED_PRODUCTS;
-  readonly avgOmiePrice      = this.comparatorService.avgOmiePrice;
+  readonly tariffs      = this.comparatorService.tariffs;
+  readonly avgOmiePrice = this.comparatorService.avgOmiePrice;
 
   // ── comparison flow: compare/OCR/SIPS/form/download ─────────────────────────
 

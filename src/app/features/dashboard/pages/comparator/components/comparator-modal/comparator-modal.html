@@ -63,7 +63,7 @@
               [class.text-foreground]="feeMode() === FeeMode.Global"
               [class.border-transparent]="feeMode() !== FeeMode.Global"
               [class.text-muted-foreground]="feeMode() !== FeeMode.Global"
-              [disabled]="isFeeBlocked()"
+              [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
               (click)="onFeeModeChange(FeeMode.Global)"
             >
               Global
@@ -75,7 +75,7 @@
               [class.text-foreground]="feeMode() === FeeMode.Periods"
               [class.border-transparent]="feeMode() !== FeeMode.Periods"
               [class.text-muted-foreground]="feeMode() !== FeeMode.Periods"
-              [disabled]="isFeeBlocked()"
+              [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
               (click)="onFeeModeChange(FeeMode.Periods)"
             >
               Por período
@@ -101,10 +101,10 @@
                   [min]="0"
                   [max]="maxFeeEnergia()"
                   [step]="1"
-                  [disabled]="isFeeBlocked()"
+                  [disabled]="isFeeEnergiaBlocked()"
                   (valueChange)="onFeeEnergiaChange($event)"
                 />
-                @if (isFeeBlocked()) {
+                @if (isFeeEnergiaBlocked()) {
                   <p class="text-xs text-muted-foreground">Bloqueado en 0 para este producto</p>
                 }
               </div>
@@ -125,9 +125,12 @@
                   [min]="0"
                   [max]="maxFeePotencia()"
                   [step]="1"
-                  [disabled]="isFeeBlocked()"
+                  [disabled]="isFeePotenciaBlocked()"
                   (valueChange)="onFeePotenciaChange($event)"
                 />
+                @if (isFeePotenciaBlocked()) {
+                  <p class="text-xs text-muted-foreground">Bloqueado en 0 para este producto</p>
+                }
               </div>
             }
           } @else {
@@ -154,7 +157,7 @@
                         class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
                         [class.text-primary]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
                         [class.font-semibold]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
-                        [disabled]="isFeeBlocked()"
+                        [disabled]="isFeeEnergiaBlocked()"
                       />
                     </div>
                   }
@@ -193,7 +196,7 @@
                         class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
                         [class.text-primary]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
                         [class.font-semibold]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
-                        [disabled]="isFeeBlocked()"
+                        [disabled]="isFeePotenciaBlocked()"
                       />
                     </div>
                   }
@@ -209,7 +212,7 @@
               </div>
             }
 
-            @if (isFeeBlocked()) {
+            @if (isFeeEnergiaBlocked() || isFeePotenciaBlocked()) {
               <p class="text-xs text-muted-foreground">Bloqueado en 0 para este producto</p>
             }
           }
