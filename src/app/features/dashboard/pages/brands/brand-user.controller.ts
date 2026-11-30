@@ -27,6 +27,7 @@ export class BrandUserController {
   readonly phone    = signal('');
   readonly touched  = signal<Record<string, boolean>>({});
   readonly creating = signal(false);
+  readonly selectedDelegationIds = signal<number[]>([]);
 
   readonly emailValid  = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email()));
   readonly createValid = computed(() =>
@@ -42,6 +43,13 @@ export class BrandUserController {
     this.phone.set('');
     this.touched.set({});
     this.creating.set(false);
+    this.selectedDelegationIds.set([]);
+  }
+
+  toggleDelegation(delegationId: number): void {
+    this.selectedDelegationIds.update(ids =>
+      ids.includes(delegationId) ? ids.filter(id => id !== delegationId) : [...ids, delegationId]
+    );
   }
 
   markTouched(field: string): void {
@@ -79,6 +87,7 @@ export class BrandUserController {
       surnames:   this.surnames().trim(),
       phone:      this.phone().trim() || undefined,
       brandId,
+      delegationIds: this.selectedDelegationIds().length > 0 ? this.selectedDelegationIds() : undefined,
     }).subscribe({
       next: res => {
         this.creating.set(false);

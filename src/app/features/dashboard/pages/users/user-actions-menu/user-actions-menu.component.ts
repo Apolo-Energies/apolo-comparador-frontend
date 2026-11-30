@@ -35,6 +35,8 @@ export class UserActionsMenuComponent {
   readonly user              = input.required<UserRow>();
   readonly potentialParents  = input<PotentialParent[]>([]);
   readonly canReassignParent = input<boolean>(false);
+  /** false oculta "Enviar contrato" aunque el tenant tenga environment.features.contracts (p.ej. colaboradores de marca blanca). */
+  readonly allowContracts    = input<boolean>(true);
 
   readonly updated       = output<void>();
   readonly parentChanged = output<string | null>();
@@ -58,6 +60,7 @@ export class UserActionsMenuComponent {
   readonly sendContractModalOpen = signal(false);
   readonly deleteConfirmOpen     = signal(false);
   readonly delegationPickerOpen  = signal(false);
+  readonly directDelegationPickerOpen = signal(false);
 
   readonly selectedRole       = signal('');
   readonly selectedStatus     = signal('');
@@ -170,7 +173,7 @@ export class UserActionsMenuComponent {
 
     this.userService.patch(this.user().id, {
       isEnergyExpert: false,
-      clearDelegation: true,
+      clearDelegations: true,
     }).subscribe({
       next: () => {
         this.alertService.show('Energy Expert actualizado', 'success');
@@ -188,7 +191,7 @@ export class UserActionsMenuComponent {
   onDelegationSelected(delegation: Delegation): void {
     this.userService.patch(this.user().id, {
       isEnergyExpert: true,
-      delegationId: delegation.id,
+      delegationIds: [delegation.id],
     }).subscribe({
       next: () => {
         this.alertService.show(`Energy Expert activado con delegación "${delegation.name}"`, 'success');
@@ -196,6 +199,38 @@ export class UserActionsMenuComponent {
         this.updated.emit();
       },
       error: () => this.alertService.show('Error al asignar la delegación', 'error'),
+    });
+  }
+
+  // Asignación directa de delegación, sin pasar por "Energy Expert" — son conceptos
+  // independientes (ver UpdateUserUseCase, DelegationId no fuerza IsEnergyExpert).
+  openDirectDelegationPicker(): void {
+    this.isOpen.set(false);
+    this.directDelegationPickerOpen.set(true);
+  }
+
+  onDirectDelegationPickerClosed(): void {
+    this.directDelegationPickerOpen.set(false);
+  }
+
+  onDirectDelegationSelected(delegation: Delegation): void {
+    this.userService.patch(this.user().id, { delegationIds: [delegation.id] }).subscribe({
+      next: () => {
+        this.alertService.show(`Delegación "${delegation.name}" asignada`, 'success');
+        this.directDelegationPickerOpen.set(false);
+        this.updated.emit();
+      },
+      error: () => this.alertService.show('Error al asignar la delegación', 'error'),
+    });
+  }
+
+  clearDirectDelegation(): void {
+    this.userService.patch(this.user().id, { clearDelegations: true }).subscribe({
+      next: () => {
+        this.alertService.show('Delegación quitada', 'success');
+        this.updated.emit();
+      },
+      error: () => this.alertService.show('Error al quitar la delegación', 'error'),
     });
   }
 

@@ -1,0 +1,52 @@
+@if (apiReferenceUrl(); as url) {
+
+  <div class="space-y-6">
+    <button type="button" class="text-sm text-blue-500 hover:underline block" (click)="reset()">
+      ← Probar otra clave
+    </button>
+    <iframe [src]="url" class="w-full border-0 rounded-lg" style="height: 2400px" title="Documentación de integración API"></iframe>
+
+    @if (apiReferenceReadonlyUrl(); as readonlyUrl) {
+      <div>
+        <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          Alta rápida — solo documentación, está conectada a producción
+        </h2>
+        <iframe [src]="readonlyUrl" class="w-full border-0 rounded-lg" style="height: 1800px" title="Documentación de alta rápida (sin botón de probar)"></iframe>
+      </div>
+    }
+  </div>
+
+} @else {
+
+  <div class="p-6 space-y-6">
+
+    <header>
+      <h1 class="text-2xl font-bold text-foreground">Integración API</h1>
+      <p class="text-sm text-muted-foreground">Escribe tu clave de API para ver la documentación de integración.</p>
+    </header>
+
+    <div class="max-w-md rounded-lg border border-border bg-card p-6 space-y-4">
+      <div>
+        <ui-input
+          label="Clave de API"
+          placeholder="apk_..."
+          [value]="apiKey()"
+          (valueChange)="setApiKey($event)"
+          (keydown.enter)="check()"
+        />
+        @if (error()) {
+          <span class="text-red-500 text-xs mt-1 block">Clave inválida o no pertenece a tu marca.</span>
+        }
+      </div>
+
+      <ui-button
+        [label]="loading() ? 'Comprobando…' : 'Ver documentación'"
+        size="md"
+        [disabled]="loading() || !apiKey().trim()"
+        (click)="check()"
+      />
+    </div>
+
+  </div>
+
+}

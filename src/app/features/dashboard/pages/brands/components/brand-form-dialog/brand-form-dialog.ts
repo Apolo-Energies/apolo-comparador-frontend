@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, input, output, untracked } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { AlertService, ButtonComponent, DialogComponent, InputFieldComponent } from '@apolo-energies/ui';
 import { FileText, LucideAngularModule } from 'lucide-angular';
@@ -13,7 +13,11 @@ import { BrandModulesController } from '../../brand-modules.controller';
 import { BrandUserController } from '../../brand-user.controller';
 import { BrandProvidersController } from '../../brand-providers.controller';
 import { BrandTariffScopeController } from '../../brand-tariff-scope.controller';
+import { BrandApiCredentialsController } from '../../brand-api-credentials.controller';
+import { BrandComercialesController } from '../../brand-comerciales.controller';
 import { BrandLoaderComponent } from '../../../../../../shared/components/brand-loader/brand-loader.component';
+import { DelegationPickerModalComponent } from '../../../users/delegation-picker-modal/delegation-picker-modal.component';
+import { Delegation } from '../../../../../../core/models/delegation.model';
 
 /**
  * Modal de marcas blancas: alta (nombre + slug) y, una vez creada/
@@ -23,7 +27,7 @@ import { BrandLoaderComponent } from '../../../../../../shared/components/brand-
 @Component({
   selector: 'app-brand-form-dialog',
   standalone: true,
-  imports: [DialogComponent, ButtonComponent, InputFieldComponent, LucideAngularModule, BrandLoaderComponent],
+  imports: [DialogComponent, ButtonComponent, InputFieldComponent, LucideAngularModule, BrandLoaderComponent, DatePipe, DelegationPickerModalComponent],
   templateUrl: './brand-form-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,7 +50,9 @@ export class BrandFormDialogComponent {
   private readonly userCtrl      = new BrandUserController(this.userService, this.brandService, this.alert);
   private readonly providersCtrl   = new BrandProvidersController(this.brandService, this.providerService, this.alert);
   private readonly tariffScopeCtrl = new BrandTariffScopeController(this.brandService, this.providerService, this.alert);
-  private readonly form            = new BrandFormController(this.brandService, this.alert, this.imagesCtrl, this.modulesCtrl, this.userCtrl, this.providersCtrl, this.tariffScopeCtrl);
+  private readonly apiCredsCtrl    = new BrandApiCredentialsController(this.brandService, this.alert);
+  private readonly comercialesCtrl = new BrandComercialesController(this.brandService, this.alert);
+  private readonly form            = new BrandFormController(this.brandService, this.alert, this.imagesCtrl, this.modulesCtrl, this.userCtrl, this.providersCtrl, this.tariffScopeCtrl, this.apiCredsCtrl, this.comercialesCtrl);
 
   readonly imageKindDefs = BRAND_IMAGE_KIND_DEFS;
   readonly colorsIcon    = FileText;
@@ -91,6 +97,17 @@ export class BrandFormDialogComponent {
   readonly tariffTree         = this.tariffScopeCtrl.tree;
   readonly loadingTariffTree  = this.tariffScopeCtrl.loadingTree;
   readonly savingTariffScope  = this.tariffScopeCtrl.saving;
+
+  readonly credentials         = this.apiCredsCtrl.credentials;
+  readonly loadingCredentials  = this.apiCredsCtrl.loading;
+  readonly credentialLabel     = this.apiCredsCtrl.label;
+  readonly creatingCredential  = this.apiCredsCtrl.creating;
+  readonly justCreatedRawKey   = this.apiCredsCtrl.justCreatedRawKey;
+  readonly rawKeyCopied        = signal(false);
+
+  readonly selectedComerciales = this.comercialesCtrl.selected;
+  readonly savingComerciales   = this.comercialesCtrl.saving;
+  readonly selectedUserDelegationIds = this.userCtrl.selectedDelegationIds;
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -147,11 +164,28 @@ export class BrandFormDialogComponent {
 
   isUserFieldInvalid(field: string): boolean { return this.userCtrl.isFieldInvalid(field); }
   markUserTouched(field: string): void { this.userCtrl.markTouched(field); }
+  toggleUserDelegation(delegationId: number): void { this.userCtrl.toggleDelegation(delegationId); }
+  isUserDelegationSelected(delegationId: number): boolean {
+    return this.selectedUserDelegationIds().includes(delegationId);
+  }
 
   createUser(): void {
     const id = this.form.brandId();
     if (!id) return;
     this.userCtrl.create(id);
+  }
+
+  readonly comercialPickerOpen = this.comercialesCtrl.pickerOpen;
+  openComercialPicker(): void { this.comercialesCtrl.openPicker(); }
+  onComercialPickerClosed(): void { this.comercialesCtrl.onPickerClosed(); }
+  onComercialSelected(delegation: Delegation): void { this.comercialesCtrl.addFromDelegation(delegation); }
+  removeComercialRow(i: number): void { this.comercialesCtrl.removeRow(i); }
+  setComercialLabel(i: number, value: string): void { this.comercialesCtrl.setLabel(i, value); }
+
+  saveComerciales(): void {
+    const id = this.form.brandId();
+    if (!id) return;
+    this.comercialesCtrl.save(id, { onSaved: () => this.saved.emit() });
   }
 
   addProviderRow(): void { this.providersCtrl.addRow(); }
@@ -182,6 +216,58 @@ export class BrandFormDialogComponent {
     const id = this.form.brandId();
     if (!id) return;
     this.tariffScopeCtrl.save(id, { onSaved: () => this.saved.emit() });
+  }
+
+  setCredentialLabel(value: string): void { this.apiCredsCtrl.label.set(value); }
+
+  createApiCredential(): void {
+    const id = this.form.brandId();
+    if (!id) return;
+    // Al crear la primera key, activa el módulo "Integración API" de la marca
+    // automáticamente (el sidebar del admin de marca lo usa para mostrar/ocultar el ítem).
+    this.apiCredsCtrl.create(id, () => this.modulesCtrl.autoEnable(id, 'apiIntegration'));
+  }
+
+  revokeApiCredential(credentialId: string): void {
+    const id = this.form.brandId();
+    if (!id) return;
+    this.apiCredsCtrl.revoke(credentialId, id);
+  }
+
+  dismissRawKey(): void {
+    this.apiCredsCtrl.dismissRawKey();
+    this.rawKeyCopied.set(false);
+  }
+
+  copyRawKey(): void {
+    const value = this.justCreatedRawKey();
+    if (!value) return;
+    navigator.clipboard.writeText(value).then(() => {
+      this.rawKeyCopied.set(true);
+      setTimeout(() => this.rawKeyCopied.set(false), 1500);
+    });
+  }
+
+  // Para mandarle la clave al partner en un archivo en vez de copiarla a mano. Solo existe en
+  // este momento (justCreatedRawKey) — no se puede re-generar después, ni acá ni en el backend.
+  downloadRawKeyCsv(): void {
+    const rawKey = this.justCreatedRawKey();
+    if (!rawKey) return;
+
+    const brandName = this.brandName() ?? 'marca';
+    const rows = [
+      ['marca', 'etiqueta', 'apiKey', 'creada'],
+      [brandName, this.credentialLabel().trim() || '(sin nombre)', rawKey, new Date().toISOString()],
+    ];
+    const csv = rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `api-key-${brandName.toLowerCase().replace(/\s+/g, '-')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   goToColors(): void {

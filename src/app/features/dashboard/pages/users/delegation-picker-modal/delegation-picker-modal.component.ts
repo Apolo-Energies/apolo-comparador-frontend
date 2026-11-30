@@ -33,6 +33,7 @@ export class DelegationPickerModalComponent {
     effect(() => {
       if (this.open()) {
         this.selectedId.set(null);
+        this.saving.set(false);
         this.search.set('');
         this.load('');
       }
@@ -49,9 +50,18 @@ export class DelegationPickerModalComponent {
     this.searchTimer = setTimeout(() => this.load(term.trim()), 300);
   }
 
-  private load(filter: string): void {
+  // Mismo límite que usa EeContratosSyncJob del lado del backend para traer el catálogo
+  // completo de EE de una sola pasada — así nunca se corta la lista por paginación.
+  private static readonly FETCH_ALL_LIMIT = 9999;
+  private static readonly SEARCH_LIMIT = 50;
+
+  private load(term: string): void {
     this.loading.set(true);
-    this.delegationsService.list({ filter, limit: 50 }).subscribe({
+    // La API de EE espera "Campo=Valor" en Filter (ej. "Nombre=Erwin"), no el texto suelto —
+    // mandarlo sin el campo hace que la API devuelva 500.
+    const filter = term ? `Nombre=${term}` : '';
+    const limit = term ? DelegationPickerModalComponent.SEARCH_LIMIT : DelegationPickerModalComponent.FETCH_ALL_LIMIT;
+    this.delegationsService.list({ filter, limit }).subscribe({
       next: list => {
         this.delegations.set(list);
         this.loading.set(false);

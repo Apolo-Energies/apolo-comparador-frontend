@@ -24,6 +24,10 @@ export class BrandModulesService {
   readonly config  = signal<BrandConfig | null>(null);
   /** Códigos habilitados por la marca; null = la marca no restringe módulos. */
   readonly enabled = signal<ReadonlySet<string> | null>(null);
+  /** true solo para el primer usuario creado de la marca (sin padre) — administra sus colaboradores. */
+  readonly isBrandOwner = signal(false);
+  /** null = usuario normal de Apolo; con valor, pertenece a esa marca blanca. */
+  readonly brandId = signal<string | null>(null);
 
   private load$:     Observable<BrandConfig | null> | null = null;
   private loadedFor: string | null = null;
@@ -37,15 +41,25 @@ export class BrandModulesService {
     }
     if (this.load$ && this.loadedFor === key) return this.load$;
 
-    // `brandSlug` no viene en el JWT (dato mutable): se resuelve fresco vía GET /user/{id}.
+    // `brandSlug`/`brandId`/`isBrandOwner` no vienen en el JWT (datos mutables):
+    // se resuelven frescos vía GET /user/{id}.
     this.loadedFor = key;
     this.load$ = this.userService.getById(key).pipe(
+      tap(user => {
+        this.brandId.set(user.brandId);
+        this.isBrandOwner.set(user.isBrandOwner);
+      }),
       switchMap(user => (user.brandSlug ? this.brandService.getConfig(user.brandSlug) : of(null))),
       catchError(() => of(null)),
       tap(config => this.apply(config)),
       shareReplay(1),
     );
     return this.load$;
+  }
+
+  /** Espera la carga y responde si el usuario es admin de su marca — para guards. */
+  isBrandOwner$(): Observable<boolean> {
+    return this.ensureLoaded().pipe(map(() => this.isBrandOwner()));
   }
 
   /** ¿La marca del usuario permite este módulo? (true si no hay marca o no restringe). */
@@ -75,6 +89,8 @@ export class BrandModulesService {
   private clear(): void {
     this.load$ = null;
     this.loadedFor = null;
+    this.brandId.set(null);
+    this.isBrandOwner.set(false);
     this.apply(null);
   }
 }

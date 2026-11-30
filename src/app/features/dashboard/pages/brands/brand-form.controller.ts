@@ -8,9 +8,11 @@ import { BrandModulesController } from './brand-modules.controller';
 import { BrandUserController } from './brand-user.controller';
 import { BrandProvidersController } from './brand-providers.controller';
 import { BrandTariffScopeController } from './brand-tariff-scope.controller';
+import { BrandApiCredentialsController } from './brand-api-credentials.controller';
+import { BrandComercialesController } from './brand-comerciales.controller';
 import { BrandFormCallbacks } from './brand-form-callbacks';
 
-export type BrandFormSection = 'images' | 'modules' | 'user' | 'providers';
+export type BrandFormSection = 'images' | 'modules' | 'user' | 'providers' | 'apiCredentials' | 'comerciales';
 
 /**
  * Estado y handlers del modal de marcas blancas: alta (nombre + slug) y,
@@ -51,6 +53,8 @@ export class BrandFormController {
     private readonly user: BrandUserController,
     private readonly providers: BrandProvidersController,
     private readonly tariffScope: BrandTariffScopeController,
+    private readonly apiCreds: BrandApiCredentialsController,
+    private readonly comerciales: BrandComercialesController,
   ) {}
 
   reset(existing: BrandSummary | null): void {
@@ -66,6 +70,8 @@ export class BrandFormController {
     this.user.reset();
     this.providers.loadCatalog();
     this.tariffScope.reset([], []);
+    this.apiCreds.reset();
+    this.comerciales.reset([]);
 
     if (existing) {
       this.brandId.set(existing.id);
@@ -73,6 +79,7 @@ export class BrandFormController {
       this.brandName.set(existing.name);
       this.loadConfig(existing.slug);
       this.user.load(existing.id);
+      this.apiCreds.load(existing.id);
     } else {
       this.providers.reset([]);
       this.brandId.set(null);
@@ -114,6 +121,7 @@ export class BrandFormController {
         this.providers.reset(providers);
         this.tariffScope.reset(config.tariffs ?? [], config.products ?? []);
         if (providers[0]) this.tariffScope.loadTree(providers[0].providerId);
+        this.comerciales.reset(config.delegations ?? []);
       },
       error: () => {
         this.loading.set(false);

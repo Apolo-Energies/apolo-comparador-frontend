@@ -8,14 +8,37 @@
     <h2 class="text-lg text-foreground font-semibold">Eliminar usuario</h2>
 
     <p class="text-sm text-muted-foreground">
-      ¿Estás seguro de que deseas eliminar a
+      ¿Qué deseas hacer con
       <strong class="text-foreground">{{ userName() }}</strong>?
     </p>
 
     <p class="text-sm text-muted-foreground">
-      Esta acción no se puede deshacer. Se eliminarán permanentemente todas
-      las comparaciones, contratos y documentos asociados.
+      <strong class="text-foreground">Dar de baja</strong> desactiva el acceso (reversible), también en Energy Expert.
+      <strong class="text-foreground">Eliminar definitivamente</strong> no se puede deshacer de nuestro lado: borra
+      las comparaciones, contratos y documentos asociados. En Energy Expert solo se da de baja (nunca se elimina ahí).
     </p>
+
+    <div class="flex items-center justify-between rounded-md border border-border px-3 py-2">
+      <span class="text-sm text-foreground">
+        {{ eliminarDefinitivamente() ? 'Eliminar definitivamente' : 'Dar de baja' }}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        [attr.aria-checked]="eliminarDefinitivamente()"
+        [disabled]="loading()"
+        (click)="eliminarDefinitivamente.set(!eliminarDefinitivamente())"
+        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+        [class.bg-destructive]="eliminarDefinitivamente()"
+        [class.bg-muted]="!eliminarDefinitivamente()"
+      >
+        <span
+          class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+          [class.translate-x-6]="eliminarDefinitivamente()"
+          [class.translate-x-1]="!eliminarDefinitivamente()"
+        ></span>
+      </button>
+    </div>
 
     <div class="flex justify-between gap-2 pt-4 border-t border-border">
       <ui-button
@@ -33,7 +56,12 @@
           </svg>
         </button>
       } @else {
-        <ui-button label="Eliminar" variant="destructive" (click)="onConfirm()" />
+        <ui-button
+          [label]="eliminarDefinitivamente() ? 'Eliminar definitivamente' : 'Dar de baja'"
+          [variant]="eliminarDefinitivamente() ? 'destructive' : 'outline'"
+          [class]="eliminarDefinitivamente() ? '' : 'text-foreground'"
+          (click)="onSubmit()"
+        />
       }
     </div>
   </div>

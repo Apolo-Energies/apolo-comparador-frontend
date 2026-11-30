@@ -63,6 +63,10 @@ export class RatesService {
     return this.http.patch<void>(`${environment.apiUrl}/products/commission/${id}`, { percentage });
   }
 
+  patchFeeAdjustment(id: number, supportsFeeEnergia: boolean, supportsFeePotencia: boolean): Observable<void> {
+    return this.http.patch<void>(`${environment.apiUrl}/products/fee-adjustment/${id}`, { supportsFeeEnergia, supportsFeePotencia });
+  }
+
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/products/${id}`);
   }

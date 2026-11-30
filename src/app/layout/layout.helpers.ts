@@ -26,6 +26,8 @@ export interface BuildSidebarSectionsParams {
   isSubUser: boolean;
   /** Módulos de la marca blanca del usuario (BrandModulesService.brandAllows); true si no hay marca. */
   brandAllows: (code: string) => boolean;
+  /** true solo para el admin de la marca blanca (BrandModulesService.isBrandOwner). */
+  isBrandOwner: boolean;
 }
 
 /**
@@ -35,16 +37,26 @@ export interface BuildSidebarSectionsParams {
  * copied as-is, same conditionals, same order, no behavior change.
  */
 export function buildSidebarSections(params: BuildSidebarSectionsParams): SidebarSection[] {
-  const { roles, isApolo, userId, isSubUser, brandAllows } = params;
+  const { roles, isApolo, userId, isSubUser, brandAllows, isBrandOwner } = params;
   const isColaborador = (roles.includes('Colaborador') || roles.includes('Colaborador - Referenciador')) && !roles.includes('Master');
 
   const ajustesChildren: SidebarChildItem[] = isColaborador && isApolo
     ? [
-        ...(brandAllows('userDetail') ? [
+        // El admin de marca blanca solo gestiona "Mis colaboradores" — Comerciales/Comisiones
+        // son del colaborador individual, no del dueño de la marca.
+        ...(!isBrandOwner && brandAllows('userDetail') ? [
           { title: 'Comerciales', url: '/dashboard/settings/my-comercials',       access: ['settings.colaborador:view'] },
         ] : []),
-        ...(brandAllows('commissions') ? [
+        ...(!isBrandOwner && brandAllows('commissions') ? [
           { title: 'Comisiones',  url: '/dashboard/settings/sub-user-commissions', access: ['settings.colaborador:view'] },
+        ] : []),
+        ...(isBrandOwner ? [
+          { title: 'Mis colaboradores', url: '/dashboard/settings/my-collaborators', access: ['settings.colaborador:view'] },
+        ] : []),
+        // Solo si Master le activó el módulo a esta marca (lo hace cuando le crea una API key) —
+        // sin eso, no tiene nada que ver en esa página.
+        ...(isBrandOwner && brandAllows('apiIntegration') ? [
+          { title: 'Integración API', url: '/dashboard/settings/api-integration', access: ['settings.colaborador:view'] },
         ] : []),
       ]
     : [
