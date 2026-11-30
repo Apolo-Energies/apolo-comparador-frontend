@@ -10,6 +10,8 @@ export interface ProductRow {
   type:                 ProductType;
   isAvailable:          boolean;
   commissionPercentage: number | null;
+  supportsFeeEnergia:   boolean;
+  supportsFeePotencia:  boolean;
   energyPeriods:        PeriodValue[];
   powerPeriods:         PeriodValue[];
 }

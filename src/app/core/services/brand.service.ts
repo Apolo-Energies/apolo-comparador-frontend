@@ -3,7 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  BrandApiCredential,
   BrandConfig,
+  BrandDelegation,
   BrandImage,
   BrandImageUploadResponse,
   BrandModule,
@@ -11,6 +13,7 @@ import {
   BrandProvider,
   BrandSummary,
   BrandUser,
+  CreateBrandApiCredentialResponse,
   CreateBrandRequest,
   CreateBrandResponse,
 } from '../models/brand.model';
@@ -72,6 +75,10 @@ export class BrandService {
     return this.http.put<void>(`${this.base}/${id}/modules`, { modules });
   }
 
+  updateComerciales(id: string, delegations: BrandDelegation[]): Observable<void> {
+    return this.http.put<void>(`${this.base}/${id}/comerciales`, { delegations });
+  }
+
   updateSettings(id: string, settingsJson: string): Observable<void> {
     return this.http.put<void>(`${this.base}/${id}/settings`, { settingsJson });
   }
@@ -79,5 +86,20 @@ export class BrandService {
   /** No toca la BD: renderiza un PDF de muestra con los valores que se están probando ahora. */
   previewPdf(id: string, payload: BrandPreviewPdfRequest): Observable<Blob> {
     return this.http.post(`${this.base}/${id}/preview-pdf`, payload, { responseType: 'blob' });
+  }
+
+  /** Metadata de las API keys de la marca — nunca incluye la key ni su hash. */
+  listApiCredentials(id: string): Observable<BrandApiCredential[]> {
+    return this.http.get<BrandApiCredential[]>(`${this.base}/${id}/api-credentials`);
+  }
+
+  /** rawKey solo viaja en esta respuesta, una vez — no se puede recuperar después. */
+  createApiCredential(id: string, label?: string): Observable<CreateBrandApiCredentialResponse> {
+    return this.http.post<CreateBrandApiCredentialResponse>(`${this.base}/${id}/api-credentials`, { label });
+  }
+
+  /** Revoca (isActive=false), no borra la fila. */
+  revokeApiCredential(credentialId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/api-credentials/${credentialId}`);
   }
 }

@@ -49,15 +49,17 @@ export class ProductsTabComponent implements AfterViewInit {
 
   readonly tariffs = input.required<Tariff[]>();
 
-  @ViewChild('commTpl')         commTpl!:         TemplateRef<{ $implicit: ProductRow }>;
-  @ViewChild('availabilityTpl') availabilityTpl!: TemplateRef<{ $implicit: ProductRow }>;
-  @ViewChild('actionsTpl')      actionsTpl!:      TemplateRef<{ $implicit: ProductRow }>;
+  @ViewChild('commTpl')          commTpl!:          TemplateRef<{ $implicit: ProductRow }>;
+  @ViewChild('availabilityTpl')  availabilityTpl!:  TemplateRef<{ $implicit: ProductRow }>;
+  @ViewChild('feeAdjustmentTpl') feeAdjustmentTpl!: TemplateRef<{ $implicit: ProductRow }>;
+  @ViewChild('actionsTpl')       actionsTpl!:       TemplateRef<{ $implicit: ProductRow }>;
 
   readonly columns   = signal<TableColumn<ProductRow>[]>([
     { key: 'tariffCode',           label: 'Tarifa' },
     { key: 'name',                 label: 'Nombre' },
     { key: 'commissionPercentage', label: 'Comisión',   align: 'center' },
     { key: 'isAvailable',          label: 'Disponible', align: 'center' },
+    { key: 'feeAdjustment',        label: 'Fee ajustable', align: 'center' },
     { key: 'actions',              label: '',           align: 'center' },
   ]);
   readonly viewReady = signal(false);
@@ -66,6 +68,7 @@ export class ProductsTabComponent implements AfterViewInit {
     this.columns.set(this.columns().map(c => {
       if (c.key === 'commissionPercentage') return { ...c, cellTemplate: this.commTpl };
       if (c.key === 'isAvailable')          return { ...c, cellTemplate: this.availabilityTpl };
+      if (c.key === 'feeAdjustment')        return { ...c, cellTemplate: this.feeAdjustmentTpl };
       if (c.key === 'actions')              return { ...c, cellTemplate: this.actionsTpl };
       return c;
     }));
@@ -100,6 +103,8 @@ export class ProductsTabComponent implements AfterViewInit {
             type:                 p.type ?? 'Fixed',
             isAvailable:          p.isAvailable ?? true,
             commissionPercentage: p.commissionPercentage ?? null,
+            supportsFeeEnergia:   p.supportsFeeEnergia ?? false,
+            supportsFeePotencia:  p.supportsFeePotencia ?? false,
             energyPeriods:        p.periods?.map(pp => ({ period: pp.period, value: pp.value })) ?? [],
             powerPeriods:         p.powerPeriods?.map(pp => ({ period: pp.period, value: pp.value })) ?? [],
           })),
@@ -183,6 +188,8 @@ export class ProductsTabComponent implements AfterViewInit {
     savingIds:            this.savingIds,
     removeRow:            id => this.rows.update(rs => rs.filter(r => r.id !== id)),
     patchRowAvailability: (id, isAvailable) => this.rows.update(rs => rs.map(r => r.id === id ? { ...r, isAvailable } : r)),
+    patchRowFeeAdjustment: (id, supportsFeeEnergia, supportsFeePotencia) =>
+      this.rows.update(rs => rs.map(r => r.id === id ? { ...r, supportsFeeEnergia, supportsFeePotencia } : r)),
   });
   readonly deleteDialog     = this.statusCtrl.deleteDialog;
   readonly deleteRow        = this.statusCtrl.deleteRow;
@@ -193,4 +200,6 @@ export class ProductsTabComponent implements AfterViewInit {
   deleteProduct(row: ProductRow): void { this.statusCtrl.deleteProduct(row); }
   requestToggle(row: ProductRow): void { this.statusCtrl.requestToggle(row); }
   confirmToggle(row: ProductRow): void { this.statusCtrl.confirmToggle(row); }
+  toggleFeeEnergia(row: ProductRow): void { this.statusCtrl.toggleFeeEnergia(row); }
+  toggleFeePotencia(row: ProductRow): void { this.statusCtrl.toggleFeePotencia(row); }
 }

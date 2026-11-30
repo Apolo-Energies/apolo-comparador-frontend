@@ -158,6 +158,8 @@ export class CreateProductController {
           type:                 product.type ?? type,
           isAvailable:          product.isAvailable ?? true,
           commissionPercentage: product.commissionPercentage ?? null,
+          supportsFeeEnergia:   product.supportsFeeEnergia ?? false,
+          supportsFeePotencia:  product.supportsFeePotencia ?? false,
           energyPeriods:        energy.periods,
           powerPeriods:         power.periods,
         };

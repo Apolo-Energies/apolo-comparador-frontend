@@ -119,9 +119,7 @@ export class RestorePasswordModalComponent {
       error: (err) => {
         this.loading.set(false);
         const message = err?.status === 401
-          ? 'No autorizado. Iniciá sesión de nuevo.'
-          : err?.status === 403
-          ? 'No tenés permisos para esta acción (se requiere rol Master).'
+          ? 'No autorizado. Inicia sesión de nuevo.'
           : err?.error?.error ?? 'No se pudo establecer la contraseña';
         this.alertService.show(message, 'error');
       },

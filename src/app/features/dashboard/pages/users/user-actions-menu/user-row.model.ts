@@ -19,7 +19,7 @@ export interface UserRow {
   commissions:    { isActive: boolean; commissionType: { id: string; name: string } }[];
   providerId:     number | null;
   provider:       { id: number; name: string } | null;
-  delegationId?:  number | null;
+  delegationIds?: number[];
   customerId?:                string | null;
   identifier?:                string | null;
   contractSignatureStatus?:   string | null;

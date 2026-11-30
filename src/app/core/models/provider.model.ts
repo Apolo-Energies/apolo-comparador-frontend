@@ -73,6 +73,8 @@ export interface Product {
   powerPeriods?:         ProductPowerPeriod[];
   isAvailable?:          boolean;
   commissionPercentage?: number | null;
+  supportsFeeEnergia?:   boolean;
+  supportsFeePotencia?:  boolean;
 }
 
 export interface ProductPeriod {

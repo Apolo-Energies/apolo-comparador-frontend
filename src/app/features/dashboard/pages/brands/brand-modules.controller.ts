@@ -47,6 +47,22 @@ export class BrandModulesController {
     });
   }
 
+  /**
+   * Prende un módulo puntual y lo persiste ya, sin pasar por el flujo general
+   * de "Guardar módulos" — usado cuando otro flujo (crear una API key) necesita
+   * activarlo automáticamente. No hace nada si ya estaba activo.
+   */
+  autoEnable(brandId: string, code: string): void {
+    if (this.modules().find(m => m.code === code)?.isEnabled) return;
+    this.modules.update(list => list.map(m => (m.code === code ? { ...m, isEnabled: true } : m)));
+    this.brandService.updateModules(brandId, this.modules()).subscribe({
+      error: () => this.alert.show(
+        'La clave se creó, pero no se pudo activar el módulo "Integración API" — actívalo a mano en Módulos.',
+        'error', 5000,
+      ),
+    });
+  }
+
   private defaults(): BrandModule[] {
     return BRAND_MODULE_DEFS.map(def => ({ code: def.code, isEnabled: false }));
   }

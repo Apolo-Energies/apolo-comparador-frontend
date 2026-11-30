@@ -8,6 +8,7 @@ import { CommissionsPageComponent } from './pages/commissions/commissions-page';
 import { Layout } from '../../layout/layout';
 import { permissionGuard } from '../../core/guards/permission.guard';
 import { featureGuard } from '../../core/guards/feature.guard';
+import { brandOwnerGuard, notBrandOwnerGuard } from '../../core/guards/brand-owner.guard';
 import { openCollaboratorDialogGuard } from '../../core/guards/open-collaborator-dialog.guard';
 import { ForbiddenComponent } from '../forbidden/forbidden';
 import { SipsPageComponent } from './pages/sips/sips-page';
@@ -139,18 +140,38 @@ export const DASHBOARD_ROUTES: Routes = [
       // Todos los roles autenticados — perfil propio
       { path: 'settings/users/:id', component: UserDetailPageComponent },
 
-      // Colaborador only — Apolo exclusivo
+      // Colaborador only — Apolo exclusivo. notBrandOwnerGuard: el admin de marca blanca
+      // no gestiona esto a nivel individual, solo desde "Mis colaboradores".
       {
         path: 'settings/my-comercials',
         component: MyComercialsPage,
-        canActivate: [featureGuard, permissionGuard],
+        canActivate: [featureGuard, permissionGuard, notBrandOwnerGuard],
         data: { feature: 'userDetail', roles: ['Colaborador', 'Colaborador - Referenciador'] },
       },
       {
         path: 'settings/sub-user-commissions',
         component: SubUserCommissionsPage,
-        canActivate: [featureGuard, permissionGuard],
+        canActivate: [featureGuard, permissionGuard, notBrandOwnerGuard],
         data: { feature: 'userDetail', brandModule: 'commissions', roles: ['Colaborador', 'Colaborador - Referenciador', 'Master'] },
+      },
+
+      // Admin de marca blanca only — gestiona los colaboradores de su propia marca
+      {
+        path: 'settings/my-collaborators',
+        canActivate: [brandOwnerGuard],
+        loadComponent: () =>
+          import('./pages/my-brand-collaborators/my-brand-collaborators-page')
+            .then(m => m.MyBrandCollaboratorsPage),
+      },
+
+      // Admin de marca blanca only, y solo si Master le activó el módulo a su marca
+      {
+        path: 'settings/api-integration',
+        canActivate: [brandOwnerGuard, featureGuard],
+        data: { brandModule: 'apiIntegration' },
+        loadComponent: () =>
+          import('./pages/api-integration/api-integration-page')
+            .then(m => m.ApiIntegrationPage),
       },
 
       // Master only

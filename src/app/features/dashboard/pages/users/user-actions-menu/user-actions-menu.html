@@ -86,6 +86,21 @@
               <option [value]="opt.value">{{ opt.label }}</option>
             }
           </select>
+
+          @if (canReassignParent()) {
+            <div class="col-span-2 flex items-center justify-between gap-2 text-xs">
+              @if (user().delegationIds?.length) {
+                <span class="text-muted-foreground">Delegación {{ user().delegationIds!.map(id => '#' + id).join(', ') }}</span>
+                <div class="flex gap-1">
+                  <button type="button" class="text-primary hover:underline" (click)="openDirectDelegationPicker()">Cambiar</button>
+                  <button type="button" class="text-destructive hover:underline" (click)="clearDirectDelegation()">Quitar</button>
+                </div>
+              } @else {
+                <span class="text-muted-foreground">Sin delegación</span>
+                <button type="button" class="text-primary hover:underline" (click)="openDirectDelegationPicker()">Asignar</button>
+              }
+            </div>
+          }
         }
 
         @if (canReassignParent()) {
@@ -102,8 +117,8 @@
       </div>
 
       <!-- Footer -->
-      <div class="border-t border-border" [class]="showContracts && !isSubUser() ? 'grid grid-cols-2' : 'flex'">
-        @if (showContracts && !isSubUser()) {
+      <div class="border-t border-border" [class]="showContracts && allowContracts() && !isSubUser() ? 'grid grid-cols-2' : 'flex'">
+        @if (showContracts && allowContracts() && !isSubUser()) {
           <button
             type="button"
             class="px-3 py-2 text-left text-xs sm:text-sm hover:bg-muted text-primary border-r border-border"
@@ -130,6 +145,7 @@
   [userName]="user().fullName"
   (closed)="deleteConfirmOpen.set(false)"
   (deleted)="updated.emit()"
+  (deactivated)="updated.emit()"
 />
 
 <app-restore-password-modal
@@ -152,4 +168,10 @@
   [open]="delegationPickerOpen()"
   (closed)="onDelegationPickerClosed()"
   (selected)="onDelegationSelected($event)"
+/>
+
+<app-delegation-picker-modal
+  [open]="directDelegationPickerOpen()"
+  (closed)="onDirectDelegationPickerClosed()"
+  (selected)="onDirectDelegationSelected($event)"
 />
