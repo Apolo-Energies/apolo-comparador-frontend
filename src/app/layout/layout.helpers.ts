@@ -124,6 +124,12 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
           url: '/dashboard/contratos/contratos',
           access: ['contratos:view'],
         }] : []),
+        ...(isApolo ? [{
+          title: 'Autofacturas',
+          icon: { type: 'apolo' as const, icon: NoteIcon, size: 20 },
+          url: '/dashboard/autofacturas',
+          access: ['autofacturas:view'],
+        }] : []),
         ...(environment.features.opportunities && brandAllows('opportunities') ? [{
           title: 'Oportunidades',
           icon: { type: 'apolo' as const, icon: StarIcon, size: 20 },

@@ -8,7 +8,8 @@ import { HttpClient } from '@angular/common/http';
 import { ApoloSidebar } from '@apolo-energies/sidebar';
 import { ApoloHeader, HeaderWelcomeContent, HeaderActionLink, UserMenuItem } from '@apolo-energies/header';
 import { AuthService } from '@apolo-energies/auth';
-import { chevronDownIcon, chevronRightIcon, CircleIcon, CompassIcon, InfoIcon, LogoutIcon, StarIcon, UiIconSource, UserIcon } from '@apolo-energies/icons';
+import { chevronDownIcon, chevronRightIcon, CircleIcon, CompassIcon, InfoIcon, ListIcon, LogoutIcon, StarIcon, UiIconSource, UserIcon } from '@apolo-energies/icons';
+import { getUserRoles } from '../core/helpers/auth.utils';
 import { environment } from '../../environments/environment';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
 import { OpportunityCountsStore } from '../core/services/opportunity-counts.store';
@@ -300,6 +301,18 @@ export class Layout {
       });
     }
 
+
+    // Colaborador/Referenciador ven "Mis autofacturas" aquí arriba (no tienen
+    // el lateral del Master). El Master las gestiona desde el menú lateral.
+    if (this.accessFn(['autofacturas:view']) && !getUserRoles(this.auth.currentUser()).includes('Master')) {
+      items.push({
+        id: 'autofacturas',
+        label: 'Mis autofacturas',
+        icon: { type: 'apolo', icon: ListIcon, size: 20 },
+        type: 'internal',
+        url: '/dashboard/autofacturas',
+      });
+    }
 
     items.push({
       id: TOUR_MENU_ITEM_ID,
