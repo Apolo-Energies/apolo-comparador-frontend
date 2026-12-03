@@ -114,7 +114,7 @@
 
     <section class="px-6 pb-8">
       @if (c.Origen === 'quixotic') {
-        <!-- Gas (Quixotic): sin servicios de EE, anexos, firma ni incidencias; los datos vienen en la propia fila. -->
+        <!-- Gas (Quixotic): sin servicios de EE ni anexos; los datos vienen en la propia fila. Las incidencias las registra Operaciones aquí. -->
         <div class="rounded-xl border border-border bg-card p-4">
           <div class="flex items-center gap-2 mb-4">
             <span class="badge bg-sky-500/10 text-primary">Gas</span>
@@ -162,6 +162,60 @@
             </button>
           </div>
         </div>
+
+        @if (isMaster()) {
+          <div class="mt-4 rounded-xl border border-border bg-card p-4">
+            @if (!gasFormOpen()) {
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-foreground">Incidencias</p>
+                  <p class="text-xs text-muted-foreground mt-0.5">El colaborador las verá en Contratos → Incidencias y podrá subir lo que falte.</p>
+                </div>
+                <button type="button" (click)="openGasForm()"
+                        class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg bg-primary text-white hover:bg-primary/90">
+                  Registrar incidencia
+                </button>
+              </div>
+            } @else {
+              <div class="space-y-4">
+                <p class="text-sm font-semibold text-foreground">Nueva incidencia de gas</p>
+                <label class="flex flex-col gap-1.5">
+                  <span class="text-xs font-medium text-foreground/80">Tipo</span>
+                  <select class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
+                          [ngModel]="gasTipo()" (ngModelChange)="gasTipo.set($event)">
+                    @for (t of gasTipos; track t) {
+                      <option [value]="t">{{ faltaTipoLabels[t] }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="text-xs font-medium text-foreground/80">Motivo</span>
+                  <textarea rows="3"
+                            class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
+                            placeholder="Ej.: Quixotic no puede activar el contrato porque el CUPS no coincide con el de la factura."
+                            [ngModel]="gasMotivo()" (ngModelChange)="gasMotivo.set($event)"></textarea>
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="text-xs font-medium text-foreground/80">
+                    Documento que falta <span class="text-muted-foreground font-normal">(opcional)</span>
+                  </span>
+                  <input type="text"
+                         class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
+                         placeholder="Ej.: última factura de gas"
+                         [ngModel]="gasDocumento()" (ngModelChange)="gasDocumento.set($event)" />
+                </label>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" (click)="gasFormOpen.set(false)" [disabled]="gasSubmitting()"
+                          class="text-xs font-medium px-3 py-2 rounded-lg text-foreground/80 hover:text-foreground hover:bg-accent">Cancelar</button>
+                  <button type="button" (click)="submitGasIncidencia(c)" [disabled]="gasSubmitting()"
+                          class="text-xs font-semibold px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-50">
+                    {{ gasSubmitting() ? 'Enviando…' : 'Registrar incidencia' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
       } @else if (loading()) {
         <div class="flex items-center justify-center py-10">
           <app-brand-loader

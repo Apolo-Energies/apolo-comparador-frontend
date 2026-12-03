@@ -12,11 +12,13 @@
 } @else if (filtrados().length === 0) {
   <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-muted-foreground">
     <p class="text-sm font-medium text-foreground">
-      {{ items().length === 0 ? 'Nada en tramitación' : 'Sin resultados' }}
+      {{ items().length === 0 ? 'Sin incidencias' : 'Sin resultados' }}
     </p>
     <p class="text-xs mt-1">
       {{ items().length === 0
-         ? 'Ningún contrato está en previo, para estudio, para firma, para tramitar, incidencia, válido ni KO, ni hay gas pendiente de activar.'
+         ? (tipo() === 'gas'
+            ? 'Ningún contrato de gas tiene incidencias abiertas. Operaciones las registra desde la ficha del contrato.'
+            : 'Ningún contrato está en incidencia ni tiene trámites abiertos de Operaciones.')
          : 'Prueba con otro estado o búsqueda.' }}
     </p>
   </div>
@@ -95,7 +97,7 @@
                     Falta: {{ reg.documentacionNecesaria }}
                   </p>
                 }
-              } @else if (item.idContratoQuixotic) {
+              } @else if (item.idContratoQuixotic && !reg) {
                 <p class="text-xs text-muted-foreground">
                   {{ item.estadoContrato === 'confirmado' ? 'En activación en Quixotic' : 'Alta registrada en Quixotic' }}
                 </p>
@@ -119,13 +121,13 @@
             </td>
             <td class="px-4 py-3 w-44">
               <div class="flex flex-col gap-1.5 w-40 ml-auto">
-                @if (item.idServicio != null) {
+                @if (uploadKey(item); as key) {
                   <label class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
                          [class]="uploadCls(item)">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
-                    {{ uploadingId() === item.idServicio ? 'Subiendo…' : (isTramitadoDeNuevo(item) ? 'Subir otro' : 'Subir documento') }}
+                    {{ uploadingId() === key ? 'Subiendo…' : (isTramitadoDeNuevo(item) ? 'Subir otro' : 'Subir documento') }}
                     <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx"
                            (change)="onFileSelected(item, $event)" />
                   </label>
