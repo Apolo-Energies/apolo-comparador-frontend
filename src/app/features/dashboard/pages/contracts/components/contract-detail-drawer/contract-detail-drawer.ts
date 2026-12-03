@@ -331,6 +331,10 @@ export class ContractDetailDrawerComponent {
       error: () => {
         this.gasSubmitting.set(false);
         this.showFeedback('error', 'No se pudo registrar', 'Inténtalo de nuevo.');
+      },
+    });
+  }
+
   // ── Facturas del contrato de gas (Quixotic) ──────────────────────────────
   readonly gasInvoices        = signal<QuixoticInvoice[]>([]);
   readonly loadingGasInvoices = signal(false);
