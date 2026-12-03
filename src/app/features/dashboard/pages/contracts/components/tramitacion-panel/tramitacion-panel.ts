@@ -11,10 +11,9 @@ import { estadoCls, estadoLabel, fmtDate } from '../../contracts-utils';
 const PAGE_SIZE = 50;
 
 /**
- * Pestaña "En tramitación": contratos que Energy Expert tiene en previo, para estudio, para firma,
- * para tramitar, incidencia, válido o KO (de la BD, sync horario). El colaborador sube lo que falte;
- * Operaciones ve qué se ha subido ("Tramitado de nuevo") y lo cierra. Incluye el gas de Quixotic aún sin
- * activar, solo para verlo y descargar su contrato.
+ * Pestaña "Incidencias": contratos del suministro elegido (Luz/Gas) en estado incidencia en Energy Expert
+ * o con un registro abierto de Operaciones (de la BD, sync horario). El colaborador sube lo que falte;
+ * Operaciones ve qué se ha subido ("Tramitado de nuevo") y lo cierra.
  */
 @Component({
   selector: 'app-tramitacion-panel',
@@ -25,6 +24,8 @@ const PAGE_SIZE = 50;
 })
 export class TramitacionPanelComponent {
   readonly items    = input<TramitacionItem[]>([]);
+  /** Suministro elegido en la barra (Todos = ''), para el mensaje del vacío. */
+  readonly tipo     = input<'luz' | 'gas' | ''>('');
   readonly loading  = input(false);
   readonly isMaster = input(false);
   /** Algo cambió (documento subido, registro cerrado): el padre recarga la lista. */
@@ -37,7 +38,8 @@ export class TramitacionPanelComponent {
   readonly busqueda = signal('');
   readonly visibles = signal(PAGE_SIZE);
 
-  readonly uploadingId = signal<number | null>(null);
+  /** Clave del contrato que se está subiendo (uploadKey). */
+  readonly uploadingId = signal<string | null>(null);
   readonly closingId   = signal<string | null>(null);
   readonly downloadingGas = signal<string | null>(null);
 
@@ -102,21 +104,31 @@ export class TramitacionPanelComponent {
     const base = this.isTramitadoDeNuevo(item)
       ? 'border border-border text-foreground hover:bg-accent'
       : 'bg-primary text-white hover:bg-primary/90';
-    return this.uploadingId() === item.idServicio ? `${base} opacity-60 pointer-events-none` : base;
+    return this.uploadingId() === this.uploadKey(item) ? `${base} opacity-60 pointer-events-none` : base;
+  }
+
+  /** Luz: id de servicio de EE. Gas: id de contrato de Quixotic. null = no admite subir. */
+  uploadKey(item: TramitacionItem): string | null {
+    if (item.idServicio != null) return `ee:${item.idServicio}`;
+    return item.idContratoQuixotic ? `gas:${item.idContratoQuixotic}` : null;
   }
 
   onFileSelected(item: TramitacionItem, event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     const file = inputEl.files?.[0];
     inputEl.value = '';
-    if (!file || item.idServicio == null) return;
+    const key = this.uploadKey(item);
+    if (!file || !key) return;
     if (file.size > 20 * 1024 * 1024) {
       this.notify('error', 'Archivo demasiado grande', 'El archivo supera los 20 MB.');
       return;
     }
 
-    this.uploadingId.set(item.idServicio);
-    this.tramitacion.subirDocumento(item.idServicio, file).subscribe({
+    this.uploadingId.set(key);
+    const subida = item.idServicio != null
+      ? this.tramitacion.subirDocumento(item.idServicio, file)
+      : this.tramitacion.subirDocumentoGas(item.idContratoQuixotic!, file);
+    subida.subscribe({
       next: () => {
         this.uploadingId.set(null);
         this.notify('success', 'Documento enviado', 'Queda como "Tramitado de nuevo" hasta que Operaciones lo revise.');

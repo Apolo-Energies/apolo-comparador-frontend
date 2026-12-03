@@ -93,7 +93,7 @@ export class SummaryPage {
   }
 
   loadCards():         void { this.load(this.cards,         this.contracts.getContratosCards(null, this.scope.selected()?.id)); }
-  loadTramite():       void { this.load(this.enTramite,     this.tramitacion.getEnTramitacion(), r => r.length); }
+  loadTramite():       void { this.load(this.enTramite,     this.tramitacion.getIncidencias(), r => r.length); }
   loadImpagadas():     void { this.load(this.impagadas,     this.ee.getInvoicesKpis()); }
   loadLiquidaciones(): void { this.load(this.liquidaciones, this.ee.getLiquidacionesKpis()); }
   loadAltasBajas():    void { this.load(this.altasBajas,    this.ee.getAltasBajas('meses'), r => r.points ?? []); }

@@ -293,6 +293,44 @@ export class ContractDetailDrawerComponent {
     });
   }
 
+  // ── Incidencia en un contrato de gas (solo Master) ────────────────────────
+  // Mismo registro que en luz, enlazado al contrato de Quixotic; el colaborador lo ve en "Incidencias".
+  readonly gasTipos: TramitacionTipo[] = ['incidencia', 'activo', 'rechazado'];
+  readonly gasFormOpen   = signal(false);
+  readonly gasTipo       = signal<TramitacionTipo>('incidencia');
+  readonly gasMotivo     = signal('');
+  readonly gasDocumento  = signal('');
+  readonly gasSubmitting = signal(false);
+
+  openGasForm(): void {
+    this.gasTipo.set('incidencia');
+    this.gasMotivo.set('');
+    this.gasDocumento.set('');
+    this.gasFormOpen.set(true);
+  }
+
+  submitGasIncidencia(c: ContratoClienteRow): void {
+    const motivo = this.gasMotivo().trim();
+    const documentacion = this.gasDocumento().trim();
+    if (!c.IdContratoQuixotic || this.gasSubmitting()) return;
+    if (!motivo && !documentacion) {
+      this.showFeedback('info', 'Faltan datos', 'Indica el motivo o el documento que falta.');
+      return;
+    }
+    this.gasSubmitting.set(true);
+    this.tramitacion.crearGas(c.IdContratoQuixotic, {
+      tipo: this.gasTipo(),
+      motivo: motivo || undefined,
+      documentacionNecesaria: documentacion || undefined,
+    }).subscribe({
+      next: () => {
+        this.gasSubmitting.set(false);
+        this.gasFormOpen.set(false);
+        this.showFeedback('info', 'Registrado', 'El colaborador lo verá en "Incidencias".');
+      },
+      error: () => {
+        this.gasSubmitting.set(false);
+        this.showFeedback('error', 'No se pudo registrar', 'Inténtalo de nuevo.');
   // ── Facturas del contrato de gas (Quixotic) ──────────────────────────────
   readonly gasInvoices        = signal<QuixoticInvoice[]>([]);
   readonly loadingGasInvoices = signal(false);
@@ -577,7 +615,7 @@ export class ContractDetailDrawerComponent {
       next: () => {
         this.submittingIncidence.set(false);
         this.incidenceFormFor.set(null);
-        this.showFeedback('info', 'Registrado', 'El colaborador lo verá en "En tramitación".');
+        this.showFeedback('info', 'Registrado', 'El colaborador lo verá en "Incidencias".');
       },
       error: () => {
         this.submittingIncidence.set(false);
