@@ -126,6 +126,16 @@ export const DASHBOARD_ROUTES: Routes = [
         ],
       },
 
+      // Autofacturas (albarán de comisiones). Master ve todas; Colaborador/Referenciador solo las suyas.
+      {
+        path: 'autofacturas',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master', 'Colaborador', 'Referenciador', 'Colaborador - Referenciador'] },
+        loadComponent: () =>
+          import('./pages/autofacturas/autofacturas-page')
+            .then(m => m.AutofacturasPageComponent),
+      },
+
       // Master only
       {
         path: 'settings',

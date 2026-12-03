@@ -1,0 +1,41 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  DelegacionesResponse,
+  AutofacturasDelegacionResponse,
+  PorMesResponse,
+  AutofacturaDetalleResponse,
+} from '../models/autofactura.model';
+
+@Injectable({ providedIn: 'root' })
+export class AutofacturaService {
+  private http = inject(HttpClient);
+  private base = `${environment.apiUrl}/autofacturas`;
+
+  /** Índice de colaboradores en scope (vista "Por colaborador"). */
+  getDelegaciones(): Observable<DelegacionesResponse> {
+    return this.http.get<DelegacionesResponse>(`${this.base}/delegaciones`);
+  }
+
+  /** Autofacturas REALES de EE de una delegación (al abrir un colaborador). */
+  getAutofacturas(idDelegacion: number): Observable<AutofacturasDelegacionResponse> {
+    return this.http.get<AutofacturasDelegacionResponse>(`${this.base}/delegacion/${idDelegacion}`);
+  }
+
+  /** Tabla plana de autofacturas de un mes (todos los colaboradores en scope). */
+  getPorMes(mes: string): Observable<PorMesResponse> {
+    return this.http.get<PorMesResponse>(`${this.base}/mes/${mes}`);
+  }
+
+  /** Detalle (contratos/comisiones) de una autofactura. */
+  getDetalle(idAutoFactura: number): Observable<AutofacturaDetalleResponse> {
+    return this.http.get<AutofacturaDetalleResponse>(`${this.base}/${idAutoFactura}/detalle`);
+  }
+
+  /** PDF de una autofactura (real de EE o, si falla, generado con los datos). */
+  downloadPdf(idAutoFactura: number): Observable<Blob> {
+    return this.http.get(`${this.base}/${idAutoFactura}/pdf`, { responseType: 'blob' });
+  }
+}

@@ -8,6 +8,7 @@ export const COLABORADOR_PERMISSIONS = [
   'sips:view',
   'markets:view',
   'contratos:view',
+  'autofacturas:view',
   'clients:view',
   'settings:view',
   'settings.colaborador:view',
@@ -21,7 +22,8 @@ export const COLABORADOR_PERMISSIONS = [
 export const ROLE_PERMISSIONS: Record<string, string[]> = {
   'Colaborador':                 COLABORADOR_PERMISSIONS,
   'Colaborador - Referenciador': COLABORADOR_PERMISSIONS,
-  'Referenciador': ['comparator:view', 'sips:view', 'markets:view'],
+  // El Referenciador ve sus propias autofacturas (pero no contratos).
+  'Referenciador': ['comparator:view', 'sips:view', 'markets:view', 'autofacturas:view'],
   'Tester':        ['comparator:view', 'sips:view', 'markets:view'],
   'Comercial':     ['comparator:view', 'clients:view'],
 };
