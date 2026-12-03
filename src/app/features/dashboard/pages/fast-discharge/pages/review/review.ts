@@ -177,7 +177,7 @@ export class ReviewPage {
     const product = this.store.product();
     if (product) {
       fd.append('IdOferta',          product.tipoProducto);
-      fd.append('TipoCoste',         'T');
+      fd.append('TipoCoste',         'CTF');
       fd.append('TipoPrecioEnergia', product.tipoPrecioEnergia);
       fd.append('IncPrecioEnergia',  toEeDecimal(product.feeEnergia));
       fd.append('IncPrecioPotencia', toEeDecimal(product.feePotencia));

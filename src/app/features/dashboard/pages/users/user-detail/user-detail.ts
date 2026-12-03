@@ -263,7 +263,11 @@ export class UserDetailPageComponent implements OnInit {
     ];
     const csv = rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    // El BOM es obligatorio para que Excel/Teams detecten UTF-8 solos (si no, los acentos salen
+    // mal). El "sep=," fuerza el separador de columnas: en configuración regional en español,
+    // Excel usa ";" por defecto (la coma es el separador decimal) y sin esto trata toda la fila
+    // como una sola celda en vez de separarla.
+    const blob = new Blob(['﻿sep=,\n' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
