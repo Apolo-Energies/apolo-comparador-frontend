@@ -9,6 +9,33 @@
         @if (datosListos()) { <span class="text-[11px]">· Datos de EE a {{ fmtGenerado(generadoEn()) }}</span> }
         @else { <span class="text-[11px] text-amber-600">· Preparando datos de EE…</span> }
       </p>
+      @if (esMaster()) {
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button type="button" (click)="sincronizar()"
+            [attr.aria-disabled]="sincronizando()"
+            class="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background text-xs font-medium text-foreground hover:bg-accent/30 hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 aria-disabled:cursor-wait aria-disabled:opacity-70 aria-disabled:hover:bg-background aria-disabled:hover:border-border">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 text-muted-foreground" [class.motion-safe:animate-spin]="sincronizando()"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+            {{ sincronizando() ? 'Actualizando…' : 'Actualizar desde EE' }}
+          </button>
+          @if (sincronizando()) {
+            <span role="progressbar" aria-label="Actualizando desde Energy Expert" class="text-[11px] text-muted-foreground">Puede tardar unos minutos; puedes seguir trabajando.</span>
+          }
+          <!-- Región viva siempre presente: los avisos se anuncian al cambiar su contenido -->
+          <span role="status" class="text-[11px]">
+            @if (avisoSync(); as a) {
+              @if (a.tipo !== 'error') {
+                <span [class.text-emerald-600]="a.tipo === 'ok'" [class.text-muted-foreground]="a.tipo === 'info'">{{ a.texto }}</span>
+              }
+            }
+          </span>
+          @if (avisoSync(); as a) {
+            @if (a.tipo === 'error') { <span role="alert" class="text-[11px] text-red-600">{{ a.texto }}</span> }
+          }
+        </div>
+      }
     </div>
     <div class="flex items-center gap-3">
       @if (esMaster()) {
@@ -27,9 +54,51 @@
             placeholder="Buscar colaborador…"
             class="h-9 px-3 w-48 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
         }
-        <label class="text-sm text-muted-foreground">Mes</label>
-        <input type="month" [ngModel]="mes()" (ngModelChange)="onMesChange($event)"
-          class="h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        <!-- Selector de mes: calendario propio (input type="month" no existe en Firefox escritorio) -->
+        <label id="af-mes-label" class="text-sm text-muted-foreground">Mes</label>
+        <div class="relative" (keydown.escape)="cerrarCalendario(trigger)">
+          <button #trigger type="button" (click)="toggleCalendario()"
+            aria-haspopup="dialog" [attr.aria-expanded]="calAbierto()" aria-controls="af-cal"
+            aria-labelledby="af-mes-label af-mes-valor"
+            class="h-9 min-w-44 pl-3 pr-2.5 inline-flex items-center justify-between gap-3 rounded-lg border bg-background text-sm text-foreground hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            [class.border-primary]="calAbierto()" [class.border-border]="!calAbierto()">
+            <span id="af-mes-valor">{{ mesLargo() }}</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+          </button>
+
+          @if (calAbierto()) {
+            <div id="af-cal" role="dialog" aria-label="Elegir mes"
+              class="absolute right-0 top-full mt-1.5 z-50 w-64 rounded-xl border border-border bg-card p-3 shadow-xl shadow-black/30">
+              <div class="flex items-center justify-between mb-2">
+                <button type="button" (click)="cambiarAnioCal(-1)" aria-label="Año anterior"
+                  class="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+                <span class="text-sm font-semibold text-foreground font-mono" aria-live="polite">{{ anioCal() }}</span>
+                <button type="button" (click)="cambiarAnioCal(1)" aria-label="Año siguiente"
+                  class="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                @for (m of mesesCortos; track $index) {
+                  @let ym = ymCal($index + 1);
+                  <button type="button" (click)="elegirMes(ym, trigger)"
+                    [attr.aria-label]="mesesNombres[$index] + ' de ' + anioCal()"
+                    [attr.aria-current]="ym === mes() ? 'true' : null"
+                    class="h-9 rounded-md text-sm capitalize focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    [class]="ym === mes()
+                      ? 'bg-primary text-white font-semibold'
+                      : (ym === mesActualYm() ? 'text-primary ring-1 ring-primary/40 hover:bg-accent/30' : 'text-foreground hover:bg-accent/30')">
+                    {{ m }}
+                  </button>
+                }
+              </div>
+              <div class="flex justify-end mt-2 pt-2 border-t border-border">
+                <button type="button" (click)="elegirMes(mesActualYm(), trigger)"
+                  class="text-xs font-medium text-primary hover:underline focus:outline-none focus-visible:underline">Este mes</button>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </div>
@@ -52,12 +121,12 @@
           <p class="text-lg font-bold text-foreground font-mono">{{ eur(tot.importe) }}</p>
         </div>
         <div class="rounded-xl border border-border bg-card p-4">
-          <p class="text-[11px] uppercase tracking-wide text-muted-foreground">IVA 21%</p>
+          <p class="text-[11px] uppercase tracking-wide text-muted-foreground">{{ cabeceraImpuesto(filasPorMes()) }}</p>
           <p class="text-lg font-bold text-foreground font-mono">{{ eur(tot.iva) }}</p>
         </div>
         <div class="rounded-xl border border-border bg-card p-4">
           <p class="text-[11px] uppercase tracking-wide text-muted-foreground">IRPF</p>
-          <p class="text-lg font-bold text-foreground font-mono">−{{ eur(tot.irpf) }}</p>
+          <p class="text-lg font-bold text-foreground font-mono">{{ irpfTxt(tot.irpf) }}</p>
         </div>
         <div class="rounded-xl border border-primary/30 bg-primary/5 p-4">
           <p class="text-[11px] uppercase tracking-wide text-muted-foreground">Total</p>
@@ -88,13 +157,14 @@
                 <th class="px-3 py-2 text-left font-semibold">Periodo</th>
                 <th class="px-3 py-2 text-left font-semibold">Estado</th>
                 <th class="px-3 py-2 text-right font-semibold">Importe</th>
-                <th class="px-3 py-2 text-right font-semibold">IVA 21%</th>
+                <th class="px-3 py-2 text-right font-semibold">{{ cabeceraImpuesto(filasPorMes()) }}</th>
                 <th class="px-3 py-2 text-right font-semibold">IRPF</th>
                 <th class="px-3 py-2 text-right font-semibold">Total</th>
                 <th class="px-3 py-2 text-center font-semibold">PDF</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border/50 text-foreground">
+              @let mixtoMes = impuestoMixto(filasPorMes());
               @for (af of filasPorMes(); track af.idAutoFactura) {
                 <tr class="hover:bg-accent/20 cursor-pointer" (click)="toggleDetalle(af.idAutoFactura)">
                   @if (esMaster()) {
@@ -107,8 +177,8 @@
                   <td class="px-3 py-2 whitespace-nowrap text-xs">{{ periodo(af) }}</td>
                   <td class="px-3 py-2">{{ estadoLabel(af.estado) }}</td>
                   <td class="px-3 py-2 text-right font-mono">{{ eur(af.importe) }}</td>
-                  <td class="px-3 py-2 text-right font-mono">{{ eur(af.iva) }}</td>
-                  <td class="px-3 py-2 text-right font-mono">@if (af.irpf > 0) { −{{ eur(af.irpf) }} } @else { — }</td>
+                  <td class="px-3 py-2 text-right font-mono whitespace-nowrap">@if (marcarIgic(af, mixtoMes)) {<span class="mr-1.5 rounded px-1 py-px align-[1px] font-sans text-[10px] font-semibold tracking-wide text-primary ring-1 ring-inset ring-primary/35" title="IGIC 7% · colaborador de Canarias">IGIC</span>}{{ eur(af.iva) }}</td>
+                  <td class="px-3 py-2 text-right font-mono">{{ irpfTxt(af.irpf) }}</td>
                   <td class="px-3 py-2 text-right font-mono font-semibold">{{ eur(af.total) }}</td>
                   <td class="px-3 py-2 text-center whitespace-nowrap">
                     <span class="text-primary text-xs font-semibold mr-2">{{ detalleAbierto() === af.idAutoFactura ? 'Ocultar' : 'Detalle' }}</span>
@@ -186,7 +256,7 @@
                               <th class="text-left  font-medium py-1 px-2">Periodo</th>
                               <th class="text-left  font-medium py-1 px-2">Estado</th>
                               <th class="text-right font-medium py-1 px-2">Importe</th>
-                              <th class="text-right font-medium py-1 px-2">IVA 21%</th>
+                              <th class="text-right font-medium py-1 px-2">{{ impuestoTxt(afByDeleg()[dg.idDelegacion]) }}</th>
                               <th class="text-right font-medium py-1 px-2">IRPF</th>
                               <th class="text-right font-medium py-1 px-2">Total</th>
                               <th class="text-center font-medium py-1 pl-2">PDF</th>
@@ -200,7 +270,7 @@
                                 <td class="py-1 px-2">{{ estadoLabel(af.estado) }}</td>
                                 <td class="py-1 px-2 text-right font-mono">{{ eur(af.importe) }}</td>
                                 <td class="py-1 px-2 text-right font-mono">{{ eur(af.iva) }}</td>
-                                <td class="py-1 px-2 text-right font-mono">@if (af.irpf > 0) { −{{ eur(af.irpf) }} } @else { — }</td>
+                                <td class="py-1 px-2 text-right font-mono">{{ irpfTxt(af.irpf) }}</td>
                                 <td class="py-1 px-2 text-right font-mono font-semibold">{{ eur(af.total) }}</td>
                                 <td class="py-1 pl-2 text-center whitespace-nowrap">
                                   <span class="text-primary text-[11px] font-semibold mr-2">{{ detalleAbierto() === af.idAutoFactura ? 'Ocultar' : 'Detalle' }}</span>
@@ -247,7 +317,7 @@
                 <th class="text-left  font-medium py-1 px-2">Fecha</th>
                 <th class="text-left  font-medium py-1 px-2">Descripción</th>
                 <th class="text-right font-medium py-1 px-2">Precio</th>
-                <th class="text-center font-medium py-1 px-2">Iva</th>
+                <th class="text-center font-medium py-1 px-2">{{ det.impuesto === 'IGIC' ? 'IGIC' : 'Iva' }}</th>
                 <th class="text-right font-medium py-1 pl-2">Importe</th>
               </tr>
             </thead>
