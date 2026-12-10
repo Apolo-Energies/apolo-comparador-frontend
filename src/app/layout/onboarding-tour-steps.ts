@@ -38,54 +38,44 @@ export function buildOnboardingTourSteps(flags: OnboardingTourFlags): TourStep[]
 
   steps.push(
     {
-      selector: sidebarLink('/dashboard/energies/invoices'),
-      title: 'Facturación',
-      description: 'Consulta la facturación y las comisiones generadas.',
+      selector: sidebarLink('/dashboard/inicio'),
+      title: 'Panel de control',
+      description: 'Tu cartera de un vistazo: contratos, firmas pendientes, autofacturas e incidencias.',
     },
     {
       selector: sidebarLink('/dashboard/markets'),
-      title: 'Mercados',
+      title: 'Mercado',
       description: 'Revisa indicadores y precios del mercado energético en tiempo real.',
     },
     {
-      selector: sidebarLink('/dashboard/collaborator-scope'),
-      title: 'Colaborador',
-      description: 'Entra a la vista de un colaborador en concreto: su historial y sus estadísticas.',
+      selector: sidebarLink('/dashboard/resumen'),
+      title: 'Resumen',
+      description: 'Altas, bajas y reparto de tu cartera en gráficos.',
     },
     {
-      textMatch: sidebarGroup('Analítica'),
-      title: 'Analítica',
-      description: 'Consulta el historial de comparativas, tus estadísticas y reportes de actividad.',
-    },
-    {
-      textMatch: sidebarGroup('Contratos'),
+      selector: sidebarLink('/dashboard/contratos/contratos'),
       title: 'Contratos',
-      description: 'Gestiona los contratos de luz y gas que ya se firmaron.',
+      description: 'Gestiona los contratos de luz y gas: firma, tramitación e incidencias.',
+    },
+    {
+      selector: sidebarLink('/dashboard/autofacturas'),
+      title: 'Autofacturas',
+      description: 'Consulta y descarga las autofacturas de tus comisiones, mes a mes.',
     },
     {
       textMatch: sidebarGroup('Oportunidades'),
       title: 'Oportunidades',
-      description: 'Revisa oportunidades de negocio detectadas automáticamente, de luz y de gas.',
+      description: 'Revisa oportunidades de negocio detectadas automáticamente.',
     },
     {
       textMatch: sidebarGroup('Comparador'),
       title: 'Comparador',
-      description: 'Compara ofertas de luz y gas subiendo la factura del cliente.',
+      description: 'Compara ofertas de luz y gas subiendo la factura del cliente, o consulta el SIPS.',
     },
     {
-      selector: sidebarLink('/dashboard/my-clients'),
-      title: 'Mis clientes',
-      description: 'Consulta y gestiona la cartera de clientes que tienes asignados.',
-    },
-    {
-      textMatch: sidebarGroup('Consultas SIPS'),
-      title: 'Consultas SIPS',
-      description: 'Consulta los datos de suministro (SIPS) de un CUPS, de luz o de gas.',
-    },
-    {
-      textMatch: sidebarGroup('Ajustes'),
-      title: 'Ajustes',
-      description: 'Administra usuarios, comisiones, tarifas y otras configuraciones.',
+      textMatch: sidebarGroup('Cuenta'),
+      title: 'Cuenta',
+      description: 'Tu perfil, tu equipo, comisiones y demás ajustes.',
     },
   );
 

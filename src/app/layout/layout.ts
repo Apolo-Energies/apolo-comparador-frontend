@@ -1,4 +1,4 @@
-import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,6 +19,7 @@ import { BrandLoaderComponent } from '../shared/components/brand-loader/brand-lo
 import { CollaboratorScopeSelectorComponent } from '../shared/components/collaborator-scope-selector/collaborator-scope-selector';
 import { NavSectionsService } from './nav-sections.service';
 import { buildCrumbs } from './breadcrumbs';
+import { HOME_URL } from './layout.helpers';
 import { ThemeService } from '../core/services/theme.service';
 import { OpportunitiesBadgeController } from './opportunities-badge.controller';
 import { BrandThemeController } from './brand-theme.controller';
@@ -28,6 +29,15 @@ import { TOUR_MENU_ITEM_ID } from './onboarding-tour-steps';
 
 /** SVG vacío (transparente) — placeholder de logoSrc mientras se resuelve la marca del colaborador. */
 const TRANSPARENT_LOGO_PLACEHOLDER = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=';
+
+const WELCOME: HeaderWelcomeContent = {
+  title: 'Bienvenido al portal de colaboradores de Apolo Energies.',
+  subtitle: 'Tu panel de control para gestionar clientes, analizar consumos y acceder a insights clave del mercado energético.',
+  icon: { type: 'apolo', icon: InfoIcon, size: 20, className: 'text-primary-button', strokeWidth: 0.2 },
+};
+
+/** Contadores del menú con separador de miles (1.231), igual que en Inicio. */
+const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 
 @Component({
   selector: 'app-layout',
@@ -62,18 +72,23 @@ export class Layout {
   readonly mobileOpen    = signal(false);
   readonly loggingOut    = signal(false);
 
-  // ── Menú lateral fuera de pantalla ──────────
-  // En escritorio el sidebar del paquete se desplaza fuera de la vista y se abre
-  // desde el borde izquierdo (hover) o con el botón "Menú". En móvil se sigue
-  // usando el drawer propio del paquete (isMobileOpen).
-  readonly menuOpen = signal(false);
-  private openedByHover = false;
-  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
-  private readonly menuPanel  = viewChild<ElementRef<HTMLElement>>('menuPanel');
+  // ── Menú lateral acoplado ──────────
+  // En escritorio el sidebar ocupa su propia columna y desplaza el contenido (no lo tapa).
+  // Tres modos, elegidos en la barra superior y recordados entre sesiones:
+  // completo, solo iconos (compacto) u oculto. En móvil se sigue usando el drawer del paquete.
+  readonly menuMode = signal<MenuMode>(readMenuMode());
+  readonly menuOpen = computed(() => this.menuMode() !== 'hidden');
+  readonly menuModes: { mode: MenuMode; label: string }[] = [
+    { mode: 'expanded', label: 'Menú completo' },
+    { mode: 'compact',  label: 'Menú solo con iconos' },
+    { mode: 'hidden',   label: 'Ocultar menú' },
+  ];
   private readonly themeSwitch = viewChild<ElementRef<HTMLButtonElement>>('themeSwitch');
   private readonly themeFallback = viewChild<ElementRef<HTMLElement>>('themeFallback');
+  private readonly menuModesEl = viewChild<ElementRef<HTMLElement>>('menuModesEl');
+  /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
+  readonly menuModesPlaced = signal(false);
   readonly isDesktop = signal(true);
-  readonly canHover  = signal(true);
   /** Migas de pan: se recalculan con la URL. */
   readonly crumbs = computed(() =>
     buildCrumbs(this.currentUrl(), this.refreshTokenService.getUserIdFromToken()?.toString() ?? null,
@@ -105,7 +120,7 @@ export class Layout {
   constructor() {
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => { this.closeMenu(false); this.mobileOpen.set(false); });
+      .subscribe(() => this.mobileOpen.set(false));
 
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -129,16 +144,11 @@ export class Layout {
     });
 
     const desktopMq = window.matchMedia('(min-width: 768px)');
-    const hoverMq   = window.matchMedia('(hover: hover) and (pointer: fine)');
     this.isDesktop.set(desktopMq.matches);
-    this.canHover.set(hoverMq.matches);
     const onDesktop = (e: MediaQueryListEvent) => this.isDesktop.set(e.matches);
-    const onHover   = (e: MediaQueryListEvent) => this.canHover.set(e.matches);
     desktopMq.addEventListener('change', onDesktop);
-    hoverMq.addEventListener('change', onHover);
     this.destroyRef.onDestroy(() => {
       desktopMq.removeEventListener('change', onDesktop);
-      hoverMq.removeEventListener('change', onHover);
     });
     this.brandTheme.load();
     if (environment.features.opportunities) {
@@ -152,15 +162,15 @@ export class Layout {
       this.setCssCount('--opp-count-gas', gas);
       this.setCssCount('--opp-count',     luz + gas);
     });
-    // Tour guiado: sus pasos señalan ítems del menú, así que lo abre mientras dura.
-    // Solo depende de tour.active(): el resto va en untracked para no cerrar
-    // el menú cada vez que el usuario lo abre.
+    // Tour guiado: sus pasos señalan ítems del menú, así que lo despliega mientras dura
+    // y al terminar lo deja como estaba. Solo depende de tour.active().
     let wasActive = false;
+    let modeBeforeTour: MenuMode = 'expanded';
     effect(() => {
       const active = this.tour.active();
       untracked(() => {
-        if (active) { this.openedByHover = false; this.menuOpen.set(true); }
-        else if (wasActive) this.closeMenu(false);
+        if (active && !wasActive) { modeBeforeTour = this.menuMode(); this.menuMode.set('expanded'); }
+        else if (!active && wasActive) this.menuMode.set(modeBeforeTour);
         wasActive = active;
       });
     });
@@ -169,7 +179,17 @@ export class Layout {
     afterNextRender(() => this.tourController.maybeAutoStart());
     // En cada render (no solo el primero): si la cabecera se vuelve a pintar (recarga en
     // caliente, cambio de marca…) el selector de tema vuelve a su sitio en vez de desaparecer.
-    afterEveryRender({ write: () => this.moveThemeSwitch() });
+    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveMenuModes(); this.syncCompactTitles(); } });
+  }
+
+  /** En modo compacto los textos del menú no se ven: cada entrada lleva su nombre como tooltip. */
+  private syncCompactTitles(): void {
+    const compact = this.menuMode() === 'compact';
+    document.querySelectorAll<HTMLElement>('#app-menu lib-sidebar-section lib-sidebar-item > button').forEach(btn => {
+      const text = btn.querySelector(':scope > div > span')?.textContent?.trim() ?? '';
+      if (compact && text) btn.title = text;
+      else btn.removeAttribute('title');
+    });
   }
 
   /** La cabecera es de un paquete sin hueco para contenido propio: el selector de tema se
@@ -185,36 +205,42 @@ export class Layout {
     sw.classList.add('is-placed');
   }
 
-  /** Botón "Menú": en escritorio abre el panel; en móvil, el drawer del paquete. */
+  /** Los modos del menú van al principio del grupo izquierdo de la cabecera (antes de la bienvenida).
+   *  Si el paquete cambia su estructura, se quedan en la barra de migas. */
+  private moveMenuModes(): void {
+    const el = this.menuModesEl()?.nativeElement;
+    const group = document.querySelector('lib-apolo-header header > div > div:first-child');
+    if (!el || !group) return;
+    if (el.parentElement !== group) {
+      group.insertBefore(el, group.firstChild);
+      el.classList.add('is-placed');
+    }
+    if (!this.menuModesPlaced()) this.menuModesPlaced.set(true);
+  }
+
+  /** Botón "Menú" (móvil): abre el drawer del paquete. */
   toggleMenu(): void {
-    if (!this.isDesktop()) { this.mobileOpen.update(v => !v); return; }
-    if (this.menuOpen()) { this.closeMenu(); return; }
-    this.openedByHover = false;
-    this.menuOpen.set(true);
-    // Lleva el foco al primer enlace del menú cuando ya es visible.
-    setTimeout(() => this.menuPanel()?.nativeElement.querySelector<HTMLElement>('a[href], button')?.focus(), 0);
+    this.mobileOpen.update(v => !v);
   }
 
-  openFromEdge(): void {
-    if (this.menuOpen() || !this.canHover()) return;
-    this.openedByHover = true;
-    this.menuOpen.set(true);
+  setMenuMode(mode: MenuMode): void {
+    if (this.tour.active()) return;
+    this.menuMode.set(mode);
+    writeMenuMode(mode);
   }
 
-  onMenuLeave(): void {
-    if (this.openedByHover) this.closeMenu(false);
+  /** En compacto los submenús (Oportunidades, Cuenta) no caben: abrir uno despliega el menú. */
+  onMenuClick(event: MouseEvent): void {
+    if (this.menuMode() !== 'compact') return;
+    const item = (event.target as HTMLElement).closest('lib-sidebar-section lib-sidebar-item');
+    if (item && !item.closest('a')) this.setMenuMode('expanded');
   }
 
-  closeMenu(restoreFocus = true): void {
-    if (!this.menuOpen() || this.tour.active()) return;
-    const byKeyboard = !this.openedByHover;
-    this.menuOpen.set(false);
-    this.openedByHover = false;
-    if (restoreFocus && byKeyboard) this.menuButton()?.nativeElement.focus();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void { if (!this.tour.active()) this.closeMenu(); }
+  /** Logo del menú: en compacto, el isotipo (el logotipo completo no cabe en la columna estrecha). */
+  readonly sidebarLogo = computed(() => {
+    if (this.menuMode() !== 'compact' || this.brandTheme.loading() || this.brandTheme.logoUrl() || !this.isApolo) return this.logoSrc();
+    return this.theme.isDark() ? '/apolo/isotipo_blanco.svg' : '/apolo/Isotipo_Oscuro.svg';
+  });
 
   readonly tourActive = computed(() => this.tour.active());
 
@@ -223,7 +249,7 @@ export class Layout {
   }
 
   private setCssCount(name: string, value: number): void {
-    if (value > 0) document.documentElement.style.setProperty(name, `"${value}"`);
+    if (value > 0) document.documentElement.style.setProperty(name, `"${COUNT_FMT.format(value)}"`);
     else document.documentElement.style.removeProperty(name);
   }
 
@@ -263,17 +289,9 @@ export class Layout {
 
   readonly sections = this.nav.sections;
 
-  readonly welcome: HeaderWelcomeContent = {
-    title: 'Bienvenido al portal de colaboradores de Apolo Energies.',
-    subtitle: 'Tu panel de control para gestionar clientes, analizar consumos y acceder a insights clave del mercado energético.',
-    icon: {
-      type: 'apolo',
-      icon: InfoIcon,
-      size: 20,
-      className: 'text-primary-button',
-      strokeWidth: 0.2,
-    },
-  };
+  /** En Inicio la banda ya da la bienvenida: la cabecera no la repite. */
+  readonly welcome = computed<HeaderWelcomeContent>(() =>
+    (this.currentUrl() ?? '').split(/[?#]/)[0] === HOME_URL ? { title: '' } : WELCOME);
 
   // Lleva al selector de tipo (Luz/Gas) — ver fast-discharge/pages/select-type.
   readonly quickAction = computed<HeaderActionLink | null>(() =>
@@ -360,4 +378,19 @@ export class Layout {
       finish();
     }
   }
+}
+
+type MenuMode = 'expanded' | 'compact' | 'hidden';
+const MENU_PREF_KEY = 'apolo-menu-mode';
+
+/** Modo del menú lateral en escritorio: completo salvo que el usuario eligiera otro. */
+function readMenuMode(): MenuMode {
+  try {
+    const v = globalThis.localStorage?.getItem(MENU_PREF_KEY);
+    return v === 'compact' || v === 'hidden' ? v : 'expanded';
+  } catch { return 'expanded'; }
+}
+
+function writeMenuMode(mode: MenuMode): void {
+  try { globalThis.localStorage?.setItem(MENU_PREF_KEY, mode); } catch { /* almacenamiento no disponible */ }
 }
