@@ -87,3 +87,14 @@ export interface PorMesResponse {
   total:        number;
   autofacturas: AutofacturaFila[];
 }
+
+/** Estado de la sincronización con EE (POST /autofacturas/refresh y GET /autofacturas/refresh/estado). */
+export interface EstadoSincronizacion {
+  enCurso:     boolean;
+  iniciadaEn:  string | null;
+  /** Fecha del snapshot vigente. */
+  generadoEn:  string;
+  ultimoError: string | null;
+  /** true si esta petición arrancó la sincronización; false si ya había una o se acaba de actualizar. */
+  iniciada:    boolean;
+}

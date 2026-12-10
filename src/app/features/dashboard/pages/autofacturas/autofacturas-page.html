@@ -9,6 +9,33 @@
         @if (datosListos()) { <span class="text-[11px]">· Datos de EE a {{ fmtGenerado(generadoEn()) }}</span> }
         @else { <span class="text-[11px] text-amber-600">· Preparando datos de EE…</span> }
       </p>
+      @if (esMaster()) {
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button type="button" (click)="sincronizar()"
+            [attr.aria-disabled]="sincronizando()"
+            class="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background text-xs font-medium text-foreground hover:bg-accent/30 hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 aria-disabled:cursor-wait aria-disabled:opacity-70 aria-disabled:hover:bg-background aria-disabled:hover:border-border">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 text-muted-foreground" [class.motion-safe:animate-spin]="sincronizando()"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+            {{ sincronizando() ? 'Actualizando…' : 'Actualizar desde EE' }}
+          </button>
+          @if (sincronizando()) {
+            <span role="progressbar" aria-label="Actualizando desde Energy Expert" class="text-[11px] text-muted-foreground">Puede tardar unos minutos; puedes seguir trabajando.</span>
+          }
+          <!-- Región viva siempre presente: los avisos se anuncian al cambiar su contenido -->
+          <span role="status" class="text-[11px]">
+            @if (avisoSync(); as a) {
+              @if (a.tipo !== 'error') {
+                <span [class.text-emerald-600]="a.tipo === 'ok'" [class.text-muted-foreground]="a.tipo === 'info'">{{ a.texto }}</span>
+              }
+            }
+          </span>
+          @if (avisoSync(); as a) {
+            @if (a.tipo === 'error') { <span role="alert" class="text-[11px] text-red-600">{{ a.texto }}</span> }
+          }
+        </div>
+      }
     </div>
     <div class="flex items-center gap-3">
       @if (esMaster()) {

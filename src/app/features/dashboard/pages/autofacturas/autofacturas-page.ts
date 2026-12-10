@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -13,6 +13,7 @@ import {
   PorMesResponse,
   AutofacturaDetalleResponse,
   Impuesto,
+  EstadoSincronizacion,
 } from '../../../../core/models/autofactura.model';
 
 type Vista = 'mes' | 'colaborador';
@@ -28,6 +29,7 @@ export class AutofacturasPageComponent implements OnInit {
   private readonly service = inject(AutofacturaService);
   private readonly auth    = inject(AuthService);
   private readonly host    = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Master ve todas (con buscador y vista por colaborador); el resto solo las suyas ("Mis autofacturas"). */
   protected readonly esMaster = signal<boolean>(false);
@@ -57,11 +59,90 @@ export class AutofacturasPageComponent implements OnInit {
   protected readonly afByDeleg    = signal<Record<number, AutofacturasDelegacionResponse>>({});
   protected readonly loadingDeleg = signal<number | null>(null);
 
+  // Sincronización a demanda con EE (solo Master)
+  protected readonly sincronizando = signal(false);
+  protected readonly avisoSync = signal<{ tipo: 'ok' | 'info' | 'error'; texto: string } | null>(null);
+  private sondeo: ReturnType<typeof setTimeout> | null = null;
+  private generadoAntesSync: string | null = null;
+  private static readonly SONDEO_MS = 3000;
+
   ngOnInit(): void {
     this.esMaster.set(getUserRoles(this.auth.currentUser()).includes('Master'));
     // Un colaborador/referenciador solo ve lo suyo → vista plana "Mis autofacturas".
     if (!this.esMaster()) this.vista.set('mes');
     this.load();
+    this.destroyRef.onDestroy(() => this.pararSondeo());
+    // Si ya hay una sincronización en marcha (otra pestaña, otro Master), se muestra.
+    if (this.esMaster()) {
+      this.service.estadoRefresh().subscribe({
+        next: (e) => {
+          if (!e.enCurso) return;
+          this.generadoAntesSync = e.generadoEn;
+          this.sincronizando.set(true);
+          this.programarSondeo();
+        },
+        error: () => {},
+      });
+    }
+  }
+
+  // ── Sincronizar con EE ───────────────────────────────────────────────────
+  protected sincronizar(): void {
+    if (!this.esMaster() || this.sincronizando()) return;
+    this.sincronizando.set(true);
+    this.avisoSync.set(null);
+    this.generadoAntesSync = this.generadoEn();
+    this.service.refresh().subscribe({
+      next: (e) => {
+        if (e.enCurso) { this.programarSondeo(); return; }
+        this.sincronizando.set(false);
+        // No arrancó y no hay nada en curso → los datos son de hace un momento.
+        if (!e.iniciada && !e.ultimoError) {
+          this.avisoSync.set({ tipo: 'info',
+            texto: `Los datos ya están al día (${this.fmtGenerado(e.generadoEn)}). Podrás volver a actualizar en unos minutos.` });
+          return;
+        }
+        this.terminarSync(e);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.sincronizando.set(false);
+        this.avisoSync.set({ tipo: 'error', texto: err?.error?.message ?? 'No se pudo iniciar la actualización con Energy Expert.' });
+      },
+    });
+  }
+
+  private programarSondeo(): void {
+    this.pararSondeo();
+    this.sondeo = setTimeout(() => {
+      this.sondeo = null;
+      this.service.estadoRefresh().subscribe({
+        next: (e) => (e.enCurso ? this.programarSondeo() : this.terminarSync(e)),
+        // Un fallo puntual de red no corta el seguimiento.
+        error: () => this.programarSondeo(),
+      });
+    }, AutofacturasPageComponent.SONDEO_MS);
+  }
+
+  private pararSondeo(): void {
+    if (this.sondeo) clearTimeout(this.sondeo);
+    this.sondeo = null;
+  }
+
+  private terminarSync(e: EstadoSincronizacion): void {
+    this.sincronizando.set(false);
+    if (e.ultimoError) {
+      this.avisoSync.set({ tipo: 'error', texto: 'No se pudo actualizar desde Energy Expert. Se siguen mostrando los datos anteriores.' });
+      return;
+    }
+    if (e.generadoEn !== this.generadoAntesSync) {
+      // Datos nuevos: se descartan las cachés locales y se recarga la vista actual.
+      this.afByDeleg.set({});
+      this.detalleById.set({});
+      this.detalleAbierto.set(null);
+      this.expanded.set(null);
+      this.load();
+    }
+    this.avisoSync.set({ tipo: 'ok', texto: `Datos actualizados desde Energy Expert (${this.fmtGenerado(e.generadoEn)}).` });
   }
 
   protected setVista(v: Vista): void {
