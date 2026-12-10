@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,6 +12,7 @@ import {
   AutofacturaFila,
   PorMesResponse,
   AutofacturaDetalleResponse,
+  Impuesto,
 } from '../../../../core/models/autofactura.model';
 
 type Vista = 'mes' | 'colaborador';
@@ -26,12 +27,13 @@ type Vista = 'mes' | 'colaborador';
 export class AutofacturasPageComponent implements OnInit {
   private readonly service = inject(AutofacturaService);
   private readonly auth    = inject(AuthService);
+  private readonly host    = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Master ve todas (con buscador y vista por colaborador); el resto solo las suyas ("Mis autofacturas"). */
   protected readonly esMaster = signal<boolean>(false);
 
   protected readonly vista     = signal<Vista>('mes');
-  protected readonly mes       = signal<string>(new Date().toISOString().slice(0, 7));
+  protected readonly mes       = signal<string>(AutofacturasPageComponent.mesActual());
   /** Búsqueda por nombre/CIF de colaborador (filtro en cliente). */
   protected readonly busqueda  = signal<string>('');
   protected readonly loading   = signal(false);
@@ -70,9 +72,93 @@ export class AutofacturasPageComponent implements OnInit {
   }
 
   protected onMesChange(value: string): void {
-    if (!value) return;
+    if (!value || value === this.mes()) return;
     this.mes.set(value);
     if (this.vista() === 'mes') this.loadPorMes();
+  }
+
+  // ── Selector de mes (calendario propio: input type="month" no existe en Firefox) ──
+  protected readonly mesesNombres = Array.from({ length: 12 }, (_, i) =>
+    new Date(2000, i, 1).toLocaleString('es-ES', { month: 'long' }));
+  protected readonly mesesCortos = Array.from({ length: 12 }, (_, i) =>
+    new Date(2000, i, 1).toLocaleString('es-ES', { month: 'short' }).replace('.', ''));
+
+  protected readonly calAbierto = signal(false);
+  /** Año que se está mirando en el calendario (puede diferir del mes elegido). */
+  protected readonly anioCal = signal<number>(new Date().getFullYear());
+
+  private static ym(anio: number, mes: number): string {
+    return `${anio}-${String(mes).padStart(2, '0')}`;
+  }
+  private static mesActual(): string {
+    const hoy = new Date();
+    return AutofacturasPageComponent.ym(hoy.getFullYear(), hoy.getMonth() + 1);
+  }
+
+  protected mesActualYm(): string { return AutofacturasPageComponent.mesActual(); }
+  protected ymCal(mes: number): string { return AutofacturasPageComponent.ym(this.anioCal(), mes); }
+
+  /** "diciembre de 2026" */
+  protected mesLargo(): string {
+    const [y, m] = this.mes().split('-').map(Number);
+    return `${this.mesesNombres[m - 1]} de ${y}`;
+  }
+
+  protected toggleCalendario(): void {
+    if (!this.calAbierto()) this.anioCal.set(Number(this.mes().slice(0, 4)));
+    this.calAbierto.update((v) => !v);
+  }
+
+  protected cerrarCalendario(trigger?: HTMLElement): void {
+    if (!this.calAbierto()) return;
+    this.calAbierto.set(false);
+    trigger?.focus();
+  }
+
+  protected cambiarAnioCal(delta: number): void { this.anioCal.update((y) => y + delta); }
+
+  protected elegirMes(ym: string, trigger: HTMLElement): void {
+    this.onMesChange(ym);
+    this.cerrarCalendario(trigger);
+  }
+
+  /** Cierra el calendario al pulsar fuera de él (light dismiss). */
+  @HostListener('document:pointerdown', ['$event'])
+  protected onDocPointerDown(ev: PointerEvent): void {
+    if (!this.calAbierto()) return;
+    const cal = this.host.nativeElement.querySelector('#af-cal');
+    const trigger = this.host.nativeElement.querySelector('[aria-controls="af-cal"]');
+    const t = ev.target as Node;
+    if (cal?.contains(t) || trigger?.contains(t)) return;
+    this.calAbierto.set(false);
+  }
+
+  // ── Impuesto: IVA 21% (EE) o IGIC 7% para colaboradores de Canarias (spec 006) ──
+  /** "IVA 21%" / "IGIC 7%". Sin dato (respuesta antigua) ⇒ IVA 21%. */
+  protected impuestoTxt(x: { impuesto?: Impuesto; impuestoPct?: number } | null | undefined): string {
+    return `${x?.impuesto ?? 'IVA'} ${x?.impuestoPct ?? 21}%`;
+  }
+
+  /** Conviven IVA e IGIC en estas filas. */
+  protected impuestoMixto(filas: AutofacturaEe[]): boolean {
+    return new Set(filas.map((f) => f.impuesto ?? 'IVA')).size > 1;
+  }
+
+  /** Rótulo de columna/tarjeta: el impuesto común, o "IVA / IGIC" si se mezclan. */
+  protected cabeceraImpuesto(filas: AutofacturaEe[]): string {
+    if (this.impuestoMixto(filas)) return 'IVA / IGIC';
+    return this.impuestoTxt(filas[0]);
+  }
+
+  /** Solo se marca la fila IGIC cuando la cabecera no lo dice ya (tabla mixta). */
+  protected marcarIgic(af: AutofacturaEe, mixto: boolean): boolean {
+    return mixto && af.impuesto === 'IGIC';
+  }
+
+  /** IRPF es una retención: se muestra restando. EE lo guarda con el signo de la base
+   *  (negativo en rectificativas), así que se invierte el signo en vez de anteponer "−". */
+  protected irpfTxt(irpf: number): string {
+    return irpf === 0 ? '—' : this.eur(-irpf);
   }
 
   protected load(): void {
