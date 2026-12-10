@@ -44,6 +44,7 @@ export class NavSectionsService {
     isBrandOwner: this.brandModules.isBrandOwner(),
     hasBrand: this.brandModules.brandId() !== null,
     hasApiCredential: this.brandModules.hasApiCredential(),
+    hasQuickAction: this.brandModules.isEnabled('quickAction'),
   }));
 
   readonly accessFn = (access?: string[]): boolean => hasAccess(access, getUserRoles(this.auth.currentUser()));

@@ -1,79 +1,253 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, WritableSignal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '@apolo-energies/auth';
+import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
-import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { OpportunityCountsStore } from '../../../../core/services/opportunity-counts.store';
-import { NavSectionsService, NavTool } from '../../../../layout/nav-sections.service';
-import { ThemeService } from '../../../../core/services/theme.service';
+import { ContractService } from '../../../../core/services/contract.service';
+import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
+import { AutofacturaService } from '../../../../core/services/autofactura.service';
+import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
+import { ContratoClienteRow, ContratosCards } from '../../../../core/models/contrato.model';
+import { PorMesResponse } from '../../../../core/models/autofactura.model';
+import { NavSectionsService } from '../../../../layout/nav-sections.service';
+import { HOME_URL } from '../../../../layout/layout.helpers';
+import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
 
-/** Tarjeta del Inicio: una herramienta del portal. */
+/** Tarjeta de acceso directo: una herramienta del portal. */
 interface HomeTile {
-  key: string;
+  key: ToolKey;
   label: string;
   description: string;
-  /** Trazos SVG (viewBox 24) del icono. */
+  /** Trazos SVG (viewBox 24) del icono, los mismos que en el menú. */
   icon: SafeHtml;
-  /** Color del icono y del borde en hover; tinte de fondo del icono. */
+  /** Color de la herramienta (variable CSS que cambia con el tema). */
   color: string;
-  tint: string;
   url: string;
   badge?: number;
 }
 
-const ICONS = {
-  mercado:       '<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
-  resumen:       '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
-  contratos:     '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-  comparador:    '<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>',
-  oportunidades: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
-  alta:          '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-  soporte:       '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17v.01"/>',
-  cuenta:        '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-} as const;
+/** Fila de "Requiere su acción": una incidencia o un contrato que espera la firma. */
+interface ActionRow {
+  id: string;
+  kind: 'incidencia' | 'firma';
+  title: string;
+  detail: string;
+  status: string;
+  /** danger = le toca al colaborador; warning = espera firma; muted = en manos de Apolo. */
+  tone: 'danger' | 'warning' | 'muted';
+  when: string;
+  qp: Record<string, string>;
+}
 
-/** Colores de cada tarjeta en tema blanco y en tema negro: [icono, tinte]. */
-const COLORS: Record<keyof typeof ICONS, { light: [string, string]; dark: [string, string] }> = {
-  mercado:       { light: ['#0f766e', '#e3f4f1'], dark: ['#2dd4bf', 'rgba(45, 212, 191, 0.14)'] },
-  resumen:       { light: ['#d9480f', '#fff1e8'], dark: ['#fb923c', 'rgba(251, 146, 60, 0.14)'] },
-  contratos:     { light: ['#2f4b7c', '#e8eef8'], dark: ['#93b4e8', 'rgba(147, 180, 232, 0.16)'] },
-  comparador:    { light: ['#b7791f', '#fdf3dc'], dark: ['#fbbf24', 'rgba(251, 191, 36, 0.14)'] },
-  oportunidades: { light: ['#c2255c', '#fde8f0'], dark: ['#f472b6', 'rgba(244, 114, 182, 0.14)'] },
-  alta:          { light: ['#6741d9', '#eee9fc'], dark: ['#a78bfa', 'rgba(167, 139, 250, 0.16)'] },
-  soporte:       { light: ['#1a7f4b', '#e6f4ec'], dark: ['#34d399', 'rgba(52, 211, 153, 0.14)'] },
-  cuenta:        { light: ['#475569', '#eef1f5'], dark: ['#cbd5e1', 'rgba(203, 213, 225, 0.12)'] },
+/** Filas visibles en "Requiere su acción"; el resto, en "Ver todas". */
+const MAX_ACTIONS = 3;
+
+const rtf = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
+
+/** "hoy", "ayer", "hace 4 días", "hace 2 meses"; vacío si la fecha no es válida. */
+function ago(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  const days = Math.round((t - Date.now()) / 86_400_000);
+  if (days > -45) return rtf.format(Math.min(days, 0), 'day');
+  return rtf.format(Math.round(days / 30), 'month');
+}
+
+/** Estado de un bloque del panel que carga de forma independiente. */
+type BlockState = 'loading' | 'ok' | 'error' | 'hidden';
+interface Block<T> { state: BlockState; data: T | null; }
+
+/** Entrada del menú → tarjeta. El orden es el del menú; Autofacturas solo está en el menú. */
+const TILE_BY_TITLE: Record<string, { key: ToolKey; description: string; url?: string }> = {
+  'Mercado':       { key: 'mercado',       description: 'Gráficas y análisis' },
+  'Resumen':       { key: 'resumen',       description: 'Su cartera de un vistazo' },
+  'Contratos':     { key: 'contratos',     description: 'Tabla y detalle' },
+  'Oportunidades': { key: 'oportunidades', description: 'Seguimiento y pérdidas', url: '/dashboard/analytics/opportunities' },
+  'Comparador':    { key: 'comparador',    description: 'Comparador y SIPS' },
+  'Alta rápida':   { key: 'alta',          description: 'Contratar en un paso' },
+  'Soporte':       { key: 'soporte',       description: 'Vídeos, tickets y chatbot' },
+  'Cuenta':        { key: 'cuenta',        description: 'Perfil, equipo y ajustes' },
 };
 
+const CONTRACTS_URL = '/dashboard/contratos/contratos';
+
+/** Segmentos de "Cartera por estado", en el orden del ciclo de vida del contrato. */
+const ESTADOS: { key: keyof ContratosCards; label: string; estado: string; color: string }[] = [
+  // Un solo protagonista (el azul de la marca); ámbar para lo que espera una acción; las bajas, en neutro.
+  { key: 'estudios',     label: 'En estudio',    estado: 'para_estudio',  color: 'color-mix(in srgb, var(--color-primary) 30%, var(--color-card))' },
+  { key: 'paraFirma',    label: 'Para firma',    estado: 'para_firma',    color: 'color-mix(in srgb, var(--color-primary) 60%, var(--color-card))' },
+  { key: 'paraTramitar', label: 'Para tramitar', estado: 'para_tramitar', color: 'var(--color-warning)' },
+  { key: 'activos',      label: 'Activos',       estado: 'activo',        color: 'var(--color-primary)' },
+  { key: 'bajas',        label: 'Bajas',         estado: 'baja',          color: 'color-mix(in srgb, var(--color-muted-foreground) 45%, var(--color-card))' },
+];
+
+// es-ES no separa los miles en números de 4 cifras (1638); 'always' da 1.638.
+// (El tipo de TS aún no admite 'always', aunque los navegadores sí: Baseline desde 2023.)
+const ALWAYS = { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions;
+const nf  = new Intl.NumberFormat('es-ES', ALWAYS);
+const eurf = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...ALWAYS });
+
+function ym(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 /**
- * Inicio del portal: las 8 herramientas principales.
- * Cada tarjeta solo aparece si su destino está entre las herramientas del usuario
- * (mismas reglas de rol, tenant y marca blanca que el menú). El resto de opciones
- * (Analítica, Ajustes, Facturación…) siguen en el menú lateral.
+ * Inicio del portal: panel de control (indicadores de la cartera) y, debajo, los accesos
+ * directos. Las tarjetas salen del menú lateral (mismas reglas de rol, tenant y marca);
+ * cada indicador usa un endpoint existente, que el backend ya filtra por delegación,
+ * y un bloque que falla no rompe el resto.
  */
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   templateUrl: './home-page.html',
+  styles: `
+    /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */
+    .hero {
+      background:
+        radial-gradient(60% 140% at 100% 0%, rgba(18, 175, 240, 0.55), transparent 60%),
+        linear-gradient(120deg, #052338 0%, #07507a 55%, #0a6fa3 100%);
+      box-shadow: 0 14px 30px -20px rgba(7, 80, 122, 0.8);
+    }
+    .hero-mark { opacity: 0.09; }
+    .hero-logo-chip { background: #fff; border-radius: 0.5rem; padding: 0.25rem 0.5rem; height: 2rem; }
+    /* Línea de la banda: solo tipografía; la cifra manda y el subrayado aparece al pasar. */
+    .hero-fact { display: inline-flex; align-items: baseline; gap: 0.375rem; color: inherit; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.5); }
+    .hero-fact:hover { color: #fff; text-decoration-line: underline; }
+    .hero-fact:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
+    .hero-fact__num { font-size: 18px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+    .hero-fact__dot { align-self: center; width: 7px; height: 7px; border-radius: 9999px; background: #ff6b6b; box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.22); }
+    .hero-date { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); }
+
+    /* Entrada coreografiada: banda, cartera, indicadores y accesos, escalonados. */
+    @media (prefers-reduced-motion: no-preference) {
+      .enter { animation: home-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+      @keyframes home-rise { from { opacity: 0; translate: 0 10px; } }
+    }
+
+    /* Accesos directos: las 8 en una fila cuando caben; si no, 4 × 2. */
+    .accesos { container-type: inline-size; }
+    @container (min-width: 880px) {
+      .accesos-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+
+    /* Requiere su acción: el color marca de quién es el siguiente paso (sin bordes de color). */
+    .acciones { background: var(--color-card); }
+    /* Insignia de oportunidades: neutra, para no chocar con el color del icono. */
+    .opp-count { background: var(--color-foreground); color: var(--color-card); }
+    .acciones-ok { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 14%, transparent); }
+    .accion { --tone: var(--color-muted-foreground); transition: background-color 150ms ease-out; }
+    .accion[data-tone='danger']  { --tone: var(--color-danger); }
+    .accion[data-tone='warning'] { --tone: var(--color-warning); }
+    .accion:hover { background: var(--color-muted); }
+    .accion-icon { color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+    .accion-status { color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent); }
+    .kpi { container-type: inline-size; }
+
+    /* Indicador: tarjeta limpia; el color vive solo en el icono. */
+    .kpi-link {
+      background: var(--color-card);
+      border-color: var(--color-border);
+      transition: border-color 160ms ease-out, translate 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    .kpi-link:hover {
+      border-color: color-mix(in srgb, var(--tone) 45%, var(--color-border));
+      box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.35);
+      translate: 0 -2px;
+    }
+    .kpi-chip { color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+    .kpi-value { font-size: 30px; }
+
+    .cartera { background: var(--color-card); }
+    .donut-arc { transition: stroke-dasharray 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+    @starting-style { .donut-arc { stroke-dasharray: 0 999; } }
+
+    /* Accesos directos: tarjeta limpia con el icono en el color de su herramienta (el mismo del menú). */
+    /* Accesos directos: tarjeta limpia; el color de la herramienta vive solo en el icono. */
+    .home-tile {
+      background: var(--color-card);
+      transition: border-color 160ms ease-out, translate 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    .home-tile:hover, .home-tile:focus-visible {
+      border-color: color-mix(in srgb, var(--tc) 45%, var(--color-border));
+      box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.35);
+      translate: 0 -2px;
+    }
+    .home-tile:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
+    .home-tile__icon {
+      color: var(--tc);
+      background: color-mix(in srgb, var(--tc) 13%, transparent);
+      transition: scale 200ms cubic-bezier(0.16, 1, 0.3, 1), rotate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .home-tile::before {
+      content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tc) 16%, transparent), transparent 70%);
+      transition: opacity 200ms ease-out;
+    }
+    .home-tile:hover::before { opacity: 1; }
+    .home-tile:hover .home-tile__icon { scale: 1.08; rotate: -4deg; }
+    .home-tile__go { opacity: 0; translate: -3px 3px; transition: opacity 160ms ease-out, translate 160ms ease-out; }
+    .home-tile:hover .home-tile__go, .home-tile:focus-visible .home-tile__go { opacity: 1; translate: 0 0; color: var(--tc); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kpi-link:hover, .home-tile:hover, .home-tile:focus-visible { translate: none; }
+      .donut-arc { transition: none; }
+      .home-tile:hover .home-tile__icon { scale: none; rotate: none; }
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
   private readonly nav = inject(NavSectionsService);
   private readonly auth = inject(AuthService);
   private readonly counts = inject(OpportunityCountsStore);
-  private readonly brandModules = inject(BrandModulesService);
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly theme = inject(ThemeService);
+  private readonly contracts = inject(ContractService);
+  private readonly tramitacion = inject(TramitacionService);
+  private readonly autofacturas = inject(AutofacturaService);
+  /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Resumen. */
+  readonly scope = inject(CollaboratorScopeService);
+
+  readonly contractsUrl = CONTRACTS_URL;
+  readonly estados = ESTADOS;
 
   // Constantes propias (no vienen del usuario): se marcan como confiables para que
   // el saneador de Angular no elimine los <path> del SVG.
   private readonly icons = Object.fromEntries(
-    Object.entries(ICONS).map(([k, v]) => [k, this.sanitizer.bypassSecurityTrustHtml(v)]),
-  ) as Record<keyof typeof ICONS, SafeHtml>;
+    Object.entries(TOOL_ICONS).map(([k, v]) => [k, this.sanitizer.bypassSecurityTrustHtml(v.content)]),
+  ) as Record<ToolKey, SafeHtml>;
 
-  readonly logoSrc = computed(() => this.nav.logoSrc());
+
+  /** Logo sobre la banda azul: la versión blanca del tenant; un logo de marca blanca va sobre una pastilla clara. */
+  readonly heroLogo = computed(() => {
+    const src = this.nav.logoSrc();
+    if (!src) return null;
+    const tenant = src === environment.logoUrl || src === environment.logoOnLightUrl;
+    return tenant ? { src: environment.logoUrl, chip: false } : { src, chip: true };
+  });
+
+  /** Isotipo de fondo de la banda (solo Apolo). */
+  readonly heroMark = environment.features.userDetail ? '/apolo/isotipo_blanco.svg' : null;
+
+  private readonly toolTitles = computed(() => new Set(this.nav.tools().map(t => t.item.title)));
+  readonly hasContracts    = computed(() => this.toolTitles().has('Contratos'));
+  readonly hasAutofacturas = computed(() => this.toolTitles().has('Autofacturas'));
+  readonly altaUrl = computed(() => this.nav.tools().find(t => t.item.title === 'Alta rápida')?.url ?? null);
+
+  /** Nombre de pila para el saludo; sin nombre, el título es "Panel de control". */
+  readonly firstName = computed(() => {
+    const u = this.auth.currentUser();
+    const raw = (typeof u?.name === 'string' && u.name.trim()) || '';
+    return raw.split(/\s+/)[0] || null;
+  });
+
+  readonly today = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 
   private readonly pending = computed(() => {
     const b = this.counts.badges();
@@ -84,30 +258,242 @@ export class HomePage {
   });
 
   readonly tiles = computed<HomeTile[]>(() => {
-    const tools = this.nav.tools();
-    const byTitle = (title: string): NavTool | undefined => tools.find(t => t.item.title === title);
-    const mode = this.theme.isDark() ? 'dark' : 'light';
-    const tile = (key: keyof typeof ICONS, label: string, description: string, url: string | undefined, badge?: number): HomeTile | null =>
-      url ? { key, label, description, icon: this.icons[key], color: COLORS[key][mode][0], tint: COLORS[key][mode][1], url, badge } : null;
+    return this.nav.tools()
+      .filter(t => t.url !== HOME_URL && TILE_BY_TITLE[t.item.title])
+      .map(t => {
+        const cfg = TILE_BY_TITLE[t.item.title];
+        return {
+          key: cfg.key,
+          label: t.item.title,
+          description: cfg.description,
+          icon: this.icons[cfg.key],
+          color: toolColor(cfg.key),
+          url: cfg.url ?? t.url,
+          badge: cfg.key === 'oportunidades' ? this.pending() : undefined,
+        };
+      });
+  });
 
-    const contratos = byTitle('Contratos');
-    const cuenta = byTitle('Mi Perfil') ?? byTitle('Ajustes');
+  // ── Panel de control ─────────────────────────────────────────────────────────
+  readonly cards       = signal<Block<ContratosCards>>({ state: 'loading', data: null });
+  readonly incidencias = signal<Block<TramitacionItem[]>>({ state: 'loading', data: null });
+  /** Primeros contratos para firma (los más antiguos), para "Requiere su acción". */
+  readonly firma       = signal<Block<ContratoClienteRow[]>>({ state: 'loading', data: null });
 
-    return [
-      tile('mercado',       'Mercado',       'Gráficas y análisis',          byTitle('Mercados')?.url),
-      // Resumen usa los datos de contratos: mismo acceso que Contratos.
-      tile('resumen',       'Resumen',       'Su cartera de un vistazo',     contratos ? '/dashboard/resumen' : undefined),
-      tile('contratos',     'Contratos',     'Tabla y detalle',              contratos?.url),
-      tile('comparador',    'Comparador',    'Comparador y SIPS',            byTitle('Comparador')?.url ?? byTitle('Consultas SIPS')?.url),
-      tile('oportunidades', 'Oportunidades', 'Seguimiento y pérdidas',       byTitle('Oportunidades') ? '/dashboard/analytics/opportunities' : undefined, this.pending()),
-      tile('alta',          'Alta rápida',   'Nueva contratación directa',
-           this.brandModules.isEnabled('quickAction') ? '/dashboard/fast-discharge/select-type' : undefined),
-      tile('soporte',       'Soporte',       'Vídeos, tickets y chatbot',    byTitle('Soporte')?.url),
-      tile('cuenta',        'Cuenta',        'Equipo, comisiones y tarifas', cuenta?.url),
-    ].filter((t): t is HomeTile => t !== null);
+  /** Lo que espera una acción: primero las incidencias que le tocan al colaborador, luego las firmas. */
+  readonly acciones = computed<ActionRow[]>(() => {
+    const inc = (this.incidencias().data ?? [])
+      .map(i => {
+        const suya = !i.registro || i.registro.resultado == null;
+        const motivo = i.registro?.motivo || i.registro?.documentacionNecesaria || i.informacionComplementaria || 'Incidencia en la tramitación';
+        const fecha = i.registro?.desde ?? i.fechaEstado;
+        return {
+          sort: (suya ? 0 : 1),
+          fecha: fecha ? Date.parse(fecha) || 0 : 0,
+          row: {
+            id: `i-${i.registro?.id ?? i.idServicio ?? i.idContratoQuixotic ?? i.cups}`,
+            kind: 'incidencia', title: i.clienteNombre || i.cups || 'Contrato sin nombre',
+            detail: motivo, status: suya ? 'Le toca a usted' : 'En revisión',
+            tone: suya ? 'danger' : 'muted', when: ago(fecha), qp: { tramitacion: '1' },
+          } satisfies ActionRow,
+        };
+      })
+      .sort((a, b) => a.sort - b.sort || a.fecha - b.fecha)
+      .map(x => x.row);
+    const fir = (this.firma().data ?? []).map(c => {
+      const caducada = c.EstadoFirma === 'expirado' || c.EstadoFirma === 'cancelado';
+      const enviada = c.EstadoFirma === 'pendiente';
+      return {
+        id: `f-${c.RowKey ?? c.IdCliente}`,
+        kind: 'firma', title: c.NombreComercialCliente || c.NombreCliente,
+        detail: caducada ? 'La firma ha caducado: vuelva a enviarla' : enviada ? 'Enviado a firma, falta que el cliente firme' : 'Listo para enviar a firma',
+        status: caducada ? 'Firma caducada' : enviada ? 'Esperando firma' : 'Sin enviar',
+        tone: caducada ? 'danger' : 'warning',
+        when: ago(c.UltimoMovimiento ?? c.FechaCreacion), qp: { estado: 'para_firma' },
+      } satisfies ActionRow;
+    });
+    // Sitio para las dos clases cuando hay de ambas.
+    const nInc = fir.length ? Math.min(inc.length, MAX_ACTIONS - 1) : inc.length;
+    return [...inc.slice(0, nInc), ...fir].slice(0, MAX_ACTIONS);
+  });
+
+  /** Estado combinado del bloque de acciones. */
+  readonly accionesState = computed<BlockState>(() => {
+    const a = this.incidencias().state, b = this.firma().state;
+    if (a === 'hidden' && b === 'hidden') return 'hidden';
+    if (a === 'loading' || b === 'loading') return 'loading';
+    if (a === 'error' && b === 'error') return 'error';
+    return 'ok';
+  });
+
+  /** Totales para el pie del bloque. */
+  readonly totalIncidencias = computed(() => this.incidencias().data?.length ?? 0);
+  readonly totalFirma = computed(() => this.cards().data?.paraFirma ?? this.firma().data?.length ?? 0);
+  readonly accionesParcial = computed(() => this.incidencias().state === 'error' || this.firma().state === 'error');
+  readonly facturas    = signal<Block<PorMesResponse>>({ state: 'loading', data: null });
+
+  /** Mes de las autofacturas mostradas, en texto ("noviembre de 2026"). */
+  readonly facturasMes = computed(() => {
+    const mes = this.facturas().data?.mes;
+    if (!mes) return '';
+    const [y, m] = mes.split('-').map(Number);
+    return new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+  });
+
+  /** Reparto de la cartera por estado: segmentos con valor > 0 y porcentajes que suman 100. */
+  readonly cartera = computed(() => {
+    const d = this.cards().data;
+    if (!d) return { total: 0, segs: [] as { key: string; label: string; estado: string; color: string; value: number; pct: number }[] };
+    const rows = ESTADOS
+      .map(e => ({ ...e, value: (d[e.key] as number | null) ?? 0 }))
+      .filter(e => e.key !== 'estudios' || d.estudios != null);
+    const total = rows.reduce((a, r) => a + r.value, 0);
+    if (!total) return { total: 0, segs: rows.map(r => ({ ...r, pct: 0 })) };
+    // Porcentajes por mayor resto: siempre suman 100.
+    const raw = rows.map(r => (r.value / total) * 100);
+    const pcts = raw.map(Math.floor);
+    raw.map((v, i) => ({ i, rest: v - pcts[i] })).sort((a, b) => b.rest - a.rest)
+      .slice(0, 100 - pcts.reduce((a, v) => a + v, 0)).forEach(({ i }) => pcts[i]++);
+    return { total, segs: rows.map((r, i) => ({ ...r, pct: pcts[i] })) };
+  });
+
+  /** Arcos del anillo de cartera (circunferencia de r=80), con un hueco de 2 entre arcos. */
+  readonly donutC = 2 * Math.PI * 80;
+  readonly donut = computed(() => {
+    const { total, segs } = this.cartera();
+    if (!total) return [];
+    const C = this.donutC;
+    const live = segs.filter(s => s.value > 0);
+    const gap = live.length > 1 ? 2 : 0;
+    let acc = 0;
+    return live.map(s => {
+      const full = (s.value / total) * C;
+      const arc = { key: s.key, label: s.label, color: s.color, value: s.value, pct: s.pct, offset: acc, len: Math.max(full - gap, 1.5) };
+      acc += full;
+      return arc;
+    });
+  });
+
+  /** Foco de luz que sigue al puntero en las tarjetas de acceso. */
+  spotlight(e: PointerEvent): void {
+    const el = e.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }
+
+  /** Pie de "Contratos activos": qué parte de la cartera son (sin bajas, que ya no cuentan). */
+  readonly activosFoot = computed(() => {
+    const d = this.cards().data;
+    if (!d) return '';
+    const vivos = (d.estudios ?? 0) + d.paraFirma + d.paraTramitar + d.activos;
+    if (!vivos) return 'En vigor ahora mismo';
+    return `${Math.round((d.activos / vivos) * 100)} % de su cartera viva`;
+  });
+
+  /** Leyenda: solo los estados con contratos; "<1" cuando el porcentaje redondea a 0. */
+  readonly leyenda = computed(() => this.cartera().segs
+    .filter(s => s.value > 0)
+    .map(s => ({ ...s, pctLabel: s.pct === 0 ? '<1' : String(s.pct) })));
+
+  /** Cifras de la frase de la banda (null = aún no han llegado o sin permiso). */
+  readonly hoy = computed(() => {
+    const c = this.cards(), inc = this.incidencias();
+    const firma = c.state === 'ok' && c.data ? c.data.paraFirma : null;
+    const n = inc.state === 'ok' && inc.data ? inc.data.length : null;
+    return firma == null && n == null ? null : { firma, inc: n };
+  });
+
+  readonly carteraLabel = computed(() => {
+    const c = this.cartera();
+    return `Cartera por estado: ${c.segs.map(s => `${s.label} ${this.fmt(s.value)} (${s.pct === 0 && s.value ? '<1' : s.pct} %)`).join(', ')}.`;
   });
 
   constructor() {
     if (environment.features.opportunities) this.counts.ensureLoaded();
+
+    // Cada bloque se carga cuando el menú confirma que el usuario tiene esa herramienta.
+    let contractsLoaded = false;
+    let facturasLoaded = false;
+    effect(() => {
+      const contracts = this.hasContracts();
+      const facturas = this.hasAutofacturas();
+      untracked(() => {
+        if (contracts && !contractsLoaded) { contractsLoaded = true; this.loadCards(); this.loadIncidencias(); this.loadFirma(); }
+        if (!contracts) { this.cards.set({ state: 'hidden', data: null }); this.incidencias.set({ state: 'hidden', data: null }); this.firma.set({ state: 'hidden', data: null }); }
+        if (facturas && !facturasLoaded) { facturasLoaded = true; this.loadFacturas(); }
+        if (!facturas) this.facturas.set({ state: 'hidden', data: null });
+      });
+    });
+
+    // Recarga los contratos al cambiar el colaborador elegido.
+    let first = true;
+    effect(() => {
+      this.scope.selected();
+      if (first) { first = false; return; }
+      untracked(() => { if (this.hasContracts()) { this.loadCards(); this.loadFirma(); } });
+    });
+  }
+
+  loadCards(): void {
+    this.load(this.cards, this.contracts.getContratosCards(null, this.scope.selected()?.id));
+  }
+
+  loadIncidencias(): void {
+    this.load(this.incidencias, this.tramitacion.getIncidencias());
+  }
+
+  loadFirma(): void {
+    this.load(this.firma, this.contracts.getContratos({
+      estado: 'para_firma', orderBy: 'FechaCreacion', limit: MAX_ACTIONS,
+      targetUserId: this.scope.selected()?.id,
+    }), r => r.data ?? []);
+  }
+
+  retryAcciones(): void {
+    if (this.incidencias().state === 'error') this.loadIncidencias();
+    if (this.firma().state === 'error') this.loadFirma();
+  }
+
+  retryBlock(block: 'cards' | 'incidencias' | 'facturas'): void {
+    if (block === 'cards') this.loadCards();
+    else if (block === 'incidencias') this.loadIncidencias();
+    else this.loadFacturas();
+  }
+
+  /**
+   * Autofacturas del último mes cerrado: el mes en curso aún se está liquidando (lleva
+   * rectificativas sin compensar y puede salir en negativo). Si el mes cerrado no tiene
+   * ninguna, se usa el anterior a ese.
+   */
+  loadFacturas(): void {
+    const now = new Date();
+    const closed = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const before = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    this.facturas.set({ state: 'loading', data: null });
+    this.autofacturas.getPorMes(ym(closed)).subscribe({
+      next: r => {
+        if (r.autofacturas?.length) { this.facturas.set({ state: 'ok', data: r }); return; }
+        this.load(this.facturas, this.autofacturas.getPorMes(ym(before)));
+      },
+      error: (e: { status?: number }) => this.facturas.set({ state: e?.status === 403 ? 'hidden' : 'error', data: null }),
+    });
+  }
+
+  /** 403 = el rol no tiene ese dato: el bloque se oculta en vez de mostrar un error. */
+  private load<R, T>(target: WritableSignal<Block<T>>, src: Observable<R>, map: (r: R) => T = r => r as unknown as T): void {
+    target.set({ state: 'loading', data: null });
+    src.subscribe({
+      next: r => target.set({ state: 'ok', data: map(r) }),
+      error: (e: { status?: number }) => target.set({ state: e?.status === 403 ? 'hidden' : 'error', data: null }),
+    });
+  }
+
+  fmt(n: number | null | undefined): string {
+    return n == null ? '—' : nf.format(n);
+  }
+
+  eur(n: number | null | undefined): string {
+    return n == null ? '—' : eurf.format(n);
   }
 }
