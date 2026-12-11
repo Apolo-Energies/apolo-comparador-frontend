@@ -26,8 +26,10 @@ export class AutofacturaService {
   }
 
   /** Tabla plana de autofacturas de un mes (todos los colaboradores en scope). */
-  getPorMes(mes: string): Observable<PorMesResponse> {
-    return this.http.get<PorMesResponse>(`${this.base}/mes/${mes}`);
+  getPorMes(mes: string, targetUserId?: string | null): Observable<PorMesResponse> {
+    // Solo Master: las del colaborador elegido en "ver como colaborador".
+    const params: Record<string, string> = targetUserId ? { targetUserId } : {};
+    return this.http.get<PorMesResponse>(`${this.base}/mes/${mes}`, { params });
   }
 
   /** Detalle (contratos/comisiones) de una autofactura. */

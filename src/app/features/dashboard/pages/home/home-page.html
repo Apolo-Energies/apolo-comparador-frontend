@@ -13,9 +13,6 @@
         <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-white text-balance">
           @if (firstName(); as name) { Hola, {{ name }} } @else { Panel de control }
         </h1>
-        @if (scope.selected(); as sel) {
-          <p class="mt-1 text-[14px] text-white/80">Viendo la cartera de <span class="font-medium text-white">{{ sel.name }}</span></p>
-        }
         <!-- Lo que pide atención hoy: una línea limpia; cada cifra lleva a su listado. -->
         @if (hoy(); as h) {
           <ul class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-white/75" role="list" aria-label="Pendiente hoy">
@@ -159,8 +156,12 @@
                 </div>
               } @else {
                 <p class="text-sm text-muted-foreground">
-                  Todavía no hay contratos en su cartera.
-                  @if (altaUrl(); as alta) {
+                  @if (scope.selected(); as sel) {
+                    {{ sel.name }} todavía no tiene contratos.
+                  } @else {
+                    Todavía no hay contratos en su cartera.
+                  }
+                  @if (!scope.selected() && altaUrl(); as alta) {
                     <a [routerLink]="alta" class="ml-1 font-medium text-primary underline-offset-4 hover:underline">Dar de alta el primero</a>
                   }
                 </p>
@@ -263,7 +264,7 @@
         Su usuario todavía no tiene herramientas asignadas. Contacte con su gestor de Apolo.
       </p>
     } @else {
-      <ul class="accesos-grid grid grid-cols-2 gap-3 sm:grid-cols-4" role="list">
+      <ul class="accesos-grid grid grid-cols-2 gap-3 sm:grid-cols-3" role="list">
         @for (t of tiles(); track t.key) {
           <li class="enter" [style.--i]="8 + $index * 0.5">
             <a [routerLink]="t.url" [queryParams]="t.qp" (pointermove)="spotlight($event)"

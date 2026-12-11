@@ -69,9 +69,7 @@ const TILE_BY_TITLE: Record<string, { key: ToolKey; description: string; url?: s
   'Resumen':       { key: 'resumen',       description: 'Su cartera de un vistazo' },
   'Contratos':     { key: 'contratos',     description: 'Tabla y detalle' },
   'Oportunidades': { key: 'oportunidades', description: 'Seguimiento y pérdidas', url: '/dashboard/analytics/opportunities' },
-  'Comparador':    { key: 'comparador',    description: 'Comparar una factura' },
   'Consulta SIPS': { key: 'sips',          description: 'Datos de un punto de suministro' },
-  'Alta rápida':   { key: 'alta',          description: 'Contratar en un paso' },
   'Soporte':       { key: 'soporte',       description: 'Vídeos, tickets y chatbot' },
 };
 
@@ -143,11 +141,12 @@ function ym(d: Date): string {
       @keyframes home-rise { from { opacity: 0; translate: 0 10px; } }
     }
 
-    /* Accesos directos: las 8 en una fila cuando caben; si no, 4 × 2. */
+    /* Accesos directos: las 6 en una fila cuando caben; si no, 3 × 2 o 2 × 3. */
     .accesos { container-type: inline-size; }
-    @container (min-width: 880px) {
-      .accesos-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    @container (min-width: 760px) {
+      .accesos-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
+
 
     /* Requiere su acción: el color marca de quién es el siguiente paso (sin bordes de color). */
     .acciones { background: var(--color-card); }
@@ -437,12 +436,15 @@ export class HomePage {
       });
     });
 
-    // Recarga los contratos al cambiar el colaborador elegido.
+    // Todo el panel sigue al colaborador elegido (solo Master): recarga cada bloque.
     let first = true;
     effect(() => {
       this.scope.selected();
       if (first) { first = false; return; }
-      untracked(() => { if (this.hasContracts()) { this.loadCards(); this.loadFirma(); } });
+      untracked(() => {
+        if (this.hasContracts()) { this.loadCards(); this.loadIncidencias(); this.loadFirma(); }
+        if (this.hasAutofacturas()) this.loadFacturas();
+      });
     });
   }
 
@@ -451,7 +453,7 @@ export class HomePage {
   }
 
   loadIncidencias(): void {
-    this.load(this.incidencias, this.tramitacion.getIncidencias());
+    this.load(this.incidencias, this.tramitacion.getIncidencias(undefined, this.scope.selected()?.id));
   }
 
   loadFirma(): void {
@@ -481,11 +483,12 @@ export class HomePage {
     const now = new Date();
     const closed = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const before = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    const target = this.scope.selected()?.id;
     this.facturas.set({ state: 'loading', data: null });
-    this.autofacturas.getPorMes(ym(closed)).subscribe({
+    this.autofacturas.getPorMes(ym(closed), target).subscribe({
       next: r => {
         if (r.autofacturas?.length) { this.facturas.set({ state: 'ok', data: r }); return; }
-        this.load(this.facturas, this.autofacturas.getPorMes(ym(before)));
+        this.load(this.facturas, this.autofacturas.getPorMes(ym(before), target));
       },
       error: (e: { status?: number }) => this.facturas.set({ state: e?.status === 403 ? 'hidden' : 'error', data: null }),
     });
