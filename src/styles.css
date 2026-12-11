@@ -291,6 +291,7 @@ lib-apolo-sidebar aside {
   --tool-autofacturas:  #60a5fa;
   --tool-oportunidades: #f472b6;
   --tool-comparador:    #fbbf24;
+  --tool-sips:          #22d3ee;
   --tool-alta:          #a78bfa;
   --tool-soporte:       #34d399;
   --tool-cuenta:        #cbd5e1;
@@ -303,6 +304,7 @@ body.portal-light {
   --tool-autofacturas:  #1d4ed8;
   --tool-oportunidades: #c2255c;
   --tool-comparador:    #a16207;
+  --tool-sips:          #0e7490;
   --tool-alta:          #6741d9;
   --tool-soporte:       #1a7f4b;
   --tool-cuenta:        #475569;
@@ -314,6 +316,7 @@ body.portal-light {
 .tool-ic--autofacturas  { color: var(--tool-autofacturas); }
 .tool-ic--oportunidades { color: var(--tool-oportunidades); }
 .tool-ic--comparador    { color: var(--tool-comparador); }
+.tool-ic--sips          { color: var(--tool-sips); }
 .tool-ic--alta          { color: var(--tool-alta); }
 .tool-ic--soporte       { color: var(--tool-soporte); }
 .tool-ic--cuenta        { color: var(--tool-cuenta); }
@@ -2142,3 +2145,26 @@ body.portal-dark lib-data-table tbody .text-muted-foreground { color: #b0b4ba; }
 /* Filas alternas blanco / gris: se sigue mejor la fila larga. */
 body.portal-light lib-data-table tbody tr:nth-child(even) { background-color: #f7f8fa; }
 body.portal-dark  lib-data-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.035); }
+
+/* ── Filtro "ver como colaborador" en la cabecera (Master; ver moveScopePicker en layout.ts) ── */
+.scope-picker { display: none; align-items: center; gap: 0.125rem; margin-right: 0.5rem; }
+.scope-picker.is-placed.is-visible { display: inline-flex; }
+.scope-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 16rem; height: 2.25rem; padding-inline: 0.75rem;
+  border-radius: 0.625rem; border: 1px solid var(--color-border); background: transparent;
+  font-size: 13px; font-weight: 500; color: var(--color-foreground);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.scope-btn:hover { background: var(--color-muted); }
+.scope-btn[data-active] {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.scope-btn__icon { color: var(--color-muted-foreground); }
+.scope-btn[data-active] .scope-btn__icon { color: var(--color-primary); }
+.scope-clear {
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  border-radius: 0.5rem; color: var(--color-muted-foreground); transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.scope-clear:hover { color: var(--color-foreground); background: var(--color-muted); }
+.scope-btn:focus-visible, .scope-clear:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

@@ -87,10 +87,10 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
     ...ajustesChildren.map(c => ({ ...c, access: c.access ?? ['settings:view'] })),
   ];
 
-  // Comparador y SIPS comparten pantalla; si la marca solo tiene SIPS, la entrada lleva a SIPS.
-  const comparadorUrl = brandAllows('comparator')
-    ? (environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator')
-    : brandAllows('sips') ? '/dashboard/sips' : null;
+  // Comparador y Consulta SIPS son herramientas separadas, cada una con su paso previo Luz / Gas
+  // (el gas solo existe en Apolo: en el resto se va directo a luz).
+  const comparadorUrl = environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator';
+  const sipsUrl = environment.features.userDetail ? '/dashboard/consulta-sips' : '/dashboard/sips';
 
   return [
     {
@@ -118,9 +118,11 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
             ]),
           ],
         }] : []),
-        ...(comparadorUrl ? [
-          { title: 'Comparador', icon: icon('comparador'), url: comparadorUrl,
-            access: brandAllows('comparator') ? ['comparator:view'] : ['sips:view'] },
+        ...(brandAllows('comparator') ? [
+          { title: 'Comparador', icon: icon('comparador'), url: comparadorUrl, access: ['comparator:view'] },
+        ] : []),
+        ...(brandAllows('sips') ? [
+          { title: 'Consulta SIPS', icon: icon('sips'), url: sipsUrl, access: ['sips:view'] },
         ] : []),
         ...(hasQuickAction ? [
           { title: 'Alta rápida', icon: icon('alta'), url: '/dashboard/fast-discharge/select-type' },
