@@ -1,0 +1,134 @@
+<div class="su-fade-in">
+  <header class="mb-6 max-w-3xl">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-[28px]">Revisa tu contrato</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+      Este es el documento exacto que vas a firmar, ya con tus datos. Léelo hasta el final antes de continuar.
+    </p>
+  </header>
+
+  @if (store.documentChanged()) {
+    <div class="su-fade-in mb-5 flex items-start gap-3 rounded-xl bg-warning/10 px-4 py-3 text-sm ring-1 ring-warning/25" role="status">
+      <svg class="mt-0.5 size-4 shrink-0 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <p class="text-foreground/90">
+        El contrato se ha actualizado mientras lo firmabas, así que no se ha firmado nada.
+        Hemos cargado la versión vigente: revísala de nuevo antes de firmar.
+      </p>
+    </div>
+  }
+
+  @if (store.docLoading() || (!doc() && !store.docError())) {
+    <div class="su-card flex flex-col items-center justify-center gap-4 px-6 py-20 text-center">
+      <span class="su-spinner size-8! border-[3px] text-primary-button"></span>
+      <div>
+        <p class="font-semibold">Preparando tu contrato…</p>
+        <p class="mt-1 text-sm text-muted-foreground">Lo cargamos y comprobamos su huella digital.</p>
+      </div>
+    </div>
+  } @else if (store.docError(); as e) {
+    <div class="su-card flex flex-col items-center gap-4 px-6 py-16 text-center">
+      <p class="text-sm text-danger">{{ e }}</p>
+      <button type="button" class="su-btn su-btn-secondary" (click)="store.loadDocument()">Reintentar</button>
+    </div>
+  } @else if (doc(); as c) {
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+
+      <!-- Documento -->
+      <section class="su-card p-3 sm:p-4" aria-label="Contrato">
+        <div class="mb-3 flex items-center justify-between gap-3 px-1">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">Contrato de colaboración comercial</p>
+            <p class="text-xs text-muted-foreground">
+              {{ store.displayName() }}
+              @if (info()?.templateVersion; as v) { · versión {{ v }} }
+              @if (pageCount()) { · {{ pageCount() }} páginas }
+            </p>
+          </div>
+          @if (downloadUrl(); as url) {
+            <a [href]="url" download="contrato-colaboracion-apolo.pdf" class="su-btn su-btn-ghost shrink-0 px-2.5 py-1.5 text-sm">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              <span class="hidden sm:inline">Descargar</span>
+            </a>
+          }
+        </div>
+        <app-pdf-pages [pdf]="c.pdf" label="Contrato de colaboración" (loaded)="pageCount.set($event)" (reachedEnd)="store.readToEnd.set(true)" />
+      </section>
+
+      <!-- Panel lateral -->
+      <aside class="space-y-4 lg:sticky lg:top-24">
+
+        <div class="su-card p-5" [style.border-color]="store.integrityError() ? 'color-mix(in srgb, var(--color-danger) 45%, transparent)' : null">
+          <div class="flex items-center gap-2">
+            <svg class="size-4" [class]="store.integrityError() ? 'text-danger' : 'text-primary-button'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <h2 class="text-sm font-semibold">Huella digital del documento</h2>
+          </div>
+          <button type="button" class="group mt-3 w-full rounded-lg bg-muted/70 p-3 text-left ring-1 ring-border transition-colors hover:ring-ring" (click)="copyHash()" title="Copiar huella">
+            <span class="grid grid-cols-4 gap-x-2 gap-y-1 font-mono text-[11.5px] leading-tight text-foreground/90">
+              @for (g of hashGroups(); track $index) { <span>{{ g }}</span> }
+            </span>
+            <span class="mt-2 block text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+              {{ copied() ? 'Copiada ✓' : 'SHA-256 · pulsa para copiar' }}
+            </span>
+          </button>
+          @if (store.integrityError()) {
+            <div class="su-fade-in mt-3 rounded-lg bg-danger/10 p-3 text-xs ring-1 ring-danger/25" role="alert">
+              <p class="font-semibold text-danger">No hemos podido verificar el documento</p>
+              <p class="mt-1 text-foreground/90">La huella calculada en tu navegador no coincide con la del servidor. Por seguridad no se puede firmar.</p>
+              <button type="button" class="mt-2 font-semibold text-danger hover:underline" (click)="store.loadDocument()">Volver a cargar el contrato</button>
+            </div>
+          } @else {
+            <p class="mt-3 text-xs leading-relaxed text-muted-foreground">
+              @if (c.serverSha256) {
+                <span class="inline-flex items-center gap-1 font-medium text-success">
+                  <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  Verificada con el servidor.
+                </span>
+              }
+              Identifica de forma única este PDF, recibido el {{ c.receivedAt | date: "d 'de' MMMM 'a las' HH:mm" }}.
+              Cualquier cambio, por mínimo que sea, la alteraría. Aparecerá en tu certificado de firma.
+            </p>
+          }
+        </div>
+
+        @if (info(); as i) {
+          <div class="su-card p-5">
+            <h2 class="text-sm font-semibold">Firmante</h2>
+            <dl class="mt-3 space-y-2 text-sm">
+              @if (i.personType === 'Company' && i.companyName) {
+                <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Empresa</dt><dd class="truncate text-right">{{ i.companyName }}</dd></div>
+              }
+              <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Nombre</dt><dd class="truncate text-right">{{ i.signerName }}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-muted-foreground">Email</dt><dd class="truncate text-right">{{ i.maskedEmail }}</dd></div>
+            </dl>
+            <p class="mt-4 text-xs text-muted-foreground">
+              ¿Algún dato está mal? No firmes y escríbenos a
+              <a href="mailto:apolo@apoloenergies.es" class="font-medium text-primary-button hover:underline">apolo&#64;apoloenergies.es</a>.
+            </p>
+          </div>
+        }
+
+        <div class="su-card p-5">
+          <h2 class="text-sm font-semibold">Antes de firmar</h2>
+          @if (!store.readToEnd()) {
+            <p class="mt-2 flex items-start gap-2 rounded-lg bg-muted/70 p-3 text-xs text-muted-foreground">
+              <svg class="mt-px size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              Desplázate hasta el final del contrato para poder aceptarlo.
+            </p>
+          }
+          <div class="mt-3 space-y-3" [class.opacity-50]="!store.readToEnd()">
+            @for (c of consents; track c.id) {
+              <label class="flex items-start gap-3 text-sm" [class.cursor-pointer]="store.readToEnd()">
+                <input type="checkbox" class="su-check" [disabled]="!store.readToEnd()"
+                       [checked]="store.consents().includes(c.id)" (change)="toggle(c.id, $event)" />
+                <span>{{ c.text }}</span>
+              </label>
+            }
+          </div>
+          <button type="button" class="su-btn su-btn-primary mt-5 w-full" [disabled]="!canContinue()" (click)="continue()">
+            Continuar a la firma
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

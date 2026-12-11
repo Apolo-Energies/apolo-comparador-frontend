@@ -1,0 +1,163 @@
+<div class="space-y-5">
+  <!-- Filtros -->
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar invitaciones por estado">
+      @for (f of filters; track f.value) {
+        <button type="button" (click)="setStatus(f.value)" [attr.aria-pressed]="status() === f.value"
+                class="rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors"
+                [class]="status() === f.value
+                  ? 'bg-primary-button text-primary-button-foreground ring-primary-button'
+                  : 'bg-card text-muted-foreground ring-border hover:text-foreground'">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="relative">
+        <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa o email…"
+               aria-label="Buscar invitación"
+               class="h-9 w-72 max-w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
+      </div>
+      @if (searchInput()) {
+        <button type="button" class="text-xs text-muted-foreground hover:text-foreground" (click)="clearSearch()">Limpiar búsqueda</button>
+      }
+      <span class="ml-auto text-xs tabular-nums text-muted-foreground">
+        @if (!loading()) { {{ totalCount() }} {{ totalCount() === 1 ? 'invitación' : 'invitaciones' }} }
+      </span>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="overflow-hidden rounded-lg border border-border shadow-sm">
+    @if (loading() && !result()) {
+      <app-table-skeleton [cols]="7" [rows]="6" />
+    } @else if (error() && !result()) {
+      <div class="flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <p class="text-sm text-danger">No se pudieron cargar las invitaciones.</p>
+        <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="flex flex-col items-center justify-center px-6 py-16 text-center text-muted-foreground">
+        <svg class="mb-3 size-10 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <p class="text-sm">{{ status() === 'All' && !searchInput() ? 'Aún no has invitado a ningún colaborador' : 'No hay invitaciones con este filtro' }}</p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto" [class.opacity-60]="loading()">
+        <table class="w-full text-sm">
+          <thead class="bg-card text-[11px] uppercase tracking-wide text-muted-foreground">
+            <tr class="border-b border-border">
+              <th class="px-4 py-3 text-left font-semibold">Nombre</th>
+              <th class="px-3 py-3 text-left font-semibold">Email</th>
+              <th class="px-3 py-3 text-left font-semibold">Tipo</th>
+              <th class="px-3 py-3 text-left font-semibold">Estado</th>
+              <th class="px-3 py-3 text-left font-semibold">Enviada</th>
+              <th class="px-3 py-3 text-left font-semibold">Caduca</th>
+              <th class="px-4 py-3 text-right font-semibold">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border/60 text-foreground">
+            @for (row of rows(); track row.id) {
+              @let st = statusOf(row);
+              @let meta = statusMeta(st);
+              <tr class="transition-colors hover:bg-accent/20">
+                <td class="px-4 py-2.5">
+                  <div class="font-medium">{{ row.fullName || '—' }}</div>
+                  @if (row.personType === 'Company' && row.companyName && row.companyName !== row.fullName) {
+                    <div class="text-[11px] text-muted-foreground">{{ row.companyName }}</div>
+                  }
+                </td>
+                <td class="max-w-[220px] truncate px-3 py-2.5 text-muted-foreground" [title]="row.email">{{ row.email }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs">{{ personTypeLabel(row) }}</td>
+                <td class="px-3 py-2.5">
+                  <span class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1" [class]="meta.badge">{{ meta.label }}</span>
+                  @if (st === 'Completed' && row.completedAt) {
+                    <div class="mt-0.5 text-[10px] text-muted-foreground">{{ row.completedAt | date: 'dd/MM/yyyy' }}</div>
+                  }
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs">
+                  {{ (row.lastSentAt || row.createdAt) | date: 'dd/MM/yyyy HH:mm' }}
+                  @if (row.sendCount > 1) {
+                    <div class="text-[10px] text-muted-foreground">{{ row.sendCount }} envíos</div>
+                  }
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs"
+                    [class.text-warning]="expiresSoon(row)" [class.font-medium]="expiresSoon(row)"
+                    [class.text-muted-foreground]="st === 'Completed' || st === 'Revoked'">
+                  {{ st === 'Completed' || st === 'Revoked' ? '—' : (row.expiresAt | date: 'dd/MM/yyyy') }}
+                </td>
+                <td class="px-4 py-2.5">
+                  <div class="flex items-center justify-end gap-1">
+                    @if (canResend(row)) {
+                      <button type="button" (click)="resend(row)" [disabled]="!!busyId()"
+                              [title]="st === 'Expired' ? 'Reenviar (renueva 14 días)' : 'Reenviar invitación'" aria-label="Reenviar invitación"
+                              class="flex size-8 items-center justify-center rounded-md text-primary-button transition-colors hover:bg-primary-button/10 disabled:opacity-50">
+                        @if (busyId() === row.id && !confirmRevoke()) {
+                          <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+                        } @else {
+                          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+                        }
+                      </button>
+                    }
+                    @if (canRevoke(row)) {
+                      <button type="button" (click)="askRevoke(row)" [disabled]="!!busyId()"
+                              title="Revocar invitación" aria-label="Revocar invitación"
+                              class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>
+                      </button>
+                    }
+                    @if (st === 'Completed') {
+                      <button type="button" (click)="viewContracts.emit(row.email)"
+                              title="Ver su contrato" aria-label="Ver su contrato en la pestaña Contratos"
+                              class="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-primary-button transition-colors hover:bg-primary-button/10">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                        Ver contrato
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <lib-paginator
+        [currentPage]="page()"
+        [totalPages]="totalPages()"
+        [totalCount]="totalCount()"
+        [pageSize]="pageSize()"
+        [borderBottom]="false"
+        [borderLeft]="false"
+        [borderRight]="false"
+        [roundedTopLeft]="false"
+        [roundedTopRight]="false"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="onPageSize($event)"
+      />
+    }
+  </div>
+</div>
+
+<!-- Confirmar revocación -->
+<ui-dialog [open]="!!confirmRevoke()" [closeable]="!busyId()" maxWidth="max-w-md" (openChange)="$event ? null : closeRevoke()">
+  @if (confirmRevoke(); as row) {
+    <div class="p-6">
+      <h3 class="pr-8 text-lg font-semibold text-foreground">Revocar invitación</h3>
+      <p class="mt-2 text-sm text-muted-foreground">
+        El enlace que enviamos a <span class="font-medium text-foreground">{{ row.email }}</span> dejará de funcionar y no podrá completar el alta con él.
+        Si más adelante quieres invitarle, tendrás que enviarle una invitación nueva.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="closeRevoke()" [disabled]="!!busyId()"
+                class="h-9 rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-accent/30 disabled:opacity-50">Cancelar</button>
+        <button type="button" (click)="revoke()" [disabled]="!!busyId()"
+                class="inline-flex h-9 items-center gap-2 rounded-lg bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          @if (busyId()) {
+            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+          }
+          Revocar
+        </button>
+      </div>
+    </div>
+  }
+</ui-dialog>

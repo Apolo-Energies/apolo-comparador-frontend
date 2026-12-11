@@ -196,6 +196,32 @@ export const DASHBOARD_ROUTES: Routes = [
           import('./pages/contract-templates/contract-templates-page')
             .then(m => m.ContractTemplatesPageComponent),
       },
+      // Master only — revisión de la documentación de las altas antes de dar acceso al colaborador.
+      {
+        path: 'collaborator-reviews',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master'] },
+        loadComponent: () =>
+          import('./pages/collaborator-reviews/collaborator-reviews-page')
+            .then(m => m.CollaboratorReviewsPage),
+      },
+      {
+        path: 'collaborator-reviews/:contractId',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master'] },
+        loadComponent: () =>
+          import('./pages/collaborator-reviews/collaborator-review-detail/collaborator-review-detail-page')
+            .then(m => m.CollaboratorReviewDetailPage),
+      },
+      // Master only — estado del contrato de cada colaborador, descargas y avisos de cambios.
+      {
+        path: 'collaborator-contracts',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master'] },
+        loadComponent: () =>
+          import('./pages/collaborator-contracts/collaborator-contracts-page')
+            .then(m => m.CollaboratorContractsPage),
+      },
 
       // Master only — Landings personalizadas
       {

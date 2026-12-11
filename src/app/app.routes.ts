@@ -21,6 +21,19 @@ export const routes: Routes = [
       import('./features/public-comparator/public-comparator').then(m => m.PublicComparator),
   },
 
+  {
+    path: 'alta-colaborador',
+    loadComponent: () =>
+      import('./features/collaborator-signup/collaborator-signup').then(m => m.CollaboratorSignup),
+  },
+
+  // Firma pública del contrato de colaborador (enlace del email: ?token=…).
+  {
+    path: 'firmar-contrato/:contractId',
+    loadComponent: () =>
+      import('./features/contract-signing/contract-signing-page').then(m => m.ContractSigningPage),
+  },
+
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'SetPassword',  component: ResetPasswordComponent  },
 

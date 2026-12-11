@@ -68,10 +68,8 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
     : [
         { title: 'Usuarios',   url: '/dashboard/settings/users',      access: ['settings.users:view'] },
         { title: 'Comisión',   url: '/dashboard/settings/commission', access: ['settings.commission:view'] },
-        // Plantillas es de contratos (feature exclusiva de Apolo — Coexpal/Renovae no la usan).
-        ...(environment.features.contracts ? [
-          { title: 'Plantillas', url: '/dashboard/templates', access: ['templates:view'] },
-        ] : []),
+        // Plantillas (contrato de colaborador) y Contratos colaboradores se movieron a
+        // APOLO ENERGIES > Altas colaboradores.
         // Tarifas unifica Luz/Gas: entra siempre por Luz (/dashboard/tariffs) y desde ahí
         // se navega a Gas (Tramos/Parámetros/Productos) con el toggle propio de la página —
         // ver EnergyRouteToggleComponent/GasTariffsNavComponent. Antes eran 3 ítems de sidebar
@@ -110,6 +108,18 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
           icon: { type: 'apolo' as const, icon: PieIcon, size: 20 },
           url: '/dashboard/markets',
           access: ['markets:view'],
+        }] : []),
+        // Alta de colaboradores: revisar la documentación y aprobar altas, invitar, ver contratos firmados/pendientes y editar la plantilla
+        // del contrato (feature exclusiva de Apolo — Coexpal/Renovae no la usan).
+        ...(environment.features.contracts ? [{
+          title: 'Altas colaboradores',
+          icon: { type: 'apolo' as const, icon: NoteIcon, size: 20 },
+          access: ['templates:view'],
+          children: [
+            { title: 'Revisión de altas',        url: '/dashboard/collaborator-reviews',   access: ['templates:view'] },
+            { title: 'Contratos colaboradores',  url: '/dashboard/collaborator-contracts', access: ['templates:view'] },
+            { title: 'Editar contrato',          url: '/dashboard/templates',              access: ['templates:view'] },
+          ],
         }] : []),
         // Abre el modal "ver como colaborador" (Historial/Estadística) — no navega,
         // ver openCollaboratorDialogGuard.

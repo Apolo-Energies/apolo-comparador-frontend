@@ -103,7 +103,12 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     }
 
     case 'tariffs': return [{ label: 'Tarifas' }];
-    case 'templates': return [{ label: 'Plantillas' }];
+    case 'templates': return [{ label: 'Altas colaboradores' }, { label: 'Editar contrato' }];
+    case 'collaborator-contracts': return [{ label: 'Altas colaboradores' }, { label: 'Contratos colaboradores' }];
+    case 'collaborator-reviews':
+      return seg[1]
+        ? [{ label: 'Altas colaboradores' }, { label: 'Revisión de altas', url: '/dashboard/collaborator-reviews' }, { label: 'Detalle' }]
+        : [{ label: 'Altas colaboradores' }, { label: 'Revisión de altas' }];
     case 'landings': return [{ label: 'Landings' }];
     case 'brands': return seg[1] ? [{ label: 'Marcas blancas', url: '/dashboard/brands' }, { label: 'Detalle' }] : [{ label: 'Marcas blancas' }];
     case 'energies': return [{ label: 'Facturación' }];

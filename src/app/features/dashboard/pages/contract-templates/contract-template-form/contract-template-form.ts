@@ -30,7 +30,8 @@ export class ContractTemplateFormComponent implements OnInit, OnDestroy {
   readonly open     = input<boolean>(false);
   readonly template = input<ContractTemplate | null>(null);
 
-  readonly saved     = output<void>();
+  /** Plantilla creada (nueva o nueva versión), o null si fue una corrección de la versión actual. */
+  readonly saved     = output<ContractTemplate | null>();
   readonly cancelled = output<void>();
 
   private fb              = inject(FormBuilder);
@@ -52,7 +53,7 @@ export class ContractTemplateFormComponent implements OnInit, OnDestroy {
   private readonly submitFlow = new ContractTemplateSubmitController({
     templateService: this.templateService,
     alertService:    this.alertService,
-    onSuccess:       () => { this.resetForm(); this.saved.emit(); },
+    onSuccess:       created => { this.resetForm(); this.saved.emit(created); },
     onConflict:      () => this.reloadAfterConflict(),
   });
   readonly saving = this.submitFlow.saving;
