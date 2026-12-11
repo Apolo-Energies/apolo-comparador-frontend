@@ -30,36 +30,37 @@
   <span class="text-sm text-foreground tabular-nums whitespace-nowrap">{{ fmtDate(row.FechaInicio) }}</span>
 </ng-template>
 
+<ng-template #fechaCreacionTpl let-row>
+  <span class="text-sm text-foreground tabular-nums whitespace-nowrap">{{ fmtDate(row.FechaCreacion) }}</span>
+</ng-template>
+
 <ng-template #fechaFinTpl let-row>
   <span class="text-sm text-foreground tabular-nums whitespace-nowrap">{{ fmtDate(row.FechaFin) }}</span>
 </ng-template>
 
 <ng-template #firmaTpl let-row>
-  @if (row.Origen === 'quixotic') {
-    <span class="text-xs text-muted-foreground" title="Los contratos de gas no se firman con Mensatek">No aplica</span>
-  } @else {
-    @switch (row.EstadoFirma) {
-      @case ('firmado') {
-        <span class="badge bg-success/10 text-success">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          Firmado
-        </span>
-      }
-      @case ('pendiente') {
-        <span class="badge bg-warning/10 text-warning">
-          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-          Pendiente de firma
-        </span>
-      }
-      @case ('expirado') {
-        <span class="badge bg-muted text-muted-foreground">Firma expirada</span>
-      }
-      @case ('cancelado') {
-        <span class="badge bg-danger/10 text-danger">Firma cancelada</span>
-      }
-      @default {
-        <span class="text-xs text-muted-foreground">—</span>
-      }
+  <!-- Luz: Mensatek / EE. Gas: el estado de firma de Quixotic. -->
+  @switch (row.EstadoFirma) {
+    @case ('firmado') {
+      <span class="badge bg-success/10 text-success">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Firmado
+      </span>
+    }
+    @case ('pendiente') {
+      <span class="badge bg-warning/10 text-warning">
+        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+        Pendiente de firma
+      </span>
+    }
+    @case ('expirado') {
+      <span class="badge bg-muted text-muted-foreground">Firma expirada</span>
+    }
+    @case ('cancelado') {
+      <span class="badge bg-danger/10 text-danger">Firma cancelada</span>
+    }
+    @default {
+      <span class="text-xs text-muted-foreground">Sin firma</span>
     }
   }
 </ng-template>
@@ -121,6 +122,11 @@
                      [range]="{ from: colFilters().finDesde, to: colFilters().finHasta }"
                      (rangeChange)="setColRange('finDesde', 'finHasta', $event)" />
 </ng-template>
+<ng-template #creacionHeaderTpl>
+  <app-column-filter label="Fecha de creación" kind="date-range"
+                     [range]="{ from: colFilters().creacionDesde, to: colFilters().creacionHasta }"
+                     (rangeChange)="setColRange('creacionDesde', 'creacionHasta', $event)" />
+</ng-template>
 <ng-template #estadoHeaderTpl>
   <app-column-filter label="Estado" kind="options" [options]="estadoOptions"
                      [value]="filterEstado()" (valueChange)="onEstadoChange($event)" />
@@ -149,7 +155,7 @@
     </div>
   } @else {
 
-  <!-- Toolbar: tipo + tramitación a la izquierda; búsqueda y acciones a la derecha -->
+  <!-- Toolbar: tipo + incidencias a la izquierda; búsqueda y acciones a la derecha -->
   <div class="bg-card px-5 py-4 space-y-3">
     <div class="flex flex-col lg:flex-row lg:items-center gap-3">
       <div class="flex flex-wrap items-center gap-2">
@@ -169,15 +175,15 @@
         <button type="button"
                 (click)="toggleTramitacion()"
                 class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border transition-colors"
-                [class.bg-amber-500/10]="showTramitacion()" [class.text-amber-700]="showTramitacion()"
-                [class.border-amber-500/40]="showTramitacion()"
+                [class.bg-orange-500/10]="showTramitacion()" [class.text-orange-700]="showTramitacion()"
+                [class.border-orange-500/40]="showTramitacion()"
                 [class.text-muted-foreground]="!showTramitacion()" [class.border-border]="!showTramitacion()"
                 [class.hover:text-foreground]="!showTramitacion()"
                 [attr.aria-pressed]="showTramitacion()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          En tramitación
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Incidencias
           @if (tramitacionItems().length > 0) {
-            <span class="inline-flex items-center px-1.5 rounded text-[10px] font-semibold tabular-nums bg-amber-500/15 text-amber-700">
+            <span class="inline-flex items-center px-1.5 rounded text-[10px] font-semibold tabular-nums bg-orange-500/15 text-orange-700">
               {{ tramitacionItems().length }}
             </span>
           }
@@ -209,6 +215,19 @@
     @if (!showTramitacion()) {
     <!-- Filtros siempre visibles. El borde se resalta cuando el filtro está aplicado. -->
     <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
+      <label class="flex items-center h-8 rounded-md border bg-background text-xs transition-colors focus-within:ring-2 focus-within:ring-primary/40"
+             [class.border-primary]="!!filterEstado()" [class.border-border]="!filterEstado()">
+        <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Estado</span>
+        <select [value]="filterEstado()"
+                (change)="onEstadoChange($any($event.target).value)"
+                class="h-full bg-transparent pr-2 text-foreground focus:outline-none cursor-pointer">
+          <option value="">Todos</option>
+          @for (o of estadoOptions; track o.value) {
+            <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option>
+          }
+        </select>
+      </label>
+
       <label class="flex items-center h-8 rounded-md border bg-background text-xs transition-colors focus-within:ring-2 focus-within:ring-primary/40"
              [class.border-primary]="!!filterFaltante()" [class.border-border]="!filterFaltante()">
         <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Campo faltante</span>
@@ -267,6 +286,7 @@
   @if (showTramitacion()) {
     <app-tramitacion-panel
       [items]="tramitacionItems()"
+      [tipo]="filterTipo()"
       [loading]="tramitacionLoading()"
       [isMaster]="isMaster()"
       (changed)="loadTramitacion()" />

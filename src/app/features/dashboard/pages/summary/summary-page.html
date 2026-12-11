@@ -132,7 +132,7 @@
   <app-stat-card label="Impagos" [value]="fmt(impagadas().data?.numImpagadas)"
                  [hint]="impagadas().data ? 'Facturas sin cobrar · ' + eur(impagadas().data?.importeImpagado) : null"
                  [state]="impagadas().state" (retry)="loadImpagadas()" />
-  <app-stat-card label="En tramitación" [value]="fmt(enTramite().data)" hint="Contratos con gestión abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
+  <app-stat-card label="Incidencias" [value]="fmt(enTramite().data)" hint="Contratos con incidencia abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
   @if (showOportunidades) {
     <app-stat-card label="Oportunidades pendientes" [value]="fmt(pendientes())" [hint]="oportunidadesHint()" [link]="opportunitiesUrl" [state]="pendientesState()" (retry)="retryPendientes()" />
   }

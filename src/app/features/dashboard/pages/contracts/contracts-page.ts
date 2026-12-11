@@ -6,6 +6,9 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   effect,
   inject,
   PLATFORM_ID,
@@ -57,6 +60,7 @@ export class ContractsPageComponent implements AfterViewInit {
   @ViewChild('cupsTpl')           private cupsTpl!:           TemplateRef<{ $implicit: ContratoClienteRow }>;
   @ViewChild('fechaInicioTpl')    private fechaInicioTpl!:    TemplateRef<{ $implicit: ContratoClienteRow }>;
   @ViewChild('fechaFinTpl')       private fechaFinTpl!:       TemplateRef<{ $implicit: ContratoClienteRow }>;
+  @ViewChild('fechaCreacionTpl')  private fechaCreacionTpl!:  TemplateRef<{ $implicit: ContratoClienteRow }>;
   @ViewChild('estadoTpl')         private estadoTpl!:         TemplateRef<{ $implicit: ContratoClienteRow }>;
   @ViewChild('firmaTpl')          private firmaTpl!:          TemplateRef<{ $implicit: ContratoClienteRow }>;
   @ViewChild('incidenciaTpl')     private incidenciaTpl!:     TemplateRef<{ $implicit: ContratoClienteRow }>;
@@ -67,6 +71,7 @@ export class ContractsPageComponent implements AfterViewInit {
   @ViewChild('cupsHeaderTpl')        private cupsHeaderTpl!:        TemplateRef<void>;
   @ViewChild('inicioHeaderTpl')      private inicioHeaderTpl!:      TemplateRef<void>;
   @ViewChild('finHeaderTpl')         private finHeaderTpl!:         TemplateRef<void>;
+  @ViewChild('creacionHeaderTpl')    private creacionHeaderTpl!:    TemplateRef<void>;
   @ViewChild('estadoHeaderTpl')      private estadoHeaderTpl!:      TemplateRef<void>;
   @ViewChild('firmaHeaderTpl')       private firmaHeaderTpl!:       TemplateRef<void>;
   @ViewChild('incidenciaHeaderTpl')  private incidenciaHeaderTpl!:  TemplateRef<void>;
@@ -81,6 +86,8 @@ export class ContractsPageComponent implements AfterViewInit {
   private readonly tramitacion       = inject(TramitacionService);
   private readonly destroyRef        = inject(DestroyRef);
   private readonly hub               = inject(OpportunityHubService);
+  private readonly host              = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector          = inject(Injector);
   private isFirstLoad                = true;
 
   readonly isMaster = computed(() => getUserRoles(this.auth.currentUser()).includes('Master'));
@@ -89,7 +96,7 @@ export class ContractsPageComponent implements AfterViewInit {
 
   readonly selectedClient = signal<ContratoClienteRow | null>(null);
 
-  // Badge "En tramitación": cambia la tabla por el panel de lo que falta en esos contratos.
+  // Chip "Incidencias": cambia la tabla por el panel de los contratos con incidencia del tipo elegido (Luz/Gas).
   readonly showTramitacion    = signal(false);
   readonly tramitacionItems   = signal<TramitacionItem[]>([]);
   readonly tramitacionLoading = signal(false);
@@ -124,7 +131,10 @@ export class ContractsPageComponent implements AfterViewInit {
 
   onEstadoChange(v: string):      void { this.list.onEstadoChange(v); }
   onFaltanteChange(v: string):    void { this.list.onFaltanteChange(v); }
-  onTipoChange(v: TipoEnergia | ''): void { this.list.onTipoChange(v); }
+  onTipoChange(v: TipoEnergia | ''): void {
+    this.list.onTipoChange(v);
+    this.loadTramitacion();
+  }
   setFechaDesde(v: string):       void { this.list.onFechaDesdeChange(v); }
   setFechaHasta(v: string):       void { this.list.onFechaHastaChange(v); }
 
@@ -134,7 +144,7 @@ export class ContractsPageComponent implements AfterViewInit {
     { value: 'gas', label: 'Gas' },
   ];
   setColFilter(patch: Partial<ContratosColumnFilters>): void { this.list.setColumnFilter(patch); }
-  setColRange(desde: 'inicioDesde' | 'finDesde', hasta: 'inicioHasta' | 'finHasta', r: ColumnFilterRange): void {
+  setColRange(desde: 'inicioDesde' | 'finDesde' | 'creacionDesde', hasta: 'inicioHasta' | 'finHasta' | 'creacionHasta', r: ColumnFilterRange): void {
     this.list.setColumnFilter({ [desde]: r.from, [hasta]: r.to });
   }
 
@@ -150,7 +160,6 @@ export class ContractsPageComponent implements AfterViewInit {
     { value: 'expirado',  label: 'Firma expirada' },
     { value: 'cancelado', label: 'Firma cancelada' },
     { value: 'sin',       label: 'Sin firma' },
-    { value: 'no_aplica', label: 'No aplica (gas)' },
   ];
 
   readonly incidenciaOptions: ColumnFilterOption[] = [
@@ -160,7 +169,11 @@ export class ContractsPageComponent implements AfterViewInit {
 
   clearFilters():                 void { this.list.clearFilters(); }
   onSearch():                     void { this.list.onSearch(); }
-  onClear():                      void { this.list.clearAll(); }
+  onClear(): void {
+    const habiaTipo = !!this.filterTipo();
+    this.list.clearAll();
+    if (habiaTipo) this.loadTramitacion();
+  }
   onPageChange(page: number):     void { this.list.onPageChange(page); }
   onPageSizeChange(size: number): void { this.list.onPageSizeChange(size); }
   load():                         void { this.list.load(); }
@@ -174,6 +187,7 @@ export class ContractsPageComponent implements AfterViewInit {
     { key: 'CUPS',            label: 'CUPS' },
     { key: 'FechaInicio',     label: 'Fecha de inicio' },
     { key: 'FechaFin',        label: 'Fecha de fin' },
+    { key: 'FechaCreacion',   label: 'Fecha de creación' },
     { key: 'EstadoResumen',   label: 'Estado',            align: 'center' },
     { key: 'EstadoFirma',     label: 'Estado de firma',   align: 'center' },
     { key: 'TieneIncidencia', label: 'Incidencia',        align: 'center' },
@@ -228,6 +242,7 @@ export class ContractsPageComponent implements AfterViewInit {
       CUPS:            this.cupsTpl,
       FechaInicio:     this.fechaInicioTpl,
       FechaFin:        this.fechaFinTpl,
+      FechaCreacion:   this.fechaCreacionTpl,
       EstadoResumen:   this.estadoTpl,
       EstadoFirma:     this.firmaTpl,
       TieneIncidencia: this.incidenciaTpl,
@@ -238,12 +253,24 @@ export class ContractsPageComponent implements AfterViewInit {
       CUPS:             this.cupsHeaderTpl,
       FechaInicio:      this.inicioHeaderTpl,
       FechaFin:         this.finHeaderTpl,
+      FechaCreacion:    this.creacionHeaderTpl,
       EstadoResumen:    this.estadoHeaderTpl,
       EstadoFirma:      this.firmaHeaderTpl,
       TieneIncidencia:  this.incidenciaHeaderTpl,
     };
     this.columns.update(cols => cols.map(c => headers[c.key as string] ? { ...c, headerIconTemplate: headers[c.key as string] } : c));
     this.cdr.markForCheck();
+    this.markSortedColumn();
+  }
+
+  // La tabla siempre va por fecha de creación descendente (servidor): se anuncia en su <th>.
+  // lib-data-table no expone aria-sort, así que se pone tras pintar las cabeceras.
+  private markSortedColumn(): void {
+    afterNextRender(() => {
+      const labels = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('thead th'));
+      const th = labels.find(h => h.textContent?.includes('Fecha de creación'));
+      th?.setAttribute('aria-sort', 'descending');
+    }, { injector: this.injector });
   }
 
   openDetail(c: ContratoClienteRow): void {
@@ -270,17 +297,24 @@ export class ContractsPageComponent implements AfterViewInit {
     if (show) this.loadTramitacion();
   }
 
+  private tramitacionSeq = 0;
+
   loadTramitacion(): void {
+    // Al cambiar Luz/Gas rápido solo cuenta la última respuesta.
+    const seq = ++this.tramitacionSeq;
     this.tramitacionLoading.set(true);
-    this.tramitacion.getEnTramitacion().subscribe({
+    this.tramitacion.getIncidencias(this.filterTipo() || undefined).subscribe({
       next: items => {
+        if (seq !== this.tramitacionSeq) return;
         this.tramitacionItems.set(items);
         this.tramitacionLoading.set(false);
       },
       error: () => {
+        if (seq !== this.tramitacionSeq) return;
         this.tramitacionItems.set([]);
         this.tramitacionLoading.set(false);
       },
     });
   }
+
 }

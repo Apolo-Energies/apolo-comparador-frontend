@@ -55,6 +55,8 @@ export interface TramitacionItem {
   registro:         TramitacionRegistro | null;
   /** Solo gas (Quixotic): sin idServicio de EE ni registro de Operaciones. */
   idContratoQuixotic?: string | null;
+  /** luz | gas (tarifa RL* o contrato de Quixotic). */
+  tipoEnergia?: 'luz' | 'gas';
 }
 
 export interface CrearTramitacionRequest {
@@ -73,8 +75,27 @@ export class TramitacionService {
     return this.http.get<TramitacionItem[]>(this.base);
   }
 
+  /** Solo contratos con incidencia (estado incidencia o registro abierto de Operaciones), del tipo indicado. */
+  getIncidencias(tipo?: 'luz' | 'gas'): Observable<TramitacionItem[]> {
+    const params: Record<string, string> = { incidencias: 'true' };
+    if (tipo) params['tipo'] = tipo;
+    return this.http.get<TramitacionItem[]>(this.base, { params });
+  }
+
   crear(request: CrearTramitacionRequest): Observable<string> {
     return this.http.post<{ id: string }>(this.base, request).pipe(map(r => r.id));
+  }
+
+  /** Registra una incidencia o lo que falta en un contrato de gas (id de Quixotic). Solo Master. */
+  crearGas(idContratoQuixotic: string, request: Omit<CrearTramitacionRequest, 'idServicio'>): Observable<string> {
+    return this.http.post<{ id: string }>(`${this.base}/gas/${encodeURIComponent(idContratoQuixotic)}`, request).pipe(map(r => r.id));
+  }
+
+  /** Sube el documento que falta en un contrato de gas; queda "tramitado de nuevo". */
+  subirDocumentoGas(idContratoQuixotic: string, file: File): Observable<void> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<void>(`${this.base}/gas/${encodeURIComponent(idContratoQuixotic)}/documentos`, form);
   }
 
   /** Sube el documento que falta en el contrato; queda "tramitado de nuevo". */

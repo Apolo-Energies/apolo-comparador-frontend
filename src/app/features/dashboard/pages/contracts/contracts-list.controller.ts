@@ -15,11 +15,13 @@ export type ContratosColumnFilters = {
   inicioHasta:   string;
   finDesde:      string;
   finHasta:      string;
+  creacionDesde: string;
+  creacionHasta: string;
 };
 
 const NO_COLUMN_FILTERS: ContratosColumnFilters = {
   cliente: '', colaborador: '', cups: '', firma: '', incidencia: '',
-  inicioDesde: '', inicioHasta: '', finDesde: '', finHasta: '',
+  inicioDesde: '', inicioHasta: '', finDesde: '', finHasta: '', creacionDesde: '', creacionHasta: '',
 };
 
 export interface ContractsListDeps {
@@ -154,6 +156,7 @@ export class ContractsListController {
   private query() {
     return {
       filter:       this.filter() || undefined,
+      orderBy:      'FechaCreacion',
       offset:       (this.currentPage() - 1) * this.pageSize(),
       limit:        this.pageSize(),
       estado:       this.filterEstado() || undefined,

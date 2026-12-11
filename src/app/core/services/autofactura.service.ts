@@ -7,6 +7,7 @@ import {
   AutofacturasDelegacionResponse,
   PorMesResponse,
   AutofacturaDetalleResponse,
+  EstadoSincronizacion,
 } from '../models/autofactura.model';
 
 @Injectable({ providedIn: 'root' })
@@ -37,5 +38,15 @@ export class AutofacturaService {
   /** PDF de una autofactura (real de EE o, si falla, generado con los datos). */
   downloadPdf(idAutoFactura: number): Observable<Blob> {
     return this.http.get(`${this.base}/${idAutoFactura}/pdf`, { responseType: 'blob' });
+  }
+
+  /** Arranca la sincronización con EE en segundo plano (solo Master). Responde al momento. */
+  refresh(): Observable<EstadoSincronizacion> {
+    return this.http.post<EstadoSincronizacion>(`${this.base}/refresh`, {});
+  }
+
+  /** Estado de la sincronización en curso (solo Master). */
+  estadoRefresh(): Observable<EstadoSincronizacion> {
+    return this.http.get<EstadoSincronizacion>(`${this.base}/refresh/estado`);
   }
 }

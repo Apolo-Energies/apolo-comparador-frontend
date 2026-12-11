@@ -11,7 +11,12 @@ export interface AutofacturaEe {
   irpf:           number;
   total:          number;
   estado:         string;
+  /** Impuesto aplicado: IVA 21% (EE) o IGIC 7% si el colaborador es de Canarias (CP 35/38). */
+  impuesto?:      Impuesto;
+  impuestoPct?:   number;
 }
+
+export type Impuesto = 'IVA' | 'IGIC';
 
 /** Un colaborador en el índice (vista "Por colaborador"). */
 export interface DelegacionIndex {
@@ -33,6 +38,8 @@ export interface AutofacturasDelegacionResponse {
   idDelegacion: number;
   razonSocial:  string;
   cif:          string;
+  impuesto?:    Impuesto;
+  impuestoPct?: number;
   autofacturas: AutofacturaEe[];
   error?:       string;
 }
@@ -66,6 +73,8 @@ export interface AutofacturaDetalleResponse {
   iva:           number;
   irpf:          number;
   total:         number;
+  impuesto?:     Impuesto;
+  impuestoPct?:  number;
   lineas:        AutofacturaLineaDetalle[];
 }
 
@@ -77,4 +86,15 @@ export interface PorMesResponse {
   totalIrpf:    number;
   total:        number;
   autofacturas: AutofacturaFila[];
+}
+
+/** Estado de la sincronización con EE (POST /autofacturas/refresh y GET /autofacturas/refresh/estado). */
+export interface EstadoSincronizacion {
+  enCurso:     boolean;
+  iniciadaEn:  string | null;
+  /** Fecha del snapshot vigente. */
+  generadoEn:  string;
+  ultimoError: string | null;
+  /** true si esta petición arrancó la sincronización; false si ya había una o se acaba de actualizar. */
+  iniciada:    boolean;
 }
