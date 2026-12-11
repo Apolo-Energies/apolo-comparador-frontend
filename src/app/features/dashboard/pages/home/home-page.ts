@@ -27,6 +27,7 @@ interface HomeTile {
   /** Color de la herramienta (variable CSS que cambia con el tema). */
   color: string;
   url: string;
+  qp?: Record<string, string>;
   badge?: number;
 }
 
@@ -68,10 +69,10 @@ const TILE_BY_TITLE: Record<string, { key: ToolKey; description: string; url?: s
   'Resumen':       { key: 'resumen',       description: 'Su cartera de un vistazo' },
   'Contratos':     { key: 'contratos',     description: 'Tabla y detalle' },
   'Oportunidades': { key: 'oportunidades', description: 'Seguimiento y pérdidas', url: '/dashboard/analytics/opportunities' },
-  'Comparador':    { key: 'comparador',    description: 'Comparador y SIPS' },
+  'Comparador':    { key: 'comparador',    description: 'Comparar una factura' },
+  'Consulta SIPS': { key: 'sips',          description: 'Datos de un punto de suministro' },
   'Alta rápida':   { key: 'alta',          description: 'Contratar en un paso' },
   'Soporte':       { key: 'soporte',       description: 'Vídeos, tickets y chatbot' },
-  'Cuenta':        { key: 'cuenta',        description: 'Perfil, equipo y ajustes' },
 };
 
 const CONTRACTS_URL = '/dashboard/contratos/contratos';
@@ -123,7 +124,18 @@ function ym(d: Date): string {
     .hero-fact:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
     .hero-fact__num { font-size: 18px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
     .hero-fact__dot { align-self: center; width: 7px; height: 7px; border-radius: 9999px; background: #ff6b6b; box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.22); }
-    .hero-date { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); }
+    /* Atajos de la banda: uno sólido (la acción principal) y uno translúcido. */
+    .hero-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding-inline: 0.875rem;
+      border-radius: 0.625rem; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+      transition: background-color 150ms ease-out, translate 150ms ease-out;
+    }
+    .hero-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .hero-btn:active { translate: 0 1px; }
+    .hero-btn--solid { background: #fff; color: #07507a; }
+    .hero-btn--solid:hover { background: rgba(255, 255, 255, 0.88); }
+    .hero-btn--ghost { color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+    .hero-btn--ghost:hover { background: rgba(255, 255, 255, 0.18); }
 
     /* Entrada coreografiada: banda, cartera, indicadores y accesos, escalonados. */
     @media (prefers-reduced-motion: no-preference) {
@@ -239,6 +251,7 @@ export class HomePage {
   readonly hasContracts    = computed(() => this.toolTitles().has('Contratos'));
   readonly hasAutofacturas = computed(() => this.toolTitles().has('Autofacturas'));
   readonly altaUrl = computed(() => this.nav.tools().find(t => t.item.title === 'Alta rápida')?.url ?? null);
+  readonly comparadorUrl = computed(() => this.nav.tools().find(t => t.item.title === 'Comparador')?.url ?? null);
 
   /** Nombre de pila para el saludo; sin nombre, el título es "Panel de control". */
   readonly firstName = computed(() => {
@@ -258,21 +271,19 @@ export class HomePage {
   });
 
   readonly tiles = computed<HomeTile[]>(() => {
-    return this.nav.tools()
-      .filter(t => t.url !== HOME_URL && TILE_BY_TITLE[t.item.title])
-      .map(t => {
-        const cfg = TILE_BY_TITLE[t.item.title];
-        return {
-          key: cfg.key,
-          label: t.item.title,
-          description: cfg.description,
-          icon: this.icons[cfg.key],
-          color: toolColor(cfg.key),
-          url: cfg.url ?? t.url,
-          badge: cfg.key === 'oportunidades' ? this.pending() : undefined,
-        };
-      });
+    const tiles: HomeTile[] = [];
+    for (const t of this.nav.tools()) {
+      const cfg = TILE_BY_TITLE[t.item.title];
+      if (t.url === HOME_URL || !cfg) continue;
+      tiles.push(this.tile(cfg.key, t.item.title, cfg.description, cfg.url ?? t.url,
+        cfg.key === 'oportunidades' ? this.pending() : undefined));
+    }
+    return tiles;
   });
+
+  private tile(key: ToolKey, label: string, description: string, url: string, badge?: number, qp?: Record<string, string>): HomeTile {
+    return { key, label, description, icon: this.icons[key], color: toolColor(key), url, qp, badge };
+  }
 
   // ── Panel de control ─────────────────────────────────────────────────────────
   readonly cards       = signal<Block<ContratosCards>>({ state: 'loading', data: null });

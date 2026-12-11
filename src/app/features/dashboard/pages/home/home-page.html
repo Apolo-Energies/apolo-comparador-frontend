@@ -40,58 +40,44 @@
           <p class="mt-1 text-[14px] text-white/80">Bienvenido al portal de colaboradores.</p>
         }
       </div>
-      <p class="hero-date shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white first-letter:uppercase">{{ today }}</p>
+      <!-- Fecha y los dos atajos del día a día: comparar una factura y dar un alta. -->
+      <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+        <p class="text-[13px] font-medium text-white/70 first-letter:uppercase">{{ today }}</p>
+        @if (comparadorUrl() || altaUrl()) {
+          <nav class="flex flex-wrap gap-2" aria-label="Atajos">
+            @if (comparadorUrl(); as cmp) {
+              <a [routerLink]="cmp" class="hero-btn hero-btn--ghost">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg>
+                Comparar factura
+              </a>
+            }
+            @if (altaUrl(); as alta) {
+              <a [routerLink]="alta" class="hero-btn hero-btn--solid">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Nueva alta
+              </a>
+            }
+          </nav>
+        }
+      </div>
     </div>
   </header>
-
-  <!-- Accesos directos: las 8 herramientas, visibles sin desplazarse. -->
-  <section aria-labelledby="home-accesos" class="accesos">
-    <h2 id="home-accesos" class="enter mb-2.5 text-[15px] font-semibold text-foreground" style="--i: 1">Accesos directos</h2>
-    @if (tiles().length === 0) {
-      <p class="rounded-[10px] border border-dashed border-border px-6 py-8 text-center text-sm text-muted-foreground">
-        Su usuario todavía no tiene herramientas asignadas. Contacte con su gestor de Apolo.
-      </p>
-    } @else {
-      <ul class="accesos-grid grid grid-cols-2 gap-3 sm:grid-cols-4" role="list">
-        @for (t of tiles(); track t.key) {
-          <li class="enter" [style.--i]="1 + $index * 0.5">
-            <a [routerLink]="t.url" (pointermove)="spotlight($event)"
-               class="home-tile group relative flex h-full min-h-[132px] flex-col items-center justify-start gap-1.5 overflow-hidden rounded-xl border border-border px-2.5 pb-3.5 pt-4 text-center"
-               [style.--tc]="t.color">
-              <svg class="home-tile__go absolute right-3 top-3 size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-              <span class="home-tile__icon relative mb-1.5 flex size-[52px] items-center justify-center rounded-xl">
-                <svg viewBox="0 0 24 24" class="size-[26px]" fill="none" stroke="currentColor" stroke-width="1.5"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="t.icon"></svg>
-                @if (t.badge) {
-                  <span class="opp-count absolute -right-3 -top-2 ring-2 ring-card min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 tabular-nums"
-                        [attr.aria-label]="t.badge + ' oportunidades pendientes'">{{ fmt(t.badge) }}</span>
-                }
-              </span>
-              <span class="relative text-[15px] font-semibold leading-tight text-foreground">{{ t.label }}</span>
-              <span class="home-tile__desc relative line-clamp-2 text-[12.5px] leading-snug text-muted-foreground text-balance" [title]="t.description">{{ t.description }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-    }
-  </section>
 
   <!-- Panel de control: los 4 indicadores en una fila; debajo, la cartera y lo que requiere acción.
        Un bloque oculto (sin permiso) no deja hueco. -->
   @if (cards().state !== 'hidden' || facturas().state !== 'hidden' || incidencias().state !== 'hidden') {
     <section aria-labelledby="home-kpis" class="flex flex-col gap-3">
-      <h2 id="home-kpis" class="enter -mb-0.5 text-[15px] font-semibold text-foreground" style="--i: 5">De un vistazo</h2>
+      <h2 id="home-kpis" class="enter -mb-0.5 text-[15px] font-semibold text-foreground" style="--i: 1">De un vistazo</h2>
       <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4" role="list">
         @if (cards().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="6">
+          <li class="kpi enter" [style.--i]="2">
             <ng-container *ngTemplateOutlet="kpi; context: {
               label: 'Contratos activos', state: cards().state, retry: 'cards',
               value: fmt(cards().data?.activos),
               foot: activosFoot(),
               url: contractsUrl, qp: { estado: 'activo' }, tone: 'var(--color-primary)', kind: 'activos' }" />
           </li>
-          <li class="kpi enter" [style.--i]="7">
+          <li class="kpi enter" [style.--i]="3">
             <ng-container *ngTemplateOutlet="kpi; context: {
               label: 'Pendientes de firma', state: cards().state, retry: 'cards',
               value: fmt(cards().data?.paraFirma),
@@ -100,7 +86,7 @@
           </li>
         }
         @if (facturas().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="8">
+          <li class="kpi enter" [style.--i]="4">
             <ng-container *ngTemplateOutlet="kpi; context: {
               label: 'Autofacturas', state: facturas().state, retry: 'facturas',
               value: eur(facturas().data?.total),
@@ -109,7 +95,7 @@
           </li>
         }
         @if (incidencias().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="9">
+          <li class="kpi enter" [style.--i]="5">
             <ng-container *ngTemplateOutlet="kpi; context: {
               label: 'Incidencias', state: incidencias().state, retry: 'incidencias',
               value: fmt(incidencias().data?.length),
@@ -125,7 +111,7 @@
   @if (cards().state !== 'hidden' || accionesState() !== 'hidden') {
     <div class="-mt-2 grid gap-3 lg:grid-cols-2">
       @if (cards().state !== 'hidden') {
-        <section aria-labelledby="home-cartera" style="--i: 10" class="enter cartera relative flex flex-col overflow-hidden rounded-2xl border border-border p-5">
+        <section aria-labelledby="home-cartera" style="--i: 6" class="enter cartera relative flex flex-col overflow-hidden rounded-2xl border border-border p-5">
           <div class="relative mb-3 flex items-baseline justify-between gap-3">
             <h2 id="home-cartera" class="text-[15px] font-semibold text-foreground">Cartera por estado</h2>
           </div>
@@ -191,7 +177,7 @@
       }
 
       @if (accionesState() !== 'hidden') {
-        <section aria-labelledby="home-acciones" style="--i: 11" class="enter acciones flex flex-col rounded-2xl border border-border p-5">
+        <section aria-labelledby="home-acciones" style="--i: 7" class="enter acciones flex flex-col rounded-2xl border border-border p-5">
           <div class="mb-2 flex items-center justify-between gap-3">
             <h2 id="home-acciones" class="flex items-center gap-2 text-[15px] font-semibold text-foreground">
               Requiere su acción
@@ -268,6 +254,39 @@
       }
     </div>
   }
+
+  <!-- Accesos directos: todas las herramientas, al final del panel. -->
+  <section aria-labelledby="home-accesos" class="accesos">
+    <h2 id="home-accesos" class="enter mb-2.5 text-[15px] font-semibold text-foreground" style="--i: 8">Accesos directos</h2>
+    @if (tiles().length === 0) {
+      <p class="rounded-[10px] border border-dashed border-border px-6 py-8 text-center text-sm text-muted-foreground">
+        Su usuario todavía no tiene herramientas asignadas. Contacte con su gestor de Apolo.
+      </p>
+    } @else {
+      <ul class="accesos-grid grid grid-cols-2 gap-3 sm:grid-cols-4" role="list">
+        @for (t of tiles(); track t.key) {
+          <li class="enter" [style.--i]="8 + $index * 0.5">
+            <a [routerLink]="t.url" [queryParams]="t.qp" (pointermove)="spotlight($event)"
+               class="home-tile group relative flex h-full min-h-[132px] flex-col items-center justify-start gap-1.5 overflow-hidden rounded-xl border border-border px-2.5 pb-3.5 pt-4 text-center"
+               [style.--tc]="t.color">
+              <svg class="home-tile__go absolute right-3 top-3 size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              <span class="home-tile__icon relative mb-1.5 flex size-[52px] items-center justify-center rounded-xl">
+                <svg viewBox="0 0 24 24" class="size-[26px]" fill="none" stroke="currentColor" stroke-width="1.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="t.icon"></svg>
+                @if (t.badge) {
+                  <span class="opp-count absolute -right-3 -top-2 ring-2 ring-card min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 tabular-nums"
+                        [attr.aria-label]="t.badge + ' oportunidades pendientes'">{{ fmt(t.badge) }}</span>
+                }
+              </span>
+              <span class="relative text-[15px] font-semibold leading-tight text-foreground">{{ t.label }}</span>
+              <span class="home-tile__desc relative line-clamp-2 text-[12.5px] leading-snug text-muted-foreground text-balance" [title]="t.description">{{ t.description }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 
 </div>
 

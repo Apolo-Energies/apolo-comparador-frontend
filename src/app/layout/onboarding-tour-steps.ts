@@ -70,7 +70,12 @@ export function buildOnboardingTourSteps(flags: OnboardingTourFlags): TourStep[]
     {
       textMatch: sidebarGroup('Comparador'),
       title: 'Comparador',
-      description: 'Compara ofertas de luz y gas subiendo la factura del cliente, o consulta el SIPS.',
+      description: 'Compara ofertas de luz y gas subiendo la factura del cliente.',
+    },
+    {
+      textMatch: sidebarGroup('Consulta SIPS'),
+      title: 'Consulta SIPS',
+      description: 'Consulta los datos de un punto de suministro: distribuidora, tarifa, potencias y consumos.',
     },
     {
       textMatch: sidebarGroup('Cuenta'),
