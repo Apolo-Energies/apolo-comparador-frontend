@@ -7,7 +7,7 @@ import { ApoloIconDefinition } from '@apolo-energies/icons';
  */
 export type ToolKey =
   | 'inicio' | 'mercado' | 'resumen' | 'contratos' | 'autofacturas'
-  | 'oportunidades' | 'comparador' | 'alta' | 'soporte' | 'cuenta';
+  | 'oportunidades' | 'comparador' | 'sips' | 'alta' | 'soporte' | 'cuenta';
 
 const PATHS: Record<ToolKey, string> = {
   inicio:        '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -17,6 +17,7 @@ const PATHS: Record<ToolKey, string> = {
   autofacturas:  '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   oportunidades: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/>',
   comparador:    '<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>',
+  sips:          '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11.5 7.5L9.5 11h3l-2 3.5"/>',
   alta:          '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   soporte:       '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17v.01"/>',
   cuenta:        '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',

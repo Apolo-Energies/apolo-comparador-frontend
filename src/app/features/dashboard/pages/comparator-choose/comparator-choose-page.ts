@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { COMPARATOR_HUB_ROUTES, HubEnergy, HubTab } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 
 interface EnergyChoice {
@@ -31,7 +30,7 @@ const CHOICES: EnergyChoice[] = [
 ];
 
 /**
- * Paso previo del Comparador y SIPS: antes de la herramienta se
+ * Paso previo del Comparador y de Consulta SIPS (herramientas separadas): antes de la herramienta se
  * pregunta qué suministro, igual que en Alta rápida. Cada tarjeta lleva a la ruta de siempre.
  * Sin gas (marcas que no lo tienen) no hay nada que elegir y se va directo a luz.
  */
@@ -45,17 +44,13 @@ const CHOICES: EnergyChoice[] = [
 export class ComparatorChoosePage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly brandModules = inject(BrandModulesService);
-
   readonly choices = CHOICES;
 
-  readonly tabs = computed(() => [
-    ...(this.brandModules.brandAllows('comparator') ? [{ key: 'comparar' as const, label: 'Comparar factura' }] : []),
-    ...(this.brandModules.brandAllows('sips')       ? [{ key: 'sips' as const,     label: 'Consulta SIPS' }]   : []),
-  ]);
-
+  // /consulta-sips lo fija en la ruta; ?herramienta=sips sigue valiendo para enlaces antiguos.
   private readonly param = toSignal(this.route.queryParamMap.pipe(map(q => q.get('herramienta'))), { initialValue: null });
-  readonly tab = computed<HubTab>(() => (this.param() === 'sips' ? 'sips' : 'comparar'));
+  readonly tab = computed<HubTab>(() =>
+    (this.route.snapshot.data['herramienta'] ?? this.param()) === 'sips' ? 'sips' : 'comparar');
+  readonly title = computed(() => this.tab() === 'sips' ? 'Consulta SIPS' : 'Comparador');
 
   readonly question = computed(() => this.tab() === 'sips' ? '¿Qué punto de suministro va a consultar?' : '¿Qué factura va a comparar?');
   readonly subtitle = computed(() => this.tab() === 'sips'
