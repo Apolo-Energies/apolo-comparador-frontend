@@ -31,20 +31,60 @@
           <tr>
             <th class="px-4 py-3 font-medium text-muted-foreground">Slug</th>
             <th class="px-4 py-3 font-medium text-muted-foreground">Nombre</th>
+            <th class="px-4 py-3 font-medium text-muted-foreground">Subdominio</th>
             <th class="px-4 py-3 font-medium text-muted-foreground text-center">Estado</th>
             <th class="px-4 py-3 font-medium text-muted-foreground text-right">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @if (loadError()) {
-            <tr><td colspan="4" class="px-4 py-6 text-center text-muted-foreground">No se pudo cargar el listado de marcas.</td></tr>
+            <tr><td colspan="5" class="px-4 py-6 text-center text-muted-foreground">No se pudo cargar el listado de marcas.</td></tr>
           } @else if (data().length === 0) {
-            <tr><td colspan="4" class="px-4 py-6 text-center text-muted-foreground">No hay marcas todavía.</td></tr>
+            <tr><td colspan="5" class="px-4 py-6 text-center text-muted-foreground">No hay marcas todavía.</td></tr>
           } @else {
             @for (row of data(); track row.id) {
               <tr class="border-t border-border hover:bg-muted/20">
                 <td class="px-4 py-3 font-mono text-xs text-foreground">{{ row.slug }}</td>
                 <td class="px-4 py-3 text-foreground">{{ row.name }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    @if (row.subdomain; as sub) {
+                      @switch (sub.status) {
+                        @case ('Active') {
+                          <a [href]="'https://' + sub.host" target="_blank" rel="noopener" class="font-mono text-xs text-foreground hover:underline whitespace-nowrap">{{ sub.host }}</a>
+                          <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activo</span>
+                        }
+                        @case ('Pending') {
+                          <span class="font-mono text-xs text-foreground whitespace-nowrap">{{ sub.host }}</span>
+                          <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                                title="Esperando a que el DNS propague y se emita el certificado">Pendiente</span>
+                        }
+                        @default {
+                          <span class="font-mono text-xs text-foreground whitespace-nowrap">{{ sub.host }}</span>
+                          <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 cursor-help"
+                                [title]="sub.error ?? 'Error'">Error</span>
+                        }
+                      }
+                    } @else {
+                      <span class="text-xs text-muted-foreground">Sin subdominio</span>
+                    }
+                    @if (row.subdomain?.status !== 'Active') {
+                      <button
+                        type="button"
+                        [title]="row.subdomain ? (row.subdomain.status === 'Failed' ? 'Reintentar' : 'Comprobar') : 'Crear subdominio'"
+                        [disabled]="provisioning().has(row.slug)"
+                        class="h-7 w-7 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors disabled:opacity-50"
+                        (click)="provisionSubdomain(row)"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             class="h-3.5 w-3.5" [class.animate-spin]="provisioning().has(row.slug)"><path d="M21 12a9 9 0 11-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+                      </button>
+                    }
+                  </div>
+                  @if (row.subdomain?.status === 'Failed' && row.subdomain?.error) {
+                    <p class="mt-1 text-xs text-red-600 dark:text-red-400 max-w-xs">{{ row.subdomain?.error }}</p>
+                  }
+                </td>
                 <td class="px-4 py-3 text-center">
                   @if (row.isActive) {
                     <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activa</span>

@@ -143,7 +143,11 @@ export class BrandFormController {
         this.brandId.set(res.id);
         this.brandSlug.set(res.slug);
         this.brandName.set(res.name);
-        this.alert.show('Marca creada. Ahora configura imágenes y módulos.', 'success', 3500);
+        if (res.subdomain?.status === 'Failed') {
+          this.alert.show(`Marca creada, pero no su subdominio: ${res.subdomain.error ?? 'error desconocido'}. Puedes reintentarlo desde el listado.`, 'error', 7000);
+        } else {
+          this.alert.show('Marca creada. Ahora configura imágenes y módulos.', 'success', 3500);
+        }
         callbacks.onSaved();
       },
       error: err => {

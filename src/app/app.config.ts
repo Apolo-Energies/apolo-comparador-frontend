@@ -1,4 +1,5 @@
-import { APP_INITIALIZER, ApplicationConfig, LOCALE_ID, PLATFORM_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { APP_INITIALIZER, ApplicationConfig, LOCALE_ID, PLATFORM_ID, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { HostBrandService } from './core/services/host-brand.service';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { HttpBackend, HttpClient, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
@@ -133,5 +134,10 @@ export const appConfig: ApplicationConfig = {
       deps: [AuthService, PLATFORM_ID, RefreshTokenService, HttpBackend],
       multi: true,
     },
+    // Marca del subdominio ({slug}.apoloenergies.es): se resuelve con la URL de entrada, antes de
+    // cualquier redirección, y su configuración se pide ya sin bloquear el arranque (la usa el login).
+    provideAppInitializer(() => {
+      if (isPlatformBrowser(inject(PLATFORM_ID))) inject(HostBrandService).load().subscribe();
+    }),
   ],
 };

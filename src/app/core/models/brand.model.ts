@@ -15,12 +15,25 @@ export interface BrandImage {
   url?: string;
 }
 
+/** Subdominio automático {slug}.apoloenergies.es de la marca (DNS en Hostinger + dominio en Vercel). */
+export type BrandSubdomainStatus = 'Pending' | 'Active' | 'Failed';
+
+export interface BrandSubdomain {
+  host:       string;
+  status:     BrandSubdomainStatus;
+  error:      string | null;
+  updatedAt:  string;
+  verifiedAt: string | null;
+}
+
 /** Fila de GET /brand (listado, Master). */
 export interface BrandSummary {
-  id:       string;
-  slug:     string;
-  name:     string;
-  isActive: boolean;
+  id:         string;
+  slug:       string;
+  name:       string;
+  isActive:   boolean;
+  /** null si la marca aún no tiene subdominio (creada antes, o subdominios desactivados). */
+  subdomain?: BrandSubdomain | null;
 }
 
 /**
@@ -120,6 +133,7 @@ export interface CreateBrandResponse {
   slug:      string;
   isActive:  boolean;
   createdAt: string;
+  subdomain?: BrandSubdomain | null;
 }
 
 /** Respuesta de POST /brand/{id}/images/upload. */
