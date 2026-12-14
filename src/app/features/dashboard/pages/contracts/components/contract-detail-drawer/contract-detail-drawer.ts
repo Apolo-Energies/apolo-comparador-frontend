@@ -23,11 +23,13 @@ import { TRAMITACION_TIPO_LABELS, TramitacionService, TramitacionTipo } from '..
 import { BrandLoaderComponent } from '../../../../../../shared/components/brand-loader/brand-loader.component';
 import { calcDias, dedupeServiciosByCups, estadoCls, estadoLabel, fmtDate, fmtKwh, isEstadoPendiente, isEstadoTerminado } from '../../contracts-utils';
 import { getUserRoles } from '../../../../../../core/helpers/auth.utils';
+import { PillComponent, toneOf } from '../../../../../../shared/ui/pill/pill';
+import { EnergyPillComponent } from '../../../../../../shared/ui/pill/energy-pill';
 
 @Component({
   selector: 'app-contract-detail-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule, Drawer, Dialog, ApoloIcons, BrandLoaderComponent],
+  imports: [CommonModule, FormsModule, Drawer, Dialog, ApoloIcons, BrandLoaderComponent, PillComponent, EnergyPillComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contract-detail-drawer.html',
   styleUrl: './contract-detail-drawer.scss',
@@ -148,6 +150,7 @@ export class ContractDetailDrawerComponent {
   readonly iconNote:   UiIconSource = { type: 'apolo', icon: NoteIcon,       size: 14 };
 
   readonly estadoCls   = estadoCls;
+  readonly toneOf      = toneOf;
   readonly estadoLabel = estadoLabel;
   readonly fmtDate     = fmtDate;
   readonly fmtKwh      = fmtKwh;

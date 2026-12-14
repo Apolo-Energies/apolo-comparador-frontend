@@ -1,7 +1,8 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { AnalyticsHubNavComponent } from '../../../../shared/components/analytics-hub-nav/analytics-hub-nav';
 import { AfterViewInit, ChangeDetectionStrategy, Component, effect, inject, signal, PLATFORM_ID, TemplateRef, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DataTableComponent, PaginatorComponent } from '@apolo-energies/table';
+import { DataTableComponent } from '@apolo-energies/table';
 import { ButtonComponent, InputFieldComponent } from '@apolo-energies/ui';
 import { filterIcon, SearchIcon, UiIconSource, XIcon } from '@apolo-energies/icons';
 import { DashboardStatsService } from '../../../../core/services/dashboard-stats.service';
@@ -19,7 +20,7 @@ import { StatisticsFiltersController, SortField } from './statistics-filters.con
 @Component({
   selector: 'app-statistics-page',
   standalone: true,
-  imports: [AnalyticsHubNavComponent, DataTableComponent, PaginatorComponent, InputFieldComponent, ButtonComponent, StatisticsDashboardComponent, UserDetailDialogComponent, TableSkeletonComponent],
+  imports: [AnalyticsHubNavComponent, DataTableComponent, PagerComponent, InputFieldComponent, ButtonComponent, StatisticsDashboardComponent, UserDetailDialogComponent, TableSkeletonComponent],
   templateUrl: './statistics-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

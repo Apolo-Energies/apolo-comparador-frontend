@@ -4,6 +4,7 @@ import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { OpportunityCountsStore } from '../../../../core/services/opportunity-counts.store';
 import { EsNumberPipe } from '../../../../shared/pipes/es-number.pipe';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 export const OPPORTUNITIES_ROUTES = {
   luz: '/dashboard/analytics/opportunities/luz',
@@ -29,7 +30,7 @@ const CHOICES: EnergyChoice[] = [
 @Component({
   selector: 'app-opportunities-choose-page',
   standalone: true,
-  imports: [RouterLink, EsNumberPipe],
+  imports: [SectionIconComponent, RouterLink, EsNumberPipe],
   templateUrl: './opportunities-choose-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

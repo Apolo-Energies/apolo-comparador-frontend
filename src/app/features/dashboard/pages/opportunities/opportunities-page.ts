@@ -1,3 +1,4 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
   Component, computed, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
@@ -5,7 +6,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ButtonComponent, InputFieldComponent, SelectFieldComponent } from '@apolo-energies/ui';
 import {
   ApoloIcons, chevronRightIcon, DateIcon, EmailIcon, filterIcon,
@@ -29,14 +30,15 @@ import {
 } from './opportunities-page.helpers';
 import { OpportunityFiltersController } from './opportunities-filters.controller';
 import { OpportunitiesTableController } from './opportunities-table.controller';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 type ViewMode = 'board' | 'table';
 
 @Component({
   selector: 'app-opportunities-page',
   standalone: true,
-  imports: [
-    DataTableComponent, PaginatorComponent,
+  imports: [SectionIconComponent, 
+    DataTableComponent, PagerComponent,
     InputFieldComponent, SelectFieldComponent, ButtonComponent,
     OpportunityStatusBadgeComponent,
     OpportunitiesBoardComponent,

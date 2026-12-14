@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked, viewChild } from '@angular/core';
 import { AuthService } from '@apolo-energies/auth';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
@@ -10,6 +10,7 @@ import { CollaboratorScopeService } from '../../../../core/services/collaborator
 import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { ContratosCards } from '../../../../core/models/contrato.model';
+import { RouterLink } from '@angular/router';
 import { StatCardComponent, StatState } from '../../../../shared/ui/stat-card/stat-card';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
 import { SectionTitleComponent } from '../../../../shared/ui/section-title/section-title';
@@ -18,6 +19,46 @@ import { SectionTitleComponent } from '../../../../shared/ui/section-title/secti
 interface Block<T> { state: StatState; data: T | null; }
 
 const CONTRACTS_URL = '/dashboard/contratos/contratos';
+
+// es-ES no separa los miles en números de 4 cifras (1639); 'always' da 1.639.
+const ALWAYS = { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions;
+const nf   = new Intl.NumberFormat('es-ES', ALWAYS);
+const eurf = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...ALWAYS });
+
+/**
+ * Color por estado del contrato: el mismo en las tarjetas y el donut, ligado al estado (no al
+ * orden), así un dato que crece no repinta al resto. Paleta validada en styles.css (--estado-*).
+ */
+export const ESTADO_TONE = {
+  activos:      'var(--estado-activos)',
+  paraFirma:    'var(--estado-firma)',
+  paraTramitar: 'var(--estado-tramitar)',
+  bajas:        'var(--estado-bajas)',
+  estudios:     'var(--estado-estudio)',
+} as const;
+
+/** Segmentos del backend → nombre claro y color de su estado. */
+const TIPO: { match: RegExp; label: string; tone: string }[] = [
+  { match: /activ/i,        label: 'Activos',           tone: ESTADO_TONE.activos },
+  { match: /baja/i,         label: 'Bajas (12 meses)',  tone: ESTADO_TONE.bajas },
+  { match: /firma/i,        label: 'Para firma',        tone: ESTADO_TONE.paraFirma },
+  { match: /tramit/i,       label: 'Para tramitar',     tone: ESTADO_TONE.paraTramitar },
+  { match: /estudio/i,      label: 'En estudio',        tone: ESTADO_TONE.estudios },
+];
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MES_LARGO = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
+
+/** "2026/Ene" (o la fecha del punto) → mes corto, año y nombre completo para el tooltip. */
+function parseMes(p: AltasBajasPoint): { mes: string; anio: string; largo: string } {
+  const m = /(\d{4})\D+([A-Za-zÁÉÍÓÚáéíóú]{3})/.exec(p.etiqueta ?? '');
+  if (m) {
+    const i = MESES.indexOf(m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    const largo = i >= 0 ? MES_LARGO.format(new Date(+m[1], i, 1)) : p.etiqueta;
+    return { mes: m[2].toLowerCase(), anio: m[1], largo: largo.charAt(0).toUpperCase() + largo.slice(1) };
+  }
+  return { mes: p.etiqueta, anio: '', largo: p.etiqueta };
+}
 /** Paso de eje "redondo" (1, 2, 5 × 10^n) para que las marcas sean legibles. */
 function niceStep(raw: number): number {
   const p = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
@@ -32,7 +73,7 @@ function niceStep(raw: number): number {
 @Component({
   selector: 'app-summary-page',
   standalone: true,
-  imports: [StatCardComponent, PageHeaderComponent, SectionTitleComponent],
+  imports: [RouterLink, StatCardComponent, PageHeaderComponent, SectionTitleComponent],
   templateUrl: './summary-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -43,11 +84,42 @@ export class SummaryPage {
   private readonly counts = inject(OpportunityCountsStore);
   private readonly auth = inject(AuthService);
   private readonly brandModules = inject(BrandModulesService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Contratos. */
   readonly scope = inject(CollaboratorScopeService);
 
   readonly contractsUrl = CONTRACTS_URL;
+  readonly tone = ESTADO_TONE;
+
+  /** Ancho real del gráfico: el SVG se dibuja a su tamaño (no se escala), así el texto mide 11 px de verdad. */
+  private readonly chartBox = viewChild<ElementRef<HTMLElement>>('chartBox');
+  readonly chartW = signal(640);
+  /** Alto disponible para el gráfico (crece con la pantalla; entre 170 y 340 px de barras). */
+  readonly chartH = signal(204);
   readonly opportunitiesUrl = '/dashboard/analytics/opportunities';
+  /** % de cada estado sobre el total de la cartera (barra de las tarjetas de arriba). */
+  readonly shares = computed(() => {
+    const c = this.cards().data;
+    if (!c) return null;
+    const v = { activos: c.activos ?? 0, paraFirma: c.paraFirma ?? 0, paraTramitar: c.paraTramitar ?? 0, bajas: c.bajas ?? 0, estudios: c.estudios ?? 0 };
+    const total = Object.values(v).reduce((a, n) => a + n, 0);
+    if (!total) return null;
+    const pct = (n: number) => (n / total) * 100;
+    return { activos: pct(v.activos), paraFirma: pct(v.paraFirma), paraTramitar: pct(v.paraTramitar), bajas: pct(v.bajas), estudios: pct(v.estudios) };
+  });
+
+  /** Facturas de Energy Expert: solo Master tiene esa pantalla. */
+  readonly invoicesUrl = '/dashboard/energies/invoices';
+  readonly isMaster = computed(() => getUserRoles(this.auth.currentUser()).includes('Master'));
+
+  /** Desglose del neto: lo emitido y el resto (activas y otras, que pueden restar). */
+  readonly liquidacionesHint = computed(() => {
+    const d = this.liquidaciones().data;
+    if (!d) return null;
+    const resto = (d.importeTotal ?? 0) - (d.importeEmitidas ?? 0);
+    return `Emitidas ${this.eur(d.importeEmitidas)} · activas y otras ${resto > 0 ? '+' : ''}${this.eur(resto)} · ${this.fmt(d.numeroTotal)} liquidaciones`;
+  });
 
   readonly cards       = signal<Block<ContratosCards>>({ state: 'loading', data: null });
   readonly enTramite   = signal<Block<number>>({ state: 'loading', data: null });
@@ -74,6 +146,15 @@ export class SummaryPage {
     this.pendientes() !== null ? 'ok' : this.counts.failed() ? 'error' : 'loading');
 
   constructor() {
+    afterNextRender(() => {
+      const ro = new ResizeObserver(([e]) => {
+        const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height);
+        if (w > 0) this.chartW.set(w);
+        if (h > 0) this.chartH.set(h);
+      });
+      effect(() => { const el = this.chartBox()?.nativeElement; ro.disconnect(); if (el) ro.observe(el); }, { injector: this.injector });
+      this.destroyRef.onDestroy(() => ro.disconnect());
+    });
     if (this.showOportunidades) this.counts.ensureLoaded();
     this.loadAll();
     // Recarga los contratos al cambiar el colaborador elegido (la primera carga ya la hace loadAll).
@@ -119,26 +200,36 @@ export class SummaryPage {
     const pts = (this.altasBajas().data ?? []).slice(-12);
     const renov = this.hasRenov();
     const keys: { key: 'altas' | 'bajas' | 'renovaciones'; label: string; color: string }[] = [
-      { key: 'altas', label: 'Altas', color: 'var(--series-1)' },
-      { key: 'bajas', label: 'Bajas', color: 'var(--series-2)' },
-      ...(renov ? [{ key: 'renovaciones' as const, label: 'Renovaciones', color: 'var(--series-3)' }] : []),
+      // Mismo color que el concepto en el resto de la página (ver --estado-* en styles.css).
+      { key: 'altas', label: 'Altas', color: ESTADO_TONE.activos },
+      { key: 'bajas', label: 'Bajas', color: ESTADO_TONE.bajas },
+      ...(renov ? [{ key: 'renovaciones' as const, label: 'Renovaciones', color: 'var(--serie-renovaciones)' }] : []),
     ];
     const rawMax = Math.max(1, ...pts.flatMap(p => keys.map(k => p[k.key] ?? 0)));
     const step = niceStep(rawMax / 4);
     const max = Math.ceil(rawMax / step) * step;
-    const W = 600, H = 200, left = 32, slot = (W - left) / Math.max(1, pts.length);
-    const group = slot * 0.7, gap = 2, bw = (group - gap * (keys.length - 1)) / keys.length;
-    const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => ({ y: H - (i * step / max) * H, label: i * step }));
+    const axisH = 34, W = this.chartW(), H = Math.min(340, Math.max(170, this.chartH() - axisH)), left = 40;
+    const slot = (W - left) / Math.max(1, pts.length);
+    // Barras finas con hueco de 2 px entre ellas y aire entre meses.
+    const group = Math.min(slot * 0.72, 66), gap = 2;
+    const bw = Math.max(3, (group - gap * (keys.length - 1)) / keys.length);
+    const everyOther = slot < 34;
+    const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => ({ y: H - (i * step / max) * H, label: nf.format(i * step) }));
     return {
-      W, H, left, ticks, series: keys, slot,
+      W, H, axisH, left, ticks, series: keys, slot,
       items: pts.map((p, i) => {
         const x0 = left + i * slot + (slot - group) / 2;
+        const m = parseMes(p);
+        const showYear = i === 0 || m.mes === 'ene';
         return {
-          label: p.etiqueta, cx: left + i * slot + slot / 2, x: left + i * slot,
-          tip: `${p.etiqueta}: ` + keys.map(k => `${k.label} ${p[k.key] ?? 0}`).join(' · '),
+          label: m.largo, mes: m.mes, anio: showYear ? m.anio : '', showMes: !everyOther || i % 2 === pts.length % 2 || showYear,
+          cx: left + i * slot + slot / 2, x: left + i * slot,
           rects: keys.map((k, j) => {
             const v = p[k.key] ?? 0, h = Math.max(v > 0 ? 2 : 0, (v / max) * H);
-            return { key: k.key, label: k.label, color: k.color, value: v, x: x0 + j * (bw + gap), w: bw, h, y: H - h };
+            const x = x0 + j * (bw + gap), y = H - h, r = Math.min(3, bw / 2, h);
+            // Solo las esquinas de arriba redondeadas: la barra arranca recta en la base.
+            const d = h <= 0 ? '' : `M${x} ${H}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + bw - r}Q${x + bw} ${y} ${x + bw} ${y + r}V${H}Z`;
+            return { key: k.key, label: k.label, color: k.color, value: v, d };
           }),
         };
       }),
@@ -157,7 +248,7 @@ export class SummaryPage {
     const segs = (this.porTipo().data ?? []).filter(s => s.value > 0).sort((a, b) => b.value - a.value);
     const total = segs.reduce((a, s) => a + s.value, 0);
     if (!total) return { total: 0, arcs: [] as { d: string; color: string; label: string; pct: number; value: number }[] };
-    const R = 84, r = 58, c = 100, pad = segs.length > 1 ? 0.012 : 0;
+    const R = 86, r = 62, c = 100, pad = segs.length > 1 ? 0.012 : 0;
     let a0 = -Math.PI / 2;
     // Porcentajes por mayor resto: siempre suman 100.
     const raw = segs.map(s => (s.value / total) * 100);
@@ -174,16 +265,20 @@ export class SummaryPage {
       const p = (rad: number, ang: number) => `${(c + rad * Math.cos(ang)).toFixed(2)} ${(c + rad * Math.sin(ang)).toFixed(2)}`;
       const d = `M${p(R, s0)}A${R} ${R} 0 ${large} 1 ${p(R, s1)}L${p(r, s1)}A${r} ${r} 0 ${large} 0 ${p(r, s0)}Z`;
       a0 += span;
-      return { d, color: `var(--series-${(i % 8) + 1})`, label: s.label, value: s.value, pct: pcts[i] };
+      const t = TIPO.find(x => x.match.test(s.label));
+      return { d, color: t?.tone ?? `var(--series-${(i % 8) + 1})`, label: t?.label ?? s.label, value: s.value, pct: pcts[i] };
     });
     return { total, arcs };
   });
 
+  readonly donutLabel = computed(() =>
+    'Contratos por tipo: ' + this.donut().arcs.map(a => `${a.label} ${nf.format(a.value)} (${a.pct} %)`).join(', '));
+
   eur(n: number | null | undefined): string {
-    return n == null ? '—' : n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    return n == null ? '—' : eurf.format(n);
   }
 
   fmt(n: number | null | undefined): string {
-    return n == null ? '—' : n.toLocaleString('es-ES');
+    return n == null ? '—' : nf.format(n);
   }
 }

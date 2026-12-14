@@ -724,7 +724,7 @@ html.apolo-public, html.apolo-public body { background-color: #ffffff; }
    ═══════════════════════════════════════════════════════════════════════════ */
 body.portal-light {
   --color-background:          #ffffff;
-  --color-body:                #ffffff;
+  --color-body:                #f4f5f7;  /* fondo de página gris muy suave: las tarjetas blancas se separan del fondo */
   --color-foreground:          #111111;
 
   --color-card:                #ffffff;
@@ -2171,3 +2171,298 @@ body.portal-dark  lib-data-table tbody tr:nth-child(even) { background-color: rg
 }
 .scope-clear:hover { color: var(--color-foreground); background: var(--color-muted); }
 .scope-btn:focus-visible, .scope-clear:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* ── Acceso rápido "Alta rápida" (cabecera) ──
+   Minimalista: plano, mismo tamaño y radio que "Colaborador". Solo el color lo distingue:
+   fondo suave del color principal y texto/rayo en ese color. */
+.quick-add { display: none; }
+.quick-add.is-placed.is-visible {
+  display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding-inline: 0.75rem;
+  margin-right: 0.5rem; border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+  font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+.quick-add.is-placed.is-visible:hover { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.quick-add:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 639px) { .quick-add.is-placed.is-visible { width: 2.25rem; padding: 0; justify-content: center; } }
+
+/* ── Cabecera del paquete: alineación ──
+   La barra mide 74px pero el paquete mete el contenido en una fila de 64px pegada arriba:
+   se estira para que todo quede centrado en vertical. La bienvenida se centra con los botones
+   del menú (el paquete la alinea arriba), lleva un separador y el subtítulo va en una sola línea. */
+lib-apolo-header header > div { height: 100%; }
+lib-apolo-header header > div > div:first-child { gap: 1rem; }
+lib-apolo-header header > div > div:first-child > div.items-start { align-items: center; gap: 0.75rem; }
+lib-apolo-header .menu-modes.is-placed ~ div.items-start { padding-left: 1rem; border-left: 1px solid var(--color-border); }
+lib-apolo-header div.items-start > lib-apolo-icons {
+  display: flex; flex-shrink: 0; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+lib-apolo-header div.items-start p { line-height: 1.25rem; }
+lib-apolo-header div.items-start p + p {
+  display: block; -webkit-line-clamp: unset; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px;
+}
+/* En Inicio la bienvenida va vacía (sin icono): no se pinta, ni su separador. */
+lib-apolo-header header > div > div:first-child > div.items-start:not(:has(> lib-apolo-icons)) { display: none; }
+
+/* ═══ Color por estado del contrato (Resumen: tarjetas y donut) ═══
+   Validado con dataviz validate_palette (todas las parejas, ambos temas): separación con
+   daltonismo y visión normal ≥ 15. Bajas va en gris a propósito (contrato cerrado: neutro).
+   En blanco el verde queda en 2,8:1 → siempre con su cifra y etiqueta al lado (leyenda).
+   Actividad por mes usa los mismos conceptos: Altas = azul de Activos, Bajas = gris de Bajas,
+   Renovaciones = dorado propio (ningún estado lo usa). Validado igual en ambos temas. */
+:root, body.portal-dark {
+  --estado-activos: #3987e5; --estado-firma: #199e70; --estado-tramitar: #c98500;
+  --estado-bajas: #71717a;   --estado-estudio: #9085e9;
+  --serie-renovaciones: #b8961c;
+}
+body.portal-light {
+  --estado-activos: #2a78d6; --estado-firma: #1baf7a; --estado-tramitar: #c98500;
+  --estado-bajas: #737373;   --estado-estudio: #6250d6;
+  --serie-renovaciones: #b3901a;
+}
+
+/* Tema blanco: tarjetas blancas sobre el fondo gris suave, con una sombra mínima que les da
+   cuerpo (en negro la separación ya la da el contraste entre fondo y tarjeta). */
+body.portal-light main .bg-card.border,
+body.portal-light main .stat {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+
+/* ═══ Etiquetas de estado (tonos) ══════════════════════════════
+   Opción E "suave + borde fino": fondo con color, borde fino del mismo tono (punto al 40 %), texto
+   profundo y punto de color. Cada tema con su paleta. Usar .tone-* en vez de bg-x/10 text-x. */
+:root, body.portal-dark {
+  /* Negro sin neón: colores desaturados, fondo apenas teñido y sin borde. El color es un matiz, no un brillo.
+     Texto 7,6–8,7:1 (calculado). */
+  --tone-ring-a: 0%;
+  --tone-success: #9fceb0; --tone-success-bg: #1d2b23; --tone-success-dot: #5fb886;
+  --tone-warning: #dcc58e; --tone-warning-bg: #2e2a1f; --tone-warning-dot: #d4a94c;
+  --tone-danger:  #e3a9a7; --tone-danger-bg:  #2f2224; --tone-danger-dot:  #d9706c;
+  --tone-info:    #a9c3e6; --tone-info-bg:    #1f2733; --tone-info-dot:    #6f9fdc;
+  --tone-violet:  #c2b8e8; --tone-violet-bg:  #27243a; --tone-violet-dot:  #9b8bd8;
+  --tone-orange:  #e4b892; --tone-orange-bg:  #2f2620; --tone-orange-dot:  #d98a52;
+  --tone-neutral: #c4c7cc; --tone-neutral-bg: #26282c; --tone-neutral-dot: #8b9096;
+  /* Tipo de suministro: luz = azul eléctrico, gas = naranja llama. */
+  --tone-luz: #a5c8f0; --tone-luz-bg: #1e2735; --tone-luz-dot: #6ea8ea;
+  --tone-gas: #e8b48c; --tone-gas-bg: #30251e; --tone-gas-dot: #e08a4e;
+}
+body.portal-light {
+  --tone-ring-a: 40%;
+  --tone-success: #14532d; --tone-success-bg: #dcfce7; --tone-success-dot: #22c55e;
+  --tone-warning: #78350f; --tone-warning-bg: #fef3c7; --tone-warning-dot: #f59e0b;
+  --tone-danger:  #7f1d1d; --tone-danger-bg:  #fee2e2; --tone-danger-dot:  #ef4444;
+  --tone-info:    #1e3a8a; --tone-info-bg:    #dbeafe; --tone-info-dot:    #3b82f6;
+  --tone-violet:  #4c1d95; --tone-violet-bg:  #ede9fe; --tone-violet-dot:  #8b5cf6;
+  --tone-orange:  #7c2d12; --tone-orange-bg:  #ffedd5; --tone-orange-dot:  #f97316;
+  --tone-neutral: #374151; --tone-neutral-bg: #f3f4f6; --tone-neutral-dot: #9ca3af;
+  --tone-luz: #1e40af; --tone-luz-bg: #dbeafe; --tone-luz-dot: #2563eb;
+  --tone-gas: #9a3412; --tone-gas-bg: #ffedd5; --tone-gas-dot: #ea580c;
+}
+.tone-success { color: var(--tone-success); background-color: var(--tone-success-bg); --dot: var(--tone-success-dot); --ring: color-mix(in srgb, var(--tone-success-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-warning { color: var(--tone-warning); background-color: var(--tone-warning-bg); --dot: var(--tone-warning-dot); --ring: color-mix(in srgb, var(--tone-warning-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-danger  { color: var(--tone-danger);  background-color: var(--tone-danger-bg);  --dot: var(--tone-danger-dot); --ring: color-mix(in srgb, var(--tone-danger-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-info    { color: var(--tone-info);    background-color: var(--tone-info-bg);    --dot: var(--tone-info-dot); --ring: color-mix(in srgb, var(--tone-info-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-violet  { color: var(--tone-violet);  background-color: var(--tone-violet-bg);  --dot: var(--tone-violet-dot); --ring: color-mix(in srgb, var(--tone-violet-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-orange  { color: var(--tone-orange);  background-color: var(--tone-orange-bg);  --dot: var(--tone-orange-dot); --ring: color-mix(in srgb, var(--tone-orange-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-neutral { color: var(--tone-neutral); background-color: var(--tone-neutral-bg); --dot: var(--tone-neutral-dot); --ring: color-mix(in srgb, var(--tone-neutral-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-luz { color: var(--tone-luz); background-color: var(--tone-luz-bg); --dot: var(--tone-luz-dot); --ring: color-mix(in srgb, var(--tone-luz-dot) var(--tone-ring-a, 40%), transparent); }
+.tone-gas { color: var(--tone-gas); background-color: var(--tone-gas-bg); --dot: var(--tone-gas-dot); --ring: color-mix(in srgb, var(--tone-gas-dot) var(--tone-ring-a, 40%), transparent); }
+
+
+/* ═══ Píldoras de la tabla (global para no depender del componente) ═══
+   .ui-pill + .tone-*: fondo de color medio, texto profundo y punto vivo (paleta de arriba). */
+.ui-pill {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  height: 1.5rem; padding: 0 0.625rem 0 0.5625rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; line-height: 1; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--ring, transparent);
+}
+.ui-pill svg { flex-shrink: 0; color: var(--dot, currentColor); }
+.ui-pill__dot, .ui-pill--dot::before {
+  content: ''; display: inline-block; width: 0.375rem; height: 0.375rem; border-radius: 999px;
+  background: var(--dot, currentColor); flex-shrink: 0;
+}
+/* Pendiente: anillo (aún sin hacer) frente al punto/check lleno de lo terminado. */
+.ui-ring-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 999px; border: 1.5px solid var(--dot, currentColor); flex-shrink: 0; }
+/* Cliente con el tipo de suministro delante: píldora de ancho fijo para alinear los nombres. */
+.ui-client { display: flex; align-items: center; gap: 0.75rem; }
+.ui-type {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3125rem;
+  width: 3.75rem; height: 1.625rem; flex-shrink: 0; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--ring, transparent);
+}
+.ui-type svg { flex-shrink: 0; }
+
+/* Modo de alto contraste (Windows): el fondo y la sombra desaparecen; un borde real mantiene la forma. */
+@media (forced-colors: active) {
+  .ui-pill, .ui-type { border: 1px solid CanvasText; }
+  .ui-pill__dot, .ui-pill--dot::before { background: CanvasText; }
+}
+
+/* ═══ Tablas del portal (lib-data-table): un único estilo para todas ═══
+   Cabeceras sin mayúsculas, filas compactas, separadores finos y cabecera fija al desplazar. */
+lib-data-table thead th {
+  padding: 0.75rem 0.875rem !important;
+  white-space: nowrap;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-size: 0.75rem !important;
+  position: sticky; top: 0; z-index: 3;
+}
+lib-data-table tbody td { padding: 0.625rem 0.875rem !important; font-size: 0.8125rem; }
+lib-data-table :is(th, td):first-child { padding-left: 1.25rem !important; }
+lib-data-table :is(th, td):last-child { padding-right: 1.25rem !important; }
+lib-data-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent); }
+body.portal-light lib-data-table thead th { background: #f3f5f7; box-shadow: inset 0 -1px 0 #d5d9de; }
+body.portal-dark  lib-data-table thead th { background: #1d1e20; box-shadow: inset 0 -1px 0 #3a3d42; }
+
+/* ═══ Tablas HTML propias (.ui-table): el mismo estilo que lib-data-table ═══
+   Uso: <div class="ui-table-wrap"><table class="ui-table">…</table></div>
+   Para tablas anidadas dentro de una fila expandida: <table class="ui-table ui-table--sub">. */
+.ui-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-card);
+}
+.ui-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; color: var(--color-foreground); }
+.ui-table thead th {
+  padding: 0.75rem 0.875rem;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  position: sticky; top: 0; z-index: 3;
+}
+.ui-table tbody td { padding: 0.625rem 0.875rem; vertical-align: middle; }
+.ui-table :is(th, td):first-child { padding-left: 1.25rem; }
+.ui-table :is(th, td):last-child { padding-right: 1.25rem; }
+.ui-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent); }
+.ui-table tbody tr.is-clickable { cursor: pointer; }
+.ui-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-table .sub { font-size: 0.6875rem; color: var(--color-muted-foreground); }
+.ui-table tr.is-open > td { background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+.ui-table tr.ui-table__detail > td { padding: 0.75rem 1.25rem 1rem; }
+
+body.portal-light .ui-table thead th { background: #f3f5f7; color: #3d4148; box-shadow: inset 0 -1px 0 #d5d9de; }
+body.portal-dark  .ui-table thead th { background: #1d1e20; color: #c4c7cc; box-shadow: inset 0 -1px 0 #3a3d42; }
+body.portal-light .ui-table > tbody > tr:not(.ui-table__detail):hover > td { background: #f6f7f9; }
+body.portal-dark  .ui-table > tbody > tr:not(.ui-table__detail):hover > td { background: rgba(255, 255, 255, 0.045); }
+body.portal-light .ui-table .sub { color: #52565c; }
+body.portal-dark  .ui-table .sub { color: #b0b4ba; }
+
+/* Anidada: sin fondo de cabecera, más compacta */
+.ui-table--sub { font-size: 0.75rem; }
+.ui-table.ui-table--sub thead th { position: static; background: transparent !important; box-shadow: inset 0 -1px 0 var(--color-border) !important; padding: 0.375rem 0.625rem; }
+.ui-table.ui-table--sub tbody td { padding: 0.4375rem 0.625rem; }
+.ui-table.ui-table--sub :is(th, td):first-child { padding-left: 0.25rem; }
+.ui-table.ui-table--sub :is(th, td):last-child { padding-right: 0.25rem; }
+
+/* Acción de texto dentro de una fila (Detalle, PDF, Ver…) */
+.ui-link {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  height: 1.75rem; padding: 0 0.5rem; border-radius: 0.5rem;
+  font-size: 0.75rem; font-weight: 600; color: var(--color-primary);
+  transition: background-color 150ms ease-out;
+}
+.ui-link:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.ui-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.ui-link:disabled { opacity: 0.5; cursor: wait; }
+
+/* ═══ Control segmentado reutilizable (.seg) ═══ */
+.seg {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+.seg__btn {
+  height: 1.75rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+  cursor: pointer;
+}
+.seg__btn:hover { color: var(--color-foreground); background: var(--color-muted); }
+.seg__btn[aria-pressed='true'] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); }
+.seg__btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+@media (forced-colors: active) {
+  .seg__btn[aria-pressed='true'] { outline: 2px solid Highlight; }
+  .ui-table thead th { border-bottom: 1px solid CanvasText; }
+}
+
+/* Interruptor de tema en el login: esquina superior derecha, sobre el fondo */
+.auth-theme-switch { position: absolute; top: 1rem; right: 1rem; z-index: 10; }
+
+/* Filas alternas en .ui-table (sin contar las filas de detalle) y negativos en rojo */
+body.portal-light .ui-table:not(.ui-table--sub) > tbody > tr:nth-child(even of :not(.ui-table__detail)) > td { background-color: #f7f8fa; }
+body.portal-dark  .ui-table:not(.ui-table--sub) > tbody > tr:nth-child(even of :not(.ui-table__detail)) > td { background-color: rgba(255, 255, 255, 0.035); }
+.ui-table tr.is-open > td { background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important; }
+.neg { color: var(--tone-danger) !important; }
+.ui-link--outline { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent); margin-left: 0.25rem; }
+@media (forced-colors: active) { .ui-link--outline { border: 1px solid ButtonText; } }
+body.portal-light .ui-table > tbody > tr.is-clickable:not(.is-open):hover > td { background-color: #eef1f5 !important; }
+body.portal-dark  .ui-table > tbody > tr.is-clickable:not(.is-open):hover > td { background-color: rgba(255, 255, 255, 0.06) !important; }
+
+/* Tarjeta de tabla: zona con desplazamiento propio + pie (paginador) siempre visible */
+.ui-table-card {
+  display: flex; flex-direction: column;
+  min-height: 0; flex: 1 1 auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-card);
+  overflow: hidden;
+}
+.ui-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+/* Fila de totales fija al pie de la tabla */
+.ui-table tfoot :is(th, td) {
+  position: sticky; bottom: 0; z-index: 2;
+  padding: 0.75rem 0.875rem;
+  font-weight: 600; text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.ui-table tfoot :is(th, td).num { text-align: right; }
+.ui-table tfoot :is(th, td):first-child { padding-left: 1.25rem; }
+.ui-table tfoot :is(th, td):last-child { padding-right: 1.25rem; }
+.ui-table__foot-sub { font-weight: 400; color: var(--color-muted-foreground); }
+.ui-table__foot-total { font-size: 0.9375rem; color: var(--color-primary); }
+body.portal-light .ui-table tfoot :is(th, td) { background: #f3f5f7; box-shadow: inset 0 1px 0 #d5d9de; }
+body.portal-dark  .ui-table tfoot :is(th, td) { background: #1d1e20; box-shadow: inset 0 1px 0 #3a3d42; }
+
+/* Cifras compactas sobre una tabla (.ui-kpis): poco alto, valor grande, total destacado */
+.ui-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 768px) { .ui-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ui-kpi {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-card);
+  min-width: 0;
+}
+.ui-kpi__label { font-size: 0.75rem; font-weight: 500; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-kpi__hint { font-weight: 400; }
+.ui-kpi__value {
+  margin-top: 0.25rem;
+  font-size: 1.25rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--color-foreground);
+}
+.ui-kpi--main {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-card));
+}
+.ui-kpi--main .ui-kpi__label { color: var(--color-foreground); }
+.ui-kpi--main .ui-kpi__value:not(.neg) { color: var(--color-primary); }
+

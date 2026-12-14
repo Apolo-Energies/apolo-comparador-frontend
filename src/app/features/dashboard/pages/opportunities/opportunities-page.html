@@ -48,8 +48,13 @@
   <!-- ============ HEADER ============ -->
   <header class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{{ pageTitle() }}</h1>
-      <p class="text-sm text-muted-foreground mt-1">{{ subtitleText() }}</p>
+      <div class="flex items-start gap-3">
+        <app-section-icon tool="oportunidades" class="mt-0.5" />
+        <div class="min-w-0">
+        <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{{ pageTitle() }}</h1>
+        <p class="text-sm text-muted-foreground mt-1">{{ subtitleText() }}</p>
+        </div>
+      </div>
     </div>
 
     <!-- Segmented control -->
@@ -194,22 +199,8 @@
           </div>
         }
 
-        <lib-paginator
-          [currentPage]="currentPage()"
-          [totalPages]="totalPages()"
-          [totalCount]="totalCount()"
-          [pageSize]="pageSize()"
-          [borderTop]="false"
-          [borderBottom]="false"
-          [borderLeft]="false"
-          [borderRight]="false"
-          [roundedTopLeft]="false"
-          [roundedTopRight]="false"
-          [roundedBottomLeft]="false"
-          [roundedBottomRight]="false"
-          (pageChange)="onPageChange($event)"
-          (pageSizeChange)="onPageSizeChange($event)"
-        />
+        <app-pager [page]="currentPage()" [pageSize]="pageSize()" [total]="totalCount()" [totalPages]="totalPages()"
+             (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
 
       </div><!-- /relative min-h-50 -->
     </div>

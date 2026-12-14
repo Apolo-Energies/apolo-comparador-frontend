@@ -1,7 +1,7 @@
 <div class="flex items-center gap-1.5 normal-case tracking-normal font-normal">
   <button type="button"
           class="inline-flex items-center justify-center h-5 w-5 -m-0.5 rounded transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-          [class]="active() || open() ? 'text-primary-button' : 'text-muted-foreground hover:text-primary-button'"
+          [class]="active() || open() ? 'text-primary' : 'text-muted-foreground hover:text-foreground'"
           [attr.aria-label]="'Filtrar por ' + label()"
           [attr.aria-expanded]="open()"
           aria-haspopup="dialog"
@@ -10,7 +10,7 @@
   </button>
 
   @if (active()) {
-    <span class="inline-flex items-center gap-1 pl-1.5 pr-1 py-0.5 rounded-full bg-primary-button/10 text-primary-button text-[10px] font-medium max-w-32">
+    <span class="inline-flex items-center gap-1 pl-1.5 pr-1 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-medium max-w-32">
       <span class="truncate" [title]="chip()">{{ chip() }}</span>
       <button type="button" class="shrink-0 opacity-70 hover:opacity-100 cursor-pointer"
               [attr.aria-label]="'Quitar filtro ' + label()" (click)="clear($event)">

@@ -1,9 +1,10 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
   Component, computed, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { AlertComponent, ButtonComponent } from '@apolo-energies/ui';
 import { ApoloIcons, NoteIcon, StarIcon, UiIconSource } from '@apolo-energies/icons';
 import { CommissionService, CommissionRow } from '../../../../core/services/commission.service';
@@ -15,7 +16,7 @@ import { environment } from '../../../../../environments/environment';
 @Component({
   selector: 'app-commissions-page',
   standalone: true,
-  imports: [DataTableComponent, PaginatorComponent, ButtonComponent, AlertComponent, AddCommissionModalComponent, ApoloIcons, TableSkeletonComponent],
+  imports: [DataTableComponent, PagerComponent, ButtonComponent, AlertComponent, AddCommissionModalComponent, ApoloIcons, TableSkeletonComponent],
   templateUrl: './commissions-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
