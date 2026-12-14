@@ -22,6 +22,7 @@ import { NavSectionsService } from './nav-sections.service';
 import { buildCrumbs } from './breadcrumbs';
 import { HOME_URL } from './layout.helpers';
 import { ThemeService } from '../core/services/theme.service';
+import { ThemeSwitchComponent } from '../shared/ui/theme-switch/theme-switch';
 import { OpportunitiesBadgeController } from './opportunities-badge.controller';
 import { BrandThemeController } from './brand-theme.controller';
 import { OnboardingTourService } from '../shared/components/onboarding-tour/onboarding-tour.service';
@@ -41,11 +42,11 @@ const WELCOME: HeaderWelcomeContent = {
 const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 
 /** Páginas que siguen el filtro "ver como colaborador" (además del Inicio). */
-const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
+const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen', '/dashboard/analytics/opportunities'];
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -87,10 +88,11 @@ export class Layout {
     { mode: 'compact',  label: 'Menú solo con iconos' },
     { mode: 'hidden',   label: 'Ocultar menú' },
   ];
-  private readonly themeSwitch = viewChild<ElementRef<HTMLButtonElement>>('themeSwitch');
+  private readonly themeSwitch = viewChild('themeSwitch', { read: ElementRef<HTMLButtonElement> });
   private readonly themeFallback = viewChild<ElementRef<HTMLElement>>('themeFallback');
   private readonly menuModesEl = viewChild<ElementRef<HTMLElement>>('menuModesEl');
   private readonly scopePicker = viewChild<ElementRef<HTMLElement>>('scopePicker');
+  private readonly quickAddEl = viewChild<ElementRef<HTMLElement>>('quickAdd');
 
   /** "Ver como colaborador": herramienta de Master, visible solo donde filtra. */
   readonly scope = inject(CollaboratorScopeService);
@@ -98,6 +100,11 @@ export class Layout {
     if (!getUserRoles(this.auth.currentUser()).includes('Master')) return false;
     const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
     return path === HOME_URL || SCOPED_PATHS.some(p => path.startsWith(p));
+  });
+  /** "Alta rápida" en la cabecera: en todas las páginas menos el Panel de control (ya lo tiene en la banda) y el propio alta. */
+  readonly showQuickAdd = computed(() => {
+    const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
+    return path !== HOME_URL && !path.startsWith('/dashboard/fast-discharge');
   });
   /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
   readonly menuModesPlaced = signal(false);
@@ -192,7 +199,7 @@ export class Layout {
     afterNextRender(() => this.tourController.maybeAutoStart());
     // En cada render (no solo el primero): si la cabecera se vuelve a pintar (recarga en
     // caliente, cambio de marca…) el selector de tema vuelve a su sitio en vez de desaparecer.
-    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveMenuModes(); this.syncCompactTitles(); } });
+    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveQuickAdd(); this.moveMenuModes(); this.syncCompactTitles(); } });
   }
 
   /** En modo compacto los textos del menú no se ven: cada entrada lleva su nombre como tooltip. */
@@ -224,6 +231,16 @@ export class Layout {
     const group = document.querySelector('lib-apolo-header header > div > div.shrink-0');
     if (!el || !group || el.parentElement === group) return;
     group.insertBefore(el, group.firstChild);
+    el.classList.add('is-placed');
+  }
+
+  /** "Alta rápida" va justo antes del selector de tema: [Colaborador] [Alta rápida] | tema · usuario. */
+  private moveQuickAdd(): void {
+    const el = this.quickAddEl()?.nativeElement;
+    const sw = this.themeSwitch()?.nativeElement;
+    const group = document.querySelector('lib-apolo-header header > div > div.shrink-0');
+    if (!el || !group || el.parentElement === group) return;
+    group.insertBefore(el, sw && sw.parentElement === group ? sw : group.firstChild);
     el.classList.add('is-placed');
   }
 

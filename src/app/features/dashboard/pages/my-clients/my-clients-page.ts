@@ -1,3 +1,4 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -14,7 +15,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ButtonComponent } from '@apolo-energies/ui';
 import { FileSpreadsheetIcon, UiIconSource } from '@apolo-energies/icons';
 import { AuthService } from '@apolo-energies/auth';
@@ -36,7 +37,7 @@ import { ClientListController } from './client-list.controller';
   selector: 'app-my-clients-page',
   standalone: true,
   imports: [
-    DataTableComponent, PaginatorComponent,
+    DataTableComponent, PagerComponent,
     ButtonComponent, TableSkeletonComponent,
     ClientDetailModalComponent,
     Dialog, FormsModule, ReactiveFormsModule,

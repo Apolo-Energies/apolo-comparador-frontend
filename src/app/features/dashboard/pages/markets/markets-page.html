@@ -1,7 +1,12 @@
 <div class="space-y-6">
   <header class="space-y-1">
-    <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">Mercados</h1>
-    <p class="text-sm text-muted-foreground">Cotizaciones spot y evolución reciente del mercado energético.</p>
+    <div class="flex items-start gap-3">
+      <app-section-icon tool="mercado" class="mt-0.5" />
+      <div class="min-w-0">
+      <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">Mercados</h1>
+      <p class="mt-1 text-sm text-muted-foreground">Cotizaciones spot y evolución reciente del mercado energético.</p>
+      </div>
+    </div>
   </header>
 
   @if (error()) {
@@ -15,14 +20,16 @@
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <app-market-kpi-card
         label="Gas"
-        subtitle="Precio Mibgas Spot"
-        currentLabel="Último precio - Hoy"
+        subtitle="MIBGAS spot"
+        currentLabel="Último precio · hoy"
+        color="#b8730f" colorDark="#cc8c1c"
         [loading]="kpisLoading()"
         [spot]="gasSpot()" />
       <app-market-kpi-card
         label="Electricidad"
-        subtitle="Precio OMIE"
-        currentLabel="Media del último día - Hoy"
+        subtitle="OMIE spot"
+        currentLabel="Media del día · hoy"
+        color="#007a5a" colorDark="#16ad7c"
         [loading]="kpisLoading()"
         [spot]="electricitySpot()" />
       <!-- CO2 oculto temporalmente por decisión de negocio (2026-09-07).
@@ -39,27 +46,31 @@
 
       <app-market-kpi-card
         label="Petróleo"
-        subtitle="Precio Brent"
-        currentLabel="Último precio - Ayer"
+        subtitle="Brent"
+        currentLabel="Último precio · ayer"
+        color="#4f6bed" colorDark="#6584e6"
         [loading]="kpisLoading()"
         [spot]="brentSpot()" />
     </section>
 
+    <!-- Colores de mercado validados (dataviz validate_palette, ambos temas): banda de luminosidad,
+         croma, separación para daltonismo y contraste ≥ 3:1 sobre la tarjeta. -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <app-market-line-chart
-        title="Electricidad Futuros"
-        subtitle="Últimos 90 días"
-        legend="OMIE Spot"
-        color="#0e8a5f"
-        colorDark="#1AD598"
+        title="Electricidad · OMIE"
+        subtitle="Precio spot diario · últimos 90 días"
+        legend="OMIE spot"
+        color="#007a5a"
+        colorDark="#16ad7c"
         [loading]="electricityLoading()"
         [series]="electricitySeries()" />
       <app-market-line-chart
-        title="Mibgas Futuros"
-        subtitle="Últimos 90 días"
-        legend="MIBGAS Spot"
-        color="#b7791f"
-        colorDark="#fbbf24"
+        title="Gas · MIBGAS"
+        subtitle="Precio spot diario · últimos 90 días"
+        legend="MIBGAS spot"
+        [fromZero]="false"
+        color="#b8730f"
+        colorDark="#cc8c1c"
         [loading]="gasLoading()"
         [series]="gasSeries()" />
     </section>

@@ -1,82 +1,101 @@
-<app-page-header title="Resumen" [subtitle]="scope.selected() ? 'Contratos de ' + scope.selected()!.name + '. El resto de bloques muestra toda la cartera.' : 'Su cartera de un vistazo.'" />
+<!-- En escritorio la página ocupa el alto de la pantalla y los gráficos crecen hasta llenarlo:
+     todo se ve sin desplazarse y sin hueco vacío abajo. -->
+<div class="flex flex-col lg:min-h-[calc(100dvh-10.5rem)]">
+<app-page-header icon="resumen" title="Resumen" [subtitle]="scope.selected() ? 'Contratos de ' + scope.selected()!.name + '. El resto de bloques muestra toda la cartera.' : 'Su cartera de un vistazo.'" />
 
+<!-- Rejilla común de 10 columnas en escritorio: arriba 5 × 2, en medio 6 + 4, abajo 3 + 3 + 2 + 2.
+     Así los bordes de las tarjetas coinciden de una fila a otra. -->
 <!-- Contratos por estado -->
-<div class="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
-  <app-stat-card label="Activos"       [value]="fmt(cards().data?.activos)"      hint="Contratos activos"      [link]="contractsUrl" [queryParams]="{ estado: 'activo' }" [state]="cards().state" (retry)="loadCards()" />
-  <app-stat-card label="Para firma"    [value]="fmt(cards().data?.paraFirma)"    hint="Pendientes de firma"    [link]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" [state]="cards().state" (retry)="loadCards()" />
-  <app-stat-card label="Para tramitar" [value]="fmt(cards().data?.paraTramitar)" hint="Pendientes de tramitar" [link]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }" [state]="cards().state" (retry)="loadCards()" />
-  <app-stat-card label="Bajas"         [value]="fmt(cards().data?.bajas)"        hint="Contratos de baja"      [link]="contractsUrl" [queryParams]="{ estado: 'baja' }" [state]="cards().state" (retry)="loadCards()" />
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-10">
+  <app-stat-card class="lg:col-span-2" label="Activos" icon="activos" cta="" [tone]="tone.activos" [share]="shares()?.activos ?? null" shareOf="de la cartera"       [value]="fmt(cards().data?.activos)"      hint="Contratos activos"      [link]="contractsUrl" [queryParams]="{ estado: 'activo' }" [state]="cards().state" (retry)="loadCards()" />
+  <app-stat-card class="lg:col-span-2" label="Para firma" icon="firma" cta="" [tone]="tone.paraFirma" [share]="shares()?.paraFirma ?? null" shareOf="de la cartera"    [value]="fmt(cards().data?.paraFirma)"    hint="Pendientes de firma"    [link]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" [state]="cards().state" (retry)="loadCards()" />
+  <app-stat-card class="lg:col-span-2" label="Para tramitar" icon="tramitar" cta="" [tone]="tone.paraTramitar" [share]="shares()?.paraTramitar ?? null" shareOf="de la cartera" [value]="fmt(cards().data?.paraTramitar)" hint="Pendientes de tramitar" [link]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }" [state]="cards().state" (retry)="loadCards()" />
+  <app-stat-card class="lg:col-span-2" label="Bajas" icon="bajas" cta="" [tone]="tone.bajas" [share]="shares()?.bajas ?? null" shareOf="de la cartera"         [value]="fmt(cards().data?.bajas)"        hint="Contratos de baja"      [link]="contractsUrl" [queryParams]="{ estado: 'baja' }" [state]="cards().state" (retry)="loadCards()" />
   @if (cards().state !== 'ok' || cards().data?.estudios != null) {
-    <app-stat-card label="En estudio"  [value]="fmt(cards().data?.estudios)"     hint="Contratos en estudio"   [link]="contractsUrl" [queryParams]="{ estado: 'para_estudio' }" [state]="cards().state" (retry)="loadCards()" />
+    <app-stat-card class="lg:col-span-2" label="En estudio" icon="estudio" cta="" [tone]="tone.estudios" [share]="shares()?.estudios ?? null" shareOf="de la cartera"  [value]="fmt(cards().data?.estudios)"     hint="Contratos en estudio"   [link]="contractsUrl" [queryParams]="{ estado: 'para_estudio' }" [state]="cards().state" (retry)="loadCards()" />
   }
 </div>
 
 <!-- Gráficos -->
-<div class="mt-7 grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+<div class="mt-4 grid gap-3 lg:flex-1 lg:grid-cols-10">
   @if (altasBajas().state !== 'hidden') {
-    <section class="min-w-0 rounded-lg border border-border bg-card p-5" aria-labelledby="sum-actividad">
-      <div class="mb-1 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <app-section-title id="sum-actividad">Actividad por mes</app-section-title>
+    <section class="flex min-w-0 flex-col rounded-xl border border-border bg-card p-5" [class]="porTipo().state === 'hidden' ? 'lg:col-span-10' : 'lg:col-span-6'" aria-labelledby="sum-actividad">
+      <!-- Título a la izquierda; a la derecha, los totales de 12 meses (cada uno con su color hace de leyenda). -->
+      <header class="mb-3 flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <div>
+          <app-section-title id="sum-actividad">Actividad por mes</app-section-title>
+          <p class="-mt-2 text-xs text-muted-foreground">Últimos 12 meses</p>
+        </div>
         @if (altasBajas().state === 'ok' && bars().items.length) {
-          <dl class="flex gap-5 text-right">
-            <div><dt class="text-xs text-muted-foreground">Altas · 12 meses</dt><dd class="text-lg font-semibold tabular-nums text-foreground">{{ fmt(totals().altas) }}</dd></div>
-            <div><dt class="text-xs text-muted-foreground">Bajas · 12 meses</dt><dd class="text-lg font-semibold tabular-nums text-foreground">{{ fmt(totals().bajas) }}</dd></div>
-            @if (hasRenov()) {
-              <div><dt class="text-xs text-muted-foreground">Renovaciones</dt><dd class="text-lg font-semibold tabular-nums text-foreground">{{ fmt(totals().renovaciones) }}</dd></div>
+          <dl class="flex flex-wrap gap-x-7 gap-y-2">
+            @for (k of bars().series; track k.key) {
+              <div>
+                <dt class="flex items-center gap-1.5 text-xs text-muted-foreground"><i class="size-2.5 rounded-[3px]" [style.background]="k.color" aria-hidden="true"></i>{{ k.label }}</dt>
+                <dd class="mt-1 text-[20px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">{{ fmt(totals()[k.key]) }}</dd>
+              </div>
             }
           </dl>
         }
-      </div>
+      </header>
       @switch (altasBajas().state) {
-        @case ('loading') { <div class="h-[230px] animate-pulse rounded bg-muted"></div> }
+        @case ('loading') { <div class="h-[204px] animate-pulse rounded bg-muted"></div> }
         @case ('error') {
           <p class="text-sm text-danger">No se pudo cargar.
             <button type="button" class="ml-1 font-medium text-primary hover:underline" (click)="loadAltasBajas()">Reintentar</button></p>
         }
         @default {
           @if (bars().items.length) {
-            <div class="relative" (mouseleave)="hover.set(null)">
-              <svg [attr.viewBox]="'0 0 ' + bars().W + ' ' + (bars().H + 24)" class="w-full overflow-visible" role="img"
-                   aria-label="Altas, bajas y renovaciones por mes en los últimos 12 meses">
+            <div #chartBox class="relative min-h-[204px] flex-1" (mouseleave)="hover.set(null)">
+              <svg [attr.width]="bars().W" [attr.height]="bars().H + bars().axisH" class="absolute inset-x-0 top-0 block overflow-visible" aria-hidden="true">
                 @for (t of bars().ticks; track t.y) {
                   <line [attr.x1]="bars().left" [attr.x2]="bars().W" [attr.y1]="t.y" [attr.y2]="t.y"
-                        [attr.stroke]="t.label === 0 ? 'var(--color-border)' : 'var(--chart-grid)'" />
-                  <text x="0" [attr.y]="t.y + 4" class="text-[11px] tabular-nums" fill="var(--chart-axis)">{{ t.label }}</text>
+                        [style.stroke]="$first ? 'var(--color-border)' : 'var(--chart-grid)'" />
+                  <text [attr.x]="bars().left - 10" [attr.y]="t.y + 4" text-anchor="end" class="text-[11px] tabular-nums" style="fill: var(--chart-axis)">{{ t.label }}</text>
                 }
                 @for (b of bars().items; track b.label; let i = $index) {
                   @if (hover() === i) {
-                    <rect [attr.x]="b.x + 2" y="0" [attr.width]="bars().slot - 4" [attr.height]="bars().H" rx="4" fill="var(--color-foreground)" fill-opacity="0.05" />
+                    <rect [attr.x]="b.x + 2" y="0" [attr.width]="bars().slot - 4" [attr.height]="bars().H" rx="6" style="fill: var(--color-foreground); fill-opacity: 0.05" />
                   }
                   @for (r of b.rects; track r.key) {
-                    <rect [attr.x]="r.x" [attr.y]="r.y" [attr.width]="r.w" [attr.height]="r.h" rx="2" [attr.fill]="r.color" />
+                    @if (r.d) { <path [attr.d]="r.d" [style.fill]="r.color" /> }
                   }
-                  <text [attr.x]="b.cx" [attr.y]="bars().H + 17" text-anchor="middle" class="text-[11px]"
-                        [attr.fill]="hover() === i ? 'var(--color-foreground)' : 'var(--chart-axis)'">{{ b.label }}</text>
+                  @if (b.showMes) {
+                    <text [attr.x]="b.cx" [attr.y]="bars().H + 17" text-anchor="middle" class="text-[11px]"
+                          [style.fill]="hover() === i ? 'var(--color-foreground)' : 'var(--chart-axis)'">{{ b.mes }}</text>
+                  }
+                  @if (b.anio) {
+                    <text [attr.x]="b.cx" [attr.y]="bars().H + 31" text-anchor="middle" class="text-[10px] font-medium" style="fill: var(--chart-axis)">{{ b.anio }}</text>
+                  }
                   <!-- zona de interacción más grande que la barra -->
-                  <rect [attr.x]="b.x" y="0" [attr.width]="bars().slot" [attr.height]="bars().H + 24" fill="transparent"
-                        (mouseenter)="hover.set(i)"><title>{{ b.tip }}</title></rect>
+                  <rect [attr.x]="b.x" y="0" [attr.width]="bars().slot" [attr.height]="bars().H + bars().axisH" style="fill: transparent"
+                        (mouseenter)="hover.set(i)" />
                 }
               </svg>
               @if (hover() !== null) {
                 @let b = bars().items[hover()!];
-                <div class="pointer-events-none absolute top-0 z-10 min-w-[150px] -translate-x-1/2 rounded-md border px-3 py-2 text-xs shadow-sm"
-                     [style.left.%]="(b.cx / bars().W) * 100"
+                <div class="pointer-events-none absolute top-0 z-10 min-w-[170px] rounded-lg border px-3 py-2.5 text-xs shadow-lg"
+                     [style.left.px]="b.cx" [style.translate]="b.cx > bars().W * 0.75 ? '-100% 0' : b.cx < bars().W * 0.25 ? '0 0' : '-50% 0'"
                      style="background: var(--chart-tooltip-bg); border-color: var(--chart-tooltip-border); color: var(--chart-tooltip-fg)">
-                  <p class="mb-1 font-semibold">{{ b.label }}</p>
+                  <p class="mb-1.5 font-semibold">{{ b.label }}</p>
                   @for (r of b.rects; track r.key) {
-                    <p class="flex items-center justify-between gap-4">
-                      <span class="inline-flex items-center gap-1.5"><i class="size-2 rounded-sm" [style.background]="r.color"></i>{{ r.label }}</span>
-                      <span class="font-medium tabular-nums">{{ fmt(r.value) }}</span>
+                    <p class="flex items-center justify-between gap-5 leading-5">
+                      <span class="inline-flex items-center gap-1.5"><i class="size-2.5 rounded-[3px]" [style.background]="r.color"></i>{{ r.label }}</span>
+                      <span class="font-semibold tabular-nums">{{ fmt(r.value) }}</span>
                     </p>
                   }
                 </div>
               }
             </div>
-            <div class="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
-              @for (s of bars().series; track s.key) {
-                <span class="inline-flex items-center gap-1.5"><i class="size-2.5 rounded-sm" [style.background]="s.color"></i>{{ s.label }}</span>
-              }
-            </div>
+            <!-- Los datos en tabla para lectores de pantalla (el gráfico es solo visual). -->
+            <div class="sr-only"><table>
+              <caption>Altas, bajas{{ hasRenov() ? ' y renovaciones' : '' }} por mes, últimos 12 meses</caption>
+              <thead><tr><th scope="col">Mes</th>@for (s of bars().series; track s.key) { <th scope="col">{{ s.label }}</th> }</tr></thead>
+              <tbody>
+                @for (b of bars().items; track b.label) {
+                  <tr><th scope="row">{{ b.label }}</th>@for (r of b.rects; track r.key) { <td>{{ fmt(r.value) }}</td> }</tr>
+                }
+              </tbody>
+            </table></div>
           } @else {
             <p class="py-12 text-center text-sm text-muted-foreground">Todavía no hay altas ni bajas registradas.</p>
           }
@@ -86,35 +105,39 @@
   }
 
   @if (porTipo().state !== 'hidden') {
-    <section class="min-w-0 rounded-lg border border-border bg-card p-5" aria-labelledby="sum-tipo">
+    <section class="flex min-w-0 flex-col rounded-xl border border-border bg-card p-5" [class]="altasBajas().state === 'hidden' ? 'lg:col-span-10' : 'lg:col-span-4'" aria-labelledby="sum-tipo">
       <app-section-title id="sum-tipo">Contratos por tipo</app-section-title>
       @switch (porTipo().state) {
-        @case ('loading') { <div class="h-[230px] animate-pulse rounded bg-muted"></div> }
+        @case ('loading') { <div class="h-[204px] animate-pulse rounded bg-muted"></div> }
         @case ('error') {
           <p class="text-sm text-danger">No se pudo cargar.
             <button type="button" class="ml-1 font-medium text-primary hover:underline" (click)="loadPorTipo()">Reintentar</button></p>
         }
         @default {
           @if (donut().total) {
-            <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <svg viewBox="0 0 200 200" class="w-[190px] shrink-0" role="img" aria-label="Contratos por tipo">
+            <div class="flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-4">
+              <svg viewBox="0 0 200 200" class="w-[170px] shrink-0" role="img" [attr.aria-label]="donutLabel()">
                 @for (a of donut().arcs; track $index) {
-                  <path [attr.d]="a.d" [attr.fill]="a.color"><title>{{ a.label }}: {{ fmt(a.value) }} ({{ a.pct }} %)</title></path>
+                  <path [attr.d]="a.d" [style.fill]="a.color"><title>{{ a.label }}: {{ fmt(a.value) }} ({{ a.pct }} %)</title></path>
                 }
-                <text x="100" y="99" text-anchor="middle" class="fill-foreground text-[26px] font-semibold tabular-nums">{{ fmt(donut().total) }}</text>
+                <text x="100" y="100" text-anchor="middle" class="fill-foreground text-[28px] font-semibold tabular-nums">{{ fmt(donut().total) }}</text>
                 <text x="100" y="119" text-anchor="middle" class="fill-muted-foreground text-[12px]">contratos</text>
               </svg>
-              <ul class="flex min-w-[160px] flex-1 flex-col gap-2.5 text-sm">
+              <ul class="flex min-w-[200px] max-w-[320px] flex-1 flex-col text-sm">
                 @for (a of donut().arcs; track $index) {
-                  <li class="flex items-center gap-2.5">
-                    <i class="size-2.5 shrink-0 rounded-sm" [style.background]="a.color"></i>
+                  <li class="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0">
+                    <i class="size-2.5 shrink-0 rounded-[3px]" [style.background]="a.color"></i>
                     <span class="min-w-0 flex-1 truncate text-foreground">{{ a.label }}</span>
-                    <span class="tabular-nums text-muted-foreground">{{ fmt(a.value) }}</span>
-                    <span class="w-11 text-right font-medium tabular-nums text-foreground">{{ a.pct }} %</span>
+                    <span class="font-semibold tabular-nums text-foreground">{{ fmt(a.value) }}</span>
+                    <span class="w-11 text-right tabular-nums text-muted-foreground">{{ a.pct }} %</span>
                   </li>
                 }
               </ul>
             </div>
+            <a [routerLink]="contractsUrl" class="mt-3 flex w-full items-center justify-between gap-2 border-t border-border pt-3 text-[13px] font-medium text-primary underline-offset-4 hover:underline">
+              Ver todos los contratos
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
           } @else {
             <p class="py-12 text-center text-sm text-muted-foreground">Todavía no hay contratos.</p>
           }
@@ -124,16 +147,23 @@
   }
 </div>
 
-<!-- Dinero y seguimiento -->
-<div class="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
-  <app-stat-card label="Liquidaciones" [value]="eur(liquidaciones().data?.importeTotal)"
-                 [hint]="liquidaciones().data ? fmt(liquidaciones().data?.numeroTotal) + ' liquidaciones · ' + eur(liquidaciones().data?.importeEmitidas) + ' emitido' : null"
-                 [state]="liquidaciones().state" (retry)="loadLiquidaciones()" />
-  <app-stat-card label="Impagos" [value]="fmt(impagadas().data?.numImpagadas)"
-                 [hint]="impagadas().data ? 'Facturas sin cobrar · ' + eur(impagadas().data?.importeImpagado) : null"
-                 [state]="impagadas().state" (retry)="loadImpagadas()" />
-  <app-stat-card label="Incidencias" [value]="fmt(enTramite().data)" hint="Contratos con incidencia abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
-  @if (showOportunidades) {
-    <app-stat-card label="Oportunidades pendientes" [value]="fmt(pendientes())" [hint]="oportunidadesHint()" [link]="opportunitiesUrl" [state]="pendientesState()" (retry)="retryPendientes()" />
+<!-- Dinero y seguimiento: el dinero bajo el gráfico de actividad (3 + 3), el seguimiento bajo el donut (2 + 2). -->
+<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-10">
+  @if (liquidaciones().state !== 'hidden') {
+    <app-stat-card class="lg:col-span-3" label="Liquidaciones · importe neto" icon="euro" tone="var(--estado-activos)"
+                   [value]="eur(liquidaciones().data?.importeTotal)" [hint]="liquidacionesHint()"
+                   [state]="liquidaciones().state" (retry)="loadLiquidaciones()" />
   }
+  @if (impagadas().state !== 'hidden') {
+    <app-stat-card class="lg:col-span-3" label="Impagos · pendiente de cobro" icon="impago" tone="var(--color-danger)"
+                   [value]="eur(impagadas().data?.importeImpagado)"
+                   [hint]="impagadas().data ? fmt(impagadas().data?.numImpagadas) + (impagadas().data?.numImpagadas === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') : null"
+                   [link]="isMaster() ? invoicesUrl : null" cta="Ver facturas"
+                   [state]="impagadas().state" (retry)="loadImpagadas()" />
+  }
+  <app-stat-card [class]="showOportunidades ? 'lg:col-span-2' : 'lg:col-span-4'" label="Incidencias" icon="incidencia" cta="Ver incidencias" [tone]="enTramite().data ? 'var(--color-danger)' : 'var(--color-muted-foreground)'" [value]="fmt(enTramite().data)" hint="Contratos con incidencia abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
+  @if (showOportunidades) {
+    <app-stat-card class="lg:col-span-2" label="Oportunidades pendientes" icon="oportunidad" cta="Ver oportunidades" tone="var(--tool-oportunidades)" [value]="fmt(pendientes())" [hint]="oportunidadesHint()" [link]="opportunitiesUrl" [state]="pendientesState()" (retry)="retryPendientes()" />
+  }
+</div>
 </div>

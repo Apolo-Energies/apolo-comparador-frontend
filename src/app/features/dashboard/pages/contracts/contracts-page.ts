@@ -1,4 +1,7 @@
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
+import { PillComponent, toneOf } from '../../../../shared/ui/pill/pill';
+import { EnergyPillComponent } from '../../../../shared/ui/pill/energy-pill';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -19,7 +22,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { AuthService } from '@apolo-energies/auth';
 import { ContractService } from '../../../../core/services/contract.service';
 import { ContratoClienteRow, TipoEnergia } from '../../../../core/models/contrato.model';
@@ -44,7 +47,7 @@ import {
   selector: 'app-contracts-page',
   standalone: true,
   imports: [PageHeaderComponent, 
-    DataTableComponent, PaginatorComponent,
+    DataTableComponent, PagerComponent, PillComponent, EnergyPillComponent,
     TableSkeletonComponent,
     ContractDetailDrawerComponent,
     TramitacionPanelComponent,
@@ -169,6 +172,9 @@ export class ContractsPageComponent implements AfterViewInit {
 
   clearFilters():                 void { this.list.clearFilters(); }
   onSearch():                     void { this.list.onSearch(); }
+  searchNow(): void { this.list.onSearch(); }
+  /** La "×" del buscador: vacía y vuelve a cargar. */
+  clearSearch(): void { this.list.filter.set(''); this.list.onSearch(); }
   onClear(): void {
     const habiaTipo = !!this.filterTipo();
     this.list.clearAll();
@@ -181,19 +187,22 @@ export class ContractsPageComponent implements AfterViewInit {
   // Mismas columnas que el listado de contratos de Quixotic, más Tipo (luz/gas), Colaborador e Incidencia.
   // Al pulsar una fila se abre el detalle (onTableClick).
   readonly columns = signal<TableColumn<ContratoClienteRow>[]>([
-    { key: 'TipoEnergia',     label: 'Tipo',              align: 'center' },
     { key: 'NombreCliente',   label: 'Cliente' },
     { key: 'NombreDelegacion', label: 'Colaborador' },
     { key: 'CUPS',            label: 'CUPS' },
-    { key: 'FechaInicio',     label: 'Fecha de inicio' },
-    { key: 'FechaFin',        label: 'Fecha de fin' },
-    { key: 'FechaCreacion',   label: 'Fecha de creación' },
-    { key: 'EstadoResumen',   label: 'Estado',            align: 'center' },
-    { key: 'EstadoFirma',     label: 'Estado de firma',   align: 'center' },
-    { key: 'TieneIncidencia', label: 'Incidencia',        align: 'center' },
+    { key: 'FechaInicio',     label: 'Inicio' },
+    { key: 'FechaFin',        label: 'Fin' },
+    { key: 'FechaCreacion',   label: 'Creación' },
+    { key: 'EstadoResumen',   label: 'Estado' },
+    { key: 'EstadoFirma',     label: 'Firma' },
+    { key: 'TieneIncidencia', label: 'Incidencia' },
   ]);
 
   readonly estadoCls      = estadoCls;
+  readonly toneOf         = toneOf;
+  /** Total con separador de miles (7.538), también con 4 cifras. */
+  readonly totalFmt = computed(() =>
+    new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions).format(this.total()));
   readonly estadoLabel    = estadoLabel;
   readonly fmtDate        = fmtDate;
   readonly singleEstado   = singleEstado;

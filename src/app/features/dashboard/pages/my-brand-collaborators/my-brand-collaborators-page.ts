@@ -1,9 +1,10 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, Component, PLATFORM_ID, TemplateRef, ViewChild,
   computed, inject, signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { AlertComponent, AlertService, ButtonComponent } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { ApoloIcons, DateIcon, UiIconSource } from '@apolo-energies/icons';
@@ -18,7 +19,7 @@ import { AddCollaboratorModalComponent, CollaboratorFormValue } from './add-coll
   selector: 'app-my-brand-collaborators',
   standalone: true,
   imports: [
-    DataTableComponent, PaginatorComponent, AlertComponent, ButtonComponent,
+    DataTableComponent, PagerComponent, AlertComponent, ButtonComponent,
     TableSkeletonComponent, UserActionsMenuComponent, AddCollaboratorModalComponent, ApoloIcons,
   ],
   templateUrl: './my-brand-collaborators-page.html',

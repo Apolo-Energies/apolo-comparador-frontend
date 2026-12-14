@@ -76,10 +76,7 @@
             </p>
             <div class="flex flex-wrap items-center gap-2">
               @for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold"
-                      [class]="estadoCls(e.estado)">
-                  {{ e.count }} · {{ estadoLabel(e.estado) }}
-                </span>
+                <app-pill [tone]="toneOf(estadoCls(e.estado))">{{ e.count }} · {{ estadoLabel(e.estado) }}</app-pill>
               }
             </div>
           </div>
@@ -117,7 +114,7 @@
         <!-- Gas (Quixotic): sin servicios de EE ni anexos; los datos vienen en la propia fila. Las incidencias las registra Operaciones aquí. -->
         <div class="rounded-xl border border-border bg-card p-4">
           <div class="flex items-center gap-2 mb-4">
-            <span class="badge bg-sky-500/10 text-primary">Gas</span>
+            <app-energy-pill tipo="Gas" />
             <span class="text-[11px] text-muted-foreground">Gestionado en Quixotic</span>
           </div>
           <dl class="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -309,15 +306,12 @@
                     </div>
                     <div>
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Estado</p>
-                      <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
-                            [class]="estadoCls(s.Estado)">
-                        {{ estadoLabel(s.Estado) }}
-                      </span>
+                      <app-pill [tone]="toneOf(estadoCls(s.Estado))">{{ estadoLabel(s.Estado) }}</app-pill>
                     </div>
                     <div>
                       <p class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Renovación</p>
                       @if (s.Renovacion) {
-                        <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-blue-500/10 text-primary">Sí</span>
+                        <app-pill tone="info" mark="check">Sí</app-pill>
                       } @else {
                         <p class="text-xs text-muted-foreground">No</p>
                       }
@@ -329,9 +323,9 @@
                       </p>
                     </div>
                   </div>
-                  <p class="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground min-w-0 max-w-full">
-                    <lib-apolo-icons [icon]="iconBolt" class="flex items-center shrink-0" />
-                    <span class="font-mono text-muted-foreground truncate">{{ s.CUPS || '—' }}</span>
+                  <p class="mt-3 flex items-center gap-2 text-xs text-muted-foreground min-w-0 max-w-full">
+                    <app-energy-pill [tipo]="c.TipoEnergia ?? 'luz'" class="shrink-0" />
+                    <span class="font-mono truncate">{{ s.CUPS || '—' }}</span>
                   </p>
                 </div>
                 <span class="mt-0.5 text-muted-foreground text-sm leading-none transition-transform duration-200 select-none"
@@ -347,12 +341,8 @@
                         Tarifa y consumo
                       </p>
                       <div class="inline-flex flex-wrap items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-violet-500/10 text-violet-700">
-                          {{ s.Tarifa || '—' }}
-                        </span>
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-accent text-foreground/80">
-                          {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}
-                        </span>
+                        <app-pill tone="violet" mark="none">{{ s.Tarifa || '—' }}</app-pill>
+                        <app-pill tone="neutral" mark="none">{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</app-pill>
                       </div>
                     </div>
                     @if (precios.length > 0) {
@@ -752,15 +742,9 @@
                                 <span class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                                   {{ incidenceTypeLabels[inc.type] || inc.type }}
                                 </span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                      [class.bg-warning/10]="inc.status === 'Abierta'"
-                                      [class.text-warning]="inc.status === 'Abierta'"
-                                      [class.bg-primary/10]="inc.status === 'EnTramite'"
-                                      [class.text-primary]="inc.status === 'EnTramite'"
-                                      [class.bg-success/10]="inc.status === 'Resuelta'"
-                                      [class.text-success]="inc.status === 'Resuelta'">
+                                <app-pill [tone]="inc.status === 'Resuelta' ? 'success' : inc.status === 'EnTramite' ? 'warning' : 'danger'">
                                   {{ incidenceStatusLabels[inc.status] }}
-                                </span>
+                                </app-pill>
                               </div>
                               <p class="text-xs text-foreground mt-1 whitespace-pre-wrap">{{ inc.description }}</p>
                               <p class="text-[10px] text-muted-foreground mt-1">
