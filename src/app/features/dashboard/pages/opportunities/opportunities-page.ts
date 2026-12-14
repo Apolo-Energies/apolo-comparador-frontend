@@ -1,8 +1,9 @@
 import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
-  Component, computed, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
+  Component, computed, effect, inject, signal, TemplateRef, untracked, ViewChild, PLATFORM_ID,
 } from '@angular/core';
+import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -135,8 +136,21 @@ export class OpportunitiesPageComponent implements AfterViewInit {
 
   columns: TableColumn<OpportunitySummary>[] = createOpportunityTableColumns();
 
+  private readonly scope = inject(CollaboratorScopeService);
+
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
+    // Selector "Colaborador" de la cabecera: al cambiarlo, recargar con ese colaborador
+    // (OpportunityService añade el targetUserId). La primera ejecución es la carga inicial.
+    let first = true;
+    effect(() => {
+      this.scope.selected();
+      if (first) { first = false; return; }
+      untracked(() => {
+        if (this.viewMode() === 'board') this.board?.reload();
+        else this.table.reload();
+      });
+    });
   }
 
   ngAfterViewInit() {

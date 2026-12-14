@@ -43,7 +43,7 @@
          El acceso "Alta rápida" va aparte (quickAdd), antes del tema. -->
     <button #themeSwitch type="button" appThemeSwitch></button>
     <!-- "Ver como colaborador" (solo Master). Se mueve a la cabecera, antes del selector de tema
-         (ver moveScopePicker); solo se ve en las páginas que filtra: Inicio, Contratos y Resumen. -->
+         (ver moveScopePicker); solo se ve en las páginas que filtra: Inicio, Contratos, Resumen y Oportunidades. -->
     <div #scopePicker class="scope-picker" [class.is-visible]="showScopePicker()">
       <button type="button" class="scope-btn" (click)="scope.openDialog()" [attr.data-active]="scope.selected() ? '' : null"
               aria-haspopup="dialog" [attr.aria-label]="'Filtrar por colaborador. Ahora: ' + (scope.selected()?.name ?? 'todos')"

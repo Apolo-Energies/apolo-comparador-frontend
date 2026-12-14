@@ -42,7 +42,7 @@ const WELCOME: HeaderWelcomeContent = {
 const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 
 /** Páginas que siguen el filtro "ver como colaborador" (además del Inicio). */
-const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
+const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen', '/dashboard/analytics/opportunities'];
 
 @Component({
   selector: 'app-layout',

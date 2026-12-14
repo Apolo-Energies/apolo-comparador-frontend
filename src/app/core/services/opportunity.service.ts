@@ -13,6 +13,7 @@ import {
   OpportunitySummary,
   parseOpportunityStatus,
 } from '../models/opportunity.model';
+import { CollaboratorScopeService } from './collaborator-scope.service';
 
 function normalizeSummary<T extends { status: unknown }>(s: T): T & { status: OpportunityStatus } {
   return { ...s, status: parseOpportunityStatus(s.status as string | number) };
@@ -32,6 +33,13 @@ function localDateToIsoEndExclusive(date: string): string {
 export class OpportunityService {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/opportunities`;
+  private scope = inject(CollaboratorScopeService);
+
+  /** Selector "Colaborador" de la cabecera (Master): todas las consultas se limitan a ese usuario. */
+  private withTarget(params: HttpParams): HttpParams {
+    const id = this.scope.selected()?.id;
+    return id ? params.set('targetUserId', id) : params;
+  }
 
   list(filters: OpportunityFilters = {}): Observable<OpportunityPaged> {
     let params = new HttpParams()
@@ -49,7 +57,7 @@ export class OpportunityService {
     if (filters.searchTerm)            params = params.set('searchTerm',        filters.searchTerm);
     if (filters.energyType !== undefined) params = params.set('energyType',     String(filters.energyType));
 
-    return this.http.get<OpportunityPaged>(this.base, { params }).pipe(
+    return this.http.get<OpportunityPaged>(this.base, { params: this.withTarget(params) }).pipe(
       map(res => ({
         ...res,
         items: res.items.map(normalizeSummary),
@@ -72,7 +80,7 @@ export class OpportunityService {
     if (filters.searchTerm)               params = params.set('searchTerm',        filters.searchTerm);
     if (filters.energyType !== undefined) params = params.set('energyType',        String(filters.energyType));
 
-    return this.http.get<OpportunityBoardResponse>(`${this.base}/board`, { params }).pipe(
+    return this.http.get<OpportunityBoardResponse>(`${this.base}/board`, { params: this.withTarget(params) }).pipe(
       map(res => ({
         ...res,
         columns: res.columns.map(col => ({
@@ -85,7 +93,7 @@ export class OpportunityService {
   }
 
   summary(): Observable<OpportunitySidebarBadges> {
-    return this.http.get<OpportunitySidebarBadges>(`${this.base}/summary`);
+    return this.http.get<OpportunitySidebarBadges>(`${this.base}/summary`, { params: this.withTarget(new HttpParams()) });
   }
 
   getById(id: string, page = 1, pageSize = 20): Observable<OpportunityDetail> {
