@@ -5,8 +5,9 @@ import { PersonType, SignupData } from '../../signup.models';
 import { SignupStore } from '../../signup.store';
 import { SIGNUP_API } from '../../signup-api';
 import {
-  cifValidator, dniNieValidator, formatIban, ibanValidator, mobileValidator, postalCodeValidator,
+  cifValidator, composePhone, dniNieValidator, formatIban, ibanValidator, phoneByCountryValidator, postalCodeValidator,
 } from '../../signup.validators';
+import { PHONE_COUNTRIES, splitPhone } from '../../../../core/helpers/phone-countries';
 
 const ERRORS: Record<string, string> = {
   required:   'Este campo es obligatorio.',
@@ -15,6 +16,7 @@ const ERRORS: Record<string, string> = {
   cif:        'El CIF no es válido.',
   iban:       'El IBAN no es válido. Revisa que esté completo.',
   mobile:     'Introduce un móvil español de 9 dígitos (empieza por 6 o 7).',
+  phoneIntl:  'Introduce el número sin el prefijo del país (entre 6 y 14 dígitos).',
   postalCode: 'Código postal no válido.',
   requiredTrue: 'Debes aceptarlo para continuar.',
 };
@@ -53,7 +55,8 @@ export class StepData {
     secondLastName: [''],
     dni:            ['', [Validators.required, dniNieValidator]],
     email:          ['', [Validators.required, Validators.email]],
-    phone:          ['', [Validators.required, mobileValidator]],
+    phoneCountry:   ['+34'],
+    phone:          ['', [Validators.required, phoneByCountryValidator]],
     legal:          this.address(),
     notificationSameAsLegal: [true],
     notification:   this.address(),
@@ -63,10 +66,19 @@ export class StepData {
 
   /** Con invitación, el email (ya verificado por el enlace) y el tipo de alta vienen fijados. */
   protected readonly invitation = this.store.invitation;
+  protected readonly phoneCountries = PHONE_COUNTRIES;
+  protected readonly phoneCode = signal('+34');
 
   constructor() {
     const d = this.store.data();
-    this.form.patchValue({ ...d, iban: formatIban(d.iban) });
+    const phone = splitPhone(d.phone);
+    this.form.patchValue({ ...d, iban: formatIban(d.iban), phoneCountry: phone.code, phone: phone.local });
+    this.phoneCode.set(phone.code);
+    // El móvil se valida según el prefijo: al cambiar de país se vuelve a comprobar.
+    this.form.controls.phoneCountry.valueChanges.subscribe(code => {
+      this.phoneCode.set(code);
+      this.form.controls.phone.updateValueAndValidity();
+    });
     this.applyPersonType(d.personType);
     this.applyNotification(d.notificationSameAsLegal);
     this.form.controls.personType.valueChanges.subscribe(t => this.applyPersonType(t));
@@ -130,13 +142,14 @@ export class StepData {
 
     const v = this.form.getRawValue();
     const inv = this.invitation();
+    const { phoneCountry, ...rest } = v;
     const data: SignupData = {
-      ...v,
+      ...rest,
       personType: inv?.personType ?? v.personType,
       dni: v.dni.toUpperCase().replace(/[\s-]/g, ''),
       cif: v.cif.toUpperCase().replace(/[\s-]/g, ''),
       email: inv?.email ?? v.email.trim().toLowerCase(),
-      phone: v.phone.replace(/\D/g, '').replace(/^34(?=\d{9}$)/, ''),
+      phone: composePhone(phoneCountry, v.phone),
       iban: v.iban.replace(/\s/g, ''),
       notification: v.notificationSameAsLegal ? { ...v.legal } : v.notification,
     };

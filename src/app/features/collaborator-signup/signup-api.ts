@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { OTP_PORT, OtpPort } from './components/otp-port';
 import { SignupStore } from './signup.store';
 import {
-  CorrectionUpload, GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
+  BlankContract, CorrectionUpload, GeneratedContract, PersonType, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
   SignPayload, SignResult, SignupData, SignupReview, SignupSession, SignupStart, UploadedDocument,
 } from './signup.models';
 import { DemoSignupApi } from './demo-signup-api';
@@ -22,6 +22,11 @@ export interface SignupApi {
   readonly allowsDataCorrection: boolean;
   /** Carga el contexto inicial (invitación, expediente ya creado…) y decide por dónde empieza. */
   start(): Promise<SignupStart>;
+  /**
+   * Contrato vigente en blanco (sin datos ni firmas) para leerlo y descargarlo antes de empezar.
+   * Con invitación el tipo lo fija la invitación y `personType` se ignora.
+   */
+  blankContract(personType: PersonType): Promise<BlankContract>;
   /** Comprueba que no exista ya un colaborador con ese DNI/CIF, email o móvil. */
   checkRecipient(data: SignupData): Promise<{ ok: boolean; message?: string }>;
   /** Crea el expediente de alta (contrato pendiente de firma) con los datos y documentos. */

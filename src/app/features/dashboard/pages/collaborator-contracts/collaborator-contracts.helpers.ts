@@ -48,6 +48,48 @@ export function isOutdated(row: CollaboratorContractRow): boolean {
   return !!row.templateVersion && !!row.latestTemplateVersion && row.templateVersion !== row.latestTemplateVersion;
 }
 
+/** Grupos del filtro de estado (igual que CollaboratorContractQuery.InGroup del backend). */
+export function matchesStatus(row: CollaboratorContractRow, filter: CollaboratorContractStatusFilter): boolean {
+  switch (filter) {
+    case 'All':              return true;
+    case 'Signed':           return row.status === 'Active' || row.status === 'ExpiringSoon';
+    case 'PendingSignature': return ['PendingSignature', 'PendingDocuments', 'InSignature'].includes(row.status);
+    default:                 return row.status === filter;
+  }
+}
+
+/** Filtro de versión: '' = todas; 'current' | 'outdated' | 'none' | una versión exacta. */
+export function matchesVersion(row: CollaboratorContractRow, filter: string): boolean {
+  const signed = row.templateVersion;
+  const latest = row.latestTemplateVersion;
+  switch (filter) {
+    case '':         return true;
+    case 'current':  return !!signed && !!latest && signed === latest;
+    case 'outdated': return !!signed && !!latest && signed !== latest;
+    case 'none':     return !!row.contractId && !signed;
+    default:         return signed === filter;
+  }
+}
+
+/** Minúsculas y sin tildes, para buscar "jose" y encontrar "José". */
+export function normalizeText(value: string | null | undefined): string {
+  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Busca en nombre, empresa, emails (ficha y cuenta), DNI/CIF y referencia de firma. */
+export function matchesSearch(row: CollaboratorContractRow, term: string): boolean {
+  const t = normalizeText(term.trim());
+  if (!t) return true;
+  return [row.fullName, row.companyName, row.email, row.accountEmail, row.taxId, row.signatureReference]
+    .some(v => normalizeText(v).includes(t));
+}
+
+/** Versiones distintas, de la más nueva a la más antigua ("1.10" antes que "1.9"). */
+export function distinctVersions(rows: CollaboratorContractRow[]): string[] {
+  const set = new Set(rows.map(r => r.templateVersion).filter((v): v is string => !!v));
+  return [...set].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+}
+
 /** Se puede (re)enviar el enlace de firma. */
 export function canSendLink(row: CollaboratorContractRow): boolean {
   return !!row.contractId && ['PendingSignature', 'InSignature', 'PendingDocuments'].includes(row.status);

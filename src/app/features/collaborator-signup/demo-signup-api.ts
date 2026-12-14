@@ -1,6 +1,6 @@
 import type { SignupApi } from './signup-api';
 import {
-  GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
+  BlankContract, GeneratedContract, OtpChannel, PersonType, OtpPurpose, OtpSendResult, OtpVerifyResult,
   SignResult, SignupData, SignupSession, SignupStart,
 } from './signup.models';
 import { maskEmail } from './signup.validators';
@@ -25,6 +25,13 @@ export class DemoSignupApi implements SignupApi {
 
   async start(): Promise<SignupStart> {
     return this.enabled ? { kind: 'fresh', invitation: null } : { kind: 'blocked', block: 'noInvitation' };
+  }
+
+  async blankContract(personType: PersonType): Promise<BlankContract> {
+    const kind = personType === 'Company' ? 'empresa' : 'autonomo';
+    const [res] = await Promise.all([fetch(`/demo/contrato-colaborador-${kind}.pdf`), wait(500)]);
+    if (!res.ok) throw new Error('No se pudo cargar el contrato de demostración');
+    return { pdf: await res.blob(), fileName: `contrato-colaborador-${kind}-borrador.pdf` };
   }
 
   async checkRecipient(): Promise<{ ok: boolean }> {

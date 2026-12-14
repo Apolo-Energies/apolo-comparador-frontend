@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import type { SignupApi } from '../signup-api';
 import { SignupApiError } from '../signup-errors';
 import {
-  CorrectionUpload, GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
+  BlankContract, CorrectionUpload, GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
   SignPayload, SignResult, SignupData, SignupReview, SignupSession, SignupStart, UploadedDocument,
 } from '../signup.models';
 import { OtpRetryLater } from '../components/otp-port';
@@ -11,7 +11,7 @@ import { PublicCollaboratorInvitationService } from '../../../core/services/publ
 import { ContractSigningService } from '../../../core/services/contract-signing.service';
 import { InvitationSubmitResponse, PublicInvitation } from '../../../core/models/collaborator-invitation.model';
 import { ContractSigningInfo } from '../../../core/models/contract-signing.model';
-import { saveBlobResponse, sha256Hex } from '../../../core/helpers/download.utils';
+import { filenameFromContentDisposition, saveBlobResponse, sha256Hex } from '../../../core/helpers/download.utils';
 import {
   DOCUMENT_CHANGED_MESSAGE, contractBlockFor, correctionsError, errorBody, httpStatus, invitationBlockFor,
   signingError, submitError,
@@ -106,6 +106,23 @@ export class InvitationSignupApi implements SignupApi {
       return toSignupReview(res?.review) ?? { status: 'Pending', message: null, rejectedDocuments: [] };
     } catch (e) {
       throw correctionsError(e);
+    }
+  }
+
+  async blankContract(): Promise<BlankContract> {
+    try {
+      const res = await firstValueFrom(this.invitations.blankContract(this.token));
+      if (!res.body) throw new Error('Respuesta vacía');
+      return {
+        pdf: res.body,
+        fileName: filenameFromContentDisposition(res.headers.get('content-disposition')) ?? 'contrato-colaborador-borrador.pdf',
+      };
+    } catch (e) {
+      const status = httpStatus(e);
+      if (status === 404 || status === 410) throw new SignupApiError('invitationGone', 'Tu invitación ya no es válida.');
+      if (status === 429) throw new SignupApiError('rateLimited', 'Demasiados intentos. Espera unos minutos y vuelve a probar.');
+      if (status === 0) throw new SignupApiError('network', 'Sin conexión. Revisa tu red e inténtalo de nuevo.');
+      throw new SignupApiError('unknown', 'No hemos podido cargar el contrato. Inténtalo de nuevo.');
     }
   }
 

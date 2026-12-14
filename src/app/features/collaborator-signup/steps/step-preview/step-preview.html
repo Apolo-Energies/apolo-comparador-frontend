@@ -1,0 +1,79 @@
+<div class="su-fade-in">
+  <header class="mb-6 max-w-3xl">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-[28px]">Hazte colaborador de Apolo Energies</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+      Antes de empezar, lee el contrato de colaboración. Es el que firmarás al final, todavía sin tus datos.
+      Puedes descargarlo para leerlo con calma: no hace falta rellenar ni firmar nada.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+
+    <!-- Documento -->
+    <section class="su-card p-3 sm:p-4" aria-label="Contrato en blanco">
+      <div class="mb-3 flex items-center justify-between gap-3 px-1">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">Contrato de colaboración comercial</p>
+          <p class="text-xs text-muted-foreground">
+            {{ personType() === 'Company' ? 'Como empresa' : 'Como autónomo' }} · borrador sin rellenar
+            @if (pageCount()) { · {{ pageCount() }} páginas }
+          </p>
+        </div>
+        @if (downloadUrl(); as url) {
+          <a [href]="url" [attr.download]="contract()?.fileName" class="su-btn su-btn-ghost shrink-0 px-2.5 py-1.5 text-sm">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+            <span class="hidden sm:inline">Descargar</span>
+          </a>
+        }
+      </div>
+
+      @if (contract(); as c) {
+        <app-pdf-pages [pdf]="c.pdf" label="Contrato de colaboración en blanco" (loaded)="pageCount.set($event)" />
+      } @else if (error(); as e) {
+        <div class="flex flex-col items-center gap-4 px-6 py-16 text-center">
+          <p class="text-sm text-danger">{{ e }}</p>
+          <button type="button" class="su-btn su-btn-secondary" (click)="load()">Reintentar</button>
+        </div>
+      } @else {
+        <div class="flex flex-col items-center justify-center gap-4 px-6 py-20 text-center" role="status">
+          <span class="su-spinner size-8! border-[3px] text-primary-button"></span>
+          <p class="text-sm text-muted-foreground">Cargando el contrato…</p>
+        </div>
+      }
+    </section>
+
+    <!-- Panel lateral -->
+    <aside class="space-y-4 lg:sticky lg:top-24">
+      @if (!typeLocked()) {
+        <div class="su-card p-5">
+          <h2 class="text-sm font-semibold">¿Cómo vas a colaborar?</h2>
+          <div class="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Contrato que quieres ver">
+            @for (o of [{ key: 'Individual', label: 'Autónomo' }, { key: 'Company', label: 'Empresa' }]; track o.key) {
+              <button type="button" role="radio" [attr.aria-checked]="personType() === o.key" (click)="setType($any(o.key))"
+                      class="rounded-lg border px-3 py-2 text-sm font-medium transition-colors"
+                      [class]="personType() === o.key ? 'border-primary-button bg-primary-button/10 text-foreground' : 'border-border text-muted-foreground hover:text-foreground'">
+                {{ o.label }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="su-card p-5">
+        <h2 class="text-sm font-semibold">Cómo sigue el alta</h2>
+        <ol class="mt-3 space-y-2.5 text-sm text-muted-foreground">
+          <li class="flex gap-2.5"><span class="font-semibold tabular-nums text-foreground">1.</span> Rellenas tus datos.</li>
+          <li class="flex gap-2.5"><span class="font-semibold tabular-nums text-foreground">2.</span> Subes tu documentación.</li>
+          <li class="flex gap-2.5"><span class="font-semibold tabular-nums text-foreground">3.</span> Revisas este contrato ya con tus datos.</li>
+          <li class="flex gap-2.5"><span class="font-semibold tabular-nums text-foreground">4.</span> Lo firmas con un código que te enviamos por email.</li>
+        </ol>
+        <p class="mt-3 text-xs leading-relaxed text-muted-foreground">Te llevará unos 5 minutos. Nada queda firmado hasta el último paso.</p>
+      </div>
+
+      <button type="button" class="su-btn su-btn-primary w-full" (click)="start()">
+        Empezar el alta
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </aside>
+  </div>
+</div>

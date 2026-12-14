@@ -19,7 +19,7 @@ export class SignupStore {
   readonly invitation  = signal<SignupInvitation | null>(null);
   readonly steps       = signal<SignupStepDef[]>(SIGNUP_STEPS);
 
-  readonly step        = signal<SignupStep>('data');
+  readonly step        = signal<SignupStep>('preview');
   readonly data        = signal<SignupData>(emptySignupData());
   readonly documents   = signal<UploadedDocument[]>([]);
   /** Expediente creado en el backend (contractId + token de firma). */
@@ -35,7 +35,7 @@ export class SignupStore {
   readonly reviewScreen = signal<SignupReviewScreen | null>(null);
 
   /** Pasos ya completados (para el indicador de progreso y para poder volver atrás). */
-  readonly reached = signal<Set<SignupStep>>(new Set(['data']));
+  readonly reached = signal<Set<SignupStep>>(new Set(['preview']));
 
   private allowsDataCorrection = true;
   private api: SignupApi | null = null;

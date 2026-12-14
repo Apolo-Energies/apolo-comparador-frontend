@@ -32,6 +32,10 @@ export interface CollaboratorContractRow {
   hasEvidenceDocument:   boolean;
   lastNotifiedAt:        string | null;
   signatureReference?:   string | null;
+  /** Email de la cuenta de usuario (puede no coincidir con el de la ficha). */
+  accountEmail?:         string | null;
+  /** DNI (autónomo) o CIF (empresa). */
+  taxId?:                string | null;
 }
 
 export interface CollaboratorContractSummary {
@@ -40,6 +44,8 @@ export interface CollaboratorContractSummary {
   pendingSignature: number;
   noContract:       number;
   expired:          number;
+  /** Versiones firmadas presentes con los demás filtros (sin el de versión), de la más nueva a la más antigua. */
+  versions?:        string[];
 }
 
 export interface CollaboratorContractPage {
@@ -55,6 +61,8 @@ export interface CollaboratorContractQuery {
   status?:     CollaboratorContractStatusFilter;
   search?:     string;
   personType?: CollaboratorPersonType | '';
+  /** '' = todas; 'current' | 'outdated' | 'none' | una versión exacta ("1.2"). */
+  version?:    string;
   page?:       number;
   pageSize?:   number;
 }

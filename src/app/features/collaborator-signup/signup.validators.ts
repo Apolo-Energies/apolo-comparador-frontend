@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { splitPhone } from '../../core/helpers/phone-countries';
 
 const DNI_LETTERS = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
@@ -65,8 +66,31 @@ export const cifValidator: ValidatorFn = (c: AbstractControl): ValidationErrors 
 export const ibanValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
   !c.value || isValidIban(c.value) ? null : { iban: true };
 
-export const mobileValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
-  !c.value || isValidSpanishMobile(c.value) ? null : { mobile: true };
+/** Número local de otro país (sin el prefijo): entre 6 y 14 dígitos, y como máximo 15 con el prefijo (E.164). */
+export function isValidForeignPhone(code: string, raw: string): boolean {
+  const digits = (raw ?? '').replace(/[\s-]/g, '');
+  return /^\d{6,14}$/.test(digits) && code.replace(/\D/g, '').length + digits.length <= 15;
+}
+
+/**
+ * Móvil según el prefijo elegido en el control hermano `phoneCountry`: español (6/7 + 8 dígitos)
+ * con +34; con otro prefijo, un número internacional válido.
+ */
+export const phoneByCountryValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
+  if (!c.value) return null;
+  const code = (c.parent?.get('phoneCountry')?.value as string | undefined) ?? '+34';
+  if (code === '+34') return isValidSpanishMobile(c.value) ? null : { mobile: true };
+  return isValidForeignPhone(code, c.value) ? null : { phoneIntl: true };
+};
+
+/**
+ * Teléfono tal como se guarda: los españoles, 9 dígitos sin prefijo (como siempre);
+ * los de otro país, con su prefijo ("+447911123456").
+ */
+export function composePhone(code: string, raw: string): string {
+  const digits = (raw ?? '').replace(/\D/g, '');
+  return code === '+34' ? digits.replace(/^34(?=\d{9}$)/, '') : `${code}${digits}`;
+}
 
 export const postalCodeValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
   !c.value || /^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(c.value) ? null : { postalCode: true };
@@ -78,6 +102,9 @@ export function maskEmail(email: string): string {
 }
 
 export function formatPhone(phone: string): string {
-  const d = (phone ?? '').replace(/\D/g, '');
-  return d.length === 9 ? `+34 ${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : phone;
+  const { code, local } = splitPhone(phone);
+  const d = local.replace(/\D/g, '');
+  if (code === '+34') return d.length === 9 ? `+34 ${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : phone;
+  // Cada país agrupa distinto: se muestra el prefijo separado y el número tal cual.
+  return d ? `${code} ${d}` : phone;
 }

@@ -102,8 +102,19 @@
         <div>
           <label class="su-label" for="phone">Móvil</label>
           <div class="flex">
-            <span class="inline-flex items-center rounded-l-[0.625rem] border border-r-0 border-border bg-muted px-3 text-sm text-muted-foreground">+34</span>
-            <input id="phone" type="tel" inputmode="numeric" class="su-input rounded-l-none" formControlName="phone" autocomplete="tel-national" placeholder="612 345 678" [class.su-invalid]="err('phone')" />
+            <!-- Prefijo: se ve el código; el select nativo (transparente, encima) da la lista con el nombre del país. -->
+            <div class="relative inline-flex shrink-0 items-center gap-1 rounded-l-[0.625rem] border border-r-0 border-border bg-muted px-3 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring">
+              <span class="tabular-nums">{{ phoneCode() }}</span>
+              <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <select formControlName="phoneCountry" aria-label="Prefijo del país" autocomplete="tel-country-code"
+                      class="absolute inset-0 size-full cursor-pointer opacity-0">
+                @for (c of phoneCountries; track c.code) {
+                  <option [value]="c.code">{{ c.name }} ({{ c.code }})</option>
+                }
+              </select>
+            </div>
+            <input id="phone" type="tel" inputmode="numeric" class="su-input rounded-l-none" formControlName="phone" autocomplete="tel-national"
+                   [placeholder]="phoneCode() === '+34' ? '612 345 678' : 'Número sin prefijo'" [class.su-invalid]="err('phone')" />
           </div>
           @if (err('phone'); as e) { <p class="su-error">{{ e }}</p> }
         </div>

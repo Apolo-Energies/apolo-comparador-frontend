@@ -292,6 +292,7 @@ lib-apolo-sidebar aside {
   --tool-oportunidades: #f472b6;
   --tool-comparador:    #fbbf24;
   --tool-alta:          #a78bfa;
+  --tool-colaboradores: #e879f9;
   --tool-soporte:       #34d399;
   --tool-cuenta:        #cbd5e1;
 }
@@ -304,6 +305,7 @@ body.portal-light {
   --tool-oportunidades: #c2255c;
   --tool-comparador:    #a16207;
   --tool-alta:          #6741d9;
+  --tool-colaboradores: #a21caf;
   --tool-soporte:       #1a7f4b;
   --tool-cuenta:        #475569;
 }
@@ -315,6 +317,7 @@ body.portal-light {
 .tool-ic--oportunidades { color: var(--tool-oportunidades); }
 .tool-ic--comparador    { color: var(--tool-comparador); }
 .tool-ic--alta          { color: var(--tool-alta); }
+.tool-ic--colaboradores { color: var(--tool-colaboradores); }
 .tool-ic--soporte       { color: var(--tool-soporte); }
 .tool-ic--cuenta        { color: var(--tool-cuenta); }
 

@@ -5,6 +5,9 @@ import { environment } from '../../../environments/environment';
 import { CollaboratorContractPage, CollaboratorContractQuery } from '../models/collaborator-contract.model';
 
 /** Contratos de colaboradores (solo Master): listado, descargas, ZIP y reenvío del enlace de firma. */
+/** Lo que acepta el backend como página máxima (CollaboratorContractsAdminUseCase.MaxPageSize). */
+export const MAX_LIST = 1000;
+
 @Injectable({ providedIn: 'root' })
 export class CollaboratorContractsService {
   private http = inject(HttpClient);
@@ -15,7 +18,14 @@ export class CollaboratorContractsService {
     if (q.status && q.status !== 'All') params = params.set('status', q.status);
     if (q.search?.trim())               params = params.set('search', q.search.trim());
     if (q.personType)                   params = params.set('personType', q.personType);
+    if (q.version)                      params = params.set('version', q.version);
     return params;
+  }
+
+  /** Todos los colaboradores de una vez (son pocos): la pantalla filtra y pagina en el navegador. */
+  listAll(): Observable<CollaboratorContractPage> {
+    const params = new HttpParams().set('page', '1').set('pageSize', String(MAX_LIST));
+    return this.http.get<CollaboratorContractPage>(this.base, { params });
   }
 
   list(q: CollaboratorContractQuery): Observable<CollaboratorContractPage> {

@@ -1,8 +1,10 @@
 export type PersonType = 'Individual' | 'Company';
 
-export type SignupStep = 'data' | 'documents' | 'verify' | 'review' | 'sign' | 'done';
+export type SignupStep = 'preview' | 'data' | 'documents' | 'verify' | 'review' | 'sign' | 'done';
 
 export const SIGNUP_STEPS: { key: Exclude<SignupStep, 'done'>; label: string; short: string }[] = [
+  // Antes de rellenar nada: el contrato vigente en blanco, para leerlo y descargarlo.
+  { key: 'preview',   label: 'Lee el contrato', short: 'Leer' },
   { key: 'data',      label: 'Tus datos',      short: 'Datos' },
   { key: 'documents', label: 'Documentación',  short: 'Docs' },
   { key: 'verify',    label: 'Verificación',   short: 'Verificar' },
@@ -15,6 +17,12 @@ export type SignupStepDef = (typeof SIGNUP_STEPS)[number];
 /** Pasos visibles: con invitación el email ya está verificado por el enlace y se omite 'verify'. */
 export function signupStepsFor(emailPreverified: boolean): SignupStepDef[] {
   return emailPreverified ? SIGNUP_STEPS.filter(s => s.key !== 'verify') : SIGNUP_STEPS;
+}
+
+/** Contrato en blanco del paso inicial y nombre con el que se descarga. */
+export interface BlankContract {
+  pdf:      Blob;
+  fileName: string;
 }
 
 /** Expediente de alta creado en el backend: contrato pendiente de firma + token del enlace de firma. */
@@ -94,7 +102,7 @@ export interface SignupData {
   secondLastName: string;
   dni: string;
   email: string;
-  phone: string;          // 9 dígitos, sin prefijo
+  phone: string;          // España: 9 dígitos sin prefijo; otro país: con su prefijo (+447911123456)
   // Empresa
   companyName: string;
   cif: string;

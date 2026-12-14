@@ -64,7 +64,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="relative">
           <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa o email…"
+          <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa, email o DNI/CIF…"
                  aria-label="Buscar colaborador"
                  class="h-9 w-72 max-w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
         </div>
@@ -74,20 +74,40 @@
           <option value="Individual">Autónomos</option>
           <option value="Company">Empresas</option>
         </select>
+        <select [value]="version()" (change)="onVersion($event)" aria-label="Versión del contrato"
+                class="h-9 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="">Todas las versiones</option>
+          <option value="current">Versión vigente</option>
+          <option value="outdated">Versión anterior a la vigente</option>
+          <option value="none">Sin versión registrada</option>
+          @if (versionOptions().length) {
+            <optgroup label="Versión exacta">
+              @for (v of versionOptions(); track v) {
+                <option [value]="v" [selected]="version() === v">v{{ v }}</option>
+              }
+            </optgroup>
+          }
+        </select>
         @if (searchInput()) {
           <button type="button" class="text-xs text-muted-foreground hover:text-foreground" (click)="clearSearch()">Limpiar búsqueda</button>
         }
         <span class="ml-auto text-xs tabular-nums text-muted-foreground">
-          @if (!loading()) { {{ totalCount() }} {{ totalCount() === 1 ? 'colaborador' : 'colaboradores' }} }
+          @if (all()) { {{ totalCount() }} {{ totalCount() === 1 ? 'colaborador' : 'colaboradores' }} }
         </span>
       </div>
     </div>
 
+    @if (truncated()) {
+      <p class="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+        Hay más colaboradores de los que se cargan de una vez; el listado y los totales solo incluyen los primeros.
+      </p>
+    }
+
     <!-- Tabla -->
     <div class="overflow-hidden rounded-lg border border-border shadow-sm">
-      @if (loading() && !result()) {
+      @if (loading() && !all()) {
         <app-table-skeleton [cols]="8" [rows]="8" />
-      } @else if (error() && !result()) {
+      } @else if (error() && !all()) {
         <div class="flex flex-col items-center gap-3 px-6 py-14 text-center">
           <p class="text-sm text-danger">No se pudieron cargar los contratos de colaboradores.</p>
           <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>

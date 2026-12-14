@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, inject, signal,
+  ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal,
 } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -14,18 +14,22 @@ import { TabsComponent, TabOption } from '../../../../shared/ui/tabs/tabs';
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { CollaboratorContractsService } from '../../../../core/services/collaborator-contracts.service';
 import {
-  CollaboratorContractPage, CollaboratorContractQuery, CollaboratorContractRow,
-  CollaboratorContractStatusFilter, CollaboratorPersonType,
+  CollaboratorContractQuery, CollaboratorContractRow, CollaboratorContractStatusFilter,
+  CollaboratorContractSummary, CollaboratorPersonType,
 } from '../../../../core/models/collaborator-contract.model';
 import { saveBlobResponse } from '../../../../core/helpers/download.utils';
 import {
-  STATUS_FILTERS, canSendLink, expiresSoon, isOutdated, providerLabel, statusMeta,
+  STATUS_FILTERS, canSendLink, distinctVersions, expiresSoon, isOutdated, matchesSearch, matchesStatus,
+  matchesVersion, providerLabel, statusMeta,
 } from './collaborator-contracts.helpers';
 import { TermsNotificationsPanel } from './terms-notifications-panel/terms-notifications-panel';
 import { InvitationsPanel } from './invitations-panel/invitations-panel';
 import { InviteCollaboratorDialog } from './invite-collaborator-dialog/invite-collaborator-dialog';
 
 type Tab = 'contracts' | 'invitations' | 'notifications';
+
+/** Valores del filtro de versión que no son una versión exacta. */
+const VERSION_GROUPS = ['current', 'outdated', 'none'];
 
 /** Máximo de contratos que incluye el ZIP (lo limita el backend). */
 const ZIP_CAP = 500;
@@ -45,7 +49,6 @@ export class CollaboratorContractsPage {
   private readonly api = inject(CollaboratorContractsService);
   private readonly alert = inject(AlertService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly tabs: TabOption[] = [
     { value: 'contracts',     label: 'Contratos' },
@@ -63,20 +66,62 @@ export class CollaboratorContractsPage {
   protected readonly statusFilters = STATUS_FILTERS;
   protected readonly status = signal<CollaboratorContractStatusFilter>('All');
   protected readonly personType = signal<CollaboratorPersonType | ''>('');
+  protected readonly version = signal('');
   protected readonly searchInput = signal('');
-  private readonly search = signal('');
   protected readonly page = signal(1);
   protected readonly pageSize = signal(25);
 
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
-  protected readonly result = signal<CollaboratorContractPage | null>(null);
-  protected readonly rows = computed(() => this.result()?.items ?? []);
-  protected readonly summary = computed(() => this.result()?.summary ?? null);
+  /**
+   * Todos los colaboradores, cargados de una vez (no llegan a mil): los filtros, el buscador y la
+   * paginación trabajan en memoria y no hacen peticiones.
+   */
+  protected readonly all = signal<CollaboratorContractRow[] | null>(null);
+  /** El backend tiene más de los que se pudieron traer de una vez. */
+  protected readonly truncated = signal(false);
+
+  /** Filtros de tipo, búsqueda y versión (los que también acotan las tarjetas de resumen). */
+  private readonly scoped = computed(() => {
+    const type = this.personType();
+    const term = this.searchInput();
+    const v = this.version();
+    return (this.all() ?? []).filter(r =>
+      (!type || r.personType === type) && matchesSearch(r, term) && matchesVersion(r, v));
+  });
+  /** Lo que se ve en la tabla: lo anterior más el filtro de estado. */
+  private readonly filtered = computed(() => {
+    const s = this.status();
+    return this.scoped().filter(r => matchesStatus(r, s));
+  });
+  protected readonly totalCount = computed(() => this.filtered().length);
+  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize())));
+  protected readonly rows = computed(() => {
+    const size = this.pageSize();
+    const start = (Math.min(this.page(), this.totalPages()) - 1) * size;
+    return this.filtered().slice(start, start + size);
+  });
+  protected readonly summary = computed<CollaboratorContractSummary | null>(() => {
+    if (!this.all()) return null;
+    const rows = this.scoped();
+    return {
+      total:            rows.length,
+      signed:           rows.filter(r => matchesStatus(r, 'Signed')).length,
+      pendingSignature: rows.filter(r => matchesStatus(r, 'PendingSignature')).length,
+      noContract:       rows.filter(r => r.status === 'NoContract').length,
+      expired:          rows.filter(r => r.status === 'Expired').length,
+    };
+  });
+  /** Versiones exactas del desplegable (con los filtros de tipo y búsqueda, sin el de versión). */
+  protected readonly versionOptions = computed(() => {
+    const type = this.personType();
+    const term = this.searchInput();
+    const list = distinctVersions((this.all() ?? []).filter(r => (!type || r.personType === type) && matchesSearch(r, term)));
+    const v = this.version();
+    return v && !VERSION_GROUPS.includes(v) && !list.includes(v) ? [v, ...list] : list;
+  });
   protected readonly cardState = computed<StatState>(() =>
     this.summary() ? 'ok' : this.error() ? 'error' : 'loading');
-  protected readonly totalCount = computed(() => this.result()?.totalCount ?? 0);
-  protected readonly totalPages = computed(() => Math.max(1, this.result()?.totalPages ?? 1));
   protected readonly zipCap = ZIP_CAP;
 
   /** Descarga en curso por fila: `${contractId}:signed|evidence`. */
@@ -86,12 +131,11 @@ export class CollaboratorContractsPage {
   protected readonly confirmRow = signal<CollaboratorContractRow | null>(null);
   protected readonly sendingLink = signal(false);
 
+  /** Filtro actual, para el ZIP (lo genera el backend con los mismos criterios). */
   private readonly query = computed<CollaboratorContractQuery>(() => ({
-    status: this.status(), personType: this.personType(), search: this.search(),
-    page: this.page(), pageSize: this.pageSize(),
+    status: this.status(), personType: this.personType(), version: this.version(), search: this.searchInput().trim(),
   }));
   private readonly reload$ = signal(0);
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly statusMeta = statusMeta;
   protected readonly providerLabel = providerLabel;
@@ -100,17 +144,17 @@ export class CollaboratorContractsPage {
   protected readonly expiresSoon = expiresSoon;
 
   constructor() {
-    this.destroyRef.onDestroy(() => { if (this.searchTimer) clearTimeout(this.searchTimer); });
     if (!this.isBrowser) return;
 
-    toObservable(computed(() => ({ q: this.query(), n: this.reload$() }))).pipe(
+    toObservable(this.reload$).pipe(
       tap(() => { this.loading.set(true); this.error.set(false); }),
-      switchMap(({ q }) => this.api.list(q).pipe(catchError(() => of(null)))),
+      switchMap(() => this.api.listAll().pipe(catchError(() => of(null)))),
       takeUntilDestroyed(),
     ).subscribe(res => {
       this.loading.set(false);
-      if (res) this.result.set(res);
-      else this.error.set(true);
+      if (!res) { this.error.set(true); return; }
+      this.all.set(res.items);
+      this.truncated.set(res.totalCount > res.items.length);
     });
   }
 
@@ -133,11 +177,10 @@ export class CollaboratorContractsPage {
 
   /** "Ver contrato" de una invitación completada: pestaña Contratos filtrada por su email. */
   protected showContractsFor(email: string): void {
-    if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchInput.set(email);
-    this.search.set(email);
     this.status.set('All');
     this.personType.set('');
+    this.version.set('');
     this.page.set(1);
     this.tab.set('contracts');
   }
@@ -152,21 +195,19 @@ export class CollaboratorContractsPage {
     this.page.set(1);
   }
 
+  protected onVersion(ev: Event): void {
+    this.version.set((ev.target as HTMLSelectElement).value);
+    this.page.set(1);
+  }
+
+  /** Filtra al momento, en memoria: escribir no hace peticiones. */
   protected onSearch(ev: Event): void {
-    const value = (ev.target as HTMLInputElement).value;
-    this.searchInput.set(value);
-    if (this.searchTimer) clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => {
-      if (value.trim() === this.search()) return;
-      this.search.set(value.trim());
-      this.page.set(1);
-    }, 350);
+    this.searchInput.set((ev.target as HTMLInputElement).value);
+    this.page.set(1);
   }
 
   protected clearSearch(): void {
-    if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchInput.set('');
-    this.search.set('');
     this.page.set(1);
   }
 

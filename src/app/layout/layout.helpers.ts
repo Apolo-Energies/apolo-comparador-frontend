@@ -71,9 +71,7 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
     : [
         { title: 'Usuarios',   url: '/dashboard/settings/users',      access: ['settings.users:view'] },
         { title: 'Comisión',   url: '/dashboard/settings/commission', access: ['settings.commission:view'] },
-        ...(environment.features.contracts ? [
-          { title: 'Plantillas', url: '/dashboard/templates', access: ['templates:view'] },
-        ] : []),
+        // La plantilla del contrato de colaborador está en "Altas colaboradores" > Editar contrato.
         { title: 'Tarifas',    url: '/dashboard/tariffs',             access: ['support:view'] },
         ...(isApolo && !isColaborador ? [
           { title: 'Landings', url: '/dashboard/landings', access: ['analytics:view'] },
@@ -107,6 +105,18 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
         ...(isApolo ? [
           { title: 'Autofacturas', icon: icon('autofacturas'), url: '/dashboard/autofacturas', access: ['autofacturas:view'] },
         ] : []),
+        // Alta de colaboradores (Master, solo Apolo): invitar, revisar la documentación y aprobar,
+        // ver los contratos firmados/pendientes y editar la plantilla del contrato.
+        ...(isApolo && !isColaborador && environment.features.contracts ? [{
+          title: 'Altas colaboradores',
+          icon: icon('colaboradores'),
+          access: ['templates:view'],
+          children: [
+            { title: 'Contratos colaboradores', url: '/dashboard/collaborator-contracts', access: ['templates:view'] },
+            { title: 'Revisión de altas',       url: '/dashboard/collaborator-reviews',   access: ['templates:view'] },
+            { title: 'Editar contrato',         url: '/dashboard/templates',              access: ['templates:view'] },
+          ],
+        }] : []),
         ...(environment.features.opportunities && brandAllows('opportunities') ? [{
           title: 'Oportunidades',
           icon: icon('oportunidades'),

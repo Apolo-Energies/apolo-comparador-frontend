@@ -5,6 +5,7 @@ import { SignupStep } from './signup.models';
 import { SignupStore } from './signup.store';
 import { SIGNUP_API, provideSignupApi, provideSignupOtpPort } from './signup-api';
 import { SignupBlocked } from './components/signup-blocked';
+import { StepPreview } from './steps/step-preview/step-preview';
 import { StepData } from './steps/step-data/step-data';
 import { StepDocuments } from './steps/step-documents/step-documents';
 import { StepVerify } from './steps/step-verify/step-verify';
@@ -16,7 +17,7 @@ import { SignupReviewStatus } from './review/signup-review-status';
 
 /**
  * Asistente público de alta y firma del contrato de colaborador: /alta-colaborador?invitacion=…
- * Con invitación: datos → documentación → contrato → firma (el enlace ya prueba el email).
+ * Con invitación: leer el contrato en blanco → datos → documentación → contrato → firma (el enlace ya prueba el email).
  * Con ?demo=1 (sin invitación): flujo simulado, incluida la verificación del email por OTP.
  * Tras firmar, Apolo revisa la documentación antes de dar el acceso: si la invitación trae `review`,
  * se muestra su estado (corregir documentos rechazados, en revisión o aprobada).
@@ -25,7 +26,7 @@ import { SignupReviewStatus } from './review/signup-review-status';
   selector: 'app-collaborator-signup',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    SignupBlocked, StepData, StepDocuments, StepVerify, StepReview, StepSign, StepDone,
+    SignupBlocked, StepPreview, StepData, StepDocuments, StepVerify, StepReview, StepSign, StepDone,
     SignupCorrections, SignupReviewStatus,
   ],
   providers: [SignupStore, provideSignupApi(), provideSignupOtpPort()],

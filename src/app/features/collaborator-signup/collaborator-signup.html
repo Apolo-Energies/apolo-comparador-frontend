@@ -82,6 +82,7 @@
     }
 
     @switch (store.step()) {
+      @case ('preview')   { <app-step-preview /> }
       @case ('data')      { <app-step-data /> }
       @case ('documents') { <app-step-documents /> }
       @case ('verify')    { <app-step-verify /> }
