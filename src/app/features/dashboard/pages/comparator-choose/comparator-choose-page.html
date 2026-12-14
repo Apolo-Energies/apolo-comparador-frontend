@@ -1,24 +1,8 @@
 <div class="mx-auto w-full max-w-[960px] py-4 sm:py-6">
   <header class="mb-6">
-    <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">Comparador</h1>
+    <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{{ title() }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ subtitle() }}</p>
 
-    @if (tabs().length > 1) {
-      <nav class="mt-4 flex gap-1 border-b border-border" aria-label="Herramienta">
-        @for (t of tabs(); track t.key) {
-          <a routerLink="/dashboard/comparador" [queryParams]="t.key === 'sips' ? { herramienta: 'sips' } : {}"
-             [attr.aria-current]="tab() === t.key ? 'page' : null"
-             class="-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150"
-             [class]="tab() === t.key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              @if (t.key === 'comparar') { <path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/> }
-              @else { <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/> }
-            </svg>
-            {{ t.label }}
-          </a>
-        }
-      </nav>
-    }
   </header>
 
   <h2 id="choose-q" class="mb-3 text-base font-semibold text-foreground">{{ question() }}</h2>

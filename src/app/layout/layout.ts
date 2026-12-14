@@ -16,6 +16,7 @@ import { OpportunityCountsStore } from '../core/services/opportunity-counts.stor
 import { GlobalLoadingService } from '../core/services/global-loading.service';
 import { BrandModulesService } from '../core/services/brand-modules.service';
 import { BrandLoaderComponent } from '../shared/components/brand-loader/brand-loader.component';
+import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
 import { CollaboratorScopeSelectorComponent } from '../shared/components/collaborator-scope-selector/collaborator-scope-selector';
 import { NavSectionsService } from './nav-sections.service';
 import { buildCrumbs } from './breadcrumbs';
@@ -38,6 +39,9 @@ const WELCOME: HeaderWelcomeContent = {
 
 /** Contadores del menú con separador de miles (1.231), igual que en Inicio. */
 const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+
+/** Páginas que siguen el filtro "ver como colaborador" (además del Inicio). */
+const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
 
 @Component({
   selector: 'app-layout',
@@ -86,6 +90,15 @@ export class Layout {
   private readonly themeSwitch = viewChild<ElementRef<HTMLButtonElement>>('themeSwitch');
   private readonly themeFallback = viewChild<ElementRef<HTMLElement>>('themeFallback');
   private readonly menuModesEl = viewChild<ElementRef<HTMLElement>>('menuModesEl');
+  private readonly scopePicker = viewChild<ElementRef<HTMLElement>>('scopePicker');
+
+  /** "Ver como colaborador": herramienta de Master, visible solo donde filtra. */
+  readonly scope = inject(CollaboratorScopeService);
+  readonly showScopePicker = computed(() => {
+    if (!getUserRoles(this.auth.currentUser()).includes('Master')) return false;
+    const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
+    return path === HOME_URL || SCOPED_PATHS.some(p => path.startsWith(p));
+  });
   /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
   readonly menuModesPlaced = signal(false);
   readonly isDesktop = signal(true);
@@ -179,7 +192,7 @@ export class Layout {
     afterNextRender(() => this.tourController.maybeAutoStart());
     // En cada render (no solo el primero): si la cabecera se vuelve a pintar (recarga en
     // caliente, cambio de marca…) el selector de tema vuelve a su sitio en vez de desaparecer.
-    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveMenuModes(); this.syncCompactTitles(); } });
+    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveMenuModes(); this.syncCompactTitles(); } });
   }
 
   /** En modo compacto los textos del menú no se ven: cada entrada lleva su nombre como tooltip. */
@@ -203,6 +216,15 @@ export class Layout {
     if (!sw || !group) return;
     if (sw.parentElement !== group) group.insertBefore(sw, group.firstChild);
     sw.classList.add('is-placed');
+  }
+
+  /** El filtro por colaborador va justo antes del selector de tema (mismo grupo derecho). */
+  private moveScopePicker(): void {
+    const el = this.scopePicker()?.nativeElement;
+    const group = document.querySelector('lib-apolo-header header > div > div.shrink-0');
+    if (!el || !group || el.parentElement === group) return;
+    group.insertBefore(el, group.firstChild);
+    el.classList.add('is-placed');
   }
 
   /** Los modos del menú van al principio del grupo izquierdo de la cabecera (antes de la bienvenida).

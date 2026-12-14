@@ -76,9 +76,11 @@ export class TramitacionService {
   }
 
   /** Solo contratos con incidencia (estado incidencia o registro abierto de Operaciones), del tipo indicado. */
-  getIncidencias(tipo?: 'luz' | 'gas'): Observable<TramitacionItem[]> {
+  getIncidencias(tipo?: 'luz' | 'gas', targetUserId?: string | null): Observable<TramitacionItem[]> {
     const params: Record<string, string> = { incidencias: 'true' };
     if (tipo) params['tipo'] = tipo;
+    // Solo Master: las del colaborador elegido en "ver como colaborador".
+    if (targetUserId) params['targetUserId'] = targetUserId;
     return this.http.get<TramitacionItem[]>(this.base, { params });
   }
 

@@ -1,7 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { BrandModulesService } from '../../../core/services/brand-modules.service';
 
 export type HubTab = 'comparar' | 'sips';
 export type HubEnergy = 'luz' | 'gas';
@@ -18,20 +16,19 @@ const SUBTITLES: Record<HubTab, string> = {
 };
 
 /**
- * Cabecera común de Comparador y SIPS: pestañas "Comparar factura" /
- * "Consulta SIPS" y el suministro elegido (Luz / Gas), con enlace a la página de elección. Navega entre las cuatro rutas existentes, así
- * que cambiar de pestaña conserva el suministro y cambiar el suministro conserva la pestaña.
+ * Cabecera común de Comparador y Consulta SIPS (herramientas separadas, cada una con su
+ * entrada en el menú): título de la herramienta y el suministro elegido (Luz / Gas).
  */
 @Component({
   selector: 'app-comparator-hub-nav',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <header class="mb-5">
       <h1 class="flex flex-wrap items-center gap-3 text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
-        Comparador
+        {{ tab() === 'sips' ? 'Consulta SIPS' : 'Comparador' }}
         @if (gasAvailable()) {
           <span class="inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-3 text-sm font-semibold"
                 [class.alta-luz]="energy() === 'luz'" [class.alta-gas]="energy() === 'gas'"
@@ -46,24 +43,6 @@ const SUBTITLES: Record<HubTab, string> = {
       </h1>
       <p class="mt-1 text-sm text-muted-foreground">{{ subtitle() }}</p>
 
-      <div class="mt-4 flex flex-wrap items-end justify-between gap-3 border-b border-border">
-        <nav class="-mb-px flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" aria-label="Herramienta">
-          @for (t of tabs(); track t.key) {
-            <a [routerLink]="routeFor(t.key, energy())"
-               [attr.aria-current]="tab() === t.key ? 'page' : null"
-               class="inline-flex flex-none items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150"
-               [class]="tab() === t.key
-                 ? 'border-primary text-foreground'
-                 : 'border-transparent text-muted-foreground hover:text-foreground'">
-              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                @if (t.key === 'comparar') { <path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/> }
-                @else { <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/> }
-              </svg>
-              {{ t.label }}
-            </a>
-          }
-        </nav>
-      </div>
     </header>
   `,
 })
@@ -71,20 +50,9 @@ export class ComparatorHubNavComponent {
   readonly tab = input.required<HubTab>();
   readonly energy = input.required<HubEnergy>();
 
-  private readonly brandModules = inject(BrandModulesService);
-
-
   /** Gas (comparador y SIPS) es exclusivo de Apolo: mismo criterio que el menú. */
   readonly gasAvailable = computed(() => environment.features.userDetail);
 
-  readonly tabs = computed(() => [
-    ...(this.brandModules.brandAllows('comparator') ? [{ key: 'comparar' as const, label: 'Comparar factura' }] : []),
-    ...(this.brandModules.brandAllows('sips')       ? [{ key: 'sips' as const,     label: 'Consulta SIPS' }]   : []),
-  ]);
-
   readonly subtitle = computed(() => SUBTITLES[this.tab()]);
 
-  routeFor(tab: HubTab, energy: HubEnergy): string {
-    return COMPARATOR_HUB_ROUTES[tab][this.gasAvailable() ? energy : 'luz'];
-  }
 }

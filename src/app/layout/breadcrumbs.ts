@@ -12,6 +12,7 @@ export interface Crumb {
 
 const ALTA = '/dashboard/fast-discharge/select-type';
 const COMPARADOR = '/dashboard/comparador';
+const CONSULTA_SIPS = '/dashboard/consulta-sips';
 
 const ALTA_STEPS: Record<string, string> = {
   data: 'Datos del cliente',
@@ -37,7 +38,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
   const p = path.replace(/\/+$/, '');
   const seg = p.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
   const cmp: Crumb = hasChooser ? { label: 'Comparador', url: COMPARADOR } : { label: 'Comparador' };
-  const sips: Crumb = hasChooser ? { label: 'Consulta SIPS', url: COMPARADOR, queryParams: { herramienta: 'sips' } } : { label: 'Consulta SIPS' };
+  const sips: Crumb = hasChooser ? { label: 'Consulta SIPS', url: CONSULTA_SIPS } : { label: 'Consulta SIPS' };
 
   switch (seg[0]) {
     case undefined:
@@ -53,15 +54,15 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     }
 
     case 'comparador':
-      return q.get('herramienta') === 'sips'
-        ? [{ label: 'Comparador', url: COMPARADOR }, { label: 'Consulta SIPS' }]
-        : [{ label: 'Comparador' }];
+      return q.get('herramienta') === 'sips' ? [{ label: 'Consulta SIPS' }] : [{ label: 'Comparador' }];
+    case 'consulta-sips':
+      return [{ label: 'Consulta SIPS' }];
     case 'comparator':
       return [cmp, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
     case 'comparator-multiple':
       return [cmp, { label: 'Comparativas múltiples' }];
     case 'sips':
-      return [cmp, sips, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
+      return [sips, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
 
     case 'fast-discharge':
     case 'altaRapida': {

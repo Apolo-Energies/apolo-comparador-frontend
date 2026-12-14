@@ -54,6 +54,13 @@ export const DASHBOARD_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
       },
+      {
+        path: 'consulta-sips',
+        canActivate: [featureGuard],
+        data: { brandModule: 'sips', herramienta: 'sips' },
+        loadComponent: () =>
+          import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
+      },
       { path: 'comparator',          component: Comparator, canActivate: [featureGuard], data: { brandModule: 'comparator' } },
       {
         path: 'comparator/gas',
