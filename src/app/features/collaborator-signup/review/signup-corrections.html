@@ -1,0 +1,86 @@
+<div class="su-fade-in mx-auto max-w-2xl">
+  <header class="mb-8">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning ring-1 ring-warning/25">
+      <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      Corrección pendiente
+    </span>
+    <h1 class="mt-3 text-2xl font-semibold tracking-tight sm:text-[28px]">Corrige tu documentación</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+      @if (store.data().firstName) { Hola, {{ store.data().firstName }}. }
+      Hemos revisado tu alta y necesitamos que vuelvas a subir
+      {{ docs().length === 1 ? 'este documento' : 'estos documentos' }}. El resto de tu documentación no hace falta que la envíes de nuevo.
+    </p>
+  </header>
+
+  @if (message(); as m) {
+    <div class="su-card mb-6 p-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">Mensaje de Apolo Energies</p>
+      <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed">{{ m }}</p>
+    </div>
+  }
+
+  <ul class="space-y-4">
+    @for (d of docs(); track d.type) {
+      @let file = fileFor(d);
+      @let error = errors()[d.type];
+      @let missingFile = submitted() && !file;
+      <li class="su-card p-4 sm:p-5">
+        <h2 class="text-[15px] font-semibold">{{ d.label }}</h2>
+        @if (d.comment) {
+          <p class="mt-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+            <span class="font-semibold">Motivo:</span> {{ d.comment }}
+          </p>
+        }
+
+        @if (file) {
+          <div class="mt-3 flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5">
+            <svg class="size-5 shrink-0 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <p class="min-w-0 flex-1 truncate text-sm">{{ file.name }} <span class="text-xs text-muted-foreground">· {{ size(file.size) }}</span></p>
+            <label class="su-btn su-btn-ghost cursor-pointer px-2.5 py-1.5 text-xs" [attr.aria-label]="'Cambiar ' + d.label">
+              Cambiar
+              <input type="file" class="sr-only" [accept]="accept" [disabled]="submitting()" (change)="onPick(d, $event)" />
+            </label>
+            <button type="button" class="su-btn su-btn-ghost px-2 py-1.5" [disabled]="submitting()" (click)="remove(d)" [attr.aria-label]="'Quitar ' + d.label">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            </button>
+          </div>
+        } @else {
+          <label class="group mt-3 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors"
+                 [class]="dragOver() === d.type ? 'border-primary-button bg-primary-button/[0.07]'
+                         : missingFile || error ? 'border-danger/50 bg-danger/[0.04]'
+                         : 'border-border bg-card/50 hover:border-primary-button/60 hover:bg-card'"
+                 (dragover)="onDragOver(d, $event)" (dragleave)="dragOver.set(null)" (drop)="onDrop(d, $event)">
+            <span class="mb-2 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:text-primary-button">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            </span>
+            <span class="text-sm font-semibold">Sube el documento corregido</span>
+            <span class="mt-0.5 text-xs text-muted-foreground">JPG, PNG, HEIC o PDF de hasta 10 MB</span>
+            <span class="mt-2 text-xs font-medium text-primary-button"><span class="hidden sm:inline">Arrastra aquí o </span>pulsa para elegir</span>
+            <input type="file" class="sr-only" [accept]="accept" [disabled]="submitting()" (change)="onPick(d, $event)" [attr.aria-label]="'Subir ' + d.label" />
+          </label>
+        }
+        @if (error) { <p class="su-error">{{ error }}</p> }
+        @else if (missingFile) { <p class="su-error">Falta subir este documento.</p> }
+      </li>
+    }
+  </ul>
+
+  @if (submitted() && missing() > 0) {
+    <div class="su-fade-in mt-6 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
+      Falta{{ missing() > 1 ? 'n' : '' }} {{ missing() }} documento{{ missing() > 1 ? 's' : '' }} por subir.
+    </div>
+  }
+  @if (serverError(); as e) {
+    <div class="su-fade-in mt-6 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">{{ e }}</div>
+  }
+
+  <div class="mt-8 flex justify-end">
+    <button type="button" class="su-btn su-btn-primary w-full sm:w-auto" [disabled]="submitting() || docs().length === 0" (click)="submit()">
+      @if (submitting()) { <span class="su-spinner"></span> Enviando… }
+      @else {
+        Enviar {{ docs().length === 1 ? 'documento' : 'documentos' }}
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      }
+    </button>
+  </div>
+</div>

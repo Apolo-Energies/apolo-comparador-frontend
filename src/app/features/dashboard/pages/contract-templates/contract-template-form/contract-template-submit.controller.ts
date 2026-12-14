@@ -6,8 +6,11 @@ import { ContractTemplate, SignatureWidget } from '../../../../../core/models/co
 export interface ContractTemplateSubmitDeps {
   templateService: ContractTemplateService;
   alertService:    AlertService;
-  /** Called once the save/create request succeeds (resets the form and emits `saved`). */
-  onSuccess: () => void;
+  /**
+   * Called once the save/create request succeeds (resets the form and emits `saved`).
+   * Receives the created template for a brand-new template or a new version, null for a correction (PATCH).
+   */
+  onSuccess: (created: ContractTemplate | null) => void;
   /** Called on 409 (concurrencyVersion desactualizado) — debería recargar la plantilla. */
   onConflict?: () => void;
 }
@@ -46,7 +49,7 @@ export class ContractTemplateSubmitController {
         this.deps.templateService.createVersion(tpl.code, {
           version: p.version, content: p.html, changeNotes, signatureWidgets: p.signatureWidgets,
         }).subscribe({
-          next:  () => this.finish('Nueva versión creada correctamente'),
+          next:  created => this.finish('Nueva versión creada correctamente', created ?? null),
           error: () => this.fail('Error al crear la versión'),
         });
       } else {
@@ -54,7 +57,7 @@ export class ContractTemplateSubmitController {
           content: p.html, changeNotes, signatureWidgets: p.signatureWidgets,
           concurrencyVersion: tpl.concurrencyVersion,
         }).subscribe({
-          next:  () => this.finish('Plantilla actualizada correctamente'),
+          next:  () => this.finish('Plantilla actualizada correctamente', null),
           error: (err) => this.failUpdate(err),
         });
       }
@@ -63,16 +66,16 @@ export class ContractTemplateSubmitController {
         code: p.code!, name: p.name!, type: p.type as 'individual' | 'company',
         version: p.version, content: p.html, changeNotes, signatureWidgets: p.signatureWidgets,
       }).subscribe({
-        next:  () => this.finish('Plantilla creada correctamente'),
+        next:  created => this.finish('Plantilla creada correctamente', created ?? null),
         error: (err) => this.fail(err?.status === 409 ? 'Ya existe una plantilla con ese código' : 'Error al crear la plantilla'),
       });
     }
   }
 
-  private finish(message: string): void {
+  private finish(message: string, created: ContractTemplate | null): void {
     this.deps.alertService.show(message, 'success');
     this.saving.set(false);
-    this.deps.onSuccess();
+    this.deps.onSuccess(created);
   }
 
   private fail(message: string): void {

@@ -1,0 +1,297 @@
+<ui-alert />
+
+<div class="space-y-5">
+  <a routerLink="/dashboard/collaborator-reviews" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    Revisión de altas
+  </a>
+
+  @if (loading() && !detail()) {
+    <div class="space-y-4" role="status" aria-label="Cargando alta">
+      <div class="h-8 w-72 animate-pulse rounded-md bg-muted"></div>
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+        <div class="h-96 animate-pulse rounded-lg bg-muted"></div>
+        <div class="h-96 animate-pulse rounded-lg bg-muted"></div>
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="flex flex-col items-center gap-3 rounded-lg border border-border px-6 py-16 text-center">
+      <p class="text-sm text-muted-foreground">No existe esta alta o no está sujeta a revisión.</p>
+      <a routerLink="/dashboard/collaborator-reviews" class="text-sm font-medium text-primary hover:underline">Volver al listado</a>
+    </div>
+  } @else if (loadError() && !detail()) {
+    <div class="flex flex-col items-center gap-3 rounded-lg border border-border px-6 py-16 text-center">
+      <p class="text-sm text-danger">No se pudo cargar el alta.</p>
+      <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>
+    </div>
+  } @else if (detail(); as d) {
+    @let meta = statusMeta(d.reviewStatus);
+    @let c = d.collaborator;
+
+    <!-- Cabecera -->
+    <header class="flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{{ c.fullName || c.email }}</h1>
+          <span class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1" [class]="meta.badge">{{ meta.label }}</span>
+        </div>
+        <p class="mt-1 text-sm text-muted-foreground">
+          {{ personTypeLabel(c.personType) }}@if (c.personType === 'Company' && c.companyName) { · {{ c.companyName }} }
+          · {{ c.email }}
+          @if (d.submittedAt) { · Enviada el {{ d.submittedAt | date: 'dd/MM/yyyy HH:mm' }} }
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @if (d.signed) {
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success ring-1 ring-success/30">
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Contrato firmado@if (d.signedAt) { el {{ d.signedAt | date: 'dd/MM/yyyy' }} }
+          </span>
+          @if (d.signatureReference) { <span class="font-mono text-xs text-muted-foreground" title="Referencia de la firma">{{ d.signatureReference }}</span> }
+          <button type="button" (click)="downloadSigned()" [disabled]="downloadingSigned()"
+                  class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent/30 disabled:opacity-50">
+            @if (downloadingSigned()) {
+              <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+            } @else {
+              <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+            }
+            Contrato firmado
+          </button>
+        } @else {
+          <span class="inline-flex items-center rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning ring-1 ring-warning/30">Pendiente de firma</span>
+        }
+      </div>
+    </header>
+
+    @if (readOnly()) {
+      <div class="flex items-start gap-3 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm text-foreground" role="status">
+        <svg class="mt-0.5 size-4 shrink-0 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <p>
+          <span class="font-semibold">Alta aprobada</span>
+          @if (d.approvedAt) { el {{ d.approvedAt | date: "d 'de' MMMM 'de' y 'a las' HH:mm" }} }
+          @if (d.approvedBy) { por {{ d.approvedBy }} }.
+          Se ha creado su usuario y le hemos enviado el email de acceso. La revisión ya no se puede modificar.
+        </p>
+      </div>
+    } @else if (d.reviewStatus === 'ChangesRequested') {
+      <div class="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-foreground" role="status">
+        <svg class="mt-0.5 size-4 shrink-0 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <p>
+          Corrección pedida@if (d.reviewRequestedAt) { el {{ d.reviewRequestedAt | date: 'dd/MM/yyyy HH:mm' }} }.
+          Estamos esperando a que el colaborador suba de nuevo los documentos rechazados; te avisaremos por email.
+        </p>
+      </div>
+    }
+
+    <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+      <div class="space-y-5">
+        <!-- Documentos -->
+        <section class="overflow-hidden rounded-lg border border-border bg-card shadow-sm" aria-labelledby="docs-title">
+          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <h2 id="docs-title" class="text-sm font-semibold text-foreground">Documentos</h2>
+            <span class="text-xs tabular-nums text-muted-foreground">
+              {{ validatedCount() }}/{{ documents().length }} validados
+              @if (rejectedCount() > 0) { · <span class="font-medium text-danger">{{ rejectedCount() }} {{ rejectedCount() === 1 ? 'rechazado' : 'rechazados' }}</span> }
+            </span>
+          </div>
+
+          <ul class="divide-y divide-border/60">
+            @for (doc of documents(); track doc.id) {
+              @let dm = docMeta(doc.status);
+              @let isSelected = selected()?.id === doc.id;
+              @let validated = doc.status === 'Validated';
+              @let rejected = doc.status === 'Rejected';
+              <li class="flex items-start gap-3 px-4 py-3 transition-colors" [class]="isSelected ? 'bg-primary-button/[0.06]' : 'hover:bg-accent/20'">
+                <button type="button" role="checkbox" [attr.aria-checked]="validated" [disabled]="readOnly() || !!busyDoc()"
+                        (click)="toggleValidated(doc)"
+                        [attr.aria-label]="(validated ? 'Quitar validación de ' : 'Validar ') + doc.label"
+                        [title]="readOnly() ? dm.label : validated ? 'Quitar validación' : 'Validar documento'"
+                        class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border transition-colors disabled:cursor-not-allowed"
+                        [class]="validated ? 'border-success bg-success text-white' : rejected ? 'border-danger/60 bg-danger/10 text-danger' : 'border-ring bg-background hover:border-success'">
+                  @if (busyDoc() === doc.id) {
+                    <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+                  } @else if (validated) {
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  } @else if (rejected) {
+                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  }
+                </button>
+
+                <div class="min-w-0 flex-1">
+                  <button type="button" (click)="select(doc)" [attr.aria-current]="isSelected ? 'true' : null"
+                          class="block w-full rounded text-left focus-visible:outline-2 focus-visible:outline-primary">
+                    <span class="block text-sm font-medium text-foreground">{{ doc.label }}</span>
+                    <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                      <span class="inline-flex items-center rounded-full px-1.5 py-px font-medium ring-1" [class]="dm.badge">{{ dm.label }}</span>
+                      @if (doc.uploadedAt) { <span>Subido {{ doc.uploadedAt | date: 'dd/MM/yyyy HH:mm' }}</span> }
+                    </span>
+                  </button>
+                  @if (rejected && doc.comment) {
+                    <p class="mt-1.5 rounded-md bg-danger/10 px-2.5 py-1.5 text-xs text-danger">
+                      <span class="font-semibold">Motivo:</span> {{ doc.comment }}
+                    </p>
+                  }
+                  @if (doc.reviewedBy && (validated || rejected)) {
+                    <p class="mt-1 text-[10px] text-muted-foreground">
+                      {{ validated ? 'Validado' : 'Rechazado' }} por {{ doc.reviewedBy }}@if (doc.reviewedAt) { · {{ doc.reviewedAt | date: 'dd/MM/yyyy HH:mm' }} }
+                    </p>
+                  }
+                  @if (!readOnly()) {
+                    <div class="mt-1.5 flex flex-wrap gap-3">
+                      <button type="button" (click)="askReject(doc)" [disabled]="!!busyDoc()"
+                              class="text-xs font-medium text-danger hover:underline disabled:opacity-50">
+                        {{ rejected ? 'Cambiar motivo' : 'Rechazar' }}
+                      </button>
+                      @if (rejected) {
+                        <button type="button" (click)="undoReject(doc)" [disabled]="!!busyDoc()"
+                                class="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50">Deshacer rechazo</button>
+                      }
+                    </div>
+                  }
+                </div>
+              </li>
+            } @empty {
+              <li class="px-4 py-6 text-center text-sm text-muted-foreground">El colaborador no ha subido documentos.</li>
+            }
+            @for (m of d.missingRequired; track m.type) {
+              <li class="flex items-start gap-3 px-4 py-3">
+                <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-dashed border-danger/60 text-danger" aria-hidden="true">!</span>
+                <div>
+                  <p class="text-sm font-medium text-foreground">{{ m.label }}</p>
+                  <p class="text-[11px] font-medium text-danger">Obligatorio · no lo ha subido</p>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <!-- Datos del colaborador -->
+        <section class="rounded-lg border border-border bg-card shadow-sm" aria-labelledby="data-title">
+          <h2 id="data-title" class="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">Datos del colaborador</h2>
+          <dl class="divide-y divide-border/60 text-sm">
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">Nombre</dt><dd class="text-right font-medium">{{ c.fullName || '—' }}</dd></div>
+            @if (c.personType === 'Company') {
+              <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">Razón social</dt><dd class="text-right">{{ c.companyName || '—' }}</dd></div>
+              <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">CIF</dt><dd class="text-right font-mono text-xs">{{ c.cif || '—' }}</dd></div>
+            }
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">DNI/NIE</dt><dd class="text-right font-mono text-xs">{{ c.dni || '—' }}</dd></div>
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">Email</dt><dd class="min-w-0 truncate text-right" [title]="c.email">{{ c.email }}</dd></div>
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">Teléfono</dt><dd class="text-right">{{ c.phone || '—' }}</dd></div>
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="shrink-0 text-muted-foreground">Dirección</dt><dd class="text-right">{{ address(d) }}</dd></div>
+            <div class="flex justify-between gap-4 px-4 py-2"><dt class="text-muted-foreground">IBAN</dt><dd class="text-right font-mono text-xs">{{ c.bankAccount || '—' }}</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- Vista previa -->
+      <app-review-document-preview class="lg:sticky lg:top-4" [contractId]="d.contractId" [document]="selected()" />
+    </div>
+
+    <!-- Pie: bloqueos y acciones -->
+    @if (!readOnly()) {
+      <div class="sticky bottom-0 z-10 -mx-1 rounded-lg border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 text-sm">
+            @if (d.canApprove) {
+              <p class="flex items-center gap-2 text-success">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                Todo correcto: ya puedes aprobar el alta.
+              </p>
+            } @else if (d.blockers.length > 0) {
+              <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Para aprobar falta</p>
+              <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground">
+                @for (b of d.blockers; track b) {
+                  <li class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>{{ b }}</li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <button type="button" (click)="openChanges()" [disabled]="!d.canRequestChanges"
+                    [title]="d.canRequestChanges ? 'Enviar al colaborador los documentos rechazados para que los corrija' : 'Rechaza al menos un documento para pedir la corrección'"
+                    class="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-50">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+              Pedir corrección
+            </button>
+            <button type="button" (click)="openApprove()" [disabled]="!d.canApprove"
+                    class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary-button px-4 text-sm font-semibold text-primary-button-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Aprobar alta
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Rechazar documento -->
+    <app-review-prompt-dialog
+      [open]="!!rejectTarget()"
+      [title]="'Rechazar ' + (rejectTarget()?.label ?? 'documento')"
+      description="El colaborador verá este motivo en el email y en la pantalla para subir el documento de nuevo."
+      label="Motivo del rechazo"
+      placeholder="Ej.: la foto está borrosa y no se lee el número del documento."
+      confirmLabel="Rechazar documento"
+      [required]="true" [min]="3" [max]="500" [danger]="true"
+      [initial]="rejectTarget()?.comment ?? ''"
+      [busy]="rejectBusy()" [error]="rejectError()"
+      (confirmed)="confirmReject($event)" (cancelled)="closeReject()" />
+
+    <!-- Pedir corrección -->
+    <app-review-prompt-dialog
+      [open]="changesOpen()"
+      title="Pedir corrección al colaborador"
+      label="Mensaje para el colaborador"
+      placeholder="Unas líneas que se incluirán en el email."
+      confirmLabel="Enviar email"
+      [max]="1000"
+      [busy]="changesBusy()" [error]="changesError()"
+      (confirmed)="confirmChanges($event)" (cancelled)="closeChanges()">
+      <div class="mb-2 rounded-lg border border-border bg-muted/40 px-3.5 py-3 text-sm">
+        <p class="text-foreground">
+          Enviaremos un email a <span class="font-medium">{{ c.email }}</span> con estos documentos y su motivo, y un enlace para subirlos de nuevo:
+        </p>
+        <ul class="mt-2 space-y-1 text-xs">
+          @for (doc of documents(); track doc.id) {
+            @if (doc.status === 'Rejected') {
+              <li><span class="font-medium text-foreground">{{ doc.label }}</span> <span class="text-muted-foreground">— {{ doc.comment || 'sin motivo' }}</span></li>
+            }
+          }
+        </ul>
+      </div>
+    </app-review-prompt-dialog>
+
+    <!-- Aprobar alta -->
+    <ui-dialog [open]="approveOpen()" [closeable]="!approving()" maxWidth="max-w-md" (openChange)="$event ? null : closeApprove()">
+      <div class="p-6">
+        <h3 class="pr-8 text-lg font-semibold text-foreground">Aprobar el alta de {{ c.fullName || c.email }}</h3>
+        <p class="mt-2 text-sm text-muted-foreground">
+          Se creará el usuario, la delegación en EnergyExpert y se le enviará el email de acceso a
+          <span class="font-medium text-foreground">{{ c.email }}</span>. Después ya no se podrá modificar la revisión.
+        </p>
+        @if (approveError(); as e) {
+          <div class="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger" role="alert">
+            {{ e }}
+            @if (approveBlockers().length > 0) {
+              <ul class="mt-1 list-disc pl-5 text-xs">
+                @for (b of approveBlockers(); track b) { <li>{{ b }}</li> }
+              </ul>
+            }
+          </div>
+        }
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" (click)="closeApprove()" [disabled]="approving()"
+                  class="h-9 rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-accent/30 disabled:opacity-50">Cancelar</button>
+          <button type="button" (click)="confirmApprove()" [disabled]="approving()"
+                  class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary-button px-4 text-sm font-semibold text-primary-button-foreground hover:opacity-90 disabled:opacity-50">
+            @if (approving()) {
+              <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+              Aprobando…
+            } @else {
+              Aprobar alta
+            }
+          </button>
+        </div>
+      </div>
+    </ui-dialog>
+  }
+</div>

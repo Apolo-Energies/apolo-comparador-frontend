@@ -114,7 +114,10 @@ export const appConfig: ApplicationConfig = {
 
         // El comparador público (iframe en la web) no usa sesión: si se intentara renovar una
         // sesión caducada, signOut() redirigiría al login dentro del iframe.
-        if (!window.location.pathname.startsWith('/comparador-publico')) {
+        // Lo mismo para las páginas públicas de alta y de firma de contratos: un signOut() sacaría
+        // al firmante de la página que abrió desde el email.
+        const publicPaths = ['/comparador-publico', '/alta-colaborador', '/firmar-contrato'];
+        if (!publicPaths.some(p => window.location.pathname.startsWith(p))) {
           await refreshSessionIfPossible(auth, refreshTokenSvc, httpBackend);
         }
 

@@ -22,8 +22,9 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
-              },
+                "input": "public",
+                "ignore": ["demo/**"]
+              }
             ],
             "styles": [
               "src/styles.css"
@@ -54,7 +55,13 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                }
+              ]
             },
             "apolo": {
               "fileReplacements": [

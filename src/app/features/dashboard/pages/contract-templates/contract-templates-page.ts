@@ -3,7 +3,7 @@ import {
   Component, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { AlertService, ButtonComponent } from '@apolo-energies/ui';
+import { AlertComponent, AlertService, ButtonComponent } from '@apolo-energies/ui';
 import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ApoloIcons, NoteIcon, StarIcon, UiIconSource } from '@apolo-energies/icons';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
@@ -12,15 +12,16 @@ import { ContractTemplateService } from '../../../../core/services/contract-temp
 import { ContractTemplate } from '../../../../core/models/contract-template.model';
 import { ContractTemplateFormComponent } from './contract-template-form/contract-template-form';
 import { ContractTemplateHistoryComponent } from './contract-template-history/contract-template-history';
+import { NotifyCollaboratorsDialogComponent } from './notify-collaborators-dialog/notify-collaborators-dialog';
 import { typeLabel as resolveTypeLabel } from './contract-templates-page.helpers';
 
 @Component({
   selector: 'app-contract-templates-page',
   standalone: true,
   imports: [
-    DataTableComponent, ButtonComponent,
+    DataTableComponent, ButtonComponent, AlertComponent,
     ApoloIcons, TableSkeletonComponent,
-    ContractTemplateFormComponent, ContractTemplateHistoryComponent,
+    ContractTemplateFormComponent, ContractTemplateHistoryComponent, NotifyCollaboratorsDialogComponent,
   ],
   templateUrl: './contract-templates-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +40,8 @@ export class ContractTemplatesPageComponent implements AfterViewInit {
   readonly selectedCode     = signal<string>('');
   readonly selectedTemplate = signal<ContractTemplate | null>(null);
   readonly togglingId       = signal<string | null>(null);
+  /** Plantilla (versión) sobre la que se está preparando el aviso a colaboradores. */
+  readonly notifyTemplate   = signal<ContractTemplate | null>(null);
 
   readonly noteIcon: UiIconSource = { type: 'apolo', icon: NoteIcon, size: 15 };
   readonly starIcon: UiIconSource = { type: 'apolo', icon: StarIcon, size: 16 };
@@ -105,10 +108,20 @@ export class ContractTemplatesPageComponent implements AfterViewInit {
     });
   }
 
-  onFormSaved(): void {
+  onFormSaved(created: ContractTemplate | null): void {
     this.formOpen.set(false);
     this.selectedTemplate.set(null);
     this.load();
+    // Versión nueva publicada: se ofrece avisar a los colaboradores (no en las correcciones).
+    if (created?.id) this.notifyTemplate.set(created);
+  }
+
+  onNotify(row: ContractTemplate): void {
+    this.notifyTemplate.set(row);
+  }
+
+  onNotifyClosed(): void {
+    this.notifyTemplate.set(null);
   }
 
   onFormCancelled(): void {
