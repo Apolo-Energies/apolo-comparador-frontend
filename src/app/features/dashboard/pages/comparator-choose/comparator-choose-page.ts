@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { COMPARATOR_HUB_ROUTES, HubEnergy, HubTab } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 interface EnergyChoice {
   key: HubEnergy;
@@ -37,7 +38,7 @@ const CHOICES: EnergyChoice[] = [
 @Component({
   selector: 'app-comparator-choose-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SectionIconComponent, RouterLink],
   templateUrl: './comparator-choose-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

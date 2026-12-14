@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NavSectionsService } from '../../../../../../layout/nav-sections.service';
 import { Router, RouterLink } from '@angular/router';
+import { SectionIconComponent } from '../../../../../../shared/ui/section-icon/section-icon';
 
 interface AltaOption {
   key: 'luz' | 'gas';
@@ -18,7 +19,7 @@ interface AltaOption {
 @Component({
   selector: 'app-fd-select-type',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SectionIconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './select-type.html',
 })

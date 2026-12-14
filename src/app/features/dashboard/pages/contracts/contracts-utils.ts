@@ -42,34 +42,35 @@ export function buildCardTiles(cards: ContratosCards | null): ContratosCardTile[
 
 type EstadoCategory = 'activos' | 'pendientes' | 'renovados' | 'bajas';
 
+/** Tres colores por significado: verde = bien, ámbar = en curso, rojo = problema; gris = cerrado. */
 const ESTADO_MAP: Record<string, { label: string; cls: string; category: EstadoCategory }> = {
   // Códigos cortos (compat con Energy Expert)
-  F: { label: 'Firmado',   cls: 'bg-success/10 text-success',    category: 'activos' },
-  A: { label: 'Alta',      cls: 'bg-primary/10 text-primary',     category: 'activos' },
-  P: { label: 'Pendiente', cls: 'bg-warning/10 text-warning', category: 'pendientes' },
-  B: { label: 'Baja',      cls: 'bg-danger/10 text-danger',    category: 'bajas' },
-  R: { label: 'Renovado',  cls: 'bg-violet-500/10 text-violet-700', category: 'renovados' },
-  C: { label: 'Cancelado', cls: 'bg-danger/10 text-danger',    category: 'bajas' },
+  F: { label: 'Firmado',   cls: 'tone-success',    category: 'activos' },
+  A: { label: 'Alta',      cls: 'tone-success',     category: 'activos' },
+  P: { label: 'Pendiente', cls: 'tone-warning', category: 'pendientes' },
+  B: { label: 'Baja',      cls: 'tone-neutral',    category: 'bajas' },
+  R: { label: 'Renovado',  cls: 'tone-success', category: 'renovados' },
+  C: { label: 'Cancelado', cls: 'tone-danger',    category: 'bajas' },
   // Nombres completos
-  ACTIVO:        { label: 'Activo',        cls: 'bg-success/10 text-success',      category: 'activos' },
-  VALIDO:        { label: 'Válido',        cls: 'bg-success/10 text-success', category: 'activos' },
-  CONFIRMADO:    { label: 'Confirmado',    cls: 'bg-success/10 text-success', category: 'activos' },
-  PREVIO:        { label: 'Previo',        cls: 'bg-warning/10 text-warning',   category: 'pendientes' },
-  PARA_ESTUDIO:  { label: 'Para estudio',  cls: 'bg-warning/10 text-warning',   category: 'pendientes' },
-  PARA_TRAMITAR: { label: 'Para tramitar', cls: 'bg-warning/10 text-warning',   category: 'pendientes' },
-  PARA_FIRMA:    { label: 'Para firma',    cls: 'bg-warning/10 text-warning',     category: 'pendientes' },
-  INCIDENCIA:    { label: 'Incidencia',    cls: 'bg-orange-500/10 text-orange-700',   category: 'pendientes' },
-  RENOVADO:      { label: 'Renovado',      cls: 'bg-violet-500/10 text-violet-700',   category: 'renovados' },
-  BAJA:          { label: 'Baja',          cls: 'bg-danger/10 text-danger',         category: 'bajas' },
-  FINALIZADO:    { label: 'Finalizado',    cls: 'bg-muted text-muted-foreground',     category: 'bajas' },
-  ANULADO:       { label: 'Anulado',       cls: 'bg-danger/10 text-danger',         category: 'bajas' },
-  DESESTIMADO:   { label: 'Desestimado',   cls: 'bg-danger/10 text-danger',         category: 'bajas' },
-  KO:            { label: 'KO',            cls: 'bg-danger/10 text-danger',         category: 'bajas' },
-  RECHAZADO:     { label: 'Rechazado',     cls: 'bg-danger/10 text-danger',         category: 'bajas' },
+  ACTIVO:        { label: 'Activo',        cls: 'tone-success',      category: 'activos' },
+  VALIDO:        { label: 'Válido',        cls: 'tone-success', category: 'activos' },
+  CONFIRMADO:    { label: 'Confirmado',    cls: 'tone-success', category: 'activos' },
+  PREVIO:        { label: 'Previo',        cls: 'tone-warning',   category: 'pendientes' },
+  PARA_ESTUDIO:  { label: 'Para estudio',  cls: 'tone-warning',   category: 'pendientes' },
+  PARA_TRAMITAR: { label: 'Para tramitar', cls: 'tone-warning',   category: 'pendientes' },
+  PARA_FIRMA:    { label: 'Para firma',    cls: 'tone-warning',     category: 'pendientes' },
+  INCIDENCIA:    { label: 'Incidencia',    cls: 'tone-danger',   category: 'pendientes' },
+  RENOVADO:      { label: 'Renovado',      cls: 'tone-success',   category: 'renovados' },
+  BAJA:          { label: 'Baja',          cls: 'tone-neutral',         category: 'bajas' },
+  FINALIZADO:    { label: 'Finalizado',    cls: 'tone-neutral',     category: 'bajas' },
+  ANULADO:       { label: 'Anulado',       cls: 'tone-danger',         category: 'bajas' },
+  DESESTIMADO:   { label: 'Desestimado',   cls: 'tone-danger',         category: 'bajas' },
+  KO:            { label: 'KO',            cls: 'tone-danger',         category: 'bajas' },
+  RECHAZADO:     { label: 'Rechazado',     cls: 'tone-danger',         category: 'bajas' },
 };
 
 export function estadoCls(code: string): string {
-  return ESTADO_MAP[code?.toUpperCase()]?.cls ?? 'bg-muted text-muted-foreground';
+  return ESTADO_MAP[code?.toUpperCase()]?.cls ?? 'tone-neutral';
 }
 
 export function estadoLabel(code: string): string {

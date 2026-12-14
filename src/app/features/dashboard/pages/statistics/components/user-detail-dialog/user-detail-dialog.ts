@@ -1,6 +1,7 @@
+import { PagerComponent } from '../../../../../../shared/ui/pager/pager';
 import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { DialogComponent, ButtonComponent } from '@apolo-energies/ui';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { DashboardStatsService } from '../../../../../../core/services/dashboard-stats.service';
 import { ComparisonDetailItem, PaginatedComparisonDetail } from '../../../../../../core/models/dashboard-api.model';
 import { DateRange } from '../../models/dashboard-ui.model';
@@ -10,7 +11,7 @@ import { EsNumberPipe } from '../../../../../../shared/pipes/es-number.pipe';
 @Component({
   selector: 'app-user-detail-dialog',
   standalone: true,
-  imports: [DialogComponent, DataTableComponent, PaginatorComponent, ButtonComponent, LoadingOverlayComponent],
+  imports: [DialogComponent, DataTableComponent, PagerComponent, ButtonComponent, LoadingOverlayComponent],
   templateUrl: './user-detail-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

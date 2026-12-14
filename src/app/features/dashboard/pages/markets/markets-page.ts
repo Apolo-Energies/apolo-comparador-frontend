@@ -6,11 +6,12 @@ import { MarketKpiCardComponent } from './components/market-kpi-card/market-kpi-
 import { MarketLineChartComponent } from './components/market-line-chart/market-line-chart';
 import { environment } from '../../../../../environments/environment';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 @Component({
   selector: 'app-markets-page',
   standalone: true,
-  imports: [MarketKpiCardComponent, MarketLineChartComponent],
+  imports: [SectionIconComponent, MarketKpiCardComponent, MarketLineChartComponent],
   templateUrl: './markets-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

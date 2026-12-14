@@ -105,21 +105,7 @@
   </div>
 
   <!-- Paginator -->
-  <lib-paginator
-    [currentPage]="currentPage()"
-    [totalPages]="totalPages()"
-    [totalCount]="totalCount()"
-    [pageSize]="pageSize()"
-    [borderTop]="false"
-    [borderBottom]="false"
-    [borderLeft]="false"
-    [borderRight]="false"
-    [roundedTopLeft]="false"
-    [roundedTopRight]="false"
-    [roundedBottomLeft]="false"
-    [roundedBottomRight]="false"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
-  />
+  <app-pager [page]="currentPage()" [pageSize]="pageSize()" [total]="totalCount()" [totalPages]="totalPages()"
+             (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
 
 </div>

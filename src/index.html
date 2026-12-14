@@ -15,7 +15,7 @@
        preferencia guardada y, solo en /dashboard, marca el tema para que el primer pintado no
        salga en el tema contrario. El login no se toca. Ver ThemeService. -->
   <meta name="color-scheme" content="light dark">
-  <script>try{var s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark')document.querySelector('meta[name="color-scheme"]').content=s;if(location.pathname.indexOf('/dashboard')===0){var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.add(d?'portal-boot-dark':'portal-boot-light')}}catch(e){}</script>
+  <script>try{var s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark')document.querySelector('meta[name="color-scheme"]').content=s;if(location.pathname.indexOf('/dashboard')===0||location.pathname==='/'){var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.add(d?'portal-boot-dark':'portal-boot-light')}}catch(e){}</script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body class="dark notranslate">
