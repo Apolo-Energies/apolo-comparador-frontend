@@ -30,7 +30,6 @@
     "@apolo-energies/header": "^0.0.2",
     "@apolo-energies/icons": "^0.0.4",
     "@apolo-energies/sidebar": "^0.0.1",
-    "@apolo-energies/sips": "^0.0.1",
     "@apolo-energies/table": "^0.0.2",
     "@apolo-energies/ui": "^0.0.7",
     "@microsoft/signalr": "^10.0.11",
