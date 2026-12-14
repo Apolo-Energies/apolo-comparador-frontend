@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ReviewDetail, ReviewPage, ReviewQuery } from '../models/collaborator-review.model';
+import { ReviewDetail, ReviewPage, ReviewQuery, ReviewRecipients } from '../models/collaborator-review.model';
 
 /**
  * Revisión de altas de colaboradores (solo Master): validar/rechazar cada documento,
@@ -20,6 +20,19 @@ export class CollaboratorReviewsService {
       .set('pageSize', String(q.pageSize ?? 20));
     if (q.search?.trim()) params = params.set('search', q.search.trim());
     return this.http.get<ReviewPage>(this.base, { params });
+  }
+
+  /** Quién recibe el aviso de nueva alta pendiente de revisión. */
+  recipients(): Observable<ReviewRecipients> {
+    return this.http.get<ReviewRecipients>(`${this.base}/recipients`);
+  }
+
+  addRecipient(email: string): Observable<ReviewRecipients> {
+    return this.http.post<ReviewRecipients>(`${this.base}/recipients`, { email });
+  }
+
+  removeRecipient(id: string): Observable<ReviewRecipients> {
+    return this.http.delete<ReviewRecipients>(`${this.base}/recipients/${id}`);
   }
 
   get(contractId: string): Observable<ReviewDetail> {

@@ -8,6 +8,7 @@ import {
 } from './signup.models';
 import { DemoSignupApi } from './demo-signup-api';
 import { InvitationSignupApi } from './invitation/invitation-signup-api';
+import { environment } from '../../../environments/environment';
 
 /**
  * Contrato entre el asistente de alta y el backend. Dos adaptadores:
@@ -50,6 +51,8 @@ export const SIGNUP_API = new InjectionToken<SignupApi>('SIGNUP_API');
 /**
  * Elige el adaptador según la URL: `?invitacion=` → real; si no, el de demostración
  * (que el asistente solo deja usar con `?demo=1`; sin él muestra "necesitas una invitación").
+ * El modo demo solo existe en desarrollo: en producción `?demo=1` se ignora y se pide la invitación
+ * (y los PDF de muestra de public/demo no se copian al build, ver angular.json).
  */
 export function provideSignupApi(): Provider {
   return {
@@ -58,7 +61,7 @@ export function provideSignupApi(): Provider {
       const q = inject(ActivatedRoute).snapshot.queryParamMap;
       const token = q.get('invitacion')?.trim() ?? '';
       if (token) return new InvitationSignupApi(token);
-      return new DemoSignupApi(q.get('demo') === '1');
+      return new DemoSignupApi(!environment.production && q.get('demo') === '1');
     },
   };
 }

@@ -17,10 +17,11 @@ import { REVIEW_FILTERS, isReviewFilter, personTypeLabel, reviewStatusMeta } fro
  * Revisión de altas: colaboradores invitados que han enviado sus datos y documentos y esperan
  * a que un Master valide cada documento y apruebe el alta (hasta entonces no tienen acceso).
  */
+import { ReviewRecipientsDialog } from './review-recipients-dialog/review-recipients-dialog';
 @Component({
   selector: 'app-collaborator-reviews-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, PaginatorComponent, PageHeaderComponent, TabsComponent, TableSkeletonComponent],
+  imports: [DatePipe, RouterLink, PaginatorComponent, PageHeaderComponent, TabsComponent, TableSkeletonComponent, ReviewRecipientsDialog],
   templateUrl: './collaborator-reviews-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +31,9 @@ export class CollaboratorReviewsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Diálogo de quién recibe el aviso de nueva alta pendiente de revisión. */
+  protected readonly recipientsOpen = signal(false);
 
   protected readonly status = signal<ReviewStatusFilter>('Pending');
   protected readonly searchInput = signal('');

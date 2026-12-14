@@ -137,3 +137,16 @@ export interface PublicReview {
 export interface PublicCorrectionsResponse {
   review: PublicReview | null;
 }
+
+/** Destinatario del aviso "Nueva alta pendiente de revisión" (GET admin/collaborator-reviews/recipients). */
+export interface ReviewRecipient {
+  id:        string;
+  email:     string;
+  createdAt: string;
+}
+
+export interface ReviewRecipients {
+  recipients: ReviewRecipient[];
+  /** A quién llegan los avisos mientras la lista está vacía (lista general del entorno). */
+  fallback:   string[];
+}
