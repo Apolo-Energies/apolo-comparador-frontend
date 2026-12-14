@@ -293,6 +293,7 @@ lib-apolo-sidebar aside {
   --tool-comparador:    #fbbf24;
   --tool-sips:          #22d3ee;
   --tool-alta:          #a78bfa;
+  --tool-colaboradores: #e879f9;
   --tool-soporte:       #34d399;
   --tool-cuenta:        #cbd5e1;
 }
@@ -306,6 +307,7 @@ body.portal-light {
   --tool-comparador:    #a16207;
   --tool-sips:          #0e7490;
   --tool-alta:          #6741d9;
+  --tool-colaboradores: #a21caf;
   --tool-soporte:       #1a7f4b;
   --tool-cuenta:        #475569;
 }
@@ -318,6 +320,7 @@ body.portal-light {
 .tool-ic--comparador    { color: var(--tool-comparador); }
 .tool-ic--sips          { color: var(--tool-sips); }
 .tool-ic--alta          { color: var(--tool-alta); }
+.tool-ic--colaboradores { color: var(--tool-colaboradores); }
 .tool-ic--soporte       { color: var(--tool-soporte); }
 .tool-ic--cuenta        { color: var(--tool-cuenta); }
 

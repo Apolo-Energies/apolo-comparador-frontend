@@ -1,0 +1,110 @@
+/* Estilos compartidos por los pasos del asistente (ViewEncapsulation.None en el shell, prefijo su-). */
+
+.su-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.su-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+
+.su-input {
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--color-foreground);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.su-input::placeholder { color: color-mix(in srgb, var(--color-muted-foreground) 70%, transparent); }
+.su-input:focus {
+  outline: none;
+  border-color: var(--color-primary-button);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-button) 22%, transparent);
+}
+.su-input.su-invalid { border-color: var(--color-danger); }
+.su-input.su-invalid:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent); }
+.su-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.su-error {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--color-danger);
+}
+
+.su-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.625rem;
+  padding: 0.6875rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 150ms, opacity 150ms, transform 100ms;
+  white-space: nowrap;
+}
+.su-btn:active:not(:disabled) { transform: translateY(1px); }
+.su-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.su-btn:focus-visible { outline: 2px solid var(--color-primary-button); outline-offset: 2px; }
+
+.su-btn-primary { background: var(--color-primary-button); color: var(--color-primary-button-foreground); }
+.su-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary-button) 88%, white); }
+
+.su-btn-secondary { background: var(--color-muted); color: var(--color-foreground); border: 1px solid var(--color-border); }
+.su-btn-secondary:hover:not(:disabled) { background: var(--color-accent); }
+
+.su-btn-ghost { color: var(--color-muted-foreground); padding-inline: 0.75rem; }
+.su-btn-ghost:hover:not(:disabled) { color: var(--color-foreground); background: var(--color-muted); }
+
+.su-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--color-ring);
+  background: var(--color-background);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+.su-check::after {
+  content: '';
+  width: 0.6rem;
+  height: 0.35rem;
+  border-left: 2px solid var(--color-primary-button-foreground);
+  border-bottom: 2px solid var(--color-primary-button-foreground);
+  transform: rotate(-45deg) translate(1px, -1px);
+  opacity: 0;
+}
+.su-check:checked { background: var(--color-primary-button); border-color: var(--color-primary-button); }
+.su-check:checked::after { opacity: 1; }
+.su-check:focus-visible { outline: 2px solid var(--color-primary-button); outline-offset: 2px; }
+
+.su-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: su-spin 700ms linear infinite;
+}
+@keyframes su-spin { to { transform: rotate(360deg); } }
+
+.su-fade-in { animation: su-fade 260ms ease-out both; }
+@keyframes su-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .su-fade-in, .su-spinner { animation: none; }
+}

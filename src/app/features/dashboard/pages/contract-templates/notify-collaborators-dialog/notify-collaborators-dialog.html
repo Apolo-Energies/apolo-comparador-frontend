@@ -1,0 +1,100 @@
+<ui-dialog [open]="open()" [closeable]="!sending()" maxWidth="max-w-5xl" (openChange)="$event ? null : cancel()">
+  @if (template(); as tpl) {
+    <!-- Cabecera -->
+    <div class="border-b border-border px-6 pb-4 pt-5">
+      <h3 class="pr-8 text-lg font-semibold text-foreground">Avisar a los colaboradores</h3>
+      <p class="mt-0.5 text-sm text-muted-foreground">
+        <span class="font-mono">{{ tpl.code }}</span> · {{ tpl.name }} · versión {{ tpl.version }}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 px-6 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+
+      <!-- Formulario -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-start gap-3 rounded-lg bg-primary-button/10 px-3.5 py-3 text-sm ring-1 ring-primary-button/25">
+          <svg class="mt-0.5 size-4 shrink-0 text-primary-button" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <p class="text-foreground/90">
+            <span class="font-semibold">Solo informativo.</span>
+            Los colaboradores recibirán un email con el resumen de los cambios y un enlace a la versión vigente.
+            <span class="font-medium">No tendrán que volver a firmar</span> y su contrato actual sigue siendo válido.
+          </p>
+        </div>
+
+        <div>
+          <label for="notify-subject" class="mb-1 block text-xs font-medium uppercase tracking-wide text-muted-foreground">Asunto</label>
+          <input id="notify-subject" type="text" [value]="subject()" (input)="onSubject($event)" [disabled]="sending()" maxlength="200"
+                 class="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60" />
+        </div>
+
+        <div class="flex min-h-0 flex-1 flex-col">
+          <label for="notify-summary" class="mb-1 block text-xs font-medium uppercase tracking-wide text-muted-foreground">Resumen de los cambios *</label>
+          <textarea id="notify-summary" rows="9" [value]="summary()" (input)="onSummary($event)" [disabled]="sending()"
+                    placeholder="Explica en pocas líneas qué cambia en esta versión. Cada párrafo (línea en blanco) se mostrará por separado en el email."
+                    class="w-full flex-1 resize-y rounded-md border border-border bg-input px-3 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"></textarea>
+          @if (!summary().trim()) {
+            <p class="mt-1 text-xs text-muted-foreground">El resumen es obligatorio.</p>
+          }
+        </div>
+
+        <label class="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
+          <input type="checkbox" class="mt-0.5 size-4 accent-[var(--color-primary-button)]" [checked]="includePending()" (change)="onIncludePending($event)" [disabled]="sending()" />
+          <span>
+            Incluir colaboradores pendientes de firma
+            <span class="block text-xs text-muted-foreground">Por defecto solo se avisa a quienes tienen el contrato firmado y en vigor.</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Vista previa -->
+      <div class="flex min-h-0 flex-col">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Vista previa del email</p>
+          <span class="text-xs tabular-nums text-muted-foreground">
+            @if (previewLoading()) {
+              Actualizando…
+            } @else if (recipientCount() !== null) {
+              <span class="font-semibold" [class]="recipientCount() ? 'text-foreground' : 'text-warning'">{{ recipientCount() }}</span>
+              {{ recipientCount() === 1 ? 'destinatario' : 'destinatarios' }}
+            }
+          </span>
+        </div>
+        @if (preview(); as p) {
+          <p class="mb-2 truncate text-sm"><span class="text-muted-foreground">Asunto:</span> <span class="font-medium text-foreground">{{ p.subject }}</span></p>
+        }
+        <div class="relative h-[52vh] overflow-hidden rounded-lg bg-white ring-1 ring-border">
+          @if (previewHtml(); as html) {
+            <iframe sandbox="" [srcdoc]="html" title="Vista previa del email" class="size-full border-0" [class.opacity-60]="previewLoading()"></iframe>
+          } @else if (previewError()) {
+            <div class="flex size-full items-center justify-center px-6 text-center text-sm text-slate-500">No se pudo generar la vista previa.</div>
+          } @else {
+            <div class="flex size-full items-center justify-center">
+              <svg class="size-6 animate-spin text-slate-300" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+            </div>
+          }
+        </div>
+        @if (previewError() && previewHtml()) {
+          <p class="mt-1.5 text-xs text-danger">No se pudo actualizar la vista previa; se muestra la anterior.</p>
+        }
+        @if (recipientCount() === 0 && !previewLoading()) {
+          <p class="mt-1.5 text-xs text-warning">No hay colaboradores a los que avisar con esta plantilla{{ includePending() ? '' : ' (prueba a incluir los pendientes de firma)' }}.</p>
+        }
+      </div>
+    </div>
+
+    <!-- Pie -->
+    <div class="flex items-center justify-end gap-2 border-t border-border px-6 py-4">
+      <button type="button" (click)="cancel()" [disabled]="sending()"
+              class="h-9 rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-accent/30 disabled:opacity-50">Ahora no</button>
+      <button type="button" (click)="send()" [disabled]="!canSend()"
+              class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary-button px-4 text-sm font-semibold text-primary-button-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+        @if (sending()) {
+          <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+        } @else {
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+        }
+        Enviar aviso{{ recipientCount() ? ' (' + recipientCount() + ')' : '' }}
+      </button>
+    </div>
+  }
+</ui-dialog>

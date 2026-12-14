@@ -1,3 +1,5 @@
+<ui-alert />
+
 <!-- Type badge template -->
 <ng-template #typeTpl let-row>
   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
@@ -46,6 +48,18 @@
         <line x1="9" y1="17" x2="15" y2="17"/>
       </svg>
       Ver PDF
+    </button>
+
+    <!-- Avisar a los colaboradores (informativo) -->
+    <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary-button transition-colors"
+      title="Enviar a los colaboradores un aviso informativo de los cambios de esta versión"
+      (click)="onNotify(row)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="m3 7 9 6 9-6"/>
+      </svg>
+      Avisar
     </button>
 
     <!-- Historial -->
@@ -125,8 +139,15 @@
 <app-contract-template-form
   [open]="formOpen()"
   [template]="selectedTemplate()"
-  (saved)="onFormSaved()"
+  (saved)="onFormSaved($event)"
   (cancelled)="onFormCancelled()"
+/>
+
+<!-- Aviso informativo a colaboradores -->
+<app-notify-collaborators-dialog
+  [open]="!!notifyTemplate()"
+  [template]="notifyTemplate()"
+  (closed)="onNotifyClosed()"
 />
 
 <!-- History dialog -->

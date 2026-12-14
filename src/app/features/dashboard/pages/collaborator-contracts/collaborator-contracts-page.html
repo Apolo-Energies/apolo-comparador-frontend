@@ -1,0 +1,275 @@
+<ui-alert />
+
+<div class="space-y-5">
+  <app-page-header title="Colaboradores"
+                   subtitle="Invitaciones de alta, estado del contrato de colaboración de cada colaborador, versión firmada y documentos de la firma.">
+    <div actions class="flex flex-wrap items-center gap-2">
+      @if (tab() === 'contracts') {
+        <button type="button" (click)="downloadZip()" [disabled]="zipping() || loading() || totalCount() === 0"
+                [title]="totalCount() > zipCap ? 'Se incluirán como máximo ' + zipCap + ' contratos' : 'PDF firmados y certificados del filtro actual'"
+                class="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-50">
+          @if (zipping()) {
+            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+            Generando ZIP…
+          } @else {
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+            Descargar ZIP
+          }
+        </button>
+      }
+      <button type="button" (click)="inviteOpen.set(true)"
+              class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary-button px-3.5 text-sm font-semibold text-primary-button-foreground transition-opacity hover:opacity-90">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>
+        Invitar colaborador
+      </button>
+    </div>
+  </app-page-header>
+
+  <app-tabs [tabs]="tabs" [value]="tab()" (valueChange)="onTab($event)" ariaLabel="Secciones de colaboradores" />
+
+  @if (tab() === 'contracts') {
+    <!-- Resumen -->
+    @let s = summary();
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div role="button" tabindex="0" class="cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary" (click)="setStatus('All')" (keydown.enter)="setStatus('All')">
+        <app-stat-card label="Total colaboradores" [value]="s?.total ?? null" [state]="cardState()" (retry)="reload()" />
+      </div>
+      <div role="button" tabindex="0" class="cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary" (click)="setStatus('Signed')" (keydown.enter)="setStatus('Signed')">
+        <app-stat-card label="Firmados" [value]="s?.signed ?? null" [state]="cardState()" (retry)="reload()" />
+      </div>
+      <div role="button" tabindex="0" class="cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary" (click)="setStatus('PendingSignature')" (keydown.enter)="setStatus('PendingSignature')">
+        <app-stat-card label="Pendientes de firma" [value]="s?.pendingSignature ?? null" [state]="cardState()" (retry)="reload()" />
+      </div>
+      <div role="button" tabindex="0" class="cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary" (click)="setStatus('NoContract')" (keydown.enter)="setStatus('NoContract')">
+        <app-stat-card label="Sin contrato" [value]="s?.noContract ?? null" [state]="cardState()" (retry)="reload()" />
+      </div>
+      <div role="button" tabindex="0" class="cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary" (click)="setStatus('Expired')" (keydown.enter)="setStatus('Expired')">
+        <app-stat-card label="Caducados" [value]="s?.expired ?? null" [state]="cardState()" (retry)="reload()" />
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por estado">
+        @for (f of statusFilters; track f.value) {
+          <button type="button" (click)="setStatus(f.value)" [attr.aria-pressed]="status() === f.value"
+                  class="rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors"
+                  [class]="status() === f.value
+                    ? 'bg-primary-button text-primary-button-foreground ring-primary-button'
+                    : 'bg-card text-muted-foreground ring-border hover:text-foreground'">
+            {{ f.label }}
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa, email o DNI/CIF…"
+                 aria-label="Buscar colaborador"
+                 class="h-9 w-72 max-w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        </div>
+        <select [value]="personType()" (change)="onPersonType($event)" aria-label="Tipo de colaborador"
+                class="h-9 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="">Autónomos y empresas</option>
+          <option value="Individual">Autónomos</option>
+          <option value="Company">Empresas</option>
+        </select>
+        <select [value]="version()" (change)="onVersion($event)" aria-label="Versión del contrato"
+                class="h-9 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="">Todas las versiones</option>
+          <option value="current">Versión vigente</option>
+          <option value="outdated">Versión anterior a la vigente</option>
+          <option value="none">Sin versión registrada</option>
+          @if (versionOptions().length) {
+            <optgroup label="Versión exacta">
+              @for (v of versionOptions(); track v) {
+                <option [value]="v" [selected]="version() === v">v{{ v }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        @if (searchInput()) {
+          <button type="button" class="text-xs text-muted-foreground hover:text-foreground" (click)="clearSearch()">Limpiar búsqueda</button>
+        }
+        <span class="ml-auto text-xs tabular-nums text-muted-foreground">
+          @if (all()) { {{ totalCount() }} {{ totalCount() === 1 ? 'colaborador' : 'colaboradores' }} }
+        </span>
+      </div>
+    </div>
+
+    @if (truncated()) {
+      <p class="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+        Hay más colaboradores de los que se cargan de una vez; el listado y los totales solo incluyen los primeros.
+      </p>
+    }
+
+    <!-- Tabla -->
+    <div class="overflow-hidden rounded-lg border border-border shadow-sm">
+      @if (loading() && !all()) {
+        <app-table-skeleton [cols]="8" [rows]="8" />
+      } @else if (error() && !all()) {
+        <div class="flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <p class="text-sm text-danger">No se pudieron cargar los contratos de colaboradores.</p>
+          <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>
+        </div>
+      } @else if (rows().length === 0) {
+        <div class="flex flex-col items-center justify-center px-6 py-16 text-center text-muted-foreground">
+          <svg class="mb-3 size-10 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <p class="text-sm">No hay colaboradores con este filtro</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto" [class.opacity-60]="loading()">
+          <table class="w-full text-sm">
+            <thead class="bg-card text-[11px] uppercase tracking-wide text-muted-foreground">
+              <tr class="border-b border-border">
+                <th class="px-4 py-3 text-left font-semibold">Colaborador</th>
+                <th class="px-3 py-3 text-left font-semibold">Email</th>
+                <th class="px-3 py-3 text-left font-semibold">Estado</th>
+                <th class="px-3 py-3 text-left font-semibold">Versión</th>
+                <th class="px-3 py-3 text-left font-semibold">Firma</th>
+                <th class="px-3 py-3 text-left font-semibold">Fecha de firma</th>
+                <th class="px-3 py-3 text-left font-semibold">Caduca</th>
+                <th class="px-3 py-3 text-left font-semibold">Último aviso</th>
+                <th class="px-4 py-3 text-right font-semibold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border/60 text-foreground">
+              @for (row of rows(); track row.userId ?? row.customerId ?? $index) {
+                @let meta = statusMeta(row.status);
+                <tr class="transition-colors hover:bg-accent/20">
+                  <td class="px-4 py-2.5">
+                    <div class="font-medium">{{ row.fullName || '—' }}</div>
+                    <div class="text-[11px] text-muted-foreground">
+                      {{ row.personType === 'Company' ? (row.companyName || 'Empresa') : row.personType === 'Individual' ? 'Autónomo' : '—' }}
+                    </div>
+                  </td>
+                  <td class="max-w-[220px] truncate px-3 py-2.5 text-muted-foreground" [title]="row.email">{{ row.email }}</td>
+                  <td class="px-3 py-2.5">
+                    <span class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1" [class]="meta.badge">{{ meta.label }}</span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2.5">
+                    @if (row.templateVersion) {
+                      @if (isOutdated(row)) {
+                        <span class="inline-flex items-center gap-1 rounded-md bg-warning/10 px-1.5 py-0.5 text-xs font-medium text-warning ring-1 ring-warning/25"
+                              [title]="'Firmó la versión ' + row.templateVersion + '; la vigente es la ' + row.latestTemplateVersion">
+                          v{{ row.templateVersion }}
+                          <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                          v{{ row.latestTemplateVersion }}
+                        </span>
+                      } @else {
+                        <span class="text-xs">v{{ row.templateVersion }}</span>
+                      }
+                      @if (row.templateCode) { <div class="font-mono text-[10px] text-muted-foreground">{{ row.templateCode }}</div> }
+                    } @else if (row.latestTemplateVersion) {
+                      <span class="text-xs text-muted-foreground" title="Contrato anterior al registro de versiones">— <span class="opacity-70">(vigente v{{ row.latestTemplateVersion }})</span></span>
+                    } @else { <span class="text-muted-foreground">—</span> }
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-xs">{{ providerLabel(row.signatureProvider) }}</td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-xs">{{ row.signedAt ? (row.signedAt | date: 'dd/MM/yyyy') : '—' }}</td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-xs" [class.text-warning]="expiresSoon(row.expiresAt)" [class.font-medium]="expiresSoon(row.expiresAt)">
+                    {{ row.expiresAt ? (row.expiresAt | date: 'dd/MM/yyyy') : '—' }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">{{ row.lastNotifiedAt ? (row.lastNotifiedAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                  <td class="px-4 py-2.5">
+                    <div class="flex items-center justify-end gap-1">
+                      @if (row.contractId && row.hasSignedDocument) {
+                        <button type="button" (click)="downloadSigned(row)" [disabled]="!!busy()"
+                                title="Descargar contrato firmado" aria-label="Descargar contrato firmado"
+                                class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground disabled:opacity-50">
+                          @if (busy() === row.contractId + ':signed') {
+                            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+                          } @else {
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>
+                          }
+                        </button>
+                      }
+                      @if (row.contractId && row.hasEvidenceDocument) {
+                        <button type="button" (click)="downloadEvidence(row)" [disabled]="!!busy()"
+                                title="Certificado de evidencias" aria-label="Descargar certificado de evidencias"
+                                class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground disabled:opacity-50">
+                          @if (busy() === row.contractId + ':evidence') {
+                            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+                          } @else {
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                          }
+                        </button>
+                      }
+                      @if (canSendLink(row)) {
+                        <button type="button" (click)="askSendLink(row)"
+                                [title]="row.lastNotifiedAt ? 'Enviar recordatorio de firma' : 'Enviar enlace de firma'"
+                                [attr.aria-label]="row.lastNotifiedAt ? 'Enviar recordatorio de firma' : 'Enviar enlace de firma'"
+                                class="flex size-8 items-center justify-center rounded-md text-primary-button transition-colors hover:bg-primary-button/10">
+                          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+                        </button>
+                      }
+                      @if (row.userId) {
+                        <a [routerLink]="['/dashboard/settings/users', row.userId]" title="Ver colaborador" aria-label="Ver colaborador"
+                           class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground">
+                          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        </a>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <lib-paginator
+          [currentPage]="page()"
+          [totalPages]="totalPages()"
+          [totalCount]="totalCount()"
+          [pageSize]="pageSize()"
+          [borderBottom]="false"
+          [borderLeft]="false"
+          [borderRight]="false"
+          [roundedTopLeft]="false"
+          [roundedTopRight]="false"
+          (pageChange)="page.set($event)"
+          (pageSizeChange)="onPageSize($event)"
+        />
+      }
+    </div>
+  }
+
+  @if (invitationsOpened()) {
+    <div [hidden]="tab() !== 'invitations'">
+      <app-invitations-panel [reloadKey]="invitationsReload()" (viewContracts)="showContractsFor($event)" />
+    </div>
+  }
+
+  @if (notificationsOpened()) {
+    <div [hidden]="tab() !== 'notifications'">
+      <app-terms-notifications-panel />
+    </div>
+  }
+</div>
+
+<app-invite-collaborator-dialog [open]="inviteOpen()" (closed)="onInviteClosed($event)" />
+
+<!-- Confirmar envío del enlace de firma -->
+<ui-dialog [open]="!!confirmRow()" [closeable]="!sendingLink()" maxWidth="max-w-md" (openChange)="$event ? null : closeConfirm()">
+  @if (confirmRow(); as row) {
+    <div class="p-6">
+      <h3 class="pr-8 text-lg font-semibold text-foreground">{{ row.lastNotifiedAt ? 'Enviar recordatorio de firma' : 'Enviar enlace de firma' }}</h3>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Enviaremos a <span class="font-medium text-foreground">{{ row.email }}</span> un email con el enlace para revisar y firmar su contrato
+        @if (row.latestTemplateVersion || row.templateVersion) { (versión {{ row.templateVersion || row.latestTemplateVersion }}) }.
+      </p>
+      @if (row.lastNotifiedAt) {
+        <p class="mt-2 text-xs text-muted-foreground">Último aviso: {{ row.lastNotifiedAt | date: "d 'de' MMMM 'a las' HH:mm" }}.</p>
+      }
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="closeConfirm()" [disabled]="sendingLink()"
+                class="h-9 rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-accent/30 disabled:opacity-50">Cancelar</button>
+        <button type="button" (click)="confirmSendLink()" [disabled]="sendingLink()"
+                class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary-button px-4 text-sm font-semibold text-primary-button-foreground hover:opacity-90 disabled:opacity-50">
+          @if (sendingLink()) {
+            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3"/></svg>
+          }
+          Enviar
+        </button>
+      </div>
+    </div>
+  }
+</ui-dialog>

@@ -27,7 +27,11 @@ export const tokenExpiryInterceptor: HttpInterceptorFn = (req, next) => {
   const httpBackend         = inject(HttpBackend);
 
   // Endpoints públicos: sin token (uno caducado provocaría un 401) y un 401 nunca cierra sesión.
-  if (req.url.includes('/public/')) {
+  // /contract-signing/ es la firma pública de contratos (autoriza el token del enlace, no la sesión).
+  // /collaborator-invitations/ es la invitación pública de alta, incluidos …/submit y …/documents
+  // (subir las correcciones pedidas en la revisión); la de /admin/ sí usa la sesión.
+  const isPublicInvitation = req.url.includes('/collaborator-invitations/') && !req.url.includes('/admin/');
+  if (req.url.includes('/public/') || req.url.includes('/contract-signing/') || isPublicInvitation) {
     return next(req.headers.has('Authorization') ? req.clone({ headers: req.headers.delete('Authorization') }) : req);
   }
 
