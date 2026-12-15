@@ -114,8 +114,32 @@
       }
       <div class="pv-grid2">
         <section class="pv-card">
-          <div class="pv-card__h"><h2>{{ am() === '3' ? 'Altas y bajas por mes' : 'Altas por mes' }}</h2><span class="pv-lg">@if (am() === '3') { <i style="background:#6C95F0"></i>Altas <i style="background:#E58A7B"></i>Bajas } @else if (am() === '5') { <i style="background:#6C95F0"></i>CUPS } @else { <i style="background:#6C95F0"></i>CUPS <i style="background:#4CC49A"></i>Consumo }</span></div>
-          <app-mes-chart [meses]="meses()" [variant]="am()" />
+          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg" [class.am-soft]="am() === '3'"><i class="am-c"></i>CUPS <i class="am-k"></i>Consumo</span></div>
+          @if (am() === '1') {
+            <div class="pv-pairs am-rows">
+              @for (m of meses(); track m.key) {
+                <div class="pv-pair">
+                  <span class="pv-pair__k">{{ m.label }} <em>{{ m.year }}</em></span>
+                  <span class="pv-pair__bars">
+                    <span><i class="is-c" [style.width.%]="m.hc"></i><small>{{ fmt(m.cups) }} CUPS</small></span>
+                    <span><i class="is-k" [style.width.%]="m.hk"></i><small>{{ gwh(m.kwh) }}</small></span>
+                  </span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="am-cols" [class.am-soft]="am() === '3'">
+              @for (m of meses(); track m.key; let last = $last) {
+                <div class="am-col" [class.is-last]="last" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + gwh(m.kwh)">
+                  <span class="am-col__t"><i class="is-c" [style.height.%]="m.hc"></i><i class="is-k" [style.height.%]="m.hk"></i></span>
+                  <span class="am-col__m">{{ m.label }}</span>
+                  @if (am() === '2') { <small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh).replace(' GWh', '') }}</small> }
+                  <span class="am-tip"><b>{{ m.label }} {{ m.year }}</b><span><i class="is-c"></i>{{ fmt(m.cups) }} CUPS</span><span><i class="is-k"></i>{{ gwh(m.kwh) }}</span></span>
+                </div>
+              }
+            </div>
+            @if (am() === '2') { <p class="pv-note">Debajo de cada mes: CUPS dados de alta y, en verde, su consumo anual en GWh.</p> }
+          }
         </section>
         <section class="pv-card">
           <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
