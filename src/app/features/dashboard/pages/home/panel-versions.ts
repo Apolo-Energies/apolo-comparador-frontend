@@ -28,13 +28,13 @@ const ESTADOS: { key: string; label: string; grupo: Grupo; qp?: string }[] = [
   { key: 'ANULADO', label: 'Anulado', grupo: 'rech', qp: 'anulado' },
 ];
 const GRUPOS: { key: Grupo; label: string; color: string; hint: string }[] = [
-  { key: 'activo', label: 'Activos', color: '#16A36A', hint: 'Suministrando' },
-  { key: 'curso', label: 'En curso', color: '#2F6FE0', hint: 'Del previo a la validación' },
+  { key: 'activo', label: 'Activos', color: '#2BAE7E', hint: 'Suministrando' },
+  { key: 'curso', label: 'En curso', color: '#0872AD', hint: 'Del previo a la validación' },
   { key: 'fin', label: 'Bajas y finalizados', color: '#A3ADB9', hint: 'Ya no suministran' },
   { key: 'rech', label: 'Rechazados', color: '#E0675A', hint: 'KO, desestimados y anulados' },
 ];
-const GCOLOR: Record<Grupo, string> = { activo: '#16A36A', curso: '#2F6FE0', fin: '#A3ADB9', rech: '#E0675A' };
-const CURSO_SHADES = ['#B9D0F7', '#93B6F1', '#6C9BEA', '#4A83E4', '#2F6FE0', '#1F56B8'];
+const GCOLOR: Record<Grupo, string> = { activo: '#2BAE7E', curso: '#0872AD', fin: '#A3ADB9', rech: '#E0675A' };
+const CURSO_SHADES = ['#B9D0F7', '#93B6F1', '#6C9BEA', '#4A83E4', '#0872AD', '#1F56B8'];
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
@@ -284,7 +284,7 @@ export class PanelVersionsComponent {
       else { split(xs.slice(0, i), x, y, w, h * f); split(xs.slice(i), x, y + h * f, w, h * (1 - f)); }
     };
     split(items, 0, 0, 100, 100);
-    const pal = ['#2F6FE0', '#4A83E4', '#16A36A', '#6C9BEA', '#E8A317', '#A3ADB9'];
+    const pal = ['#0872AD', '#4A83E4', '#2BAE7E', '#6C9BEA', '#E8A317', '#A3ADB9'];
     return out.map((r, i) => ({ ...r, color: pal[i % pal.length] }));
   });
   /** Arco de medio círculo (0–100 %). */

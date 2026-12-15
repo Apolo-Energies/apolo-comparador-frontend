@@ -4,8 +4,8 @@ import type { Chart, Plugin } from 'chart.js';
 
 export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number; bajas?: number; act?: number; curso?: number; otro?: number }
 
-const BLUE = '#2F6FE0';
-const GREEN = '#12A26A';
+const BLUE = '#0872AD';
+const GREEN = '#2BAE7E';
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -52,15 +52,15 @@ export class EvoChartComponent implements OnDestroy {
           ctx.save(); ctx.font = "600 12px 'Space Grotesk', sans-serif";
           const w = Math.max(ctx.measureText(txt).width, (ctx.font = "400 10.5px 'Space Grotesk', sans-serif", ctx.measureText(sub).width)) + 18;
           const h = 34, bx = Math.min(Math.max(x - w / 2, chart.chartArea.left), chart.chartArea.right - w), by = up ? y - h - 12 : y + 12;
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(15,27,43,.10)'; ctx.lineWidth = 1;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(17,17,17,.10)'; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8); ctx.fill(); ctx.stroke();
           ctx.fillStyle = color; ctx.font = "600 12px 'Space Grotesk', sans-serif"; ctx.fillText(txt, bx + 9, by + 15);
-          ctx.fillStyle = '#8A94A3'; ctx.font = "400 10.5px 'Space Grotesk', sans-serif"; ctx.fillText(sub, bx + 9, by + 28);
+          ctx.fillStyle = '#8A8A8A'; ctx.font = "400 10.5px 'Space Grotesk', sans-serif"; ctx.fillText(sub, bx + 9, by + 28);
           ctx.beginPath(); ctx.fillStyle = color; ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         };
         const pm = meta.data[iMax], pl = meta.data[last], pk = metaK.data[last];
-        if (pm) tag(pm.x, pm.y, `${nf.format(ms[iMax].cups)} CUPS`, `Máximo · ${ms[iMax].label}`, '#4A74D9');
-        if (pl && last !== iMax) tag(pl.x, pl.y, `${nf.format(ms[last].cups)} CUPS`, `${nf1.format(ms[last].kwh / 1e6)} GWh · ${ms[last].label}`, '#4A74D9', pl.y > chart.chartArea.top + 60);
+        if (pm) tag(pm.x, pm.y, `${nf.format(ms[iMax].cups)} CUPS`, `Máximo · ${ms[iMax].label}`, '#0872AD');
+        if (pl && last !== iMax) tag(pl.x, pl.y, `${nf.format(ms[last].cups)} CUPS`, `${nf1.format(ms[last].kwh / 1e6)} GWh · ${ms[last].label}`, '#0872AD', pl.y > chart.chartArea.top + 60);
         void pk;
       },
     };
@@ -98,7 +98,7 @@ export class EvoChartComponent implements OnDestroy {
         const x = a[0].element.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
         ctx.save();
         const g = ctx.createLinearGradient(0, top, 0, bottom);
-        g.addColorStop(0, 'rgba(15,27,43,0)'); g.addColorStop(0.5, 'rgba(15,27,43,.18)'); g.addColorStop(1, 'rgba(15,27,43,0)');
+        g.addColorStop(0, 'rgba(17,17,17,0)'); g.addColorStop(0.5, 'rgba(17,17,17,.18)'); g.addColorStop(1, 'rgba(17,17,17,0)');
         ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
         ctx.restore();
       },
@@ -116,13 +116,13 @@ export class EvoChartComponent implements OnDestroy {
         labels: ms.map(m => cap(m.label)),
         datasets: (() => {
           const cups = ms.map(m => m.cups), kwh = ms.map(m => m.kwh / 1e6);
-          const SB = '#6C95F0', SG = '#4CC49A';
+          const SB = '#0872AD', SG = '#2BAE7E';
           const end = (c: string) => ({ pointRadius: ms.map((_, i) => (i === last ? 3.5 : 0)), pointBackgroundColor: c, pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 4.5, pointHoverBackgroundColor: c, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 });
           const base = { borderWidth: 1.75, cubicInterpolationMode: 'monotone' as const, fill: false };
           if (v === '2') return [
-            { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, fill: 'origin', backgroundColor: (c: { chart: Chart }) => grad(c.chart, '108,149,240', 0.09), ...end(SB) },
+            { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, fill: 'origin', backgroundColor: (c: { chart: Chart }) => grad(c.chart, '8,114,173', 0.09), ...end(SB) },
             { ...base, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: SG, ...end(SG) },
-            { ...base, label: 'Bajas', data: ms.map(m => m.bajas ?? 0), yAxisID: 'y', borderColor: '#E58A7B', borderDash: [4, 4], ...end('#E58A7B') },
+            { ...base, label: 'Bajas', data: ms.map(m => m.bajas ?? 0), yAxisID: 'y', borderColor: '#E07A6A', borderDash: [4, 4], ...end('#E07A6A') },
           ];
           if (v === '3') return [
             { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: '#3E5C8A', ...end('#3E5C8A') },
@@ -145,18 +145,18 @@ export class EvoChartComponent implements OnDestroy {
         layout: { padding: { top: 10, right: 4, left: 0 } },
         scales: (() => {
           const F = "'Space Grotesk', sans-serif";
-          const mut = '#B2BAC6';
+          const mut = '#A6A6A6';
           const ab = (n: number) => (n >= 1000 ? `${nf1.format(n / 1000).replace(',0', '')} mil` : nf.format(n));
-          const x = { grid: { display: false }, border: { display: false }, ticks: { color: ax === '4' ? '#8A94A3' : mut, font: { family: F, size: ax === '4' ? 10.5 : 11, weight: ax === '4' ? 600 : 400 }, padding: 10, callback: (_v: unknown, i: number) => (ax === '4' ? ms[i].label.toUpperCase() : cap(ms[i].label)) } };
+          const x = { grid: { display: false }, border: { display: false }, ticks: { color: ax === '4' ? '#8A8A8A' : mut, font: { family: F, size: ax === '4' ? 10.5 : 11, weight: ax === '4' ? 600 : 400 }, padding: 10, callback: (_v: unknown, i: number) => (ax === '4' ? ms[i].label.toUpperCase() : cap(ms[i].label)) } };
           const hidden = { display: false, beginAtZero: true, grace: '18%' };
           if (ax === '2') return {
             x,
-            y: { beginAtZero: true, grace: '12%', border: { display: false }, grid: { color: 'rgba(15,27,43,.05)', drawTicks: false }, ticks: { color: mut, font: { family: F, size: 10.5 }, padding: 10, maxTicksLimit: 3, callback: (t: unknown) => ab(+(t as number)) } },
+            y: { beginAtZero: true, grace: '12%', border: { display: false }, grid: { color: 'rgba(17,17,17,.05)', drawTicks: false }, ticks: { color: mut, font: { family: F, size: 10.5 }, padding: 10, maxTicksLimit: 3, callback: (t: unknown) => ab(+(t as number)) } },
             y1: { position: 'right', beginAtZero: true, grace: '12%', border: { display: false }, grid: { display: false }, ticks: { color: mut, font: { family: F, size: 10.5 }, padding: 10, maxTicksLimit: 3, callback: (t: unknown) => `${nf.format(Math.round(+(t as number)))} GWh` } },
           };
           if (ax === '4') return {
             x,
-            y: { beginAtZero: true, grace: '12%', border: { display: false, dash: [3, 4] }, grid: { color: 'rgba(15,27,43,.07)', drawTicks: false }, ticks: { mirror: true, z: 1, labelOffset: -8, padding: 0, color: mut, font: { family: F, size: 10.5 }, maxTicksLimit: 4, callback: (t: unknown) => (+(t as number) === 0 ? '' : `${ab(+(t as number))} CUPS`) } },
+            y: { beginAtZero: true, grace: '12%', border: { display: false, dash: [3, 4] }, grid: { color: 'rgba(17,17,17,.07)', drawTicks: false }, ticks: { mirror: true, z: 1, labelOffset: -8, padding: 0, color: mut, font: { family: F, size: 10.5 }, maxTicksLimit: 4, callback: (t: unknown) => (+(t as number) === 0 ? '' : `${ab(+(t as number))} CUPS`) } },
             y1: hidden,
           };
           return { x, y: hidden, y1: hidden };
@@ -164,14 +164,14 @@ export class EvoChartComponent implements OnDestroy {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0F1B2B', titleColor: '#fff', bodyColor: '#D5DEE9',
+            backgroundColor: '#111111', titleColor: '#fff', bodyColor: '#D9D9D9',
             titleFont: { family: "'Space Grotesk', sans-serif", size: 13, weight: 600 }, bodyFont: { family: "'Space Grotesk', sans-serif", size: 12.5 },
             padding: { x: 14, y: 12 }, cornerRadius: 12, caretSize: 0, boxPadding: 6, usePointStyle: true,
             callbacks: {
               title: i => `${cap(ms[i[0].dataIndex].label)} ${ms[i[0].dataIndex].year}`,
               label: i => (i.datasetIndex === 0 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de alta` : i.datasetIndex === 2 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de baja` : ` ${nf1.format(i.parsed.y ?? 0)} GWh de consumo`),
               labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
-              labelColor: i => { const c = ['#6C95F0', '#4CC49A', '#E58A7B'][i.datasetIndex] ?? BLUE; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
+              labelColor: i => { const c = ['#0872AD', '#2BAE7E', '#E07A6A'][i.datasetIndex] ?? BLUE; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
             },
           },
         },

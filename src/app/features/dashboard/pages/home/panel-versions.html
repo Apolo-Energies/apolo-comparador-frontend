@@ -52,19 +52,19 @@
         @case ('11') {
           <section class="pv-card kt-tabs">
             <div class="kt-tabs__h">
-              <div class="is-on" style="--c:#2F6FE0"><span><i></i>CUPS en cartera</span><b>{{ fmt(totals().cups) }}</b><small>+{{ fmt(vent().aC) }} en 30 días</small></div>
-              <div class="is-on" style="--c:#16A36A"><span><i></i>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b><small>+{{ mwh(vent().aK) }} en 30 días</small></div>
+              <div class="is-on" style="--c:#0872AD"><span><i></i>CUPS en cartera</span><b>{{ fmt(totals().cups) }}</b><small>+{{ fmt(vent().aC) }} en 30 días</small></div>
+              <div class="is-on" style="--c:#2BAE7E"><span><i></i>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b><small>+{{ mwh(vent().aK) }} en 30 días</small></div>
               <div style="--c:#7A5AF8"><span><i></i>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<em> kWh</em></b><small>al año</small></div>
               <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" style="--c:#E0675A"><span><i></i>Incidencias</span><b>{{ fmt(atencion().inc.length) }}</b><small>{{ fmt(atencion().firmaCad.length) }} firmas caducadas</small></a>
             </div>
-            <div class="kt-tabs__b"><div class="kt-tabs__bh"><p class="kt-tabs__t">Altas y bajas · últimos 12 meses</p><span class="pv-lg"><i style="background:#6C95F0"></i>Altas <i style="background:#4CC49A"></i>Consumo <i style="background:#E58A7B"></i>Bajas</span></div><app-evo-chart [meses]="meses()" [variant]="l()" [axes]="ax()" /></div>
+            <div class="kt-tabs__b"><div class="kt-tabs__bh"><p class="kt-tabs__t">Altas y bajas · últimos 12 meses</p><span class="pv-lg"><i style="background:#0872AD"></i>Altas <i style="background:#2BAE7E"></i>Consumo <i style="background:#E07A6A"></i>Bajas</span></div><app-evo-chart [meses]="meses()" [variant]="l()" [axes]="ax()" /></div>
           </section>
         }
         <!-- Tarjetas 5 · Banda con variación y minigráfico -->
         @case ('5') {
           <div class="pv-card kc-band kb-spk">
-            <div><span class="kc-l">CUPS en cartera</span><div class="kb-r"><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kd" [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</span></div><span class="kc-s">+{{ fmt(vent().aC) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().c.area" fill="#2F6FE0" fill-opacity=".12"/><path [attr.d]="areas().c.line" fill="none" stroke="#2F6FE0" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
-            <div><span class="kc-l">Consumo anual</span><div class="kb-r"><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kd" [class.is-down]="(vent().dK ?? 0) < 0">{{ dpct(vent().dK) }}</span></div><span class="kc-s">+{{ mwh(vent().aK) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#16A36A" fill-opacity=".12"/><path [attr.d]="areas().k.line" fill="none" stroke="#16A36A" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><span class="kc-l">CUPS en cartera</span><div class="kb-r"><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kd" [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</span></div><span class="kc-s">+{{ fmt(vent().aC) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().c.area" fill="#0872AD" fill-opacity=".12"/><path [attr.d]="areas().c.line" fill="none" stroke="#0872AD" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><span class="kc-l">Consumo anual</span><div class="kb-r"><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kd" [class.is-down]="(vent().dK ?? 0) < 0">{{ dpct(vent().dK) }}</span></div><span class="kc-s">+{{ mwh(vent().aK) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#2BAE7E" fill-opacity=".12"/><path [attr.d]="areas().k.line" fill="none" stroke="#2BAE7E" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
             <div><span class="kc-l">Consumo medio por CUPS</span><div class="kb-r"><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kd" [class.is-down]="(vent().dA ?? 0) < 0">{{ dpct(vent().dA) }}</span></div><span class="kc-s">altas recientes: {{ fmt(vent().avgA) }} kWh</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#7A5AF8" fill-opacity=".12"/><path [attr.d]="areas().k.line" fill="none" stroke="#7A5AF8" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
             <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><span class="kc-l">Incidencias abiertas</span><div class="kb-r"><b class="kc-v">{{ fmt(atencion().inc.length) }}</b></div><span class="kc-s">{{ atencion().suyas }} le tocan a usted</span>
               <span class="kb-warn">{{ fmt(atencion().firmaCad.length) }} firmas caducadas · {{ fmt(atencion().firmaPend + atencion().sinEnviar) }} por firmar</span></a>
@@ -82,8 +82,8 @@
         <!-- Tarjetas 7 · Banda con anillo de progreso -->
         @case ('7') {
           <div class="pv-card kc-band kb-rings">
-            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#2F6FE0" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2F6FE0" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actCups / (totals().cups || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">CUPS en cartera</span><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-s"><b>{{ pct((totals().actCups / (totals().cups || 1)) * 100) }}</b> activos</span></div></div>
-            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#16A36A" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#16A36A" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actKwh / (totals().kwh || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-s"><b>{{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }}</b> en activos</span></div></div>
+            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#0872AD" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#0872AD" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actCups / (totals().cups || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">CUPS en cartera</span><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-s"><b>{{ pct((totals().actCups / (totals().cups || 1)) * 100) }}</b> activos</span></div></div>
+            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#2BAE7E" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2BAE7E" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actKwh / (totals().kwh || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-s"><b>{{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }}</b> en activos</span></div></div>
             <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#7A5AF8" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#7A5AF8" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="(Math.min(100, (totals().cursoCups / (totals().cups || 1)) * 100)) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Consumo medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kc-s"><b>{{ fmt(totals().cursoCups) }}</b> CUPS en curso</span></div></div>
             <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#E0675A" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#E0675A" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((atencion().firmaCad.length / ((atencion().firmaPend + atencion().sinEnviar) || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-s"><b>{{ fmt(atencion().firmaCad.length) }}</b> firmas caducadas</span></div></a>
           </div>
@@ -108,7 +108,7 @@
       }
       @if (k() !== '11') {
       <section class="pv-card pv-evocard">
-        <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
+        <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#0872AD"></i>CUPS <i style="background:#2BAE7E"></i>Consumo</span></div>
         @if (s() === '1') { <ng-container *ngTemplateOutlet="evoTpl" /> } @else { <ng-container *ngTemplateOutlet="areaTpl" /> }
       </section>
       }
@@ -116,8 +116,8 @@
         <section class="pv-card">
           <div class="pv-card__h"><h2>Altas por mes</h2>
             @if (am() === '4') { <span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span> }
-            @else if (am() === '1') { <span class="pv-lg"><i style="background:#6C95F0"></i>CUPS <i style="background:#4CC49A"></i>Consumo</span> }
-            @else { <span class="pv-lg"><i style="background:#6C95F0"></i>CUPS dados de alta</span> }
+            @else if (am() === '1') { <span class="pv-lg"><i style="background:#0872AD"></i>CUPS <i style="background:#2BAE7E"></i>Consumo</span> }
+            @else { <span class="pv-lg"><i style="background:#0872AD"></i>CUPS dados de alta</span> }
           </div>
           @if (am() === '3') {
             <div class="am-heat">
@@ -201,8 +201,8 @@
   <div class="pv-evo">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="pv-evo__svg" aria-hidden="true">
       @for (y of [25, 50, 75]; track y) { <line x1="0" x2="100" [attr.y1]="y" [attr.y2]="y" stroke="currentColor" stroke-opacity=".08" vector-effect="non-scaling-stroke"/> }
-      <polyline [attr.points]="mesesLine().k" fill="none" stroke="#16A36A" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-      <polyline [attr.points]="mesesLine().c" fill="none" stroke="#2F6FE0" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <polyline [attr.points]="mesesLine().k" fill="none" stroke="#2BAE7E" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <polyline [attr.points]="mesesLine().c" fill="none" stroke="#0872AD" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     </svg>
     <div class="pv-evo__x">@for (m of meses(); track m.key) { <span><b>{{ m.label }}</b><small>{{ fmt(m.cups) }} · {{ mwh(m.kwh) }}</small></span> }</div>
   </div>
@@ -241,12 +241,12 @@
   <div class="pv-areac">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="pvgk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16A36A" stop-opacity=".35"/><stop offset="1" stop-color="#16A36A" stop-opacity="0"/></linearGradient>
-        <linearGradient id="pvgc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2F6FE0" stop-opacity=".3"/><stop offset="1" stop-color="#2F6FE0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="pvgk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2BAE7E" stop-opacity=".35"/><stop offset="1" stop-color="#2BAE7E" stop-opacity="0"/></linearGradient>
+        <linearGradient id="pvgc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0872AD" stop-opacity=".3"/><stop offset="1" stop-color="#0872AD" stop-opacity="0"/></linearGradient>
       </defs>
       <path [attr.d]="areas().k.area" fill="url(#pvgk)"/><path [attr.d]="areas().c.area" fill="url(#pvgc)"/>
-      <path [attr.d]="areas().k.line" fill="none" stroke="#16A36A" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-      <path [attr.d]="areas().c.line" fill="none" stroke="#2F6FE0" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <path [attr.d]="areas().k.line" fill="none" stroke="#2BAE7E" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <path [attr.d]="areas().c.line" fill="none" stroke="#0872AD" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
     </svg>
     <div class="pv-areac__x">@for (m of meses(); track m.key) { <span [title]="fmt(m.cups) + ' CUPS · ' + mwh(m.kwh)"><b>{{ m.label }}</b><small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh) }}</small></span> }</div>
   </div>

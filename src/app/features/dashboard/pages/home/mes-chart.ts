@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import type { Chart, Plugin } from 'chart.js';
 import type { EvoMes } from './evo-chart';
 
-const B = '#6C95F0', G = '#4CC49A', R = '#E58A7B';
+const B = '#0872AD', G = '#2BAE7E', R = '#E07A6A';
 const F = "'Space Grotesk', sans-serif";
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -52,7 +52,7 @@ export class MesChartComponent implements OnDestroy {
       beforeDatasetsDraw(chart) {
         if (v !== '5') return;
         const { ctx, chartArea } = chart, meta = chart.getDatasetMeta(0);
-        ctx.save(); ctx.fillStyle = 'rgba(15,27,43,.045)';
+        ctx.save(); ctx.fillStyle = 'rgba(17,17,17,.045)';
         for (const p of meta.data) { const w = (p as unknown as { width: number }).width; ctx.beginPath(); ctx.roundRect(p.x - w / 2, chartArea.top, w, chartArea.bottom - chartArea.top, w / 2); ctx.fill(); }
         ctx.restore();
       },
@@ -63,7 +63,7 @@ export class MesChartComponent implements OnDestroy {
       beforeDatasetsDraw(chart) {
         if (v !== '3') return;
         const y = chart.scales['y'].getPixelForValue(0), { ctx, chartArea } = chart;
-        ctx.save(); ctx.strokeStyle = 'rgba(15,27,43,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.strokeStyle = 'rgba(17,17,17,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke(); ctx.restore();
       },
     };
 
@@ -88,9 +88,9 @@ export class MesChartComponent implements OnDestroy {
       { type: 'line', label: 'CUPS', data: cups, yAxisID: 'y', showLine: false, pointRadius: 5.5, pointBackgroundColor: ms.map((_, i) => (i === last ? B : '#fff')), pointBorderColor: B, pointBorderWidth: 2, pointHoverRadius: 7, pointHoverBackgroundColor: B, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 },
     ];
     else if (v === 's') { y1 = false; datasets = [
-      { label: 'Activas', data: ms.map(m => m.act ?? 0), yAxisID: 'y', backgroundColor: '#4A7BE6', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
-      { label: 'En curso', data: ms.map(m => m.curso ?? 0), yAxisID: 'y', backgroundColor: '#9CBBF4', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
-      { label: 'Bajas y rechazadas', data: ms.map(m => m.otro ?? 0), yAxisID: 'y', backgroundColor: '#DCE6FB', stack: 'e', barPercentage: 0.62, borderRadius: { topLeft: 4, topRight: 4 } },
+      { label: 'Activas', data: ms.map(m => m.act ?? 0), yAxisID: 'y', backgroundColor: '#0872AD', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
+      { label: 'En curso', data: ms.map(m => m.curso ?? 0), yAxisID: 'y', backgroundColor: '#7DB5DA', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
+      { label: 'Bajas y rechazadas', data: ms.map(m => m.otro ?? 0), yAxisID: 'y', backgroundColor: '#D6E9F5', stack: 'e', barPercentage: 0.62, borderRadius: { topLeft: 4, topRight: 4 } },
     ]; }
     else if (v === '2') datasets = [
       { label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: tone(B, 0.05), hoverBackgroundColor: B, borderRadius: 8, borderSkipped: false, barPercentage: 0.7, categoryPercentage: 0.9, grouped: false, order: 2 },
@@ -123,14 +123,14 @@ export class MesChartComponent implements OnDestroy {
         interaction: { mode: 'index', intersect: false },
         layout: { padding: { top: 6 } },
         scales: {
-          x: { stacked: v === '3' || v === 's', grid: { display: false }, border: { display: false }, ticks: { color: '#A0AAB8', font: { family: F, size: 11 }, padding: 8 } },
+          x: { stacked: v === '3' || v === 's', grid: { display: false }, border: { display: false }, ticks: { color: '#9A9A9A', font: { family: F, size: 11 }, padding: 8 } },
           y: { ...hidden, stacked: v === '3' || v === 's', ...(v === '5' ? { max: Math.max(...cups) * 1.04 } : {}) },
           y1: { ...hidden, display: false, ...(y1 ? {} : {}) },
         },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0F1B2B', titleColor: '#fff', bodyColor: '#D5DEE9',
+            backgroundColor: '#111111', titleColor: '#fff', bodyColor: '#D9D9D9',
             titleFont: { family: F, size: 13, weight: 600 }, bodyFont: { family: F, size: 12.5 },
             padding: { x: 14, y: 12 }, cornerRadius: 12, caretSize: 0, boxPadding: 6, usePointStyle: true,
             callbacks: {

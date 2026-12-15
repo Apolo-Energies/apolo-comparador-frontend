@@ -12,18 +12,18 @@ import { TramitacionItem } from '../../../../core/services/tramitacion.service';
  * 30 días anteriores y minigráfico, evolución con dos ejes, altas apiladas por
  * estado y reparto por tarifa en anillos. Todo se calcula con la cartera local.
  */
-const BLUE = '#2F6FE0';
-const GREEN = '#12A26A';
+const BLUE = '#0872AD';
+const GREEN = '#2BAE7E';
 const VIOLET = '#7A5AF8';
 const RED = '#E0675A';
-const GRUPO_COL = { activo: '#12A26A', curso: '#2F6FE0', fin: '#C3CAD4', rech: '#EF8B7F' } as const;
+const GRUPO_COL = { activo: '#2BAE7E', curso: '#0872AD', fin: '#C3CAD4', rech: '#EF8B7F' } as const;
 const GRUPO_LBL = { activo: 'Activos', curso: 'En curso', fin: 'Bajas y finalizados', rech: 'Rechazados' } as const;
 type Grupo = keyof typeof GRUPO_COL;
 const GRUPO_DE: Record<string, Grupo> = {
   PREVIO: 'curso', PARA_ESTUDIO: 'curso', PARA_FIRMA: 'curso', PARA_TRAMITAR: 'curso', CONFIRMADO: 'curso', VALIDO: 'curso',
   ACTIVO: 'activo', FINALIZADO: 'fin', BAJA: 'fin', KO: 'rech', DESESTIMADO: 'rech', ANULADO: 'rech',
 };
-const TARIFA_COL = ['#2F6FE0', '#12A26A', '#7A5AF8', '#F2A93B', '#20B5C9', '#C3CAD4'];
+const TARIFA_COL = ['#0872AD', '#2BAE7E', '#7A5AF8', '#F2A93B', '#20B5C9', '#C3CAD4'];
 
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -296,7 +296,7 @@ export class PanelProComponent implements OnDestroy {
     const C = this.lib?.Chart; if (!C) return;
     this.charts.forEach(c => c.destroy()); this.charts = [];
     C.defaults.font.family = "'Space Grotesk', system-ui, sans-serif";
-    C.defaults.color = '#7B8796';
+    C.defaults.color = '#8A8A8A';
     const ms = this.meses();
     const make = (el: ElementRef<HTMLCanvasElement> | undefined, cfg: ChartConfiguration) => { if (el) this.charts.push(new C(el.nativeElement, cfg)); };
 
@@ -315,7 +315,7 @@ export class PanelProComponent implements OnDestroy {
     spark(this.cvS2(), ms.map(m => (m.cups ? m.kwh / m.cups : 0)), VIOLET, v => `${this.fmt(v)} kWh por CUPS`);
 
     const xs = ms.slice(-this.range());
-    const grid = { color: 'rgba(15,27,43,.06)', drawTicks: false };
+    const grid = { color: 'rgba(17,17,17,.06)', drawTicks: false };
     const axisFont = { size: 11.5 };
 
     // Evolución de las altas: CUPS (izq.) y consumo (dcha.)
@@ -347,7 +347,7 @@ export class PanelProComponent implements OnDestroy {
       type: 'bar',
       data: { labels: ms.map(m => m.label), datasets: [
         ...grupos.map((g, gi) => ({ type: 'bar' as const, label: GRUPO_LBL[g], data: ms.map(m => m[g]), backgroundColor: GRUPO_COL[g], stack: 'c', yAxisID: 'y', borderRadius: gi === grupos.length - 1 ? { topLeft: 6, topRight: 6 } : 0, borderSkipped: false, barPercentage: 0.78, categoryPercentage: 0.82, order: 2 })),
-        { type: 'line' as const, label: 'Consumo (GWh)', data: ms.map(m => m.kwh / 1e6), yAxisID: 'y1', borderColor: '#0F1B2B', borderWidth: 1.8, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: '#0F1B2B', pointBorderWidth: 1.6, pointHoverRadius: 5, order: 1 },
+        { type: 'line' as const, label: 'Consumo (GWh)', data: ms.map(m => m.kwh / 1e6), yAxisID: 'y1', borderColor: '#111111', borderWidth: 1.8, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: '#111111', pointBorderWidth: 1.6, pointHoverRadius: 5, order: 1 },
       ] } as ChartConfiguration['data'],
       options: {
         responsive: true, maintainAspectRatio: false, animation: { duration: 900 },
@@ -392,7 +392,7 @@ export class PanelProComponent implements OnDestroy {
 
   private tip() {
     return {
-      backgroundColor: '#0F1B2B', titleColor: '#fff', bodyColor: '#D5DEE9', footerColor: '#9DB0C6',
+      backgroundColor: '#111111', titleColor: '#fff', bodyColor: '#D9D9D9', footerColor: '#9DB0C6',
       titleFont: { size: 12.5, weight: 600 as const }, bodyFont: { size: 12 }, footerFont: { size: 11.5, weight: 500 as const },
       padding: { x: 12, y: 10 }, cornerRadius: 10, boxPadding: 5, usePointStyle: true, caretSize: 0, displayColors: true,
       borderColor: 'rgba(255,255,255,.08)', borderWidth: 1,
@@ -408,7 +408,7 @@ export class PanelProComponent implements OnDestroy {
         if (!a.length) return;
         const x = a[0].element.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
         ctx.save(); ctx.beginPath(); ctx.setLineDash([4, 4]); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
-        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(15,27,43,.25)'; ctx.stroke(); ctx.restore();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(17,17,17,.25)'; ctx.stroke(); ctx.restore();
       },
     };
   }

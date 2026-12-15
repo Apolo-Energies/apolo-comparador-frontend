@@ -2562,7 +2562,7 @@ body[data-bars="5"] lib-apolo-header header { border-bottom: 0 !important; box-s
 @media (min-width: 768px) {
   body[data-bars="4"] :is(.app-menu, lib-apolo-sidebar aside, lib-apolo-header, lib-apolo-header header) { background: #fff !important; }
   body[data-bars="4"] .relative.flex.h-screen, body[data-bars="4"] .relative.flex.h-screen > div:last-child { background: #fff !important; }
-  body[data-bars="4"] main { background: #F4F6F9 !important; border: 1px solid #E6EAF0 !important; box-shadow: none !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: #F1F4F8 !important; box-shadow: none !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: #F6F8FA !important; }
+  body[data-bars="4"] main { background: var(--color-body) !important; border: 1px solid var(--color-border) !important; box-shadow: none !important; }
+  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: var(--color-accent) !important; box-shadow: none !important; }
+  body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: var(--color-muted) !important; }
 }

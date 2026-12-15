@@ -1,7 +1,7 @@
-:host { display: flex; flex-direction: column; gap: 16px; --pp-ink: #0F1B2B; --pp-mut: #6B7787; --pp-line: rgba(15, 27, 43, .08); }
+:host { display: flex; flex-direction: column; gap: 16px; --pp-ink: #111111; --pp-mut: #6B7787; --pp-line: rgba(15, 27, 43, .08); }
 
 /* Tarjetas */
-.pp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--color-card, #fff); border: 1px solid var(--pp-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(15,27,43,.04), 0 8px 24px -16px rgba(15,27,43,.12); overflow: hidden; }
+.pp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--color-card, #fff); border: 1px solid var(--pp-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 24px -16px rgba(17,17,17,.12); overflow: hidden; }
 .pp-kpi { position: relative; display: flex; flex-direction: column; padding: 20px 22px 0; min-width: 0; }
 .pp-kpi + .pp-kpi { border-left: 1px solid var(--pp-line); }
 .pp-kpi header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--pp-mut); }
@@ -22,7 +22,7 @@
 .pp-split__k i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; }
 
 /* Tarjetas de gráfica */
-.pp-card { background: var(--color-card, #fff); border: 1px solid var(--pp-line); border-radius: 16px; padding: 20px 22px 18px; box-shadow: 0 1px 2px rgba(15,27,43,.04), 0 8px 24px -16px rgba(15,27,43,.12); min-width: 0; }
+.pp-card { background: var(--color-card, #fff); border: 1px solid var(--pp-line); border-radius: 16px; padding: 20px 22px 18px; box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 24px -16px rgba(17,17,17,.12); min-width: 0; }
 .pp-card__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .pp-card__h h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--pp-ink); }
 .pp-muted { margin: 4px 0 0; font-size: 12.5px; color: var(--pp-mut); }
@@ -33,7 +33,7 @@
 .pp-sum small { font-size: 12px; }
 .pp-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #F1F4F8; border: 1px solid var(--pp-line); }
 .pp-seg button { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--pp-mut); }
-.pp-seg button.is-on { background: #fff; color: var(--pp-ink); box-shadow: 0 1px 2px rgba(15,27,43,.12); }
+.pp-seg button.is-on { background: #fff; color: var(--pp-ink); box-shadow: 0 1px 2px rgba(17,17,17,.12); }
 .pp-chart { position: relative; }
 .pp-chart--evo { height: 300px; }
 .pp-chart--bars { height: 330px; }

@@ -57,7 +57,7 @@
 <!-- Tarjetas: una sola banda con separadores, cifra, variación y minigráfico -->
 <section class="pp-kpis">
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#2F6FE0"></span>CUPS en cartera</header>
+    <header><span class="pp-kpi__dot" style="--c:#0872AD"></span>CUPS en cartera</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ fmt(totals().cups) }}</b>
       <span class="pp-delta" title="Altas de los últimos 30 días frente a los 30 anteriores" [class.is-down]="(ventana().dCups ?? 0) < 0">{{ delta(ventana().dCups) }}</span>
@@ -66,7 +66,7 @@
     <div class="pp-kpi__spark"><canvas #cvS0></canvas></div>
   </article>
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#12A26A"></span>Consumo anual</header>
+    <header><span class="pp-kpi__dot" style="--c:#2BAE7E"></span>Consumo anual</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ gwh(totals().kwh) }}</b>
       <span class="pp-delta" [class.is-down]="(ventana().dKwh ?? 0) < 0">{{ delta(ventana().dKwh) }}</span>
@@ -103,8 +103,8 @@
     <div>
       <h2>Evolución de las altas</h2>
       <div class="pp-sum">
-        <span><i style="background:#2F6FE0"></i><b>{{ fmt(resumen12().cups) }}</b> CUPS</span>
-        <span><i style="background:#12A26A"></i><b>{{ gwh(resumen12().kwh) }}</b> de consumo</span>
+        <span><i style="background:#0872AD"></i><b>{{ fmt(resumen12().cups) }}</b> CUPS</span>
+        <span><i style="background:#2BAE7E"></i><b>{{ gwh(resumen12().kwh) }}</b> de consumo</span>
         <small>en los últimos {{ range() }} meses</small>
       </div>
     </div>
