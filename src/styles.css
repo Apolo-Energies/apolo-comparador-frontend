@@ -2558,35 +2558,11 @@ body[data-bars="5"] lib-apolo-header header { border-bottom: 0 !important; box-s
 .pv-picker button b { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 11px; }
 .pv-picker button.is-on { background: #fff; color: #0F1B2B; } .pv-picker button.is-on b { background: #0F1B2B; color: #fff; }
 
-/* Unificada en negro: menú lateral y cabecera negros; el contenido sigue en su panel claro redondeado */
+/* Unificada en blanco: menú lateral y cabecera blancos; el contenido en un panel gris muy claro con borde sutil */
 @media (min-width: 768px) {
-  body[data-bars="4"] :is(.app-menu, lib-apolo-sidebar aside, lib-apolo-header, lib-apolo-header header) { background: #0B0F14 !important; }
-  body[data-bars="4"] .relative.flex.h-screen, body[data-bars="4"] .relative.flex.h-screen > div:last-child { background: #0B0F14 !important; }
-  body[data-bars="4"] main { border-color: transparent !important; box-shadow: none !important; }
-  /* Logo y textos del menú */
-  body[data-bars="4"] lib-apolo-sidebar aside > a img { filter: brightness(0) invert(1); }
-  body[data-bars="4"] lib-apolo-sidebar nav p.text-xs { color: rgba(255,255,255,.38) !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button { color: rgba(255,255,255,.72) !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button :is(span, svg) { color: inherit !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: rgba(255,255,255,.12) !important; color: #fff !important; box-shadow: none !important; }
-  body[data-bars="4"] lib-apolo-sidebar aside > button, body[data-bars="4"] lib-apolo-sidebar aside > button span { color: #F08A7E !important; }
-  body[data-bars="4"] lib-apolo-sidebar aside > button:hover { background: rgba(255,255,255,.06) !important; }
-  /* Cabecera: botones y textos */
-  body[data-bars="4"] lib-apolo-header header { color: rgba(255,255,255,.85) !important; }
-  body[data-bars="4"] lib-apolo-header header :is(p, span, button, a, svg) { color: inherit; }
-  body[data-bars="4"] lib-apolo-header header p { color: #fff !important; }
-  body[data-bars="4"] lib-apolo-header header p + p, body[data-bars="4"] lib-apolo-header header .text-muted-foreground { color: rgba(255,255,255,.55) !important; }
-  body[data-bars="4"] lib-apolo-header header :is(button, a, .scope-btn, .quick-add, .menu-modes) { border-color: rgba(255,255,255,.14) !important; }
-  body[data-bars="4"] lib-apolo-header header :is(button, a):hover { background: rgba(255,255,255,.08) !important; }
-  body[data-bars="4"] lib-apolo-header .scope-btn, body[data-bars="4"] lib-apolo-header .quick-add { background: rgba(255,255,255,.06) !important; color: rgba(255,255,255,.85) !important; }
-  body[data-bars="4"] lib-apolo-header .scope-btn .text-muted-foreground { color: rgba(255,255,255,.5) !important; }
-  body[data-bars="4"] lib-apolo-header .menu-mode { color: rgba(255,255,255,.6) !important; }
-  body[data-bars="4"] lib-apolo-header .menu-mode[aria-pressed="true"] { background: rgba(255,255,255,.14) !important; color: #fff !important; }
-}
-@media (min-width: 768px) {
-  body[data-bars="4"] lib-apolo-header .theme-switch { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.14) !important; }
-  body[data-bars="4"] lib-apolo-header .theme-switch__knob { background: rgba(255,255,255,.9) !important; }
-  body[data-bars="4"] lib-apolo-header .theme-switch__icon { color: rgba(255,255,255,.6) !important; }
-  body[data-bars="4"] lib-apolo-header .theme-switch[aria-checked="false"] .theme-switch__icon--sun, body[data-bars="4"] lib-apolo-header .theme-switch[aria-checked="true"] .theme-switch__icon--moon { color: #0B0F14 !important; }
+  body[data-bars="4"] :is(.app-menu, lib-apolo-sidebar aside, lib-apolo-header, lib-apolo-header header) { background: #fff !important; }
+  body[data-bars="4"] .relative.flex.h-screen, body[data-bars="4"] .relative.flex.h-screen > div:last-child { background: #fff !important; }
+  body[data-bars="4"] main { background: #F4F6F9 !important; border: 1px solid #E6EAF0 !important; box-shadow: none !important; }
+  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: #F1F4F8 !important; box-shadow: none !important; }
+  body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: #F6F8FA !important; }
 }
