@@ -53,6 +53,8 @@ export class PanelVersionsComponent {
   readonly k = input<string>('1');
   /** Estilo de las líneas de la gráfica de evolución. */
   readonly l = input<string>('1');
+  /** Tratamiento de números y ejes de la evolución. */
+  readonly ax = input<string>('1');
   protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);

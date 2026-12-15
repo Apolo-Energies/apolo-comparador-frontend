@@ -21,6 +21,8 @@ export class EvoChartComponent implements OnDestroy {
   readonly meses = input.required<EvoMes[]>();
   /** 1 suave, 2 puntos, 3 neón, 4 escalonada, 5 barras y línea. */
   readonly variant = input<string>('1');
+  /** Números y ejes: 1 discreto, 2 abreviado, 3 máximo y último, 4 eje integrado. */
+  readonly axes = input<string>('1');
   private readonly cv = viewChild<ElementRef<HTMLCanvasElement>>('cv');
   private readonly platformId = inject(PLATFORM_ID);
   private lib: typeof import('chart.js') | null = null;
@@ -34,10 +36,35 @@ export class EvoChartComponent implements OnDestroy {
       m.Chart.register(...m.registerables);
       this.lib = m; this.ready.set(true);
     });
-    effect(() => { const v = this.variant(); if (this.ready()) this.draw(this.meses(), v); });
+    effect(() => { const v = this.variant(); const ax = this.axes(); if (this.ready()) this.draw(this.meses(), v, ax); });
   }
 
   ngOnDestroy(): void { this.chart?.destroy(); }
+
+  /** Marca el mes con más altas y el último mes con su cifra. */
+  private marks(ms: EvoMes[]): Plugin {
+    const iMax = ms.reduce((b, m, i) => (m.cups > ms[b].cups ? i : b), 0), last = ms.length - 1;
+    return {
+      id: 'evoMarks',
+      afterDatasetsDraw(chart) {
+        const ctx = chart.ctx, meta = chart.getDatasetMeta(0), metaK = chart.getDatasetMeta(1);
+        const tag = (x: number, y: number, txt: string, sub: string, color: string, up = true) => {
+          ctx.save(); ctx.font = "600 12px 'Space Grotesk', sans-serif";
+          const w = Math.max(ctx.measureText(txt).width, (ctx.font = "400 10.5px 'Space Grotesk', sans-serif", ctx.measureText(sub).width)) + 18;
+          const h = 34, bx = Math.min(Math.max(x - w / 2, chart.chartArea.left), chart.chartArea.right - w), by = up ? y - h - 12 : y + 12;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(15,27,43,.10)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, by, w, h, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = color; ctx.font = "600 12px 'Space Grotesk', sans-serif"; ctx.fillText(txt, bx + 9, by + 15);
+          ctx.fillStyle = '#8A94A3'; ctx.font = "400 10.5px 'Space Grotesk', sans-serif"; ctx.fillText(sub, bx + 9, by + 28);
+          ctx.beginPath(); ctx.fillStyle = color; ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        };
+        const pm = meta.data[iMax], pl = meta.data[last], pk = metaK.data[last];
+        if (pm) tag(pm.x, pm.y, `${nf.format(ms[iMax].cups)} CUPS`, `Máximo · ${ms[iMax].label}`, '#4A74D9');
+        if (pl && last !== iMax) tag(pl.x, pl.y, `${nf.format(ms[last].cups)} CUPS`, `${nf1.format(ms[last].kwh / 1e6)} GWh · ${ms[last].label}`, '#4A74D9', pl.y > chart.chartArea.top + 60);
+        void pk;
+      },
+    };
+  }
 
   private hgrad(chart: Chart, a: string, b: string, c: string): CanvasGradient | string {
     const { ctx, chartArea } = chart; if (!chartArea) return b;
@@ -45,7 +72,7 @@ export class EvoChartComponent implements OnDestroy {
     g.addColorStop(0, a); g.addColorStop(0.55, b); g.addColorStop(1, c); return g;
   }
 
-  private draw(ms: EvoMes[], v: string): void {
+  private draw(ms: EvoMes[], v: string, ax = '1'): void {
     const C = this.lib?.Chart; const el = this.cv()?.nativeElement;
     if (!C || !el) return;
     this.chart?.destroy();
@@ -115,11 +142,24 @@ export class EvoChartComponent implements OnDestroy {
         animation: { duration: 800, easing: 'easeOutCubic' },
         interaction: { mode: 'index', intersect: false },
         layout: { padding: { top: 10, right: 4, left: 0 } },
-        scales: {
-          x: { grid: { display: false }, border: { display: false }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11.5 }, padding: 12 } },
-          y: { beginAtZero: true, grace: '12%', grid: { display: v === '4' || v === '3', color: 'rgba(15,27,43,.05)', drawTicks: false, tickBorderDash: [2, 4] }, border: { display: false, dash: [2, 4] }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11 }, padding: 12, maxTicksLimit: 4, callback: v => nf.format(+v) } },
-          y1: { position: 'right', beginAtZero: true, grace: '12%', border: { display: false }, grid: { display: false }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11 }, padding: 12, maxTicksLimit: 4, callback: v => `${nf1.format(+v)} GWh` } },
-        },
+        scales: (() => {
+          const F = "'Space Grotesk', sans-serif";
+          const mut = '#B2BAC6';
+          const ab = (n: number) => (n >= 1000 ? `${nf1.format(n / 1000).replace(',0', '')} mil` : nf.format(n));
+          const x = { grid: { display: false }, border: { display: false }, ticks: { color: ax === '4' ? '#8A94A3' : mut, font: { family: F, size: ax === '4' ? 10.5 : 11, weight: ax === '4' ? 600 : 400 }, padding: 10, callback: (_v: unknown, i: number) => (ax === '4' ? ms[i].label.toUpperCase() : cap(ms[i].label)) } };
+          const hidden = { display: false, beginAtZero: true, grace: '18%' };
+          if (ax === '2') return {
+            x,
+            y: { beginAtZero: true, grace: '12%', border: { display: false }, grid: { color: 'rgba(15,27,43,.05)', drawTicks: false }, ticks: { color: mut, font: { family: F, size: 10.5 }, padding: 10, maxTicksLimit: 3, callback: (t: unknown) => ab(+(t as number)) } },
+            y1: { position: 'right', beginAtZero: true, grace: '12%', border: { display: false }, grid: { display: false }, ticks: { color: mut, font: { family: F, size: 10.5 }, padding: 10, maxTicksLimit: 3, callback: (t: unknown) => `${nf.format(Math.round(+(t as number)))} GWh` } },
+          };
+          if (ax === '4') return {
+            x,
+            y: { beginAtZero: true, grace: '12%', border: { display: false, dash: [3, 4] }, grid: { color: 'rgba(15,27,43,.07)', drawTicks: false }, ticks: { mirror: true, z: 1, labelOffset: -8, padding: 0, color: mut, font: { family: F, size: 10.5 }, maxTicksLimit: 4, callback: (t: unknown) => (+(t as number) === 0 ? '' : `${ab(+(t as number))} CUPS`) } },
+            y1: hidden,
+          };
+          return { x, y: hidden, y1: hidden };
+        })() as never,
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -135,7 +175,7 @@ export class EvoChartComponent implements OnDestroy {
           },
         },
       },
-      plugins: [guide],
+      plugins: [guide, ...(ax === '3' ? [this.marks(ms)] : [])],
     });
   }
 }
