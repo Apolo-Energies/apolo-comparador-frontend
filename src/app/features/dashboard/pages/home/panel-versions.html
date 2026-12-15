@@ -114,19 +114,22 @@
       }
       <div class="pv-grid2">
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg am-lg"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span></div>
-          <div class="am-pills">
-            @for (m of meses(); track m.key) {
-              <div class="am-pill">
-                <span class="am-pill__t">
-                  <i class="a3" [style.height.%]="m.hc"></i><i class="a2" [style.height.%]="m.pac"></i><i class="a1" [style.height.%]="m.pa"></i>
-                </span>
-                <span class="am-pill__m">{{ m.label }}</span>
-                <small>{{ fmt(m.cups) }}</small>
-                <span class="am-tip"><b>{{ m.label }} {{ m.year }} · {{ fmt(m.cups) }} CUPS</b><span><i class="a1"></i>{{ fmt(m.act) }} activas</span><span><i class="a2"></i>{{ fmt(m.curso) }} en curso</span><span><i class="a3"></i>{{ fmt(m.otro) }} bajas y rechazadas</span><span class="am-tip__k">{{ gwh(m.kwh) }} de consumo</span></span>
-              </div>
-            }
+          <div class="pv-card__h"><h2>Altas por mes</h2>
+            @if (am() === '4') { <span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span> }
+            @else if (am() === '1') { <span class="pv-lg"><i style="background:#6C95F0"></i>CUPS <i style="background:#4CC49A"></i>Consumo</span> }
+            @else { <span class="pv-lg"><i style="background:#6C95F0"></i>CUPS dados de alta</span> }
           </div>
+          @if (am() === '3') {
+            <div class="am-heat">
+              @for (m of meses(); track m.key) {
+                <div class="am-heat__c" [style.--h]="m.hc / 100" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + gwh(m.kwh)">
+                  <span class="am-heat__m">{{ m.label }}</span><b>{{ fmt(m.cups) }}</b><small>{{ gwh(m.kwh) }}</small>
+                </div>
+              }
+            </div>
+          } @else {
+            <app-mes-chart [meses]="meses()" [variant]="am() === '1' ? 'c' : am() === '2' ? 'l' : 's'" />
+          }
         </section>
         <section class="pv-card">
           <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>

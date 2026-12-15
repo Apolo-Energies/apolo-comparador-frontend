@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID,
 import { isPlatformBrowser } from '@angular/common';
 import type { Chart, Plugin } from 'chart.js';
 
-export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number; bajas?: number }
+export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number; bajas?: number; act?: number; curso?: number; otro?: number }
 
 const BLUE = '#2F6FE0';
 const GREEN = '#12A26A';

@@ -448,3 +448,12 @@ a.kt-n:hover { text-decoration: underline; }
 .am-pill .am-tip { bottom: calc(100% - 30px); }
 .am-pill:hover .am-tip { display: flex; }
 .am-tip__k { color: #9FB0C4; margin-top: 2px; }
+
+/* «Altas por mes»: cuatro formas */
+.am-lg2 i.a1 { background: #4A7BE6; } .am-lg2 i.a2 { background: #9CBBF4; } .am-lg2 i.a3 { background: #DCE6FB; }
+.am-heat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 4px; }
+.am-heat__c { --h: 0; border-radius: 14px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 2px; font-family: 'Space Grotesk', sans-serif;
+  background: color-mix(in srgb, #6C95F0 calc(8% + var(--h) * 70%), white); color: var(--color-foreground); min-height: 72px; }
+.am-heat__m { font-size: 11.5px; text-transform: capitalize; opacity: .7; }
+.am-heat__c b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.am-heat__c small { font-size: 11px; opacity: .7; }

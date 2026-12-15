@@ -69,7 +69,30 @@ export class MesChartComponent implements OnDestroy {
 
     let datasets: unknown[];
     let y1 = true;
-    if (v === '2') datasets = [
+    // Formas nuevas: c columnas, l piruletas, s apiladas por estado.
+    const stems: Plugin = {
+      id: 'mcStems',
+      beforeDatasetsDraw(chart) {
+        if (v !== 'l') return;
+        const { ctx } = chart, meta = chart.getDatasetMeta(0), y0 = chart.scales['y'].getPixelForValue(0);
+        ctx.save(); ctx.lineWidth = 2; ctx.lineCap = 'round';
+        meta.data.forEach((p, i) => { ctx.strokeStyle = i === last ? B : rgba(B, 0.45); ctx.beginPath(); ctx.moveTo(p.x, y0); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        ctx.restore();
+      },
+    };
+    if (v === 'c') datasets = [
+      { label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: tone(B), hoverBackgroundColor: B, borderRadius: 4, borderSkipped: 'bottom', barPercentage: 0.9, categoryPercentage: 0.62 },
+      { label: 'Consumo', data: kwh, yAxisID: 'y1', backgroundColor: tone(G), hoverBackgroundColor: G, borderRadius: 4, borderSkipped: 'bottom', barPercentage: 0.9, categoryPercentage: 0.62 },
+    ];
+    else if (v === 'l') datasets = [
+      { type: 'line', label: 'CUPS', data: cups, yAxisID: 'y', showLine: false, pointRadius: 5.5, pointBackgroundColor: ms.map((_, i) => (i === last ? B : '#fff')), pointBorderColor: B, pointBorderWidth: 2, pointHoverRadius: 7, pointHoverBackgroundColor: B, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 },
+    ];
+    else if (v === 's') { y1 = false; datasets = [
+      { label: 'Activas', data: ms.map(m => m.act ?? 0), yAxisID: 'y', backgroundColor: '#4A7BE6', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
+      { label: 'En curso', data: ms.map(m => m.curso ?? 0), yAxisID: 'y', backgroundColor: '#9CBBF4', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
+      { label: 'Bajas y rechazadas', data: ms.map(m => m.otro ?? 0), yAxisID: 'y', backgroundColor: '#DCE6FB', stack: 'e', barPercentage: 0.62, borderRadius: { topLeft: 4, topRight: 4 } },
+    ]; }
+    else if (v === '2') datasets = [
       { label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: tone(B, 0.05), hoverBackgroundColor: B, borderRadius: 8, borderSkipped: false, barPercentage: 0.7, categoryPercentage: 0.9, grouped: false, order: 2 },
       { label: 'Consumo', data: kwh, yAxisID: 'y1', backgroundColor: tone(G, 0.3), hoverBackgroundColor: G, borderRadius: 4, borderSkipped: false, barPercentage: 0.22, categoryPercentage: 0.9, grouped: false, order: 1 },
     ];
@@ -100,8 +123,8 @@ export class MesChartComponent implements OnDestroy {
         interaction: { mode: 'index', intersect: false },
         layout: { padding: { top: 6 } },
         scales: {
-          x: { stacked: v === '3', grid: { display: false }, border: { display: false }, ticks: { color: '#A0AAB8', font: { family: F, size: 11 }, padding: 8 } },
-          y: { ...hidden, stacked: v === '3', ...(v === '5' ? { max: Math.max(...cups) * 1.04 } : {}) },
+          x: { stacked: v === '3' || v === 's', grid: { display: false }, border: { display: false }, ticks: { color: '#A0AAB8', font: { family: F, size: 11 }, padding: 8 } },
+          y: { ...hidden, stacked: v === '3' || v === 's', ...(v === '5' ? { max: Math.max(...cups) * 1.04 } : {}) },
           y1: { ...hidden, display: false, ...(y1 ? {} : {}) },
         },
         plugins: {
@@ -116,16 +139,17 @@ export class MesChartComponent implements OnDestroy {
                 const l = i.dataset.label, n = i.parsed.y ?? 0;
                 if (l === 'Consumo') return ` ${nf1.format(n)} GWh de consumo`;
                 if (l === 'Bajas') return ` ${nf.format(-n)} CUPS de baja`;
+                if (v === 's') return ` ${nf.format(n)} ${l!.toLowerCase()}`;
                 return ` ${nf.format(n)} CUPS de alta`;
               },
-              afterBody: i => (v === '5' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '3' ? [` Saldo: ${nf.format(ms[i[0].dataIndex].cups - (ms[i[0].dataIndex].bajas ?? 0))} CUPS`] : []),
+              afterBody: i => (v === 's' ? [` Total: ${nf.format(ms[i[0].dataIndex].cups)} CUPS · ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh`] : v === 'l' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '5' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '3' ? [` Saldo: ${nf.format(ms[i[0].dataIndex].cups - (ms[i[0].dataIndex].bajas ?? 0))} CUPS`] : []),
               labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
-              labelColor: i => { const c = i.dataset.label === 'Consumo' ? G : i.dataset.label === 'Bajas' ? R : B; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
+              labelColor: i => { const c = v === 's' ? (i.dataset.backgroundColor as string) : i.dataset.label === 'Consumo' ? G : i.dataset.label === 'Bajas' ? R : B; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
             },
           },
         },
       },
-      plugins: [track, zero],
+      plugins: [track, zero, stems],
     });
   }
 }

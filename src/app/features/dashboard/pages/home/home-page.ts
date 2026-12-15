@@ -228,8 +228,8 @@ export class HomePage {
   /** Versiones del Panel que Javi mantiene (15-12-2026): 1 Resumen y 3 Analítica. */
   /** Panel definitivo elegido por Javi (las demás versiones quedan en el historial de la rama). */
   readonly pv = signal<string>('final');
-  readonly pss = [{ id: '1', l: 'Como Cartera por tarifa' }, { id: '2', l: 'Columnas con cifras' }, { id: '3', l: 'Columnas suaves' }];
-  readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-am'); return v && ['1', '2', '3'].includes(v) ? v : '1'; } catch { return '1'; } })());
+  readonly pss = [{ id: '1', l: 'Columnas' }, { id: '2', l: 'Piruletas' }, { id: '3', l: 'Mosaico' }, { id: '4', l: 'Apiladas por estado' }];
+  readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-am'); return v && ['1', '2', '3', '4'].includes(v) ? v : '1'; } catch { return '1'; } })());
   setPs(id: string): void { this.ps.set(id); try { localStorage.setItem('apolo-panel-am', id); } catch { /* sin almacenamiento */ } }
 
   readonly contractsUrl = CONTRACTS_URL;
