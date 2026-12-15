@@ -1,7 +1,7 @@
 @if (pv() !== '0') {
-  <app-panel-versions v="final" [s]="ps()" />
-  <div class="pv-picker" role="group" aria-label="Estilo de tarjetas y gráficas">
-    <span class="pv-picker__t">Estilo</span>
+  <app-panel-versions v="final" s="1" [k]="ps()" />
+  <div class="pv-picker" role="group" aria-label="Disposición de las tarjetas">
+    <span class="pv-picker__t">Tarjetas</span>
     @for (o of pss; track o.id) { <button type="button" [class.is-on]="ps() === o.id" (click)="setPs(o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
   </div>
 } @else {

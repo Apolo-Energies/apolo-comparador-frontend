@@ -48,6 +48,8 @@ export class PanelVersionsComponent {
   readonly v = input.required<string>();
   /** Estilo visual de tarjetas y gráficas del Panel definitivo. */
   readonly s = input<string>('1');
+  /** Disposición de las cuatro tarjetas de arriba. */
+  readonly k = input<string>('1');
   protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);
