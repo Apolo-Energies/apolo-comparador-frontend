@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
+import { PanelProComponent } from './panel-pro';
 import { ContractService } from '../../../../core/services/contract.service';
 import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
 import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
@@ -38,7 +39,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 @Component({
   selector: 'app-panel-versions',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, PanelProComponent],
   templateUrl: './panel-versions.html',
   styleUrl: './panel-versions.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

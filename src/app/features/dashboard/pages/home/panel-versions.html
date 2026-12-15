@@ -17,6 +17,9 @@
 
     <!-- ═════════ Panel definitivo ═════════ -->
     @case ('final') {
+      @if (s() === '5') {
+        <app-panel-pro [rows]="rows()!" [inc]="inc()" />
+      } @else {
       <div class="pv-grid4 pv-grid4--flat pv-ks">
         <div class="pv-card pv-kpi pv-k" style="--kc:#2F6FE0"><i class="pv-k__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></i><span class="pv-kpi__l">CUPS en cartera</span><b class="pv-kpi__v">{{ fmt(totals().cups) }}</b><span class="pv-kpi__s">{{ fmt(totals().luz) }} luz · {{ fmt(totals().gas) }} gas</span><span class="pv-k__chip" [style.--p.%]="(totals().actCups / (totals().cups || 1)) * 100">{{ pct((totals().actCups / (totals().cups || 1)) * 100) }} activos</span><svg class="pv-k__spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().c.area" fill="#2F6FE0" fill-opacity=".14"/><path [attr.d]="areas().c.line" fill="none" stroke="#2F6FE0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="pv-card pv-kpi pv-k" style="--kc:#16A36A"><i class="pv-k__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></i><span class="pv-kpi__l">Consumo anual</span><b class="pv-kpi__v">{{ mwh(totals().kwh) }}</b><span class="pv-kpi__s">{{ mwh(totals().actKwh) }} en contratos activos</span><span class="pv-k__chip" [style.--p.%]="(totals().actKwh / (totals().kwh || 1)) * 100">{{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }} activo</span><svg class="pv-k__spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#16A36A" fill-opacity=".14"/><path [attr.d]="areas().k.line" fill="none" stroke="#16A36A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
@@ -37,6 +40,7 @@
           <ng-container *ngTemplateOutlet="pairsTpl" />
         </section>
       </div>
+      }
       <section class="pv-card">
         <div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todas las incidencias →</a></div>
         <ng-container *ngTemplateOutlet="incTpl" />

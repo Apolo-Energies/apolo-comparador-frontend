@@ -1,0 +1,94 @@
+<!-- Tarjetas: una sola banda con separadores, cifra, variación y minigráfico -->
+<section class="pp-kpis">
+  <article class="pp-kpi">
+    <header><span class="pp-kpi__dot" style="--c:#2F6FE0"></span>CUPS en cartera</header>
+    <div class="pp-kpi__row">
+      <b class="pp-kpi__v">{{ fmt(totals().cups) }}</b>
+      <span class="pp-delta" title="Altas de los últimos 30 días frente a los 30 anteriores" [class.is-down]="(ventana().dCups ?? 0) < 0">{{ delta(ventana().dCups) }}</span>
+    </div>
+    <p class="pp-kpi__s"><b>+{{ fmt(ventana().a.cups) }}</b> CUPS nuevos en 30 días</p>
+    <div class="pp-kpi__spark"><canvas #cvS0></canvas></div>
+  </article>
+  <article class="pp-kpi">
+    <header><span class="pp-kpi__dot" style="--c:#12A26A"></span>Consumo anual</header>
+    <div class="pp-kpi__row">
+      <b class="pp-kpi__v">{{ gwh(totals().kwh) }}</b>
+      <span class="pp-delta" [class.is-down]="(ventana().dKwh ?? 0) < 0">{{ delta(ventana().dKwh) }}</span>
+    </div>
+    <p class="pp-kpi__s"><b>+{{ gwh(ventana().a.kwh) }}</b> dados de alta en 30 días</p>
+    <div class="pp-kpi__spark"><canvas #cvS1></canvas></div>
+  </article>
+  <article class="pp-kpi">
+    <header><span class="pp-kpi__dot" style="--c:#7A5AF8"></span>Consumo medio por CUPS</header>
+    <div class="pp-kpi__row">
+      <b class="pp-kpi__v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b>
+      <span class="pp-delta" [class.is-down]="(ventana().dAvg ?? 0) < 0">{{ delta(ventana().dAvg) }}</span>
+    </div>
+    <p class="pp-kpi__s">Altas recientes: <b>{{ fmt(ventana().avgA) }} kWh</b> por CUPS</p>
+    <div class="pp-kpi__spark"><canvas #cvS2></canvas></div>
+  </article>
+  <article class="pp-kpi">
+    <header><span class="pp-kpi__dot" style="--c:#E0675A"></span>Incidencias abiertas</header>
+    <div class="pp-kpi__row">
+      <b class="pp-kpi__v">{{ fmt(atencion().inc) }}</b>
+      <span class="pp-delta is-flat">{{ fmt(atencion().cad + atencion().pend + atencion().tram) }} avisos</span>
+    </div>
+    <p class="pp-kpi__s">{{ fmt(atencion().cad) }} firmas caducadas · {{ fmt(atencion().pend) }} por firmar</p>
+    <div class="pp-split" role="img" aria-label="Reparto de avisos">
+      @for (p of atencion().parts; track p.l) { @if (p.n) { <i [style.flex-grow]="p.w" [style.background]="p.c" [title]="p.l + ': ' + fmt(p.n)"></i> } }
+    </div>
+    <div class="pp-split__k">@for (p of atencion().parts; track p.l) { <span><i [style.background]="p.c"></i>{{ p.l }}</span> }</div>
+  </article>
+</section>
+
+<!-- Evolución de las altas -->
+<section class="pp-card">
+  <header class="pp-card__h">
+    <div>
+      <h2>Evolución de las altas</h2>
+      <div class="pp-sum">
+        <span><i style="background:#2F6FE0"></i><b>{{ fmt(resumen12().cups) }}</b> CUPS</span>
+        <span><i style="background:#12A26A"></i><b>{{ gwh(resumen12().kwh) }}</b> de consumo</span>
+        <small>en los últimos {{ range() }} meses</small>
+      </div>
+    </div>
+    <div class="pp-seg" role="group" aria-label="Periodo">
+      <button type="button" [class.is-on]="range() === 6" (click)="range.set(6)">6 meses</button>
+      <button type="button" [class.is-on]="range() === 12" (click)="range.set(12)">12 meses</button>
+    </div>
+  </header>
+  <div class="pp-chart pp-chart--evo"><canvas #cvEvo></canvas></div>
+</section>
+
+<div class="pp-grid">
+  <section class="pp-card">
+    <header class="pp-card__h">
+      <div><h2>Altas por mes</h2><p class="pp-muted">CUPS según su estado actual y consumo dado de alta</p></div>
+    </header>
+    <div class="pp-chart pp-chart--bars"><canvas #cvAltas></canvas></div>
+  </section>
+
+  <section class="pp-card">
+    <header class="pp-card__h"><div><h2>Cartera por tarifa</h2><p class="pp-muted">Peso de cada tarifa en CUPS y en consumo</p></div></header>
+    <div class="pp-rings">
+      <figure>
+        <div class="pp-ring"><canvas #cvTarC></canvas><div class="pp-ring__c"><b>{{ fmt(totals().cups) }}</b><small>CUPS</small></div></div>
+      </figure>
+      <figure>
+        <div class="pp-ring"><canvas #cvTarK></canvas><div class="pp-ring__c"><b>{{ gwh(totals().kwh) }}</b><small>Consumo</small></div></div>
+      </figure>
+    </div>
+    <table class="pp-tbl">
+      <thead><tr><th>Tarifa</th><th>CUPS</th><th></th><th>Consumo</th><th></th></tr></thead>
+      <tbody>
+        @for (t of tarifas(); track t.k) {
+          <tr>
+            <td><i [style.background]="t.color"></i>{{ t.k }}</td>
+            <td>{{ fmt(t.cups) }}</td><td class="pp-tbl__p">{{ pct(t.pc) }}</td>
+            <td>{{ gwh(t.kwh) }}</td><td class="pp-tbl__p">{{ pct(t.pk) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>
