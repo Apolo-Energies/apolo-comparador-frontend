@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID,
 import { isPlatformBrowser } from '@angular/common';
 import type { Chart, Plugin } from 'chart.js';
 
-export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number }
+export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number; bajas?: number }
 
 const BLUE = '#2F6FE0';
 const GREEN = '#12A26A';
@@ -122,6 +122,7 @@ export class EvoChartComponent implements OnDestroy {
           if (v === '2') return [
             { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, fill: 'origin', backgroundColor: (c: { chart: Chart }) => grad(c.chart, '108,149,240', 0.09), ...end(SB) },
             { ...base, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: SG, ...end(SG) },
+            { ...base, label: 'Bajas', data: ms.map(m => m.bajas ?? 0), yAxisID: 'y', borderColor: '#E58A7B', borderDash: [4, 4], ...end('#E58A7B') },
           ];
           if (v === '3') return [
             { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: '#3E5C8A', ...end('#3E5C8A') },
@@ -168,9 +169,9 @@ export class EvoChartComponent implements OnDestroy {
             padding: { x: 14, y: 12 }, cornerRadius: 12, caretSize: 0, boxPadding: 6, usePointStyle: true,
             callbacks: {
               title: i => `${cap(ms[i[0].dataIndex].label)} ${ms[i[0].dataIndex].year}`,
-              label: i => (i.datasetIndex === 0 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS` : ` ${nf1.format(i.parsed.y ?? 0)} GWh de consumo`),
+              label: i => (i.datasetIndex === 0 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de alta` : i.datasetIndex === 2 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de baja` : ` ${nf1.format(i.parsed.y ?? 0)} GWh de consumo`),
               labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
-              labelColor: i => { const c = i.datasetIndex === 0 ? BLUE : GREEN; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
+              labelColor: i => { const c = ['#6C95F0', '#4CC49A', '#E58A7B'][i.datasetIndex] ?? BLUE; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
             },
           },
         },

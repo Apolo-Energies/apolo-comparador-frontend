@@ -170,12 +170,20 @@ export class PanelVersionsComponent {
     const now = new Date();
     const months = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
     const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
-    const acc = new Map(months.map(m => [key(m), { cups: 0, kwh: 0, act: 0 }]));
+    const acc = new Map(months.map(m => [key(m), { cups: 0, kwh: 0, act: 0, bajas: 0 }]));
+    const hoy = key(now) + '-' + String(now.getDate()).padStart(2, '0');
     for (const r of d) {
       const a = acc.get((r.FechaCreacion ?? '').slice(0, 7));
       if (!a) continue;
       a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0;
       if ((r.EstadoResumen ?? '').toUpperCase() === 'ACTIVO') a.act += this.cupsOf(r);
+    }
+    // Bajas: contratos de baja o finalizados, en el mes en que terminó el suministro.
+    for (const r of d) {
+      const e = (r.EstadoResumen ?? '').toUpperCase();
+      const f = (r.FechaFin ?? '').slice(0, 10);
+      if ((e !== 'BAJA' && e !== 'FINALIZADO') || !f || f > hoy) continue;
+      const b = acc.get(f.slice(0, 7)); if (b) b.bajas += this.cupsOf(r);
     }
     const mf = new Intl.DateTimeFormat('es-ES', { month: 'short' });
     const m = this.metric();
