@@ -30,45 +30,88 @@
             <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-s">{{ atencion().suyas }} le tocan a usted · {{ fmt(atencion().firmaCad.length) }} firmas caducadas</span></a>
           </div>
         }
-        <!-- Tarjetas 2 · Una destacada (cartera) y dos a la derecha -->
-        @case ('2') {
-          <div class="kc-feat">
-            <div class="pv-card kc-hero">
-              <span class="kc-l">Tu cartera</span>
-              <div class="kc-hero__n">
-                <div><b>{{ fmt(totals().cups) }}</b><small>CUPS · {{ fmt(totals().luz) }} luz, {{ fmt(totals().gas) }} gas</small><i class="kc-bar"><u [style.width.%]="(totals().actCups / (totals().cups || 1)) * 100"></u></i><em>{{ pct((totals().actCups / (totals().cups || 1)) * 100) }} activos</em></div>
-                <div><b>{{ mwh(totals().kwh) }}</b><small>de consumo anual</small><i class="kc-bar is-k"><u [style.width.%]="(totals().actKwh / (totals().kwh || 1)) * 100"></u></i><em>{{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }} en contratos activos</em></div>
-              </div>
-            </div>
-            <div class="kc-stack">
-              <div class="pv-card kc-mini"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><span class="kc-l">Consumo medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh/año</small></b></div></div>
-              <a class="pv-card kc-mini is-alert" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><div><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b></div><span class="kc-go">{{ fmt(atencion().firmaCad.length) }} firmas caducadas →</span></a>
-            </div>
+        <!-- Tarjetas 9 · Resumen en una frase -->
+        @case ('9') {
+          <div class="pv-card kt-sent">
+            <p>Tu cartera tiene <a [routerLink]="contractsUrl" class="kt-n is-b">{{ fmt(totals().cups) }} CUPS</a> que consumen <span class="kt-n is-g">{{ mwh(totals().kwh) }}</span> al año, una media de <span class="kt-n is-v">{{ fmt(totals().kwh / (totals().cups || 1)) }} kWh</span> por suministro.
+            @if (atencion().inc.length) { Hay <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="kt-n is-r">{{ fmt(atencion().inc.length) }} incidencias</a> abiertas } @else { No hay <span class="kt-n is-ok">ninguna incidencia</span> abierta }
+            y <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="kt-n is-r">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</a> que reenviar.</p>
+            <small>{{ fmt(totals().actCups) }} CUPS activos · {{ fmt(totals().cursoCups) }} en curso · {{ fmt(atencion().firmaPend + atencion().sinEnviar) }} esperando firma</small>
           </div>
         }
-        <!-- Tarjetas 3 · Icono, cifra y barra de proporción -->
-        @case ('3') {
-          <div class="pv-grid4 pv-grid4--flat">
-            <div class="pv-card kc-ic3" style="--kc:#2F6FE0"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></i><span class="kc-l">CUPS en cartera</span><b class="kc-v">{{ fmt(totals().cups) }}</b><i class="kc-bar"><u [style.width.%]="(totals().actCups / (totals().cups || 1)) * 100"></u></i><span class="kc-s"><b>{{ fmt(totals().actCups) }}</b> activos · {{ pct((totals().actCups / (totals().cups || 1)) * 100) }}</span></div>
-            <div class="pv-card kc-ic3" style="--kc:#16A36A"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></i><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><i class="kc-bar"><u [style.width.%]="(totals().actKwh / (totals().kwh || 1)) * 100"></u></i><span class="kc-s"><b>{{ mwh(totals().actKwh) }}</b> activo · {{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }}</span></div>
-            <div class="pv-card kc-ic3" style="--kc:#7A5AF8"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="kc-l">Consumo medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><i class="kc-bar"><u style="width:100%"></u></i><span class="kc-s"><b>{{ fmt(totals().actKwh / (totals().actCups || 1)) }} kWh</b> en activos</span></div>
-            <a class="pv-card kc-ic3" style="--kc:#E0675A" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><i class="kc-bar"><u [style.width.%]="(atencion().firmaCad.length / ((atencion().firmaPend + atencion().sinEnviar) || 1)) * 100"></u></i><span class="kc-s"><b>{{ fmt(atencion().firmaCad.length) }}</b> firmas caducadas de {{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</span></a>
+        <!-- Tarjetas 10 · Sin tarjetas: cifras grandes sobre el fondo -->
+        @case ('10') {
+          <div class="kt-bare">
+            <div><b>{{ fmt(totals().cups) }}</b><span>CUPS en cartera</span></div>
+            <div><b>{{ mwh(totals().kwh) }}</b><span>Consumo anual</span></div>
+            <div><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<small> kWh</small></b><span>Medio por CUPS</span></div>
+            <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><b [class.is-r]="atencion().inc.length">{{ fmt(atencion().inc.length) }}</b><span>Incidencias · <em>{{ fmt(atencion().firmaCad.length) }} firmas caducadas</em></span></a>
           </div>
         }
-        <!-- Tarjetas 4 · Fila compacta con icono a la izquierda -->
-        @case ('4') {
-          <div class="kc-row">
-            <div class="pv-card kc-pill" style="--kc:#2F6FE0"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></i><div><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-l">CUPS en cartera</span></div></div>
-            <div class="pv-card kc-pill" style="--kc:#16A36A"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></i><div><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-l">Consumo anual</span></div></div>
-            <div class="pv-card kc-pill" style="--kc:#7A5AF8"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kc-l">Medio por CUPS</span></div></div>
-            <a class="pv-card kc-pill is-alert" style="--kc:#E0675A" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><i class="kc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><div><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-l">Incidencias abiertas</span></div><span class="kc-badge">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</span></a>
+        <!-- Tarjetas 11 · Las cifras son la cabecera de la gráfica -->
+        @case ('11') {
+          <section class="pv-card kt-tabs">
+            <div class="kt-tabs__h">
+              <div class="is-on" style="--c:#2F6FE0"><span><i></i>CUPS en cartera</span><b>{{ fmt(totals().cups) }}</b><small>+{{ fmt(vent().aC) }} en 30 días</small></div>
+              <div class="is-on" style="--c:#16A36A"><span><i></i>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b><small>+{{ mwh(vent().aK) }} en 30 días</small></div>
+              <div style="--c:#7A5AF8"><span><i></i>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<em> kWh</em></b><small>al año</small></div>
+              <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" style="--c:#E0675A"><span><i></i>Incidencias</span><b>{{ fmt(atencion().inc.length) }}</b><small>{{ fmt(atencion().firmaCad.length) }} firmas caducadas</small></a>
+            </div>
+            <div class="kt-tabs__b"><p class="kt-tabs__t">Evolución de las altas · últimos 12 meses</p><ng-container *ngTemplateOutlet="evoTpl" /></div>
+          </section>
+        }
+        <!-- Tarjetas 5 · Banda con variación y minigráfico -->
+        @case ('5') {
+          <div class="pv-card kc-band kb-spk">
+            <div><span class="kc-l">CUPS en cartera</span><div class="kb-r"><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kd" [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</span></div><span class="kc-s">+{{ fmt(vent().aC) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().c.area" fill="#2F6FE0" fill-opacity=".12"/><path [attr.d]="areas().c.line" fill="none" stroke="#2F6FE0" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><span class="kc-l">Consumo anual</span><div class="kb-r"><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kd" [class.is-down]="(vent().dK ?? 0) < 0">{{ dpct(vent().dK) }}</span></div><span class="kc-s">+{{ mwh(vent().aK) }} en los últimos 30 días</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#16A36A" fill-opacity=".12"/><path [attr.d]="areas().k.line" fill="none" stroke="#16A36A" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+            <div><span class="kc-l">Consumo medio por CUPS</span><div class="kb-r"><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kd" [class.is-down]="(vent().dA ?? 0) < 0">{{ dpct(vent().dA) }}</span></div><span class="kc-s">altas recientes: {{ fmt(vent().avgA) }} kWh</span><svg class="kb-sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="#7A5AF8" fill-opacity=".12"/><path [attr.d]="areas().k.line" fill="none" stroke="#7A5AF8" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+            <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><span class="kc-l">Incidencias abiertas</span><div class="kb-r"><b class="kc-v">{{ fmt(atencion().inc.length) }}</b></div><span class="kc-s">{{ atencion().suyas }} le tocan a usted</span>
+              <span class="kb-warn">{{ fmt(atencion().firmaCad.length) }} firmas caducadas · {{ fmt(atencion().firmaPend + atencion().sinEnviar) }} por firmar</span></a>
+          </div>
+        }
+        <!-- Tarjetas 6 · Banda oscura -->
+        @case ('6') {
+          <div class="pv-card kc-band kb-dark">
+            <div><span class="kc-l">CUPS en cartera</span><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-s">{{ fmt(totals().luz) }} luz · {{ fmt(totals().gas) }} gas</span></div>
+            <div><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-s">{{ mwh(totals().actKwh) }} en contratos activos</span></div>
+            <div><span class="kc-l">Consumo medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kc-s">al año</span></div>
+            <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-s"><i class="kb-pill">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</i></span></a>
+          </div>
+        }
+        <!-- Tarjetas 7 · Banda con anillo de progreso -->
+        @case ('7') {
+          <div class="pv-card kc-band kb-rings">
+            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#2F6FE0" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2F6FE0" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actCups / (totals().cups || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">CUPS en cartera</span><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-s"><b>{{ pct((totals().actCups / (totals().cups || 1)) * 100) }}</b> activos</span></div></div>
+            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#16A36A" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#16A36A" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((totals().actKwh / (totals().kwh || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-s"><b>{{ pct((totals().actKwh / (totals().kwh || 1)) * 100) }}</b> en activos</span></div></div>
+            <div><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#7A5AF8" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#7A5AF8" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="(Math.min(100, (totals().cursoCups / (totals().cups || 1)) * 100)) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Consumo medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kc-s"><b>{{ fmt(totals().cursoCups) }}</b> CUPS en curso</span></div></div>
+            <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="is-alert"><svg class="kb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#E0675A" stroke-opacity=".15" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#E0675A" stroke-width="4" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="((atencion().firmaCad.length / ((atencion().firmaPend + atencion().sinEnviar) || 1)) * 100) + ' 100'" transform="rotate(-90 18 18)"/></svg><div><span class="kc-l">Incidencias abiertas</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-s"><b>{{ fmt(atencion().firmaCad.length) }}</b> firmas caducadas</span></div></a>
+          </div>
+        }
+        <!-- Tarjetas 8 · Dos bandas: cartera y lo que requiere atención -->
+        @case ('8') {
+          <div class="kb-two">
+            <div class="pv-card kc-band kb-g3">
+              <p class="kb-cap">Cartera</p>
+              <div><span class="kc-l">CUPS</span><b class="kc-v">{{ fmt(totals().cups) }}</b><span class="kc-s">{{ fmt(totals().actCups) }} activos</span></div>
+              <div><span class="kc-l">Consumo anual</span><b class="kc-v">{{ mwh(totals().kwh) }}</b><span class="kc-s">{{ mwh(totals().actKwh) }} activo</span></div>
+              <div><span class="kc-l">Medio por CUPS</span><b class="kc-v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b><span class="kc-s">al año</span></div>
+            </div>
+            <div class="pv-card kc-band kb-g3 kb-att">
+              <p class="kb-cap">Requiere atención</p>
+              <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="kc-l">Incidencias</span><b class="kc-v">{{ fmt(atencion().inc.length) }}</b><span class="kc-s">{{ atencion().suyas }} le tocan a usted</span></a>
+              <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><span class="kc-l">Firmas caducadas</span><b class="kc-v is-red">{{ fmt(atencion().firmaCad.length) }}</b><span class="kc-s">hay que reenviarlas</span></a>
+              <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><span class="kc-l">Por firmar</span><b class="kc-v">{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span class="kc-s">esperan al cliente</span></a>
+            </div>
           </div>
         }
       }
+      @if (k() !== '11') {
       <section class="pv-card pv-evocard">
         <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
         @if (s() === '1') { <ng-container *ngTemplateOutlet="evoTpl" /> } @else { <ng-container *ngTemplateOutlet="areaTpl" /> }
       </section>
+      }
       <div class="pv-grid2">
         <section class="pv-card">
           <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>

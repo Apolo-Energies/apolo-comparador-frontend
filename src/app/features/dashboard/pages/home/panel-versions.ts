@@ -278,6 +278,20 @@ export class PanelVersionsComponent {
     return enviadas ? (firmado / enviadas) * 100 : 0;
   });
 
+  /** Altas de los últimos 30 días frente a los 30 anteriores. */
+  readonly vent = computed(() => {
+    const now = Date.now(); let aC = 0, aK = 0, bC = 0, bK = 0;
+    for (const r of this.rows() ?? []) {
+      const t = r.FechaCreacion ? Date.parse(r.FechaCreacion) : NaN; if (Number.isNaN(t)) continue;
+      const d = (now - t) / 86_400_000;
+      if (d >= 0 && d < 30) { aC += this.cupsOf(r); aK += r.ConsumoTotal || 0; } else if (d >= 30 && d < 60) { bC += this.cupsOf(r); bK += r.ConsumoTotal || 0; }
+    }
+    const ch = (x: number, y: number) => (y ? ((x - y) / y) * 100 : null);
+    const avgA = aC ? aK / aC : 0, avgB = bC ? bK / bC : 0;
+    return { aC, aK, avgA, dC: ch(aC, bC), dK: ch(aK, bK), dA: ch(avgA, avgB) };
+  });
+  dpct(n: number | null): string { return n == null ? '—' : `${n > 0 ? '↑' : n < 0 ? '↓' : ''} ${nf1.format(Math.abs(n))} %`; }
+
   // ── Lo que pide atención ────────────────────────────────────────────────
   readonly atencion = computed(() => {
     const d = this.rows() ?? [];
