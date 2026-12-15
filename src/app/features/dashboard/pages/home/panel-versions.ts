@@ -196,6 +196,24 @@ export class PanelVersionsComponent {
     return list.map(x => ({ ...x, w: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, ret: x.act + x.fin ? Math.round((x.act / (x.act + x.fin)) * 100) : null }));
   });
 
+  /** Matriz estado (grupo) × tarifa, con intensidad para el mapa de calor. */
+  readonly matriz = computed(() => {
+    const d = this.rows() ?? [];
+    const m = this.metric();
+    const tk = (r: ContratoClienteRow) => r.Tarifa ? (r.Tarifa.toUpperCase().startsWith('R') ? 'Gas (RL)' : r.Tarifa.replace('VE', '')) : 'Sin tarifa';
+    const cols = this.tarifas().map(t => t.k).filter(k => k !== 'Otras');
+    const g = (e: string) => ESTADOS.find(x => x.key === e)?.grupo;
+    const cell = new Map<string, number>();
+    for (const r of d) {
+      const gr = g((r.EstadoResumen ?? '').toUpperCase()); if (!gr) continue;
+      const c = cols.includes(tk(r)) ? tk(r) : 'Otras';
+      const k = gr + '|' + c; cell.set(k, (cell.get(k) ?? 0) + this.val(r, m));
+    }
+    const all = [...cols, 'Otras'];
+    const max = Math.max(1, ...cell.values());
+    return { cols: all, rows: GRUPOS.map(gp => ({ ...gp, cells: all.map(c => { const v = cell.get(gp.key + '|' + c) ?? 0; return { v, a: v ? 0.12 + 0.88 * Math.sqrt(v / max) : 0 }; }), tot: all.reduce((a, c) => a + (cell.get(gp.key + '|' + c) ?? 0), 0) })) };
+  });
+
   // ── Lo que pide atención ────────────────────────────────────────────────
   readonly atencion = computed(() => {
     const d = this.rows() ?? [];

@@ -157,3 +157,35 @@ a.pv-kpi:hover { border-color: var(--color-primary); }
   .pv-donuts { grid-template-columns: 1fr 1fr; } .pv-dlegend { grid-column: 1 / -1; }
 }
 .pv-v2__side .pv-inc__w { display: none; } .pv-v2__side .pv-inc a { grid-template-columns: 10px 1fr auto; }
+/* V5 */
+.pv-gbar { display: flex; gap: 6px; }
+.pv-gbar__c { flex-basis: 0; min-width: 110px; display: flex; flex-direction: column; gap: 2px; }
+.pv-gbar__b { height: 28px; border-radius: 8px; background: var(--gc); margin-bottom: 8px; }
+.pv-gbar__c b { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.pv-gbar__c small { font-size: 11.5px; color: var(--color-muted-foreground); }
+/* V6 */
+.pv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+.pv-hero__nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 6px 0 16px; }
+.pv-hero__nums b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.pv-hero__nums small { font-size: 12px; color: var(--color-muted-foreground); }
+.pv-legend > span { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--color-muted-foreground); }
+.pv-legend > span i { width: 9px; height: 9px; border-radius: 3px; align-self: center; }
+.pv-legend > span b { font-family: 'Space Grotesk', sans-serif; color: var(--color-foreground); }
+.pv-hero__side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+.pv-hero__side a { display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; border-radius: 14px; background: var(--color-muted); }
+.pv-hero__side b { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; } .pv-hero__side span { font-size: 12px; color: var(--color-muted-foreground); }
+.pv-hero__side a.is-warn b { color: #C2412F; }
+.pv-dual { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; height: 230px; }
+.pv-dual__m { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.pv-dual__t { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+.pv-dual__t i { width: 42%; border-radius: 6px 6px 2px 2px; min-height: 2px; } .pv-dual__t i.is-c { background: #2F6FE0; } .pv-dual__t i.is-k { background: #16A36A; }
+.pv-dual__m small { font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; color: var(--color-muted-foreground); }
+/* V7 */
+.pv-kpi--line { border-left: 4px solid var(--gc); }
+.pv-mx { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)) 110px; gap: 4px; align-items: stretch; }
+.pv-mx__h { font-size: 11.5px; color: var(--color-muted-foreground); text-align: center; padding: 4px 0 6px; font-weight: 600; }
+.pv-mx__k { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; } .pv-mx__k i { width: 10px; height: 10px; border-radius: 3px; }
+.pv-mx__c { display: grid; place-items: center; height: 46px; border-radius: 10px; background: var(--color-muted); font-family: 'Space Grotesk', sans-serif; font-size: 13px; }
+.pv-mx__c.is-dark { color: #fff; font-weight: 600; }
+.pv-mx__t { display: grid; place-items: center end; font-family: 'Space Grotesk', sans-serif; font-size: 14px; padding-right: 6px; }
+@media (max-width: 1100px) { .pv-hero { grid-template-columns: 1fr; } }
