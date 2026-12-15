@@ -42,7 +42,7 @@ export class CollaboratorDialogComponent {
     const q = this.query().trim().toLowerCase();
     const all = this.collaborators();
     if (!q) return all;
-    return all.filter(c => c.name.toLowerCase().includes(q));
+    return all.filter(c => c.name.toLowerCase().includes(q) || (c.email ?? '').toLowerCase().includes(q) || (c.parent ?? '').toLowerCase().includes(q));
   });
 
   readonly isTodosSelected = computed(() => this.selectedId() === null);

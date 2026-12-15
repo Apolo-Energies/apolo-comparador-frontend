@@ -2,8 +2,12 @@ import { Injectable, inject, signal } from '@angular/core';
 import { UserService } from './user.service';
 
 export interface CollaboratorOption {
-  id:   string;
-  name: string;
+  id:     string;
+  name:   string;
+  /** Distingue a colaboradores con el mismo nombre (hay cuentas duplicadas). */
+  email?: string;
+  /** Colaborador del que depende (empresa o red), p. ej. para saber cuál es la cuenta de Vanty. */
+  parent?: string | null;
 }
 
 /**
@@ -46,7 +50,7 @@ export class CollaboratorScopeService {
     this.loading.set(true);
     this.userService.getByFilters({ pageSize: 200 }).subscribe({
       next: res => {
-        this.options.set(res.items.map(u => ({ id: u.id, name: u.fullName })));
+        this.options.set(res.items.map(u => ({ id: u.id, name: u.fullName, email: u.email, parent: u.parentFullName })));
         this.loading.set(false);
         this.loaded = true;
       },

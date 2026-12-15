@@ -47,7 +47,7 @@
     <div #scopePicker class="scope-picker" [class.is-visible]="showScopePicker()">
       <button type="button" class="scope-btn" (click)="scope.openDialog()" [attr.data-active]="scope.selected() ? '' : null"
               aria-haspopup="dialog" [attr.aria-label]="'Filtrar por colaborador. Ahora: ' + (scope.selected()?.name ?? 'todos')"
-              [attr.title]="scope.selected() ? 'Viendo la cartera de ' + scope.selected()!.name : 'Filtrar por colaborador'">
+              [attr.title]="scope.selected() ? 'Viendo la cartera de ' + scope.selected()!.name + (scope.selected()!.email ? ' (' + scope.selected()!.email + ')' : '') : 'Filtrar por colaborador'">
         <svg viewBox="0 0 24 24" class="scope-btn__icon size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.9.7 3 2.4 3 5.2"/></svg>
         <span class="truncate max-sm:hidden"><span class="text-muted-foreground">Colaborador:</span> {{ scope.selected()?.name ?? 'Todos' }}</span>
         <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 opacity-70 max-sm:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
