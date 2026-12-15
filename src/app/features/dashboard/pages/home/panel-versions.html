@@ -1,13 +1,9 @@
 <div class="pv" [attr.data-v]="v()">
-  <!-- Cabecera común: título, hora de carga y cambio CUPS / consumo -->
+  <!-- Cabecera común: título y hora de carga. CUPS y consumo se ven siempre a la vez. -->
   <header class="pv-head">
     <div>
       <h1 class="pv-h1">Panel de control</h1>
       <p class="pv-sub">{{ fmt(totals().n) }} contratos · {{ fmt(totals().cups) }} CUPS · {{ mwh(totals().kwh) }} de consumo anual · actualizado a las {{ loadedAt }}</p>
-    </div>
-    <div class="pv-seg" role="group" aria-label="Medir la cartera por">
-      <button type="button" [class.is-on]="metric() === 'cups'" (click)="metric.set('cups')">Nº de CUPS</button>
-      <button type="button" [class.is-on]="metric() === 'kwh'" (click)="metric.set('kwh')">Consumo</button>
     </div>
   </header>
 
@@ -45,24 +41,22 @@
       </div>
 
       <section class="pv-card">
-        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por {{ unit() }}</span></div>
-        <div class="pv-stack" role="img" [attr.aria-label]="'Reparto por estado'">
-          @for (e of estados(); track e.key) { @if (e.value) { <span [style.flex-grow]="e.value" [style.background]="e.color" [title]="e.label + ': ' + mvv(e.value)"></span> } }
-        </div>
+        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por número de CUPS y por consumo anual</span></div>
+        <ng-container *ngTemplateOutlet="stacksTpl" />
         <div class="pv-legend">
-          @for (e of estados(); track e.key) { @if (e.n) {
-            <a [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><i [style.background]="e.color"></i>{{ e.label }} <b>{{ mvv(e.value) }}</b><small>{{ pct(e.pct) }}</small></a>
+          @for (e of estados(); track e.key; let i = $index) { @if (e.n) {
+            <a [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><i [style.background]="e.color"></i>{{ e.label }} <b>{{ fmt(e.cups) }}</b><small>CUPS · {{ mwh(e.kwh) }}</small></a>
           } }
         </div>
       </section>
 
       <div class="pv-grid2">
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">por {{ unit() }}</span></div>
-          <ng-container *ngTemplateOutlet="tarifasTpl" />
+          <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
+          <ng-container *ngTemplateOutlet="pairsTpl" />
         </section>
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-muted">últimos 12 meses · por {{ unit() }}</span></div>
+          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
           <ng-container *ngTemplateOutlet="mesesTpl" />
         </section>
       </div>
@@ -91,7 +85,7 @@
           <div class="pv-card__h"><h2>Tarifas: CUPS frente a consumo</h2><span class="pv-muted">% de la cartera</span></div>
           <ng-container *ngTemplateOutlet="pairsTpl" />        </section>
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más {{ unit() }}</span></div>
+          <div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más CUPS</span></div>
           <ng-container *ngTemplateOutlet="delegTpl" />
         </section>
       </div>
@@ -107,15 +101,25 @@
         <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="pv-kpi__l">Incidencias</span><b class="pv-kpi__v">{{ fmt(atencion().inc.length) }}</b><span class="pv-kpi__s">{{ atencion().suyas }} le tocan a usted</span></a>
       </div>
       <section class="pv-card">
-        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por {{ unit() }}</span></div>
+        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por número de CUPS y por consumo anual</span></div>
+        <div class="pv-grow"><span class="pv-grow__k">CUPS</span>
         <div class="pv-gbar">
           @for (g of grupos(); track g.key) {
-            <div class="pv-gbar__c" [style.flex-grow]="metric() === 'cups' ? g.pctCups : g.pctKwh" [style.--gc]="g.color">
+            <div class="pv-gbar__c" [style.flex-grow]="g.pctCups" [style.--gc]="g.color">
               <span class="pv-gbar__b"></span>
-              <b>{{ mv(g.cups, g.kwh) }}</b><small>{{ g.label }} · {{ pct(metric() === 'cups' ? g.pctCups : g.pctKwh) }}</small>
+              <b>{{ fmt(g.cups) }}</b><small>{{ g.label }} · {{ pct(g.pctCups) }}</small>
             </div>
           }
-        </div>
+        </div></div>
+        <div class="pv-grow"><span class="pv-grow__k">Consumo</span>
+        <div class="pv-gbar">
+          @for (g of grupos(); track g.key) {
+            <div class="pv-gbar__c" [style.flex-grow]="g.pctKwh" [style.--gc]="g.color">
+              <span class="pv-gbar__b"></span>
+              <b>{{ mwh(g.kwh) }}</b><small>{{ g.label }} · {{ pct(g.pctKwh) }}</small>
+            </div>
+          }
+        </div></div>
       </section>
       <section class="pv-card">
         <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
@@ -137,8 +141,8 @@
             <div><b>{{ mwh(totals().kwh) }}</b><small>de consumo al año</small></div>
             <div><b>{{ fmt(totals().kwh / (totals().cups || 1)) }} kWh</b><small>de media por CUPS</small></div>
           </div>
-          <div class="pv-stack">@for (e of estados(); track e.key) { @if (e.value) { <span [style.flex-grow]="e.value" [style.background]="e.color" [title]="e.label + ': ' + mvv(e.value)"></span> } }</div>
-          <div class="pv-legend">@for (g of grupos(); track g.key) { <span><i [style.background]="g.color"></i>{{ g.label }} <b>{{ mv(g.cups, g.kwh) }}</b></span> }</div>
+          <ng-container *ngTemplateOutlet="stacksTpl" />
+          <div class="pv-legend">@for (g of grupos(); track g.key) { <span><i [style.background]="g.color"></i>{{ g.label }} <b>{{ fmt(g.cups) }}</b> CUPS · <b>{{ mwh(g.kwh) }}</b></span> }</div>
         </div>
         <div class="pv-card pv-hero__side">
           <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias</span></a>
@@ -149,24 +153,19 @@
       </div>
       <section class="pv-card">
         <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-        <div class="pv-dual">
-          @for (m of meses(); track m.key) {
-            <div class="pv-dual__m" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + mwh(m.kwh)">
-              <span class="pv-dual__t"><i class="is-c" [style.height.%]="m.hc"></i><i class="is-k" [style.height.%]="m.hk"></i></span>
-              <span class="pv-col__m">{{ m.label }}</span><small>{{ fmt(m.cups) }}</small>
-            </div>
-          }
-        </div>
+        <ng-container *ngTemplateOutlet="mesesTpl" />
       </section>
       <div class="pv-grid2">
-        <section class="pv-card"><div class="pv-card__h"><h2>Estados</h2><span class="pv-muted">por {{ unit() }}</span></div>
+        <section class="pv-card"><div class="pv-card__h"><h2>Estados</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
           <div class="pv-funnel">
-            @for (e of estados(); track e.key) { @if (e.n) {
-              <a class="pv-funnel__r" [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><span class="pv-funnel__k">{{ e.label }}</span><span class="pv-funnel__b"><i [style.width.%]="e.w" [style.background]="e.color"></i></span><b>{{ mvv(e.value) }}</b></a>
+            @for (e of estados(); track e.key; let i = $index) { @if (e.n) {
+              <a class="pv-funnel__r pv-funnel__r--2" [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><span class="pv-funnel__k">{{ e.label }}</span>
+                <span class="pv-funnel__2"><span class="pv-funnel__b"><i [style.width.%]="e.w" style="background:#2F6FE0"></i></span><span class="pv-funnel__b"><i [style.width.%]="estadosK()[i].w" style="background:#16A36A"></i></span></span>
+                <b>{{ fmt(e.cups) }}<small>{{ mwh(e.kwh) }}</small></b></a>
             } }
           </div>
         </section>
-        <section class="pv-card"><div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más {{ unit() }}</span></div><ng-container *ngTemplateOutlet="delegTpl" /></section>
+        <section class="pv-card"><div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más CUPS</span></div><ng-container *ngTemplateOutlet="delegTpl" /></section>
       </div>
     }
 
@@ -176,26 +175,25 @@
         @for (g of grupos(); track g.key) {
           <div class="pv-card pv-kpi pv-kpi--line" [style.--gc]="g.color">
             <span class="pv-kpi__l">{{ g.label }}</span>
-            <b class="pv-kpi__v">{{ mv(g.cups, g.kwh) }}</b>
-            <span class="pv-kpi__s">{{ metric() === 'cups' ? mwh(g.kwh) + ' al año' : fmt(g.cups) + ' CUPS' }} · {{ pct(metric() === 'cups' ? g.pctCups : g.pctKwh) }}</span>
+            <div class="pv-kpi2"><div><b class="pv-kpi__v">{{ fmt(g.cups) }}</b><small>CUPS · {{ pct(g.pctCups) }}</small></div><div><b class="pv-kpi__v">{{ mwh(g.kwh) }}</b><small>consumo · {{ pct(g.pctKwh) }}</small></div></div>
           </div>
         }
       </div>
       <section class="pv-card">
-        <div class="pv-card__h"><h2>Cartera por estado y tarifa</h2><span class="pv-muted">{{ unit() }} · cuanto más intenso, más peso</span></div>
+        <div class="pv-card__h"><h2>Cartera por estado y tarifa</h2><span class="pv-muted">CUPS y consumo anual en cada casilla · cuanto más intenso, más CUPS</span></div>
         <div class="pv-mx" [style.--n]="matriz().cols.length">
           <span></span>@for (c of matriz().cols; track c) { <span class="pv-mx__h">{{ c }}</span> }<span class="pv-mx__h">Total</span>
           @for (r of matriz().rows; track r.key) {
             <span class="pv-mx__k"><i [style.background]="r.color"></i>{{ r.label }}</span>
             @for (c of r.cells; track $index) {
-              <span class="pv-mx__c" [style.background]="c.v ? 'color-mix(in srgb, ' + r.color + ' ' + (c.a * 100) + '%, transparent)' : null" [class.is-dark]="c.a > 0.55">{{ c.v ? mvv(c.v) : '—' }}</span>
+              <span class="pv-mx__c" [style.background]="c.v ? 'color-mix(in srgb, ' + r.color + ' ' + (c.a * 100) + '%, transparent)' : null" [class.is-dark]="c.a > 0.55">@if (c.v) { <b>{{ fmt(c.v) }}</b><small>{{ mwh(c.k) }}</small> } @else { — }</span>
             }
-            <b class="pv-mx__t">{{ mvv(r.tot) }}</b>
+            <b class="pv-mx__t">{{ fmt(r.tot) }}<small>{{ mwh(r.totK) }}</small></b>
           }
         </div>
       </section>
       <div class="pv-grid2">
-        <section class="pv-card"><div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-muted">últimos 12 meses · por {{ unit() }}</span></div><ng-container *ngTemplateOutlet="mesesTpl" /></section>
+        <section class="pv-card"><div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div><ng-container *ngTemplateOutlet="mesesTpl" /></section>
         <section class="pv-card"><div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todo →</a></div><ng-container *ngTemplateOutlet="incTpl" /></section>
       </div>
     }
@@ -204,25 +202,22 @@
 </div>
 
 <!-- Bloques compartidos -->
-<ng-template #tarifasTpl>
-  <div class="pv-bars">
-    @for (t of tarifas(); track t.k) {
-      <div class="pv-bars__r"><span class="pv-bars__k">{{ t.k }}</span><span class="pv-bars__b"><i [style.width.%]="t.w"></i></span><b>{{ mvv(t.value) }}</b><small>{{ pct(metric() === 'cups' ? t.pc : t.pk) }}</small></div>
-    }
-  </div>
+<ng-template #stacksTpl>
+  <div class="pv-srow"><span class="pv-srow__k">CUPS<b>{{ fmt(totals().cups) }}</b></span>
+    <div class="pv-stack" role="img" aria-label="Reparto por estado, en CUPS">@for (e of estados(); track e.key) { @if (e.cups) { <span [style.flex-grow]="e.cups" [style.background]="e.color" [title]="e.label + ': ' + fmt(e.cups) + ' CUPS'"></span> } }</div></div>
+  <div class="pv-srow"><span class="pv-srow__k">Consumo<b>{{ mwh(totals().kwh) }}</b></span>
+    <div class="pv-stack" role="img" aria-label="Reparto por estado, en consumo">@for (e of estados(); track e.key) { @if (e.kwh) { <span [style.flex-grow]="e.kwh" [style.background]="e.color" [title]="e.label + ': ' + mwh(e.kwh)"></span> } }</div></div>
 </ng-template>
 
 <ng-template #mesesTpl>
-  <div class="pv-cols">
+  <div class="pv-dual">
     @for (m of meses(); track m.key) {
-      <div class="pv-col" [title]="m.label + ' ' + m.year + ': ' + mvv(m.value)">
-        <span class="pv-col__v">{{ metric() === 'cups' ? fmt(m.value) : fmt(m.kwh / 1000) }}</span>
-        <span class="pv-col__t"><i [style.height.%]="m.h"></i></span>
-        <span class="pv-col__m">{{ m.label }}</span>
+      <div class="pv-dual__m" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + mwh(m.kwh)">
+        <span class="pv-dual__t"><i class="is-c" [style.height.%]="m.hc"></i><i class="is-k" [style.height.%]="m.hk"></i></span>
+        <span class="pv-col__m">{{ m.label }}</span><small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh) }}</small>
       </div>
     }
   </div>
-  @if (metric() === 'kwh') { <p class="pv-note">Consumo anual de los contratos dados de alta cada mes, en MWh.</p> }
 </ng-template>
 
 <ng-template #incTpl>

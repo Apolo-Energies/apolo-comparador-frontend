@@ -94,9 +94,8 @@ export class PanelVersionsComponent {
     return { n: d.length, cups, kwh, actCups, actKwh, cursoCups, cursoKwh, luz, gas, luzKwh, gasKwh };
   });
 
-  readonly estados = computed(() => {
+  private estadosFor(m: Metric) {
     const d = this.rows() ?? [];
-    const m = this.metric();
     const acc = new Map<string, { n: number; cups: number; kwh: number }>();
     for (const r of d) {
       const k = (r.EstadoResumen ?? '').toUpperCase();
@@ -113,7 +112,9 @@ export class PanelVersionsComponent {
     });
     const max = Math.max(1, ...list.map(x => x.value));
     return list.map(x => ({ ...x, w: x.value ? Math.max(2, (x.value / max) * 100) : 0 }));
-  });
+  }
+  readonly estados = computed(() => this.estadosFor('cups'));
+  readonly estadosK = computed(() => this.estadosFor('kwh'));
 
   readonly grupos = computed(() => {
     const es = this.estados();
@@ -199,19 +200,18 @@ export class PanelVersionsComponent {
   /** Matriz estado (grupo) × tarifa, con intensidad para el mapa de calor. */
   readonly matriz = computed(() => {
     const d = this.rows() ?? [];
-    const m = this.metric();
     const tk = (r: ContratoClienteRow) => r.Tarifa ? (r.Tarifa.toUpperCase().startsWith('R') ? 'Gas (RL)' : r.Tarifa.replace('VE', '')) : 'Sin tarifa';
     const cols = this.tarifas().map(t => t.k).filter(k => k !== 'Otras');
     const g = (e: string) => ESTADOS.find(x => x.key === e)?.grupo;
-    const cell = new Map<string, number>();
+    const cell = new Map<string, number>(); const kcell = new Map<string, number>();
     for (const r of d) {
       const gr = g((r.EstadoResumen ?? '').toUpperCase()); if (!gr) continue;
       const c = cols.includes(tk(r)) ? tk(r) : 'Otras';
-      const k = gr + '|' + c; cell.set(k, (cell.get(k) ?? 0) + this.val(r, m));
+      const k = gr + '|' + c; cell.set(k, (cell.get(k) ?? 0) + this.cupsOf(r)); kcell.set(k, (kcell.get(k) ?? 0) + (r.ConsumoTotal || 0));
     }
     const all = [...cols, 'Otras'];
     const max = Math.max(1, ...cell.values());
-    return { cols: all, rows: GRUPOS.map(gp => ({ ...gp, cells: all.map(c => { const v = cell.get(gp.key + '|' + c) ?? 0; return { v, a: v ? 0.12 + 0.88 * Math.sqrt(v / max) : 0 }; }), tot: all.reduce((a, c) => a + (cell.get(gp.key + '|' + c) ?? 0), 0) })) };
+    return { cols: all, rows: GRUPOS.map(gp => ({ ...gp, cells: all.map(c => { const v = cell.get(gp.key + '|' + c) ?? 0; return { v, k: kcell.get(gp.key + '|' + c) ?? 0, a: v ? 0.12 + 0.88 * Math.sqrt(v / max) : 0 }; }), tot: all.reduce((a, c) => a + (cell.get(gp.key + '|' + c) ?? 0), 0), totK: all.reduce((a, c) => a + (kcell.get(gp.key + '|' + c) ?? 0), 0) })) };
   });
 
   // ── Lo que pide atención ────────────────────────────────────────────────
@@ -252,6 +252,8 @@ export class PanelVersionsComponent {
     const m = kwh / 1000;
     return m >= 10000 ? `${nf1.format(m / 1000)} GWh` : `${nf.format(Math.round(m))} MWh`;
   }
+  /** Consumo corto para etiquetas estrechas: siempre en GWh con un decimal. */
+  gwh(kwh: number): string { return `${nf1.format(kwh / 1e6)} GWh`; }
   pct(n: number): string { return n > 0 && n < 1 ? '<1 %' : `${Math.round(n)} %`; }
   mv(cups: number, kwh: number): string { return this.metric() === 'cups' ? this.fmt(cups) : this.mwh(kwh); }
   mvv(v: number): string { return this.metric() === 'cups' ? this.fmt(v) : this.mwh(v); }
