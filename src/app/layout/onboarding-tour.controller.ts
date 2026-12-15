@@ -7,6 +7,8 @@ export interface OnboardingTourControllerDeps {
   tour: OnboardingTourService;
   refreshTokenService: RefreshTokenService;
   quickAction: () => HeaderActionLink | null;
+  /** Master viendo el portal como un colaborador: el tour es del colaborador, no del Master. */
+  inViewAs: () => boolean;
 }
 
 const AUTO_START_DELAY_MS = 800;
@@ -16,6 +18,7 @@ export class OnboardingTourController {
   constructor(private readonly deps: OnboardingTourControllerDeps) {}
 
   maybeAutoStart(): void {
+    if (this.deps.inViewAs()) return;
     const userId = this.deps.refreshTokenService.getUserIdFromToken();
     if (!userId || localStorage.getItem(tourSeenKey(userId))) return;
     localStorage.setItem(tourSeenKey(userId), '1');

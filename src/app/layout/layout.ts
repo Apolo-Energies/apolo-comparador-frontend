@@ -1,5 +1,5 @@
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,6 +18,8 @@ import { BrandModulesService } from '../core/services/brand-modules.service';
 import { BrandLoaderComponent } from '../shared/components/brand-loader/brand-loader.component';
 import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
 import { CollaboratorScopeSelectorComponent } from '../shared/components/collaborator-scope-selector/collaborator-scope-selector';
+import { ViewAsService, clearMasterTokenCopy } from '../core/services/view-as.service';
+import { MessageService } from 'primeng/api';
 import { NavSectionsService } from './nav-sections.service';
 import { buildCrumbs } from './breadcrumbs';
 import { HOME_URL } from './layout.helpers';
@@ -41,12 +43,9 @@ const WELCOME: HeaderWelcomeContent = {
 /** Contadores del menú con separador de miles (1.231), igual que en Inicio. */
 const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 
-/** Páginas que siguen el filtro "ver como colaborador" (además del Inicio). */
-const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen', '/dashboard/analytics/opportunities'];
-
 @Component({
   selector: 'app-layout',
-  imports: [ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent, DatePipe],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -94,13 +93,16 @@ export class Layout {
   private readonly scopePicker = viewChild<ElementRef<HTMLElement>>('scopePicker');
   private readonly quickAddEl = viewChild<ElementRef<HTMLElement>>('quickAdd');
 
-  /** "Ver como colaborador": herramienta de Master, visible solo donde filtra. */
+  /**
+   * "Ver como colaborador": herramienta del Master, en todas las páginas (la vista cambia el
+   * portal entero). Dentro de la vista el token es del colaborador, así que se sigue mostrando
+   * para poder cambiar o volver.
+   */
   readonly scope = inject(CollaboratorScopeService);
-  readonly showScopePicker = computed(() => {
-    if (!getUserRoles(this.auth.currentUser()).includes('Master')) return false;
-    const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
-    return path === HOME_URL || SCOPED_PATHS.some(p => path.startsWith(p));
-  });
+  readonly viewAs = inject(ViewAsService);
+  private readonly messages = inject(MessageService);
+  readonly showScopePicker = computed(() =>
+    this.viewAs.active() || getUserRoles(this.auth.currentUser()).includes('Master'));
   /** "Alta rápida" en la cabecera: en todas las páginas menos el Panel de control (ya lo tiene en la banda) y el propio alta. */
   readonly showQuickAdd = computed(() => {
     const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
@@ -135,6 +137,7 @@ export class Layout {
     tour: this.tour,
     refreshTokenService: this.refreshTokenService,
     quickAction: () => this.quickAction(),
+    inViewAs: () => this.viewAs.active(),
   });
 
   constructor() {
@@ -143,6 +146,10 @@ export class Layout {
       .subscribe(() => this.mobileOpen.set(false));
 
     if (!isPlatformBrowser(this.platformId)) return;
+
+    this.viewAs.watchExpiry();
+    const notice = this.viewAs.takeNotice();
+    if (notice) queueMicrotask(() => this.messages.add({ severity: 'info', summary: 'Ver como colaborador', detail: notice, life: 6000 }));
 
     // Tema del portal: clase en <body> para que modales, drawers y overlays
     // (fuera del layout) también la hereden. Se retiran al salir, así el login sigue como estaba.
@@ -398,14 +405,17 @@ export class Layout {
 
   readonly accessFn = this.nav.accessFn;
 
-  onLogout() {
+  async onLogout() {
     this.loggingOut.set(true);
+    // En una vista "Ver como" se cierra la vista y se hace el logout de la cuenta del Master.
+    await this.viewAs.leaveForLogout();
 
     const userId       = this.refreshTokenService.getUserIdFromToken();
     const refreshToken = this.refreshTokenService.getRefreshToken();
 
     const finish = () => {
       this.refreshTokenService.clear();
+      clearMasterTokenCopy();
       this.auth.signOut();
     };
 
