@@ -12,7 +12,11 @@
         <div class="min-w-0">
           <h2 id="collab-dialog-title" class="text-base font-semibold text-foreground leading-tight">Ver como colaborador</h2>
           <p class="text-xs text-muted-foreground mt-0.5" style="font-variant-numeric: tabular-nums;">
-            {{ collaborators().length }} colaboradores disponibles
+            @if (busy()) {
+              <span role="status">Abriendo el portal con sus datos…</span>
+            } @else {
+              {{ collaborators().length }} colaboradores · al elegir uno verás todo el portal con sus datos, en solo lectura
+            }
           </p>
         </div>
         <button
@@ -61,7 +65,8 @@
             }
           </div>
         } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 transition-opacity"
+               [attr.aria-busy]="busy()" [class.opacity-60]="busy()" [class.pointer-events-none]="busy()">
 
             <!-- Todos option -->
             <button
@@ -86,7 +91,10 @@
                   <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
               </span>
-              <span class="text-sm font-medium truncate flex-1">Todos los colaboradores</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-medium truncate">Todos los colaboradores</span>
+                <span class="block text-xs truncate" [class.opacity-80]="isTodosSelected()" [class.text-muted-foreground]="!isTodosSelected()">Tu cuenta de Master</span>
+              </span>
               @if (isTodosSelected()) {
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5"/>

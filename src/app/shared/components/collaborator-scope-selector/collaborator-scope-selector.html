@@ -2,6 +2,7 @@
   [open]="scope.dialogOpen()"
   [loading]="scope.loading()"
   [collaborators]="scope.options()"
-  [selectedId]="scope.selected()?.id ?? null"
+  [selectedId]="scope.current()?.id ?? null"
+  [busy]="viewAs.busy()"
   (select)="onSelect($event)"
   (close)="onClose()" />
