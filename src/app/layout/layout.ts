@@ -81,6 +81,15 @@ export class Layout {
   // En escritorio el sidebar ocupa su propia columna y desplaza el contenido (no lo tapa).
   // Tres modos, elegidos en la barra superior y recordados entre sesiones:
   // completo, solo iconos (compacto) u oculto. En móvil se sigue usando el drawer del paquete.
+  // Versiones de las barras superior y lateral (selector flotante). 0 = original.
+  readonly barsVersions = [
+    { id: '0', label: 'Original' }, { id: '1', label: 'Flotante' }, { id: '2', label: 'Oscura' },
+    { id: '3', label: 'Iconos' }, { id: '4', label: 'Unificada' }, { id: '5', label: 'Azul marca' },
+  ];
+  readonly bars = signal<string>((() => { try { return localStorage.getItem('apolo-bars') ?? '0'; } catch { return '0'; } })());
+  readonly barsPickerOpen = signal(true);
+  private readonly _barsFx = effect(() => { if (typeof document !== 'undefined') document.body.dataset['bars'] = this.bars(); });
+  setBars(id: string): void { this.bars.set(id); try { localStorage.setItem('apolo-bars', id); } catch { /* sin almacenamiento */ } }
   readonly menuMode = signal<MenuMode>(readMenuMode());
   readonly menuOpen = computed(() => this.menuMode() !== 'hidden');
   readonly menuModes: { mode: MenuMode; label: string }[] = [
