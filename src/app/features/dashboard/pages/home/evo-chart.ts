@@ -89,38 +89,36 @@ export class EvoChartComponent implements OnDestroy {
         labels: ms.map(m => cap(m.label)),
         datasets: (() => {
           const cups = ms.map(m => m.cups), kwh = ms.map(m => m.kwh / 1e6);
-          const fb = (c: { chart: Chart }) => grad(c.chart, '47,111,224', 0.22), fg = (c: { chart: Chart }) => grad(c.chart, '18,162,106', 0.12);
+          const SB = '#6C95F0', SG = '#4CC49A';
+          const end = (c: string) => ({ pointRadius: ms.map((_, i) => (i === last ? 3.5 : 0)), pointBackgroundColor: c, pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 4.5, pointHoverBackgroundColor: c, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 });
+          const base = { borderWidth: 1.75, cubicInterpolationMode: 'monotone' as const, fill: false };
           if (v === '2') return [
-            { label: 'CUPS', data: cups, yAxisID: 'y', borderColor: BLUE, borderWidth: 2, tension: 0.35, fill: false, pointRadius: 3.5, pointBackgroundColor: '#fff', pointBorderColor: BLUE, pointBorderWidth: 2, pointHoverRadius: 6, pointHoverBackgroundColor: BLUE, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3 },
-            { label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: GREEN, borderWidth: 2, borderDash: [6, 5], tension: 0.35, fill: false, pointRadius: 3.5, pointBackgroundColor: '#fff', pointBorderColor: GREEN, pointBorderWidth: 2, pointHoverRadius: 6, pointHoverBackgroundColor: GREEN, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3 },
+            { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, fill: 'origin', backgroundColor: (c: { chart: Chart }) => grad(c.chart, '108,149,240', 0.09), ...end(SB) },
+            { ...base, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: SG, ...end(SG) },
           ];
           if (v === '3') return [
-            { label: 'CUPS', data: cups, yAxisID: 'y', borderColor: (c: { chart: Chart }) => this.hgrad(c.chart, '#5B8CFF', '#2F6FE0', '#7A5AF8'), borderWidth: 4, cubicInterpolationMode: 'monotone', fill: false, ...point(BLUE) },
-            { label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: (c: { chart: Chart }) => this.hgrad(c.chart, '#3CD39A', '#12A26A', '#0FB5AE'), borderWidth: 4, cubicInterpolationMode: 'monotone', fill: false, ...point(GREEN) },
+            { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: '#3E5C8A', ...end('#3E5C8A') },
+            { ...base, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: '#A9BEDC', ...end('#A9BEDC') },
           ];
           if (v === '4') return [
-            { label: 'CUPS', data: cups, yAxisID: 'y', borderColor: BLUE, borderWidth: 2.25, stepped: 'middle', fill: 'origin', backgroundColor: fb, ...point(BLUE) },
-            { label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: GREEN, borderWidth: 2.25, stepped: 'middle', fill: false, ...point(GREEN) },
-          ];
-          if (v === '5') return [
-            { type: 'bar', label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: cups.map((_, i) => (i === last ? BLUE : 'rgba(47,111,224,.22)')), hoverBackgroundColor: BLUE, borderRadius: 8, borderSkipped: false, barPercentage: 0.62, order: 2 },
-            { label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: GREEN, borderWidth: 2.75, cubicInterpolationMode: 'monotone', fill: false, order: 1, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: GREEN, pointBorderWidth: 2, pointHoverRadius: 6, pointHoverBackgroundColor: GREEN, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3 },
+            { ...base, borderWidth: 1.5, tension: 0, cubicInterpolationMode: 'default' as const, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, pointRadius: 2.5, pointBackgroundColor: SB, pointBorderWidth: 0, pointHoverRadius: 4.5, pointHoverBackgroundColor: SB, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 },
+            { ...base, borderWidth: 1.5, tension: 0, cubicInterpolationMode: 'default' as const, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: SG, pointRadius: 2.5, pointBackgroundColor: SG, pointBorderWidth: 0, pointHoverRadius: 4.5, pointHoverBackgroundColor: SG, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 },
           ];
           return [
-            { label: 'CUPS', data: cups, yAxisID: 'y', borderColor: BLUE, borderWidth: 2.75, cubicInterpolationMode: 'monotone', fill: 'origin', backgroundColor: fb, ...point(BLUE) },
-            { label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: GREEN, borderWidth: 2.75, cubicInterpolationMode: 'monotone', fill: 'origin', backgroundColor: fg, ...point(GREEN) },
+            { ...base, label: 'CUPS', data: cups, yAxisID: 'y', borderColor: SB, ...end(SB) },
+            { ...base, label: 'Consumo', data: kwh, yAxisID: 'y1', borderColor: SG, ...end(SG) },
           ];
         })() as never,
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        animation: { duration: 1200, easing: 'easeOutQuart' },
+        animation: { duration: 800, easing: 'easeOutCubic' },
         interaction: { mode: 'index', intersect: false },
         layout: { padding: { top: 10, right: 4, left: 0 } },
         scales: {
-          x: { offset: v === '5', grid: { display: false }, border: { display: false }, ticks: { color: '#7B8796', font: { family: "'Space Grotesk', sans-serif", size: 12 }, padding: 10 } },
-          y: { beginAtZero: true, grace: '10%', border: { display: false }, grid: { color: 'rgba(15,27,43,.06)', drawTicks: false }, ticks: { color: BLUE, font: { family: "'Space Grotesk', sans-serif", size: 11.5, weight: 500 }, padding: 12, maxTicksLimit: 5, callback: v => nf.format(+v) } },
-          y1: { position: 'right', beginAtZero: true, grace: '10%', border: { display: false }, grid: { display: false }, ticks: { color: GREEN, font: { family: "'Space Grotesk', sans-serif", size: 11.5, weight: 500 }, padding: 12, maxTicksLimit: 5, callback: v => `${nf1.format(+v)} GWh` } },
+          x: { grid: { display: false }, border: { display: false }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11.5 }, padding: 12 } },
+          y: { beginAtZero: true, grace: '12%', grid: { display: v === '4' || v === '3', color: 'rgba(15,27,43,.05)', drawTicks: false, tickBorderDash: [2, 4] }, border: { display: false, dash: [2, 4] }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11 }, padding: 12, maxTicksLimit: 4, callback: v => nf.format(+v) } },
+          y1: { position: 'right', beginAtZero: true, grace: '12%', border: { display: false }, grid: { display: false }, ticks: { color: '#A0AAB8', font: { family: "'Space Grotesk', sans-serif", size: 11 }, padding: 12, maxTicksLimit: 4, callback: v => `${nf1.format(+v)} GWh` } },
         },
         plugins: {
           legend: { display: false },
@@ -137,7 +135,7 @@ export class EvoChartComponent implements OnDestroy {
           },
         },
       },
-      plugins: [guide, shadow],
+      plugins: [guide],
     });
   }
 }

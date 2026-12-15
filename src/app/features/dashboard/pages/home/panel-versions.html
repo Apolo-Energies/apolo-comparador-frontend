@@ -57,7 +57,7 @@
               <div style="--c:#7A5AF8"><span><i></i>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<em> kWh</em></b><small>al año</small></div>
               <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" style="--c:#E0675A"><span><i></i>Incidencias</span><b>{{ fmt(atencion().inc.length) }}</b><small>{{ fmt(atencion().firmaCad.length) }} firmas caducadas</small></a>
             </div>
-            <div class="kt-tabs__b"><div class="kt-tabs__bh"><p class="kt-tabs__t">Evolución de las altas · últimos 12 meses</p><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#12A26A"></i>Consumo</span></div><app-evo-chart [meses]="meses()" [variant]="l()" /></div>
+            <div class="kt-tabs__b"><div class="kt-tabs__bh"><p class="kt-tabs__t">Evolución de las altas · últimos 12 meses</p><span class="pv-lg"><i [style.background]="l() === '3' ? '#3E5C8A' : '#6C95F0'"></i>CUPS <i [style.background]="l() === '3' ? '#A9BEDC' : '#4CC49A'"></i>Consumo</span></div><app-evo-chart [meses]="meses()" [variant]="l()" /></div>
           </section>
         }
         <!-- Tarjetas 5 · Banda con variación y minigráfico -->
