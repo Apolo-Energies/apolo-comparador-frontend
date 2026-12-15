@@ -14,6 +14,8 @@ import { CollaboratorScopeService } from '../../../../core/services/collaborator
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { environment } from '../../../../../environments/environment';
 import { EsNumberPipe } from '../../../../shared/pipes/es-number.pipe';
+import { AuthService } from '@apolo-energies/auth';
+import { getUserRoles } from '../../../../core/helpers/auth.utils';
 
 @Component({
   selector: 'app-history-page',
@@ -28,6 +30,8 @@ export class HistoryPageComponent implements AfterViewInit {
   private cdr                = inject(ChangeDetectorRef);
   private globalLoading      = inject(GlobalLoadingService);
   private readonly collaboratorScope = inject(CollaboratorScopeService);
+  /** Exportar descarga el historial de todos los colaboradores: solo Master (el backend lo exige). */
+  readonly canExport = getUserRoles(inject(AuthService).currentUser()).includes('Master');
   private esNumber           = new EsNumberPipe();
   private isFirstLoad        = true;
 
