@@ -1,0 +1,247 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ContractService } from '../../../../core/services/contract.service';
+import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
+import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
+import { ContratoClienteRow } from '../../../../core/models/contrato.model';
+
+type Metric = 'cups' | 'kwh';
+type Grupo = 'curso' | 'activo' | 'fin' | 'rech';
+
+/** Estados de contrato en orden de avance, con su grupo y la clave del filtro de Contratos. */
+const ESTADOS: { key: string; label: string; grupo: Grupo; qp?: string }[] = [
+  { key: 'PREVIO', label: 'Previo', grupo: 'curso', qp: 'previo' },
+  { key: 'PARA_ESTUDIO', label: 'En estudio', grupo: 'curso', qp: 'para_estudio' },
+  { key: 'PARA_FIRMA', label: 'Para firma', grupo: 'curso', qp: 'para_firma' },
+  { key: 'PARA_TRAMITAR', label: 'Para tramitar', grupo: 'curso', qp: 'para_tramitar' },
+  { key: 'CONFIRMADO', label: 'Confirmado', grupo: 'curso', qp: 'confirmado' },
+  { key: 'VALIDO', label: 'Válido', grupo: 'curso', qp: 'valido' },
+  { key: 'ACTIVO', label: 'Activo', grupo: 'activo', qp: 'activo' },
+  { key: 'FINALIZADO', label: 'Finalizado', grupo: 'fin', qp: 'finalizado' },
+  { key: 'BAJA', label: 'Baja', grupo: 'fin', qp: 'baja' },
+  { key: 'KO', label: 'KO', grupo: 'rech', qp: 'ko' },
+  { key: 'DESESTIMADO', label: 'Desestimado', grupo: 'rech', qp: 'desestimado' },
+  { key: 'ANULADO', label: 'Anulado', grupo: 'rech', qp: 'anulado' },
+];
+const GRUPOS: { key: Grupo; label: string; color: string; hint: string }[] = [
+  { key: 'activo', label: 'Activos', color: '#16A36A', hint: 'Suministrando' },
+  { key: 'curso', label: 'En curso', color: '#2F6FE0', hint: 'Del previo a la validación' },
+  { key: 'fin', label: 'Bajas y finalizados', color: '#A3ADB9', hint: 'Ya no suministran' },
+  { key: 'rech', label: 'Rechazados', color: '#E0675A', hint: 'KO, desestimados y anulados' },
+];
+const GCOLOR: Record<Grupo, string> = { activo: '#16A36A', curso: '#2F6FE0', fin: '#A3ADB9', rech: '#E0675A' };
+const CURSO_SHADES = ['#B9D0F7', '#93B6F1', '#6C9BEA', '#4A83E4', '#2F6FE0', '#1F56B8'];
+const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
+@Component({
+  selector: 'app-panel-versions',
+  standalone: true,
+  imports: [RouterLink, NgTemplateOutlet],
+  templateUrl: './panel-versions.html',
+  styleUrl: './panel-versions.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PanelVersionsComponent {
+  readonly v = input.required<string>();
+  private readonly contracts = inject(ContractService);
+  private readonly tramitacion = inject(TramitacionService);
+  private readonly scope = inject(CollaboratorScopeService);
+
+  readonly contractsUrl = '/dashboard/contratos/contratos';
+  readonly rows = signal<ContratoClienteRow[] | null>(null);
+  readonly rowsErr = signal(false);
+  readonly inc = signal<TramitacionItem[] | null>(null);
+  readonly metric = signal<Metric>('cups');
+  readonly loadedAt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+
+  constructor() {
+    effect(() => {
+      const target = this.scope.selected()?.id;
+      untracked(() => this.load(target));
+    });
+  }
+
+  load(target?: string): void {
+    this.rows.set(null); this.rowsErr.set(false); this.inc.set(null);
+    this.contracts.getContratos({ limit: 20000, orderBy: 'FechaCreacion', targetUserId: target }).subscribe({
+      next: r => this.rows.set(r.data ?? []),
+      error: () => this.rowsErr.set(true),
+    });
+    this.tramitacion.getIncidencias(undefined, target).subscribe({
+      next: r => this.inc.set(r ?? []),
+      error: () => this.inc.set([]),
+    });
+  }
+
+  // ── Agregados ────────────────────────────────────────────────────────────
+  private cupsOf(r: ContratoClienteRow): number { return r.CUPS?.length || 1; }
+  private val(r: ContratoClienteRow, m: Metric): number { return m === 'cups' ? this.cupsOf(r) : (r.ConsumoTotal || 0); }
+
+  readonly totals = computed(() => {
+    const d = this.rows() ?? [];
+    let cups = 0, kwh = 0, actCups = 0, actKwh = 0, cursoCups = 0, cursoKwh = 0, luz = 0, gas = 0, luzKwh = 0, gasKwh = 0;
+    const g = (e: string) => ESTADOS.find(x => x.key === e)?.grupo;
+    for (const r of d) {
+      const c = this.cupsOf(r), k = r.ConsumoTotal || 0;
+      cups += c; kwh += k;
+      const gr = g((r.EstadoResumen ?? '').toUpperCase());
+      if (gr === 'activo') { actCups += c; actKwh += k; }
+      if (gr === 'curso') { cursoCups += c; cursoKwh += k; }
+      if (r.TipoEnergia === 'gas') { gas += c; gasKwh += k; } else { luz += c; luzKwh += k; }
+    }
+    return { n: d.length, cups, kwh, actCups, actKwh, cursoCups, cursoKwh, luz, gas, luzKwh, gasKwh };
+  });
+
+  readonly estados = computed(() => {
+    const d = this.rows() ?? [];
+    const m = this.metric();
+    const acc = new Map<string, { n: number; cups: number; kwh: number }>();
+    for (const r of d) {
+      const k = (r.EstadoResumen ?? '').toUpperCase();
+      const a = acc.get(k) ?? { n: 0, cups: 0, kwh: 0 };
+      a.n++; a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0; acc.set(k, a);
+    }
+    const tot = Math.max(1, m === 'cups' ? this.totals().cups : this.totals().kwh);
+    let shade = 0;
+    const list = ESTADOS.map(e => {
+      const a = acc.get(e.key) ?? { n: 0, cups: 0, kwh: 0 };
+      const value = m === 'cups' ? a.cups : a.kwh;
+      const color = e.grupo === 'curso' ? CURSO_SHADES[shade++ % CURSO_SHADES.length] : GCOLOR[e.grupo];
+      return { ...e, ...a, value, pct: (value / tot) * 100, color };
+    });
+    const max = Math.max(1, ...list.map(x => x.value));
+    return list.map(x => ({ ...x, w: x.value ? Math.max(2, (x.value / max) * 100) : 0 }));
+  });
+
+  readonly grupos = computed(() => {
+    const es = this.estados();
+    const totCups = Math.max(1, this.totals().cups), totKwh = Math.max(1, this.totals().kwh);
+    return GRUPOS.map(g => {
+      const xs = es.filter(e => e.grupo === g.key);
+      const cups = xs.reduce((a, x) => a + x.cups, 0), kwh = xs.reduce((a, x) => a + x.kwh, 0), n = xs.reduce((a, x) => a + x.n, 0);
+      return { ...g, n, cups, kwh, pctCups: (cups / totCups) * 100, pctKwh: (kwh / totKwh) * 100 };
+    });
+  });
+
+  /** Donut (conic-gradient) de los grupos, por CUPS o por consumo. */
+  donut(m: Metric): string {
+    let acc = 0;
+    const stops = this.grupos().map(g => { const p = m === 'cups' ? g.pctCups : g.pctKwh; const s = `${g.color} ${acc}% ${acc + p}%`; acc += p; return s; });
+    return `conic-gradient(${stops.join(', ')})`;
+  }
+
+  readonly tarifas = computed(() => {
+    const d = this.rows() ?? [];
+    const acc = new Map<string, { cups: number; kwh: number }>();
+    for (const r of d) {
+      const t = r.Tarifa ? (r.Tarifa.toUpperCase().startsWith('R') ? 'Gas (RL)' : r.Tarifa.replace('VE', '')) : 'Sin tarifa';
+      const a = acc.get(t) ?? { cups: 0, kwh: 0 };
+      a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0; acc.set(t, a);
+    }
+    const totC = Math.max(1, this.totals().cups), totK = Math.max(1, this.totals().kwh);
+    const m = this.metric();
+    let list = [...acc.entries()].map(([k, a]) => ({ k, ...a, pc: (a.cups / totC) * 100, pk: (a.kwh / totK) * 100 }));
+    list.sort((a, b) => (m === 'cups' ? b.cups - a.cups : b.kwh - a.kwh));
+    if (list.length > 6) {
+      const rest = list.slice(5);
+      list = [...list.slice(0, 5), { k: 'Otras', cups: rest.reduce((a, x) => a + x.cups, 0), kwh: rest.reduce((a, x) => a + x.kwh, 0), pc: rest.reduce((a, x) => a + x.pc, 0), pk: rest.reduce((a, x) => a + x.pk, 0) }];
+    }
+    const max = Math.max(1, ...list.map(x => (m === 'cups' ? x.cups : x.kwh)));
+    return list.map(x => ({ ...x, value: m === 'cups' ? x.cups : x.kwh, w: Math.max(2, ((m === 'cups' ? x.cups : x.kwh) / max) * 100) }));
+  });
+
+  /** Altas de los últimos 12 meses (fecha de creación), con CUPS y consumo. */
+  readonly meses = computed(() => {
+    const d = this.rows() ?? [];
+    const now = new Date();
+    const months = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
+    const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+    const acc = new Map(months.map(m => [key(m), { cups: 0, kwh: 0, act: 0 }]));
+    for (const r of d) {
+      const a = acc.get((r.FechaCreacion ?? '').slice(0, 7));
+      if (!a) continue;
+      a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0;
+      if ((r.EstadoResumen ?? '').toUpperCase() === 'ACTIVO') a.act += this.cupsOf(r);
+    }
+    const mf = new Intl.DateTimeFormat('es-ES', { month: 'short' });
+    const m = this.metric();
+    const list = months.map(x => ({ key: key(x), label: mf.format(x).replace('.', ''), year: x.getFullYear(), ...acc.get(key(x))! }));
+    const max = Math.max(1, ...list.map(x => (m === 'cups' ? x.cups : x.kwh)));
+    const maxC = Math.max(1, ...list.map(x => x.cups)), maxK = Math.max(1, ...list.map(x => x.kwh));
+    return list.map(x => ({ ...x, value: m === 'cups' ? x.cups : x.kwh, h: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, hc: (x.cups / maxC) * 100, hk: (x.kwh / maxK) * 100 }));
+  });
+  readonly mesesLine = computed(() => {
+    const ms = this.meses();
+    const pts = (f: (x: (typeof ms)[number]) => number) => ms.map((x, i) => `${(i / (ms.length - 1)) * 100},${95 - f(x) * 0.9}`).join(' ');
+    return { c: pts(x => x.hc), k: pts(x => x.hk) };
+  });
+
+  readonly delegaciones = computed(() => {
+    const d = this.rows() ?? [];
+    const acc = new Map<string, { cups: number; kwh: number; act: number; curso: number; fin: number }>();
+    const g = (e: string) => ESTADOS.find(x => x.key === e)?.grupo;
+    for (const r of d) {
+      const k = r.NombreDelegacion || 'Sin colaborador';
+      const a = acc.get(k) ?? { cups: 0, kwh: 0, act: 0, curso: 0, fin: 0 };
+      const c = this.cupsOf(r); const gr = g((r.EstadoResumen ?? '').toUpperCase());
+      a.cups += c; a.kwh += r.ConsumoTotal || 0;
+      if (gr === 'activo') a.act += c; else if (gr === 'curso') a.curso += c; else if (gr === 'fin') a.fin += c;
+      acc.set(k, a);
+    }
+    const m = this.metric();
+    const list = [...acc.entries()].map(([k, a]) => ({ k, ...a })).sort((a, b) => (m === 'cups' ? b.cups - a.cups : b.kwh - a.kwh)).slice(0, 8);
+    const max = Math.max(1, ...list.map(x => (m === 'cups' ? x.cups : x.kwh)));
+    return list.map(x => ({ ...x, w: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, ret: x.act + x.fin ? Math.round((x.act / (x.act + x.fin)) * 100) : null }));
+  });
+
+  // ── Lo que pide atención ────────────────────────────────────────────────
+  readonly atencion = computed(() => {
+    const d = this.rows() ?? [];
+    const firmaPend = d.filter(r => r.EstadoFirma === 'pendiente');
+    const firmaCad = d.filter(r => r.EstadoFirma === 'expirado' || r.EstadoFirma === 'cancelado');
+    const sinEnviar = d.filter(r => (r.EstadoResumen ?? '').toUpperCase() === 'PARA_FIRMA' && !r.EstadoFirma);
+    const tramitar = d.filter(r => (r.EstadoResumen ?? '').toUpperCase() === 'PARA_TRAMITAR');
+    const inc = this.inc() ?? [];
+    const suyas = inc.filter(i => !i.registro || i.registro.resultado == null);
+    return {
+      inc, suyas: suyas.length, revision: inc.length - suyas.length,
+      firmaPend: firmaPend.length, firmaCad, sinEnviar: sinEnviar.length, tramitar: tramitar.length,
+      kwhFirma: firmaPend.reduce((a, r) => a + (r.ConsumoTotal || 0), 0) + sinEnviar.reduce((a, r) => a + (r.ConsumoTotal || 0), 0),
+      total: inc.length + firmaCad.length,
+    };
+  });
+  readonly incList = computed(() => (this.inc() ?? []).slice(0, 6).map(i => {
+    const suya = !i.registro || i.registro.resultado == null;
+    return {
+      t: i.clienteNombre || i.cups || 'Contrato', cups: i.cups,
+      m: i.registro?.motivo || i.registro?.documentacionNecesaria || i.informacionComplementaria || i.estadoContrato || 'Incidencia en la tramitación',
+      suya, when: this.ago(i.registro?.desde ?? i.fechaEstado),
+    };
+  }));
+
+  readonly embudo = computed(() => {
+    const es = this.estados().filter(e => e.grupo === 'curso' || e.grupo === 'activo');
+    const max = Math.max(1, ...es.map(e => e.value));
+    return es.map(e => ({ ...e, w: e.value ? Math.max(3, (e.value / max) * 100) : 0 }));
+  });
+
+  // ── Formato ─────────────────────────────────────────────────────────────
+  fmt(n: number | null | undefined): string { return n == null ? '—' : nf.format(Math.round(n)); }
+  mwh(kwh: number | null | undefined): string {
+    if (kwh == null) return '—';
+    const m = kwh / 1000;
+    return m >= 10000 ? `${nf1.format(m / 1000)} GWh` : `${nf.format(Math.round(m))} MWh`;
+  }
+  pct(n: number): string { return n > 0 && n < 1 ? '<1 %' : `${Math.round(n)} %`; }
+  mv(cups: number, kwh: number): string { return this.metric() === 'cups' ? this.fmt(cups) : this.mwh(kwh); }
+  mvv(v: number): string { return this.metric() === 'cups' ? this.fmt(v) : this.mwh(v); }
+  unit(): string { return this.metric() === 'cups' ? 'CUPS' : 'consumo anual'; }
+  private ago(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const t = Date.parse(iso); if (!t) return '';
+    const d = Math.floor((Date.now() - t) / 86400000);
+    return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : d < 30 ? `hace ${d} días` : d < 365 ? `hace ${Math.floor(d / 30)} meses` : `hace ${Math.floor(d / 365)} años`;
+  }
+}

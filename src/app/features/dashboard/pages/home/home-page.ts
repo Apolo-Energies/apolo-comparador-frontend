@@ -15,6 +15,7 @@ import { ContratoClienteRow, ContratosCards } from '../../../../core/models/cont
 import { PorMesResponse } from '../../../../core/models/autofactura.model';
 import { NavSectionsService } from '../../../../layout/nav-sections.service';
 import { HOME_URL } from '../../../../layout/layout.helpers';
+import { PanelVersionsComponent } from './panel-versions';
 import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
 
 /** Tarjeta de acceso directo: una herramienta del portal. */
@@ -104,7 +105,7 @@ function ym(d: Date): string {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, PanelVersionsComponent],
   templateUrl: './home-page.html',
   styles: `
     /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */
@@ -224,6 +225,10 @@ export class HomePage {
   private readonly autofacturas = inject(AutofacturaService);
   /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Resumen. */
   readonly scope = inject(CollaboratorScopeService);
+  /** Versiones del Panel (selector flotante). 0 = el Panel original. */
+  readonly pvs = [{ id: '0', l: 'Original' }, { id: '1', l: 'Resumen' }, { id: '2', l: 'Estados' }, { id: '3', l: 'Analítica' }, { id: '4', l: 'Operativa' }];
+  readonly pv = signal<string>((() => { try { return localStorage.getItem('apolo-panel-v') ?? '1'; } catch { return '1'; } })());
+  setPv(id: string): void { this.pv.set(id); try { localStorage.setItem('apolo-panel-v', id); } catch { /* sin almacenamiento */ } }
 
   readonly contractsUrl = CONTRACTS_URL;
   readonly estados = ESTADOS;
