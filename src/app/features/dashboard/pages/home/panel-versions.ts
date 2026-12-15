@@ -45,6 +45,9 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 })
 export class PanelVersionsComponent {
   readonly v = input.required<string>();
+  /** Estilo visual de tarjetas y gráficas del Panel definitivo. */
+  readonly s = input<string>('1');
+  protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);
   private readonly scope = inject(CollaboratorScopeService);
