@@ -163,12 +163,3 @@
   </div>
 }
 
-<!-- Selector de versiones de las barras superior y lateral -->
-<div class="bars-picker" [class.is-closed]="!barsPickerOpen()" role="group" aria-label="Versión de las barras">
-  <button type="button" class="bars-picker__t" (click)="barsPickerOpen.set(!barsPickerOpen())">Barras</button>
-  @if (barsPickerOpen()) {
-    @for (v of barsVersions; track v.id) {
-      <button type="button" class="bars-picker__b" [class.is-on]="bars() === v.id" (click)="setBars(v.id)"><b>{{ v.id }}</b>{{ v.label }}</button>
-    }
-  }
-</div>
