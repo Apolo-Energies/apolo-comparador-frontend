@@ -173,13 +173,15 @@ export class PanelVersionsComponent {
     const now = new Date();
     const months = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
     const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
-    const acc = new Map(months.map(m => [key(m), { cups: 0, kwh: 0, act: 0, bajas: 0 }]));
+    const acc = new Map(months.map(m => [key(m), { cups: 0, kwh: 0, act: 0, bajas: 0, curso: 0, otro: 0 }]));
+    const grp = (e: string) => ESTADOS.find(x => x.key === e)?.grupo;
     const hoy = key(now) + '-' + String(now.getDate()).padStart(2, '0');
     for (const r of d) {
       const a = acc.get((r.FechaCreacion ?? '').slice(0, 7));
       if (!a) continue;
       a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0;
-      if ((r.EstadoResumen ?? '').toUpperCase() === 'ACTIVO') a.act += this.cupsOf(r);
+      const gr = grp((r.EstadoResumen ?? '').toUpperCase());
+      if (gr === 'activo') a.act += this.cupsOf(r); else if (gr === 'curso') a.curso += this.cupsOf(r); else a.otro += this.cupsOf(r);
     }
     // Bajas: contratos de baja o finalizados, en el mes en que terminó el suministro.
     for (const r of d) {
@@ -193,7 +195,7 @@ export class PanelVersionsComponent {
     const list = months.map(x => ({ key: key(x), label: mf.format(x).replace('.', ''), year: x.getFullYear(), ...acc.get(key(x))! }));
     const max = Math.max(1, ...list.map(x => (m === 'cups' ? x.cups : x.kwh)));
     const maxC = Math.max(1, ...list.map(x => x.cups)), maxK = Math.max(1, ...list.map(x => x.kwh));
-    return list.map(x => ({ ...x, value: m === 'cups' ? x.cups : x.kwh, h: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, hc: (x.cups / maxC) * 100, hk: (x.kwh / maxK) * 100 }));
+    return list.map(x => ({ ...x, value: m === 'cups' ? x.cups : x.kwh, h: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, hc: (x.cups / maxC) * 100, hk: (x.kwh / maxK) * 100, pa: (x.act / maxC) * 100, pac: ((x.act + x.curso) / maxC) * 100 }));
   });
   readonly mesesLine = computed(() => {
     const ms = this.meses();

@@ -1,9 +1,5 @@
 @if (pv() !== '0') {
-  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" [am]="ps()" />
-  <div class="pv-picker" role="group" aria-label="Versión de Altas por mes">
-    <span class="pv-picker__t">Altas por mes</span>
-    @for (o of pss; track o.id) { <button type="button" [class.is-on]="ps() === o.id" (click)="setPs(o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
-  </div>
+  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" />
 
 } @else {
 <div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">

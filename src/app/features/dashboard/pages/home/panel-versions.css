@@ -433,3 +433,18 @@ a.kt-n:hover { text-decoration: underline; }
 .am-tip span { display: flex; align-items: center; gap: 6px; } .am-tip i { width: 8px; height: 8px; border-radius: 50%; background: #6C95F0; } .am-tip i.is-k { background: #4CC49A; }
 .am-col:hover .am-tip { display: flex; }
 .am-cols:not(.am-soft) .am-tip { bottom: calc(100% - 20px); }
+
+/* «Altas por mes»: píldoras apiladas en un solo color */
+.am-lg i.a1, .am-pill i.a1, .am-tip i.a1 { background: #2F6FE0; }
+.am-lg i.a2, .am-pill i.a2, .am-tip i.a2 { background: #8DB0F2; }
+.am-lg i.a3, .am-pill i.a3, .am-tip i.a3 { background: #D3E0FA; }
+.am-pills { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; padding-top: 6px; }
+.am-pill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Space Grotesk', sans-serif; }
+.am-pill__t { position: relative; width: 22px; height: 210px; border-radius: 999px; background: rgba(47,111,224,.06); overflow: hidden; }
+.am-pill__t i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 999px; min-height: 0; transition: height .5s ease; }
+.am-pill__m { font-size: 11.5px; color: var(--color-muted-foreground); text-transform: capitalize; margin-top: 6px; }
+.am-pill small { font-size: 11px; color: var(--color-foreground); font-weight: 500; }
+.am-pills:hover .am-pill__t { opacity: .45; } .am-pills .am-pill:hover .am-pill__t { opacity: 1; }
+.am-pill .am-tip { bottom: calc(100% - 30px); }
+.am-pill:hover .am-tip { display: flex; }
+.am-tip__k { color: #9FB0C4; margin-top: 2px; }

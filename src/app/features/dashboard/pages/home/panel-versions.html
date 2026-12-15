@@ -114,32 +114,19 @@
       }
       <div class="pv-grid2">
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg" [class.am-soft]="am() === '3'"><i class="am-c"></i>CUPS <i class="am-k"></i>Consumo</span></div>
-          @if (am() === '1') {
-            <div class="pv-pairs am-rows">
-              @for (m of meses(); track m.key) {
-                <div class="pv-pair">
-                  <span class="pv-pair__k">{{ m.label }} <em>{{ m.year }}</em></span>
-                  <span class="pv-pair__bars">
-                    <span><i class="is-c" [style.width.%]="m.hc"></i><small>{{ fmt(m.cups) }} CUPS</small></span>
-                    <span><i class="is-k" [style.width.%]="m.hk"></i><small>{{ gwh(m.kwh) }}</small></span>
-                  </span>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="am-cols" [class.am-soft]="am() === '3'">
-              @for (m of meses(); track m.key; let last = $last) {
-                <div class="am-col" [class.is-last]="last" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + gwh(m.kwh)">
-                  <span class="am-col__t"><i class="is-c" [style.height.%]="m.hc"></i><i class="is-k" [style.height.%]="m.hk"></i></span>
-                  <span class="am-col__m">{{ m.label }}</span>
-                  @if (am() === '2') { <small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh).replace(' GWh', '') }}</small> }
-                  <span class="am-tip"><b>{{ m.label }} {{ m.year }}</b><span><i class="is-c"></i>{{ fmt(m.cups) }} CUPS</span><span><i class="is-k"></i>{{ gwh(m.kwh) }}</span></span>
-                </div>
-              }
-            </div>
-            @if (am() === '2') { <p class="pv-note">Debajo de cada mes: CUPS dados de alta y, en verde, su consumo anual en GWh.</p> }
-          }
+          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg am-lg"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span></div>
+          <div class="am-pills">
+            @for (m of meses(); track m.key) {
+              <div class="am-pill">
+                <span class="am-pill__t">
+                  <i class="a3" [style.height.%]="m.hc"></i><i class="a2" [style.height.%]="m.pac"></i><i class="a1" [style.height.%]="m.pa"></i>
+                </span>
+                <span class="am-pill__m">{{ m.label }}</span>
+                <small>{{ fmt(m.cups) }}</small>
+                <span class="am-tip"><b>{{ m.label }} {{ m.year }} · {{ fmt(m.cups) }} CUPS</b><span><i class="a1"></i>{{ fmt(m.act) }} activas</span><span><i class="a2"></i>{{ fmt(m.curso) }} en curso</span><span><i class="a3"></i>{{ fmt(m.otro) }} bajas y rechazadas</span><span class="am-tip__k">{{ gwh(m.kwh) }} de consumo</span></span>
+              </div>
+            }
+          </div>
         </section>
         <section class="pv-card">
           <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
