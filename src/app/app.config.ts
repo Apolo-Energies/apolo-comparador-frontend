@@ -16,6 +16,8 @@ import { routes } from './app.routes';
 import { authResponseInterceptor } from './core/interceptors/auth-response.interceptor';
 import { tokenExpiryInterceptor } from './core/interceptors/token-expiry.interceptor';
 import { RefreshTokenService } from './core/services/refresh-token.service';
+import { ViewAsService } from './core/services/view-as.service';
+import { viewAsReadOnlyInterceptor } from './core/interceptors/view-as-read-only.interceptor';
 
 interface RefreshResponse {
   accessToken?:  string;
@@ -47,9 +49,16 @@ async function refreshSessionIfPossible(
   auth: AuthService,
   refreshTokenSvc: RefreshTokenService,
   httpBackend: HttpBackend,
+  viewAs: ViewAsService,
 ): Promise<void> {
   const current = auth.token();
   if (!current || !isJwtExpired(current)) return;
+
+  // Vista "Ver como" caducada: se vuelve al token del Master y, si también caducó, se renueva ese.
+  if (viewAs.active() && viewAs.restoreMasterToken()) {
+    sessionStorage.setItem('apolo-view-as-notice', 'La vista como colaborador ha caducado. Has vuelto a tu cuenta.');
+    return refreshSessionIfPossible(auth, refreshTokenSvc, httpBackend, viewAs);
+  }
 
   const refresh = refreshTokenSvc.getRefreshToken();
   const userId  = refreshTokenSvc.getUserIdFromToken();
@@ -93,7 +102,7 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authResponseInterceptor, authInterceptor, tokenExpiryInterceptor]),
+      withInterceptors([authResponseInterceptor, authInterceptor, tokenExpiryInterceptor, viewAsReadOnlyInterceptor]),
     ),
     provideAuth({
       signInPath: `${environment.apiUrl}/auth/login`,
@@ -109,6 +118,7 @@ export const appConfig: ApplicationConfig = {
         platformId:      object,
         refreshTokenSvc: RefreshTokenService,
         httpBackend:     HttpBackend,
+        viewAs:          ViewAsService,
       ) => async () => {
         if (!isPlatformBrowser(platformId)) return;
 
@@ -118,7 +128,7 @@ export const appConfig: ApplicationConfig = {
         // al firmante de la página que abrió desde el email.
         const publicPaths = ['/comparador-publico', '/alta-colaborador', '/firmar-contrato'];
         if (!publicPaths.some(p => window.location.pathname.startsWith(p))) {
-          await refreshSessionIfPossible(auth, refreshTokenSvc, httpBackend);
+          await refreshSessionIfPossible(auth, refreshTokenSvc, httpBackend, viewAs);
         }
 
         const env = environment as { faviconUrl?: string; appTitle?: string };
@@ -130,7 +140,7 @@ export const appConfig: ApplicationConfig = {
           document.title = env.appTitle;
         }
       },
-      deps: [AuthService, PLATFORM_ID, RefreshTokenService, HttpBackend],
+      deps: [AuthService, PLATFORM_ID, RefreshTokenService, HttpBackend, ViewAsService],
       multi: true,
     },
   ],

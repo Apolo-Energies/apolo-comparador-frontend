@@ -26,6 +26,8 @@ export class CollaboratorDialogComponent {
   readonly loading       = input<boolean>(false);
   /** null → "Todos" está seleccionado. */
   readonly selectedId    = input<string | null>(null);
+  /** Abriendo la vista del colaborador elegido: la lista no admite otro clic. */
+  readonly busy          = input<boolean>(false);
 
   readonly select = output<CollaboratorOption | null>();
   readonly close  = output<void>();

@@ -5,6 +5,18 @@
 
 <!-- Rejilla común de 10 columnas en escritorio: arriba 5 × 2, en medio 6 + 4, abajo 3 + 3 + 2 + 2.
      Así los bordes de las tarjetas coinciden de una fila a otra. -->
+<!-- Sin acceso a contratos (p. ej. sin delegación asignada): todos los bloques de contratos se ocultan.
+     Un aviso explica por qué, en vez de dejar la página vacía con una tarjeta suelta abajo. -->
+@if (cards().state === 'hidden') {
+  <div class="flex items-start gap-3 rounded-xl border border-border bg-card p-5" role="status">
+    <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <div>
+      <p class="text-sm font-semibold text-foreground">Sin datos de contratos</p>
+      <p class="mt-1 text-sm text-muted-foreground">Esta cuenta no tiene una delegación asignada, así que no hay contratos que mostrar. Un administrador puede asignársela.</p>
+    </div>
+  </div>
+}
+
 <!-- Contratos por estado -->
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-10">
   <app-stat-card class="lg:col-span-2" label="Activos" icon="activos" cta="" [tone]="tone.activos" [share]="shares()?.activos ?? null" shareOf="de la cartera"       [value]="fmt(cards().data?.activos)"      hint="Contratos activos"      [link]="contractsUrl" [queryParams]="{ estado: 'activo' }" [state]="cards().state" (retry)="loadCards()" />
@@ -17,7 +29,7 @@
 </div>
 
 <!-- Gráficos -->
-<div class="mt-4 grid gap-3 lg:flex-1 lg:grid-cols-10">
+<div class="mt-4 grid gap-3 lg:grid-cols-10" [class.lg:flex-1]="cards().state !== 'hidden'">
   @if (altasBajas().state !== 'hidden') {
     <section class="flex min-w-0 flex-col rounded-xl border border-border bg-card p-5" [class]="porTipo().state === 'hidden' ? 'lg:col-span-10' : 'lg:col-span-6'" aria-labelledby="sum-actividad">
       <!-- Título a la izquierda; a la derecha, los totales de 12 meses (cada uno con su color hace de leyenda). -->
@@ -161,7 +173,9 @@
                    [link]="isMaster() ? invoicesUrl : null" cta="Ver facturas"
                    [state]="impagadas().state" (retry)="loadImpagadas()" />
   }
-  <app-stat-card [class]="showOportunidades ? 'lg:col-span-2' : 'lg:col-span-4'" label="Incidencias" icon="incidencia" cta="Ver incidencias" [tone]="enTramite().data ? 'var(--color-danger)' : 'var(--color-muted-foreground)'" [value]="fmt(enTramite().data)" hint="Contratos con incidencia abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
+@if (enTramite().state !== 'hidden') {
+    <app-stat-card [class]="showOportunidades ? 'lg:col-span-2' : 'lg:col-span-4'" label="Incidencias" icon="incidencia" cta="Ver incidencias" [tone]="enTramite().data ? 'var(--color-danger)' : 'var(--color-muted-foreground)'" [value]="fmt(enTramite().data)" hint="Contratos con incidencia abierta" [link]="contractsUrl" [queryParams]="{ tramitacion: '1' }" [state]="enTramite().state" (retry)="loadTramite()" />
+  }
   @if (showOportunidades) {
     <app-stat-card class="lg:col-span-2" label="Oportunidades pendientes" icon="oportunidad" cta="Ver oportunidades" tone="var(--tool-oportunidades)" [value]="fmt(pendientes())" [hint]="oportunidadesHint()" [link]="opportunitiesUrl" [state]="pendientesState()" (retry)="retryPendientes()" />
   }
