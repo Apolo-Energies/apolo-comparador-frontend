@@ -15,254 +15,32 @@
   } @else {
   @switch (v()) {
 
-    <!-- ═════════ 1 · Resumen ═════════ -->
-    @case ('1') {
-      <div class="pv-grid4">
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ estado: 'activo' }">
-          <span class="pv-kpi__l"><i class="pv-dot" style="background:#16A36A"></i>CUPS activos</span>
-          <b class="pv-kpi__v">{{ fmt(totals().actCups) }}</b>
-          <span class="pv-kpi__s">{{ mwh(totals().actKwh) }} al año · {{ pct((totals().actCups / (totals().cups || 1)) * 100) }} de la cartera</span>
-        </a>
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }">
-          <span class="pv-kpi__l"><i class="pv-dot" style="background:#2F6FE0"></i>En curso</span>
-          <b class="pv-kpi__v">{{ fmt(totals().cursoCups) }}</b>
-          <span class="pv-kpi__s">{{ mwh(totals().cursoKwh) }} por activar</span>
-        </a>
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">
-          <span class="pv-kpi__l"><i class="pv-dot" style="background:#E0675A"></i>Incidencias</span>
-          <b class="pv-kpi__v">{{ inc() ? fmt(atencion().inc.length) : '…' }}</b>
-          <span class="pv-kpi__s">{{ atencion().suyas }} le tocan a usted · {{ atencion().revision }} en revisión</span>
-        </a>
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }">
-          <span class="pv-kpi__l"><i class="pv-dot" style="background:#E8A317"></i>Firmas pendientes</span>
-          <b class="pv-kpi__v">{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b>
-          <span class="pv-kpi__s">{{ atencion().firmaCad.length }} caducadas · {{ mwh(atencion().kwhFirma) }} en juego</span>
-        </a>
-      </div>
-
-      <section class="pv-card">
-        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por número de CUPS y por consumo anual</span></div>
-        <ng-container *ngTemplateOutlet="stacksTpl" />
-        <div class="pv-legend">
-          @for (e of estados(); track e.key; let i = $index) { @if (e.n) {
-            <a [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><i [style.background]="e.color"></i>{{ e.label }} <b>{{ fmt(e.cups) }}</b><small>CUPS · {{ mwh(e.kwh) }}</small></a>
-          } }
-        </div>
-      </section>
-
-      <div class="pv-grid2">
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
-          <ng-container *ngTemplateOutlet="pairsTpl" />
-        </section>
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-          <ng-container *ngTemplateOutlet="mesesTpl" />
-        </section>
-      </div>
-
-      <section class="pv-card">
-        <div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todas las incidencias →</a></div>
-        <ng-container *ngTemplateOutlet="incTpl" />
-      </section>
-    }
-
-    <!-- ═════════ 3 · Analítica ═════════ -->
-    @case ('3') {
+    <!-- ═════════ Panel definitivo ═════════ -->
+    @case ('final') {
       <div class="pv-grid4 pv-grid4--flat">
         <div class="pv-card pv-kpi"><span class="pv-kpi__l">CUPS en cartera</span><b class="pv-kpi__v">{{ fmt(totals().cups) }}</b><span class="pv-kpi__s">{{ fmt(totals().luz) }} luz · {{ fmt(totals().gas) }} gas</span></div>
         <div class="pv-card pv-kpi"><span class="pv-kpi__l">Consumo anual</span><b class="pv-kpi__v">{{ mwh(totals().kwh) }}</b><span class="pv-kpi__s">{{ mwh(totals().actKwh) }} en contratos activos</span></div>
         <div class="pv-card pv-kpi"><span class="pv-kpi__l">Consumo medio por CUPS</span><b class="pv-kpi__v">{{ fmt(totals().kwh / (totals().cups || 1)) }} kWh</b><span class="pv-kpi__s">al año</span></div>
-        <div class="pv-card pv-kpi"><span class="pv-kpi__l">Incidencias abiertas</span><b class="pv-kpi__v">{{ fmt(atencion().inc.length) }}</b><span class="pv-kpi__s">{{ atencion().suyas }} le tocan a usted</span></div>
+        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="pv-kpi__l">Incidencias abiertas</span><b class="pv-kpi__v">{{ fmt(atencion().inc.length) }}</b><span class="pv-kpi__s">{{ atencion().suyas }} le tocan a usted</span></a>
       </div>
-      <section class="pv-card">
-        <div class="pv-card__h"><h2>Evolución de las altas</h2>
-          <span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-        <ng-container *ngTemplateOutlet="evoTpl" />
-      </section>
-      <div class="pv-grid2">
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Tarifas: CUPS frente a consumo</h2><span class="pv-muted">% de la cartera</span></div>
-          <ng-container *ngTemplateOutlet="pairsTpl" />        </section>
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más CUPS</span></div>
-          <ng-container *ngTemplateOutlet="delegTpl" />
-        </section>
-      </div>
-    }
-
-
-    <!-- ═════════ 5 · Mixta (cifras de la 3 + estados y atención de la 1) ═════════ -->
-    @case ('5') {
-      <div class="pv-grid4">
-        <div class="pv-card pv-kpi"><span class="pv-kpi__l">CUPS en cartera</span><b class="pv-kpi__v">{{ fmt(totals().cups) }}</b><span class="pv-kpi__s">{{ fmt(totals().actCups) }} activos · {{ fmt(totals().cursoCups) }} en curso</span></div>
-        <div class="pv-card pv-kpi"><span class="pv-kpi__l">Consumo anual</span><b class="pv-kpi__v">{{ mwh(totals().kwh) }}</b><span class="pv-kpi__s">{{ mwh(totals().actKwh) }} activos · {{ mwh(totals().cursoKwh) }} en curso</span></div>
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><span class="pv-kpi__l">Firmas pendientes</span><b class="pv-kpi__v">{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span class="pv-kpi__s">{{ atencion().firmaCad.length }} caducadas</span></a>
-        <a class="pv-card pv-kpi" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="pv-kpi__l">Incidencias</span><b class="pv-kpi__v">{{ fmt(atencion().inc.length) }}</b><span class="pv-kpi__s">{{ atencion().suyas }} le tocan a usted</span></a>
-      </div>
-      <section class="pv-card">
-        <div class="pv-card__h"><h2>Estado de los contratos</h2><span class="pv-muted">por número de CUPS y por consumo anual</span></div>
-        <div class="pv-grow"><span class="pv-grow__k">CUPS</span>
-        <div class="pv-gbar">
-          @for (g of grupos(); track g.key) {
-            <div class="pv-gbar__c" [style.flex-grow]="g.pctCups" [style.--gc]="g.color">
-              <span class="pv-gbar__b"></span>
-              <b>{{ fmt(g.cups) }}</b><small>{{ g.label }} · {{ pct(g.pctCups) }}</small>
-            </div>
-          }
-        </div></div>
-        <div class="pv-grow"><span class="pv-grow__k">Consumo</span>
-        <div class="pv-gbar">
-          @for (g of grupos(); track g.key) {
-            <div class="pv-gbar__c" [style.flex-grow]="g.pctKwh" [style.--gc]="g.color">
-              <span class="pv-gbar__b"></span>
-              <b>{{ mwh(g.kwh) }}</b><small>{{ g.label }} · {{ pct(g.pctKwh) }}</small>
-            </div>
-          }
-        </div></div>
-      </section>
       <section class="pv-card">
         <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
         <ng-container *ngTemplateOutlet="evoTpl" />
       </section>
       <div class="pv-grid2">
-        <section class="pv-card"><div class="pv-card__h"><h2>Tarifas: CUPS frente a consumo</h2><span class="pv-muted">% de la cartera</span></div><ng-container *ngTemplateOutlet="pairsTpl" /></section>
-        <section class="pv-card"><div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todo →</a></div><ng-container *ngTemplateOutlet="incTpl" /></section>
-      </div>
-    }
-
-    <!-- ═════════ 6 · Doble barra (CUPS y consumo a la vez) ═════════ -->
-    @case ('6') {
-      <div class="pv-hero">
-        <div class="pv-card pv-hero__main">
-          <span class="pv-kpi__l">Cartera total</span>
-          <div class="pv-hero__nums">
-            <div><b>{{ fmt(totals().cups) }}</b><small>CUPS</small></div>
-            <div><b>{{ mwh(totals().kwh) }}</b><small>de consumo al año</small></div>
-            <div><b>{{ fmt(totals().kwh / (totals().cups || 1)) }} kWh</b><small>de media por CUPS</small></div>
-          </div>
-          <ng-container *ngTemplateOutlet="stacksTpl" />
-          <div class="pv-legend">@for (g of grupos(); track g.key) { <span><i [style.background]="g.color"></i>{{ g.label }} <b>{{ fmt(g.cups) }}</b> CUPS · <b>{{ mwh(g.kwh) }}</b></span> }</div>
-        </div>
-        <div class="pv-card pv-hero__side">
-          <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><b>{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span>Por firmar</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="is-warn"><b>{{ fmt(atencion().firmaCad.length) }}</b><span>Firmas caducadas</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }"><b>{{ fmt(atencion().tramitar) }}</b><span>Para tramitar</span></a>
-        </div>
+        <section class="pv-card">
+          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
+          <ng-container *ngTemplateOutlet="mesesTpl" />
+        </section>
+        <section class="pv-card">
+          <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
+          <ng-container *ngTemplateOutlet="pairsTpl" />
+        </section>
       </div>
       <section class="pv-card">
-        <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-        <ng-container *ngTemplateOutlet="mesesTpl" />
+        <div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todas las incidencias →</a></div>
+        <ng-container *ngTemplateOutlet="incTpl" />
       </section>
-      <div class="pv-grid2">
-        <section class="pv-card"><div class="pv-card__h"><h2>Estados</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-          <div class="pv-funnel">
-            @for (e of estados(); track e.key; let i = $index) { @if (e.n) {
-              <a class="pv-funnel__r pv-funnel__r--2" [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }"><span class="pv-funnel__k">{{ e.label }}</span>
-                <span class="pv-funnel__2"><span class="pv-funnel__b"><i [style.width.%]="e.w" style="background:#2F6FE0"></i></span><span class="pv-funnel__b"><i [style.width.%]="estadosK()[i].w" style="background:#16A36A"></i></span></span>
-                <b>{{ fmt(e.cups) }}<small>{{ mwh(e.kwh) }}</small></b></a>
-            } }
-          </div>
-        </section>
-        <section class="pv-card"><div class="pv-card__h"><h2>Por colaborador</h2><span class="pv-muted">los 8 con más CUPS</span></div><ng-container *ngTemplateOutlet="delegTpl" /></section>
-      </div>
-    }
-
-    <!-- ═════════ 8 · Anillos ═════════ -->
-    @case ('8') {
-      <div class="pv-v8">
-        <section class="pv-card pv-rings">
-          <svg viewBox="0 0 220 220" class="pv-rings__svg" aria-hidden="true">
-            <circle cx="110" cy="110" r="96" fill="none" stroke="currentColor" stroke-opacity=".06" stroke-width="18"/>
-            <circle cx="110" cy="110" r="70" fill="none" stroke="currentColor" stroke-opacity=".06" stroke-width="18"/>
-            @for (sg of ring(96, 'kwh'); track $index) { <circle cx="110" cy="110" r="96" fill="none" [attr.stroke]="sg.color" stroke-width="18" [attr.stroke-dasharray]="sg.dash" [attr.stroke-dashoffset]="sg.off" transform="rotate(-90 110 110)"/> }
-            @for (sg of ring(70, 'cups'); track $index) { <circle cx="110" cy="110" r="70" fill="none" [attr.stroke]="sg.color" stroke-width="18" [attr.stroke-dasharray]="sg.dash" [attr.stroke-dashoffset]="sg.off" transform="rotate(-90 110 110)"/> }
-          </svg>
-          <div class="pv-rings__c"><b>{{ fmt(totals().cups) }}</b><small>CUPS</small><b class="is-k">{{ mwh(totals().kwh) }}</b></div>
-          <div class="pv-rings__key"><span><i class="is-in"></i>Anillo interior: CUPS</span><span><i class="is-out"></i>Anillo exterior: consumo</span></div>
-          <div class="pv-rings__g">
-            @for (g of grupos(); track g.key) {
-              <div [style.--gc]="g.color"><small>{{ g.label }}</small><b>{{ fmt(g.cups) }}</b><span>{{ mwh(g.kwh) }}</span></div>
-            }
-          </div>
-        </section>
-        <div class="pv-alerts">
-          <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-amber"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><b>{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span>Por firmar</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>{{ fmt(atencion().firmaCad.length) }}</b><span>Firmas caducadas</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }" class="pv-alert is-blue"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>{{ fmt(atencion().tramitar) }}</b><span>Para tramitar</span></a>
-        </div>
-      </div>
-      <section class="pv-card pv-area">
-        <div class="pv-card__h"><h2>Altas de los últimos 12 meses</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-        <ng-container *ngTemplateOutlet="areaTpl" />
-      </section>
-    }
-
-    <!-- ═════════ 9 · Mosaico ═════════ -->
-    @case ('9') {
-      <div class="pv-alerts pv-alerts--row">
-          <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-amber"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><b>{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span>Por firmar</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>{{ fmt(atencion().firmaCad.length) }}</b><span>Firmas caducadas</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }" class="pv-alert is-blue"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>{{ fmt(atencion().tramitar) }}</b><span>Para tramitar</span></a>
-        </div>
-      <div class="pv-grid2">
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Cada casilla, 1 % de la cartera</h2></div>
-          <div class="pv-waffles">
-            <figure><div class="pv-waffle">@for (c of waffle('cups'); track $index) { <i [style.background]="c"></i> }</div><figcaption><b>{{ fmt(totals().cups) }}</b> CUPS</figcaption></figure>
-            <figure><div class="pv-waffle">@for (c of waffle('kwh'); track $index) { <i [style.background]="c"></i> }</div><figcaption><b>{{ mwh(totals().kwh) }}</b> consumo</figcaption></figure>
-          </div>
-          <div class="pv-chips">@for (g of grupos(); track g.key) { <span [style.--gc]="g.color"><i></i>{{ g.label }}</span> }</div>
-        </section>
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Tarifas</h2><span class="pv-muted">tamaño = consumo · número = CUPS</span></div>
-          <div class="pv-tree">
-            @for (t of treemap(); track t.k) {
-              <div class="pv-tree__c" [style.left.%]="t.x" [style.top.%]="t.y" [style.width.%]="t.w" [style.height.%]="t.h" [style.background]="t.color" [title]="t.k + ': ' + fmt(t.cups) + ' CUPS · ' + mwh(t.kwh)">
-                <span>@if (t.w * t.h > 90) { <b>{{ t.k }}</b> }@if (t.w * t.h > 220) { <em>{{ fmt(t.cups) }} CUPS</em><small>{{ mwh(t.kwh) }}</small> }</span>
-              </div>
-            }
-          </div>
-        </section>
-      </div>
-      <section class="pv-card pv-area">
-        <div class="pv-card__h"><h2>Altas de los últimos 12 meses</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-        <ng-container *ngTemplateOutlet="areaTpl" />
-      </section>
-    }
-
-    <!-- ═════════ 10 · Indicadores ═════════ -->
-    @case ('10') {
-      <section class="pv-band">
-        <div><small>CUPS</small><b>{{ fmt(totals().cups) }}</b><span>{{ fmt(totals().actCups) }} activos</span></div>
-        <div><small>Consumo anual</small><b>{{ mwh(totals().kwh) }}</b><span>{{ mwh(totals().actKwh) }} activo</span></div>
-        <div><small>En curso</small><b>{{ fmt(totals().cursoCups) }}</b><span>{{ mwh(totals().cursoKwh) }}</span></div>
-        <div class="pv-band__spark"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="areas().k.area" fill="rgba(22,163,106,.35)"/><path [attr.d]="areas().c.line" fill="none" stroke="#7FB0FF" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><small>Altas, 12 meses</small></div>
-      </section>
-      <div class="pv-gauges">
-        @for (gq of [
-          { l: 'CUPS activos', p: (totals().actCups / (totals().cups || 1)) * 100, c: '#2F6FE0', s: fmt(totals().actCups) + ' de ' + fmt(totals().cups) },
-          { l: 'Consumo activo', p: (totals().actKwh / (totals().kwh || 1)) * 100, c: '#16A36A', s: mwh(totals().actKwh) + ' de ' + mwh(totals().kwh) },
-          { l: 'Firmas completadas', p: firmasOk(), c: '#E8A317', s: fmt(atencion().firmaPend) + ' esperan al cliente' }
-        ]; track gq.l) {
-          <div class="pv-card pv-gauge">
-            <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="12" stroke-linecap="round"/><path [attr.d]="gauge(gq.p)" fill="none" [attr.stroke]="gq.c" stroke-width="12" stroke-linecap="round"/></svg>
-            <b>{{ pct(gq.p) }}</b><span>{{ gq.l }}</span><small>{{ gq.s }}</small>
-          </div>
-        }
-      </div>
-      <div class="pv-v10">
-        <section class="pv-card pv-area"><div class="pv-card__h"><h2>Altas de los últimos 12 meses</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div><ng-container *ngTemplateOutlet="areaTpl" /></section>
-        <div class="pv-alerts">
-          <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></i><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-amber"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><b>{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span>Por firmar</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="pv-alert is-red"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>{{ fmt(atencion().firmaCad.length) }}</b><span>Firmas caducadas</span></a>
-          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }" class="pv-alert is-blue"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>{{ fmt(atencion().tramitar) }}</b><span>Para tramitar</span></a>
-        </div>
-      </div>
     }
   }
   }
@@ -281,10 +59,11 @@
     @for (m of meses(); track m.key) {
       <div class="pv-dual__m" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + mwh(m.kwh)">
         <span class="pv-dual__t"><i class="is-c" [style.height.%]="m.hc"></i><i class="is-k" [style.height.%]="m.hk"></i></span>
-        <span class="pv-col__m">{{ m.label }}</span><small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh) }}</small>
+        <span class="pv-col__m">{{ m.label }}</span><small>{{ fmt(m.cups) }}</small><small class="is-k">{{ gwh(m.kwh).replace(' GWh', '') }}</small>
       </div>
     }
   </div>
+  <p class="pv-note">Debajo de cada mes: CUPS dados de alta y, en verde, su consumo anual en GWh.</p>
 </ng-template>
 
 <ng-template #incTpl>

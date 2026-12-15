@@ -1,5 +1,5 @@
 @if (pv() !== '0') {
-  <app-panel-versions [v]="pv()" />
+  <app-panel-versions v="final" />
 } @else {
 <div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">
   <!-- Bienvenida: banda de la marca con el resumen de lo que pide atención hoy. -->
@@ -297,10 +297,7 @@
 <!-- Indicador del panel. Con datos, toda la celda lleva al detalle; con error, ofrece reintentar. -->
 }
 
-<div class="pv-picker" role="group" aria-label="Versión del Panel">
-  <span class="pv-picker__t">Panel</span>
-  @for (o of pvs; track o.id) { <button type="button" [class.is-on]="pv() === o.id" (click)="setPv(o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
-</div>
+
 
 <ng-template #kpi let-label="label" let-state="state" let-value="value" let-foot="foot" let-url="url" let-qp="qp" let-tone="tone" let-retry="retry" let-kind="kind">
   @if (state === 'ok') {
