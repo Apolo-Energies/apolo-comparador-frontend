@@ -51,7 +51,12 @@ export class ViewAsService {
   /** Petición en curso (entrar, cambiar o salir): la UI bloquea el selector mientras tanto. */
   readonly busy = signal(false);
 
-  private readonly claims = computed(() => this.auth.currentUser() as Record<string, unknown> | null);
+  // Se decodifica aquí en UTF-8: el decodeToken de la librería usa atob a secas y rompe los
+  // acentos de los nombres ("VÃctor" en vez de "Víctor").
+  private readonly claims = computed(() => {
+    const t = this.auth.token();
+    return t ? payloadOf(t) : null;
+  });
 
   readonly active = computed(() => !!this.claims()?.[CLAIM_SESSION]);
 
@@ -211,7 +216,8 @@ export function clearMasterTokenCopy(): void {
 
 function payloadOf(token: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const bin = atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
   } catch {
     return null;
   }
