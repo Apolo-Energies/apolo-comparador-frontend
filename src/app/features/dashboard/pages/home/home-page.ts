@@ -226,8 +226,8 @@ export class HomePage {
   /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Resumen. */
   readonly scope = inject(CollaboratorScopeService);
   /** Versiones del Panel que Javi mantiene (15-12-2026): 1 Resumen y 3 Analítica. */
-  readonly pvs = [{ id: '1', l: 'Resumen' }, { id: '3', l: 'Analítica' }, { id: '5', l: 'Mixta' }, { id: '6', l: 'Doble barra' }, { id: '7', l: 'Matriz' }];
-  readonly pv = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-v'); return v && ['1', '3', '5', '6', '7'].includes(v) ? v : '1'; } catch { return '1'; } })());
+  readonly pvs = [{ id: '1', l: 'Resumen' }, { id: '3', l: 'Analítica' }, { id: '5', l: 'Mixta' }, { id: '6', l: 'Doble barra' }, { id: '8', l: 'Anillos' }, { id: '9', l: 'Mosaico' }, { id: '10', l: 'Indicadores' }];
+  readonly pv = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-v'); return v && ['1', '3', '5', '6', '8', '9', '10'].includes(v) ? v : '1'; } catch { return '1'; } })());
   setPv(id: string): void { this.pv.set(id); try { localStorage.setItem('apolo-panel-v', id); } catch { /* sin almacenamiento */ } }
 
   readonly contractsUrl = CONTRACTS_URL;

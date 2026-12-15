@@ -214,6 +214,64 @@ export class PanelVersionsComponent {
     return { cols: all, rows: GRUPOS.map(gp => ({ ...gp, cells: all.map(c => { const v = cell.get(gp.key + '|' + c) ?? 0; return { v, k: kcell.get(gp.key + '|' + c) ?? 0, a: v ? 0.12 + 0.88 * Math.sqrt(v / max) : 0 }; }), tot: all.reduce((a, c) => a + (cell.get(gp.key + '|' + c) ?? 0), 0), totK: all.reduce((a, c) => a + (kcell.get(gp.key + '|' + c) ?? 0), 0) })) };
   });
 
+  // ── Gráficos visuales (versiones 8–10) ──────────────────────────────────
+  /** Anillos SVG por grupo: dasharray sobre la circunferencia de cada radio. */
+  ring(r: number, m: Metric) {
+    const C = 2 * Math.PI * r; let off = 0;
+    return this.grupos().map(g => {
+      const p = (m === 'cups' ? g.pctCups : g.pctKwh) / 100;
+      const seg = { color: g.color, dash: `${Math.max(0, p * C - 3)} ${C}`, off: -off * C };
+      off += p; return seg;
+    });
+  }
+  /** Áreas suaves (0–100) de altas por mes para CUPS y consumo. */
+  readonly areas = computed(() => {
+    const ms = this.meses();
+    const n = ms.length - 1;
+    const path = (vals: number[]) => {
+      const pts = vals.map((v, i) => [(i / n) * 100, 96 - v * 0.86]);
+      let d = `M ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const cx = (x0 + x1) / 2; d += ` C ${cx} ${y0}, ${cx} ${y1}, ${x1} ${y1}`; }
+      return { line: d, area: d + ` L 100 100 L 0 100 Z` };
+    };
+    return { c: path(ms.map(x => x.hc)), k: path(ms.map(x => x.hk)) };
+  });
+  /** Gofre de 100 casillas por grupo (resto mayor), para CUPS o consumo. */
+  waffle(m: Metric): string[] {
+    const gs = this.grupos().map(g => ({ c: g.color, p: m === 'cups' ? g.pctCups : g.pctKwh }));
+    const base = gs.map(g => Math.floor(g.p));
+    let left = 100 - base.reduce((a, b) => a + b, 0);
+    gs.map((g, i) => ({ i, r: g.p - Math.floor(g.p) })).sort((a, b) => b.r - a.r).forEach(x => { if (left > 0) { base[x.i]++; left--; } });
+    return gs.flatMap((g, i) => Array(base[i]).fill(g.c));
+  }
+  /** Mapa de rectángulos de tarifas: área = consumo, con sus CUPS dentro. */
+  readonly treemap = computed(() => {
+    const items = this.tarifas().map(t => ({ k: t.k, w: t.kwh, cups: t.cups, kwh: t.kwh, pk: t.pk })).filter(t => t.w > 0).sort((a, b) => b.w - a.w);
+    const out: { k: string; cups: number; kwh: number; pk: number; x: number; y: number; w: number; h: number }[] = [];
+    const split = (xs: typeof items, x: number, y: number, w: number, h: number) => {
+      if (!xs.length) return;
+      if (xs.length === 1) { out.push({ ...xs[0], x, y, w, h }); return; }
+      const tot = xs.reduce((a, b) => a + b.w, 0);
+      let acc = 0, i = 0;
+      while (i < xs.length - 1 && acc + xs[i].w <= tot / 2) acc += xs[i++].w;
+      if (i === 0) { acc = xs[0].w; i = 1; }
+      const f = acc / tot;
+      if (w >= h) { split(xs.slice(0, i), x, y, w * f, h); split(xs.slice(i), x + w * f, y, w * (1 - f), h); }
+      else { split(xs.slice(0, i), x, y, w, h * f); split(xs.slice(i), x, y + h * f, w, h * (1 - f)); }
+    };
+    split(items, 0, 0, 100, 100);
+    const pal = ['#2F6FE0', '#4A83E4', '#16A36A', '#6C9BEA', '#E8A317', '#A3ADB9'];
+    return out.map((r, i) => ({ ...r, color: pal[i % pal.length] }));
+  });
+  /** Arco de medio círculo (0–100 %). */
+  gauge(p: number): string { const a = Math.PI * (1 - Math.min(100, Math.max(0, p)) / 100); return `M 10 60 A 50 50 0 0 1 ${60 + 50 * Math.cos(a)} ${60 - 50 * Math.sin(a)}`; }
+  readonly firmasOk = computed(() => {
+    const d = this.rows() ?? [];
+    const firmado = d.filter(r => r.EstadoFirma === 'firmado').length;
+    const enviadas = d.filter(r => r.EstadoFirma).length;
+    return enviadas ? (firmado / enviadas) * 100 : 0;
+  });
+
   // ── Lo que pide atención ────────────────────────────────────────────────
   readonly atencion = computed(() => {
     const d = this.rows() ?? [];
