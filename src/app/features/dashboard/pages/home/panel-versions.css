@@ -406,3 +406,4 @@ a.kt-n:hover { text-decoration: underline; }
 .kt-tabs__h small { font-size: 12px; color: var(--color-muted-foreground); }
 .kt-tabs__b { padding: 16px 22px 18px; }
 .kt-tabs__t { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--color-foreground); }
+.kt-tabs__bh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }

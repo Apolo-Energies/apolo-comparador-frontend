@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { PanelProComponent } from './panel-pro';
+import { EvoChartComponent } from './evo-chart';
 import { ContractService } from '../../../../core/services/contract.service';
 import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
 import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
@@ -39,7 +40,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 @Component({
   selector: 'app-panel-versions',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, PanelProComponent],
+  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent],
   templateUrl: './panel-versions.html',
   styleUrl: './panel-versions.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +51,8 @@ export class PanelVersionsComponent {
   readonly s = input<string>('1');
   /** Disposición de las cuatro tarjetas de arriba. */
   readonly k = input<string>('1');
+  /** Estilo de las líneas de la gráfica de evolución. */
+  readonly l = input<string>('1');
   protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);
