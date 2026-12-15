@@ -114,8 +114,8 @@
       }
       <div class="pv-grid2">
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg"><i style="background:#2F6FE0"></i>CUPS <i style="background:#16A36A"></i>Consumo</span></div>
-          <ng-container *ngTemplateOutlet="mesesTpl" />
+          <div class="pv-card__h"><h2>{{ am() === '3' ? 'Altas y bajas por mes' : 'Altas por mes' }}</h2><span class="pv-lg">@if (am() === '3') { <i style="background:#6C95F0"></i>Altas <i style="background:#E58A7B"></i>Bajas } @else if (am() === '5') { <i style="background:#6C95F0"></i>CUPS } @else { <i style="background:#6C95F0"></i>CUPS <i style="background:#4CC49A"></i>Consumo }</span></div>
+          <app-mes-chart [meses]="meses()" [variant]="am()" />
         </section>
         <section class="pv-card">
           <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>

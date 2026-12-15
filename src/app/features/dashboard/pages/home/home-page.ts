@@ -228,9 +228,9 @@ export class HomePage {
   /** Versiones del Panel que Javi mantiene (15-12-2026): 1 Resumen y 3 Analítica. */
   /** Panel definitivo elegido por Javi (las demás versiones quedan en el historial de la rama). */
   readonly pv = signal<string>('final');
-  readonly pss = [{ id: '1', l: 'Sin ejes' }, { id: '2', l: 'Abreviado' }, { id: '3', l: 'Máximo y último' }, { id: '4', l: 'Eje integrado' }];
-  readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-ax'); return v && ['1', '2', '3', '4'].includes(v) ? v : '1'; } catch { return '1'; } })());
-  setPs(id: string): void { this.ps.set(id); try { localStorage.setItem('apolo-panel-ax', id); } catch { /* sin almacenamiento */ } }
+  readonly pss = [{ id: '1', l: 'Barras finas' }, { id: '2', l: 'Barra dentro de barra' }, { id: '3', l: 'Altas y bajas' }, { id: '4', l: 'Barras y consumo' }, { id: '5', l: 'Pastillas' }];
+  readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-am'); return v && ['1', '2', '3', '4', '5'].includes(v) ? v : '1'; } catch { return '1'; } })());
+  setPs(id: string): void { this.ps.set(id); try { localStorage.setItem('apolo-panel-am', id); } catch { /* sin almacenamiento */ } }
 
   readonly contractsUrl = CONTRACTS_URL;
   readonly estados = ESTADOS;

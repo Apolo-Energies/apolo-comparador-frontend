@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { PanelProComponent } from './panel-pro';
+import { MesChartComponent } from './mes-chart';
 import { EvoChartComponent } from './evo-chart';
 import { ContractService } from '../../../../core/services/contract.service';
 import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
@@ -40,7 +41,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 @Component({
   selector: 'app-panel-versions',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent],
+  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent, MesChartComponent],
   templateUrl: './panel-versions.html',
   styleUrl: './panel-versions.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +56,8 @@ export class PanelVersionsComponent {
   readonly l = input<string>('1');
   /** Tratamiento de números y ejes de la evolución. */
   readonly ax = input<string>('1');
+  /** Versión de «Altas por mes». */
+  readonly am = input<string>('1');
   protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);
