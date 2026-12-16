@@ -2930,3 +2930,7 @@ body[data-menu="30"] .mx-host { display: none !important; }
 .sn-pop hr { border: 0; border-top: 1px solid #EFEFEF; margin: 4px 6px; }
 .sn-pop__h { margin: 4px 10px 2px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9A9A9A; }
 .sn-nav { justify-content: flex-start; }
+/* Menú sin etiqueta de grupo y en Space Grotesk (16-12-2026) */
+.sn-label { display: none; }
+.sn, .sn-item, .sn-sub a, .sn-pop a, .sn-pop button, .sn-user__t b, .sn-user__t small, .sn-badge { font-family: 'Space Grotesk', system-ui, sans-serif; }
+.sn-nav { margin-top: 4px; }
