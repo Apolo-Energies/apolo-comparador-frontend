@@ -2734,3 +2734,18 @@ body.portal-light {
   --tone-violet: #111111; --tone-violet-bg: #EDEDED; --tone-violet-dot: #111111;
 }
 body.portal-light app-section-icon, body.portal-light .section-icon { background: #111111 !important; color: #fff !important; }
+/* Acento azul de marca para lo activo y lo principal (Javi, 16-12-2026: base en blanco y negro + color en lo activo) */
+body.portal-light {
+  --color-primary: #0872AD;
+  --color-primary-button: #0872AD;
+  --color-primary-button-foreground: #ffffff;
+  --tone-info: #0872AD; --tone-info-bg: #E6F1F8; --tone-info-dot: #0872AD;
+}
+body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #0872AD !important; color: #fff !important; }
+body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
+body.portal-light .quick-add.is-placed.is-visible { background: #0872AD !important; }
+body.portal-light .quick-add.is-placed.is-visible:hover { background: #065D8E !important; }
+body.portal-light :is(.text-primary) { color: #0872AD !important; }
+body.portal-light :is(.bg-primary\/10, .bg-primary\/5) { background-color: #E6F1F8 !important; }
+body.portal-light app-section-icon, body.portal-light .section-icon { background: #0872AD !important; }
+body.portal-light .pv-picker button.is-on b { background: #0872AD; color: #fff; }

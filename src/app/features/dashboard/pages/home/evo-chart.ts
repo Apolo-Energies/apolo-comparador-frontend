@@ -4,7 +4,7 @@ import type { Chart, Plugin } from 'chart.js';
 
 export interface EvoMes { key: string; label: string; year: number; cups: number; kwh: number; bajas?: number; act?: number; curso?: number; otro?: number }
 
-const BLUE = '#111111';
+const BLUE = '#0872AD';
 const GREEN = '#8A8A8A';
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -59,8 +59,8 @@ export class EvoChartComponent implements OnDestroy {
           ctx.beginPath(); ctx.fillStyle = color; ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         };
         const pm = meta.data[iMax], pl = meta.data[last], pk = metaK.data[last];
-        if (pm) tag(pm.x, pm.y, `${nf.format(ms[iMax].cups)} CUPS`, `Máximo · ${ms[iMax].label}`, '#111111');
-        if (pl && last !== iMax) tag(pl.x, pl.y, `${nf.format(ms[last].cups)} CUPS`, `${nf1.format(ms[last].kwh / 1e6)} GWh · ${ms[last].label}`, '#111111', pl.y > chart.chartArea.top + 60);
+        if (pm) tag(pm.x, pm.y, `${nf.format(ms[iMax].cups)} CUPS`, `Máximo · ${ms[iMax].label}`, '#0872AD');
+        if (pl && last !== iMax) tag(pl.x, pl.y, `${nf.format(ms[last].cups)} CUPS`, `${nf1.format(ms[last].kwh / 1e6)} GWh · ${ms[last].label}`, '#0872AD', pl.y > chart.chartArea.top + 60);
         void pk;
       },
     };
@@ -116,7 +116,7 @@ export class EvoChartComponent implements OnDestroy {
         labels: ms.map(m => cap(m.label)),
         datasets: (() => {
           const cups = ms.map(m => m.cups), kwh = ms.map(m => m.kwh / 1e6);
-          const SB = '#111111', SG = '#8A8A8A';
+          const SB = '#0872AD', SG = '#8A8A8A';
           const end = (c: string) => ({ pointRadius: ms.map((_, i) => (i === last ? 3.5 : 0)), pointBackgroundColor: c, pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverRadius: 4.5, pointHoverBackgroundColor: c, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 });
           const base = { borderWidth: 1.75, cubicInterpolationMode: 'monotone' as const, fill: false };
           if (v === '2') return [
@@ -171,7 +171,7 @@ export class EvoChartComponent implements OnDestroy {
               title: i => `${cap(ms[i[0].dataIndex].label)} ${ms[i[0].dataIndex].year}`,
               label: i => (i.datasetIndex === 0 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de alta` : i.datasetIndex === 2 ? ` ${nf.format(i.parsed.y ?? 0)} CUPS de baja` : ` ${nf1.format(i.parsed.y ?? 0)} GWh de consumo`),
               labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
-              labelColor: i => { const c = ['#111111', '#8A8A8A', '#B5B5B5'][i.datasetIndex] ?? BLUE; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
+              labelColor: i => { const c = ['#0872AD', '#8A8A8A', '#B5B5B5'][i.datasetIndex] ?? BLUE; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
             },
           },
         },

@@ -635,3 +635,14 @@ a.kt-n:hover { text-decoration: underline; }
 .tp-list li em { font-style: normal; font-size: 12px; font-weight: 600; color: #17794F; } .tp-list li em.is-down { color: #B3412F; }
 .tp-list__c { padding: 18px 20px; display: flex; flex-direction: column; }
 .tp-plot { flex: 1; min-height: 300px; }
+
+/* ═════ Acento de color sobre la base en blanco y negro: lo activo y la serie principal en azul de marca ═════ */
+.am-lg i.a1, .am-pill i.a1, .am-tip i.a1, .am-lg2 i.a1 { background: #0872AD; }
+.ad-spk path:not(.is-prev) { stroke: #0872AD; }
+.ad-legend i:not(.is-prev):not(.is-sq) { border-top-color: #0872AD; } .ad-legend i.is-sq:not(.is-prev) { background: #0872AD; }
+.ad-list__bar i { background: #0872AD; }
+.ad-tabs button.is-on { background: #E6F1F8; color: #0872AD; }
+.pv-seg button.is-on { background: #0872AD; color: #fff; }
+.tp-big { background: linear-gradient(165deg, #0872AD, #0A5C8A) !important; }
+.tp-split div { background: rgba(255,255,255,.14); }
+.g3-list i:first-child, .td-list i:first-child { }

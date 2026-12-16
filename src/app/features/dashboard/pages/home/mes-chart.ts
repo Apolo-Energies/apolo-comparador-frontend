@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import type { Chart, Plugin } from 'chart.js';
 import type { EvoMes } from './evo-chart';
 
-const B = '#111111', G = '#8A8A8A', R = '#B5B5B5';
+const B = '#0872AD', G = '#8A8A8A', R = '#B5B5B5';
 const F = "'Space Grotesk', sans-serif";
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -91,7 +91,7 @@ export class MesChartComponent implements OnDestroy {
       { type: 'line', label: 'CUPS', data: cups, yAxisID: 'y', showLine: false, pointRadius: 5.5, pointBackgroundColor: ms.map((_, i) => (i === last ? B : '#fff')), pointBorderColor: B, pointBorderWidth: 2, pointHoverRadius: 7, pointHoverBackgroundColor: B, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 },
     ];
     else if (v === 's') { y1 = false; datasets = [
-      { label: 'Activas', data: ms.map(m => m.act ?? 0), yAxisID: 'y', backgroundColor: '#111111', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
+      { label: 'Activas', data: ms.map(m => m.act ?? 0), yAxisID: 'y', backgroundColor: '#0872AD', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
       { label: 'En curso', data: ms.map(m => m.curso ?? 0), yAxisID: 'y', backgroundColor: '#8A8A8A', stack: 'e', barPercentage: 0.62, borderRadius: 0 },
       { label: 'Bajas y rechazadas', data: ms.map(m => m.otro ?? 0), yAxisID: 'y', backgroundColor: '#DADADA', stack: 'e', barPercentage: 0.62, borderRadius: { topLeft: 4, topRight: 4 } },
     ]; }
