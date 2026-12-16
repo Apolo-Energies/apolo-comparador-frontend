@@ -245,7 +245,7 @@
 </ng-template>
 
 <!-- ═══ Página ═══ -->
-<div class="ct" [attr.data-v]="v()">
+<div class="ct" [attr.data-v]="v()" [attr.data-tb]="tb()" [attr.data-tp]="tp()">
   @if (!hasDelegation()) {
     <section class="ct-card ct-empty">
       <p>No tiene una delegación asignada</p>
@@ -262,12 +262,17 @@
         @if (conteoListo()) { <b>{{ nf.format(conteo().total) }}</b><small>{{ nf.format(conteo().cups) }} CUPS</small> } @else { <b class="ct-skel"></b><small>&nbsp;</small> }
       </button>
       @for (g of conteo().grupos; track g.key) {
-        <button type="button" role="tab" [class.is-on]="grupoSel() === g.key" [attr.aria-selected]="grupoSel() === g.key" (click)="pickGrupo(g.key)">
-          <span>{{ g.label }}</span>
-          @if (conteoListo()) { <b>{{ nf.format(g.n) }}</b><small>{{ nf.format(g.cups) }} CUPS · {{ g.hint }}</small> } @else { <b class="ct-skel"></b><small>&nbsp;</small> }
+        <button type="button" role="tab" [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" [attr.aria-selected]="grupoSel() === g.key" (click)="pickGrupo(g.key)">
+          <span><i class="ct-dot"></i>{{ g.label }}</span>
+          @if (conteoListo()) { <b>{{ nf.format(g.n) }}</b><small>{{ nf.format(g.cups) }} CUPS · {{ g.hint }}</small><small class="ct-pct">{{ pctR(g.n) }} % del total</small> } @else { <b class="ct-skel"></b><small>&nbsp;</small> }
         </button>
       }
     </div>
+    @if (conteoListo()) {
+      <div class="ct-bar" aria-hidden="true">
+        @for (g of conteo().grupos; track g.key) { <i [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" [style.width.%]="pctOf(g.n)" (click)="pickGrupo(g.key)"></i> }
+      </div>
+    }
     @for (g of conteo().grupos; track g.key) {
       @if (grupoSel() === g.key && g.est.length > 1) {
         <div class="ct-chips" role="group" [attr.aria-label]="'Estados de ' + g.label">
@@ -331,9 +336,13 @@
   }
 </div>
 
-<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Versión de Contratos">
-  <span class="mv-picker__t">Contratos</span>
-  @for (o of vs; track o.id) { <button type="button" [class.is-on]="v() === o.id" (click)="setV(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
+<div class="mv-picker mv-picker--on ct-picker ct-picker--up" role="group" aria-label="Formato del resumen">
+  <span class="mv-picker__t">Arriba</span>
+  @for (o of tps; track o.id) { <button type="button" [class.is-on]="tp() === o.id" (click)="setTp(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
+</div>
+<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Formato de la tabla">
+  <span class="mv-picker__t">Tabla</span>
+  @for (o of tbs; track o.id) { <button type="button" [class.is-on]="tb() === o.id" (click)="setTb(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
 </div>
 
 <!-- Client detail drawer -->

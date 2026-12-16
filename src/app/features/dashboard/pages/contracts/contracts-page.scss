@@ -256,3 +256,80 @@
 
 // El selector va un poco más arriba para no tapar el paginador
 .ct-picker { bottom: 64px; }
+
+// ═════════ Formatos en prueba (16-12-2026) ═════════
+.ct-picker--up { bottom: 108px; }
+.ct-bar, .ct-pct, .ct-dot { display: none; }
+.ct-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+[data-g="activo"] { --g: #0872AD; } [data-g="curso"] { --g: #111111; } [data-g="fin"] { --g: #B5B5B5; } [data-g="rech"] { --g: #6B6B6B; }
+
+// ── Arriba 2 · Tarjetas: cinco tarjetas sueltas; la elegida con borde y cifra en azul
+.ct[data-tp="2"] .ct-sum { background: transparent; border: 0; overflow: visible; }
+.ct[data-tp="2"] .ct-sum__h { gap: 12px; }
+.ct[data-tp="2"] .ct-sum__h button { border: 1px solid var(--color-border) !important; border-radius: 16px; background: var(--color-card); padding: 16px 18px; }
+.ct[data-tp="2"] .ct-sum__h button::after { display: none; }
+.ct[data-tp="2"] .ct-sum__h button:hover { border-color: #CFCFCF !important; }
+.ct[data-tp="2"] .ct-sum__h button.is-on { border-color: #0872AD !important; box-shadow: 0 0 0 1px #0872AD; background: var(--color-card); }
+.ct[data-tp="2"] .ct-sum__h button.is-on b { color: #0872AD; }
+.ct[data-tp="2"] .ct-sum__h span { display: flex; align-items: center; gap: 7px; }
+.ct[data-tp="2"] .ct-dot { display: block; background: var(--g); }
+.ct[data-tp="2"] .ct-chips { margin-top: 12px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-card); }
+
+// ── Arriba 3 · Barra: cifras en línea y una barra que reparte el total entre los grupos
+.ct[data-tp="3"] .ct-sum__h button + button { border-left: 0; }
+.ct[data-tp="3"] .ct-sum__h button::after { display: none; }
+.ct[data-tp="3"] .ct-sum__h button { padding-bottom: 10px; }
+.ct[data-tp="3"] .ct-sum__h button.is-on { background: transparent; }
+.ct[data-tp="3"] .ct-sum__h button.is-on b { color: #0872AD; }
+.ct[data-tp="3"] .ct-sum__h span { display: flex; align-items: center; gap: 7px; }
+.ct[data-tp="3"] .ct-dot { display: block; background: var(--g); }
+.ct[data-tp="3"] .ct-sum__h small:not(.ct-pct) { display: none; }
+.ct[data-tp="3"] .ct-pct { display: block; }
+.ct[data-tp="3"] .ct-bar { display: flex; gap: 3px; height: 10px; margin: 2px 20px 18px; }
+.ct[data-tp="3"] .ct-bar i { display: block; min-width: 4px; border-radius: 999px; background: var(--g); cursor: pointer; opacity: .9; transition: opacity .15s; }
+.ct[data-tp="3"] .ct-bar:has(.is-on) i:not(.is-on) { opacity: .25; }
+.ct[data-tp="3"] .ct-bar i[data-g="fin"] { background: #CFCFCF; }
+
+// ── Arriba 4 · Píldoras: una sola línea compacta
+.ct[data-tp="4"] .ct-sum { background: transparent; border: 0; overflow: visible; }
+.ct[data-tp="4"] .ct-sum__h { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct[data-tp="4"] .ct-sum__h button { flex-direction: row; align-items: baseline; gap: 8px; padding: 8px 16px; border: 1px solid var(--color-border) !important; border-radius: 999px; background: var(--color-card); }
+.ct[data-tp="4"] .ct-sum__h button::after { display: none; }
+.ct[data-tp="4"] .ct-sum__h b { font-size: 17px; }
+.ct[data-tp="4"] .ct-sum__h small { display: none; }
+.ct[data-tp="4"] .ct-sum__h span { color: #3A3A3A; }
+.ct[data-tp="4"] .ct-sum__h button.is-on { background: #111; border-color: #111 !important; }
+.ct[data-tp="4"] .ct-sum__h button.is-on span, .ct[data-tp="4"] .ct-sum__h button.is-on b { color: #fff; }
+.ct[data-tp="4"] .ct-chips { padding: 10px 0 0; border: 0; }
+.ct[data-tp="4"] .ct-skel { width: 34px; height: 18px; }
+
+// ── Tabla 2 · Limpia: sin cebra, filas altas y separadas por una línea fina
+.ct[data-tb="2"] ::ng-deep lib-data-table {
+  thead th { background: transparent !important; font-size: 11.5px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: #8A8A8A; border-bottom: 1px solid #EDEDED; }
+  tbody tr td, tbody tr:nth-child(even) td { background: transparent !important; }
+  tbody td { padding-top: 16px !important; padding-bottom: 16px !important; border-bottom: 1px solid #F1F1F1; }
+  tbody tr:hover td { background: #FAFAFA !important; }
+}
+
+// ── Tabla 3 · Compacta: filas bajas, letra menor y cifras alineadas
+.ct[data-tb="3"] ::ng-deep lib-data-table {
+  thead th { font-size: 11.5px; padding-top: 8px !important; padding-bottom: 8px !important; }
+  tbody td { padding-top: 5px !important; padding-bottom: 5px !important; font-size: 12.5px; }
+  tbody td p, tbody td span { font-size: 12.5px !important; line-height: 1.25; }
+  tbody td p.text-xs { display: none; }
+  tbody tr:nth-child(even) td { background: transparent !important; }
+  tbody td { border-bottom: 1px solid #F3F3F3; }
+}
+
+// ── Tabla 4 · Filas sueltas: cada contrato es una pieza redondeada con aire entre ellas
+.ct[data-tb="4"] .ct-table { border-top: 0; padding: 0 12px; }
+.ct[data-tb="4"] ::ng-deep lib-data-table {
+  table { border-collapse: separate !important; border-spacing: 0 6px; }
+  thead th { background: transparent !important; border: 0 !important; font-size: 11.5px; color: #8A8A8A; }
+  tbody td, tbody tr:nth-child(even) td { background: #F7F7F7 !important; border: 0 !important; }
+  tbody td:first-child { border-radius: 12px 0 0 12px; }
+  tbody td:last-child { border-radius: 0 12px 12px 0; }
+  tbody tr:hover td { background: #EDF5FA !important; }
+}
+.ct[data-tp="4"] .ct-chips button:not(.is-on) { background: var(--color-card); border: 1px solid var(--color-border); }
+.ct[data-tp="4"] .ct-chips { padding-left: 4px; }

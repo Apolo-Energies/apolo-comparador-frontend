@@ -218,9 +218,18 @@ export class ContractsPageComponent implements AfterViewInit {
   private readonly route = inject(ActivatedRoute);
 
   // ── Rediseño (16-12-2026): resumen por estados como en el Panel y tres versiones de la página ──
-  readonly vs = [{ id: '1', l: 'Pestañas' }, { id: '2', l: 'Lista' }, { id: '3', l: 'Filtros al lado' }];
-  readonly v = signal((() => { try { const x = localStorage.getItem('apolo-contratos-v'); return x && ['1', '2', '3'].includes(x) ? x : '1'; } catch { return '1'; } })());
-  setV(x: string): void { this.v.set(x); try { localStorage.setItem('apolo-contratos-v', x); } catch { /* sin almacenamiento */ } }
+  /** Versión fijada por Javi: 1 «Pestañas» (16-12-2026). Las otras dos siguen en el código. */
+  readonly v = signal('1');
+  // Formatos en prueba: tabla y resumen de arriba, combinables.
+  readonly tbs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Limpia' }, { id: '3', l: 'Compacta' }, { id: '4', l: 'Filas sueltas' }];
+  readonly tps = [{ id: '1', l: 'Pestañas' }, { id: '2', l: 'Tarjetas' }, { id: '3', l: 'Barra' }, { id: '4', l: 'Píldoras' }];
+  private ls(k: string, ok: string[]): string { try { const x = localStorage.getItem(k); return x && ok.includes(x) ? x : '1'; } catch { return '1'; } }
+  readonly tb = signal(this.ls('apolo-contratos-tb', ['1', '2', '3', '4']));
+  readonly tp = signal(this.ls('apolo-contratos-tp', ['1', '2', '3', '4']));
+  setTb(x: string): void { this.tb.set(x); try { localStorage.setItem('apolo-contratos-tb', x); } catch { /* */ } }
+  setTp(x: string): void { this.tp.set(x); try { localStorage.setItem('apolo-contratos-tp', x); } catch { /* */ } }
+  pctR(n: number): string { return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(this.pctOf(n)); }
+  pctOf(n: number): number { const t = this.conteo().total; return t ? (n / t) * 100 : 0; }
 
   readonly grupos = GRUPOS_CT;
   /** Todos los contratos (sin paginar) solo para contar por estado, igual que el Panel de control. */
