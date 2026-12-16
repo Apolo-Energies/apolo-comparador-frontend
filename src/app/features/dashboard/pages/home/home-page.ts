@@ -231,6 +231,8 @@ export class HomePage {
   readonly hdl = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Sin título' }, { id: '3', l: 'Migas' }, { id: '4', l: 'Saludo' }, { id: '5', l: 'Tira con cifras' }];
   readonly actl = [{ id: '1', l: 'Azul relleno' }, { id: '2', l: 'Azul suave' }, { id: '3', l: 'Raya azul' }, { id: '4', l: 'Gris y punto' }];
   private lsGet(k: string, d: string): string { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
+  readonly fulll = [{ id: '0', l: 'Actual' }, { id: '1', l: 'Mosaico' }, { id: '2', l: 'Informe' }, { id: '3', l: 'Mesa de trabajo' }];
+  readonly fulls = signal(this.lsGet('apolo-panel-full', '0'));
   readonly hds = signal(this.lsGet('apolo-panel-hd', '1'));
   readonly acts = signal(this.lsGet('apolo-menu-act', '1'));
   pick(sg: WritableSignal<string>, key: string, v: string): void { sg.set(v); try { localStorage.setItem(key, v); } catch { /* sin almacenamiento */ } }

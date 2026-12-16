@@ -216,6 +216,13 @@ export class PanelVersionsComponent {
   readonly g3 = input<string>('1');
   /** Cabecera del panel: 1 actual, 2 sin cabecera, 3 migas, 4 saludo, 5 tira con cifras. */
   readonly hd = input<string>('1');
+  /** Panel completo: 0 actual, 1 mosaico, 2 informe, 3 mesa de trabajo. */
+  readonly full = input<string>('0');
+  readonly gcol: Record<string, string> = { activo: '#0872AD', curso: '#111111', fin: '#B5B5B5', rech: '#6B6B6B' };
+  readonly cadRows = computed(() => this.atencion().firmaCad.slice(0, 6).map(r => ({ t: r.NombreCliente || 'Cliente', cups: r.CUPS?.[0] ?? '', tar: r.Tarifa ?? '', del: r.NombreDelegacion ?? '', kwh: r.ConsumoTotal || 0 })));
+  readonly diasMax = computed(() => Math.max(1, ...this.dias().map(d => d.cups)));
+  readonly mesMax = computed(() => Math.max(1, ...this.meses().map(m => Math.max(m.cups, m.bajas))));
+  readonly kanban = computed(() => GRUPOS.map(g => { const es = this.estados().filter(e => e.grupo === g.key); return { ...g, color: this.gcol[g.key], es, cups: es.reduce((a, e) => a + e.cups, 0), n: es.reduce((a, e) => a + e.n, 0) }; }));
   readonly hoyLargo = (() => { const s = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); return s.charAt(0).toUpperCase() + s.slice(1); })();
   readonly saludo = (() => { const h = new Date().getHours(); return h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; })();
 

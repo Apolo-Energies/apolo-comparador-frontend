@@ -35,7 +35,7 @@
   } @else if (!rows()) {
     <div class="pv-grid4">@for (i of [1,2,3,4]; track i) { <div class="pv-card pv-skel"></div> }</div>
     <div class="pv-card pv-skel pv-skel--lg"></div>
-  } @else {
+  } @else if (full() === '0') {
   @switch (v()) {
 
     <!-- ═════════ Panel definitivo ═════════ -->
@@ -244,6 +244,132 @@
         <div class="pv-card__h"><h2>Requiere atención</h2><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todas las incidencias →</a></div>
         <ng-container *ngTemplateOutlet="incTpl" />
       </section>
+    }
+  }
+  } @else {
+  @switch (full()) {
+
+    <!-- ═════════ 1 · Mosaico ═════════ -->
+    @case ('1') {
+      <div class="fa">
+        <section class="pv-card fa-hero">
+          <span class="fa-k">Cartera</span>
+          <b class="fa-big">{{ fmt(totals().cups) }}</b>
+          <span class="fa-u">CUPS · {{ fmt(totals().n) }} contratos</span>
+          <div class="fa-pair">
+            <div><small>Consumo anual</small><b>{{ mwh(totals().kwh) }}</b></div>
+            <div><small>Medio por CUPS</small><b>{{ fmt(totals().kwh / (totals().cups || 1)) }} <em>kWh</em></b></div>
+          </div>
+          <div class="fa-stack">@for (g of grupos(); track g.key) { <i [style.width.%]="g.pctCups" [style.background]="gcol[g.key]"></i> }</div>
+          <ul class="fa-leg">@for (g of grupos(); track g.key) { <li><i [style.background]="gcol[g.key]"></i>{{ g.label }}<b>{{ pct(g.pctCups) }}</b></li> }</ul>
+        </section>
+        <section class="pv-card fa-days">
+          <div class="fa-h"><div><h2>Altas día a día</h2><p>Últimos 30 días</p></div><div class="fa-tot"><b>{{ fmt(vent().aC) }}</b><span [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</span></div></div>
+          <div class="fa-cols">@for (d of dias(); track d.key; let last = $last) { <i [class.is-last]="last" [style.height.%]="d.cups ? 4 + (d.cups / diasMax()) * 96 : 2" [title]="d.label + ': ' + fmt(d.cups) + ' CUPS'"></i> }</div>
+          <div class="fa-ax"><span>{{ dias()[0].label }}</span><span>{{ dias()[14].label }}</span><span>Hoy</span></div>
+        </section>
+        <section class="pv-card fa-tree">
+          <div class="fa-h"><div><h2>Consumo por tarifa</h2><p>El tamaño es el consumo anual</p></div></div>
+          <div class="fa-map">@for (r of treemap(); track r.k; let i = $index) { <div [style.left.%]="r.x" [style.top.%]="r.y" [style.width.%]="r.w" [style.height.%]="r.h" [style.background]="tonos[i] ?? '#E2E2E2'" [class.is-dark]="i < 3"><b>{{ r.k }}</b><small>{{ gwh(r.kwh) }}</small></div> }</div>
+        </section>
+        <section class="pv-card fa-gauge">
+          <div class="fa-h"><div><h2>Firmas</h2><p>Firmadas de las enviadas</p></div></div>
+          <svg viewBox="0 0 120 68"><path [attr.d]="gauge(100)" class="fa-g0"/><path [attr.d]="gauge(firmasOk())" class="fa-g1"/></svg>
+          <b class="fa-gv">{{ pct(firmasOk()) }}</b>
+          <span class="fa-gs">{{ fmt(atencion().firmaPend) }} esperan al cliente</span>
+        </section>
+        <section class="pv-card fa-funnel">
+          <div class="fa-h"><div><h2>Del previo al suministro</h2><p>CUPS en cada paso</p></div></div>
+          <div class="fa-steps">@for (e of embudo(); track e.key) { <a [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }" [class.is-act]="e.grupo === 'activo'"><span>{{ e.label }}</span><b>{{ fmt(e.value) }}</b><i><em [style.height.%]="e.w"></em></i></a> }</div>
+        </section>
+        <section class="pv-card fa-todo">
+          <div class="fa-h"><div><h2>Para hoy</h2><p>{{ fmt(atencion().firmaCad.length) }} firmas caducadas · {{ fmt(atencion().inc.length) }} incidencias</p></div><a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todo →</a></div>
+          <ul>@for (r of cadRows(); track $index) { <li><i></i><span><b>{{ r.t }}</b><small>{{ r.tar }} · {{ mwh(r.kwh) }}</small></span><em>Reenviar</em></li> }</ul>
+        </section>
+      </div>
+    }
+
+    <!-- ═════════ 2 · Informe ═════════ -->
+    @case ('2') {
+      <article class="fb">
+        <p class="fb-kick">{{ hoyLargo }} · actualizado a las {{ loadedAt }}</p>
+        <h1 class="fb-lead">Tu cartera suma <span>{{ fmt(totals().cups) }} CUPS</span> que consumen <span>{{ mwh(totals().kwh) }}</span> al año.</h1>
+        <div class="fb-facts">
+          <div><b>{{ fmt(totals().n) }}</b><span>contratos</span></div>
+          <div><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}</b><span>kWh medios por CUPS</span></div>
+          <div><b>+{{ fmt(vent().aC) }}</b><span>CUPS en 30 días</span></div>
+          <div><b class="is-r">{{ fmt(atencion().firmaCad.length) }}</b><span>firmas caducadas</span></div>
+        </div>
+
+        <section class="fb-sec">
+          <h2><em>01</em>Dónde está cada CUPS</h2>
+          <div class="fb-bar">@for (g of grupos(); track g.key) { <i [style.flex]="g.pctCups || 0.0001" [style.background]="gcol[g.key]"></i> }</div>
+          <div class="fb-barl">@for (g of grupos(); track g.key) { <div><i [style.background]="gcol[g.key]"></i><b>{{ pct(g.pctCups) }}</b><span>{{ g.label }} · {{ fmt(g.cups) }}</span></div> }</div>
+        </section>
+
+        <section class="fb-sec">
+          <h2><em>02</em>Mes a mes</h2>
+          <table class="fb-t">
+            <thead><tr><th>Mes</th><th class="w">Altas</th><th class="n">CUPS</th><th class="n">Consumo</th><th class="n">Bajas</th><th class="n">Neto</th></tr></thead>
+            <tbody>@for (m of meses(); track m.key) {
+              <tr><td>{{ m.label }} {{ m.year }}</td><td class="w"><i [style.width.%]="(m.cups / mesMax()) * 100"></i><i class="is-b" [style.width.%]="(m.bajas / mesMax()) * 100"></i></td><td class="n">{{ fmt(m.cups) }}</td><td class="n">{{ gwh(m.kwh) }}</td><td class="n">{{ fmt(m.bajas) }}</td><td class="n" [class.is-neg]="m.cups - m.bajas < 0">{{ m.cups - m.bajas > 0 ? '+' : '' }}{{ fmt(m.cups - m.bajas) }}</td></tr>
+            }</tbody>
+          </table>
+        </section>
+
+        <section class="fb-sec">
+          <h2><em>03</em>Por tarifa</h2>
+          <table class="fb-t">
+            <thead><tr><th>Tarifa</th><th class="n">CUPS</th><th class="w">Peso en consumo</th><th class="n">Consumo</th></tr></thead>
+            <tbody>@for (r of tarifas(); track r.k) {
+              <tr><td><b>{{ r.k }}</b></td><td class="n">{{ fmt(r.cups) }}</td><td class="w"><i [style.width.%]="r.pk"></i><small>{{ pct(r.pk) }}</small></td><td class="n">{{ gwh(r.kwh) }}</td></tr>
+            }</tbody>
+          </table>
+        </section>
+
+        <section class="fb-sec">
+          <h2><em>04</em>Pendiente de ti</h2>
+          <ol class="fb-ol">@for (r of cadRows(); track $index) { <li><b>{{ r.t }}</b><span>Firma caducada · {{ r.tar }} · {{ mwh(r.kwh) }}</span><small>{{ r.del }}</small></li> }</ol>
+          <a class="pv-link" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }">Ver todas las incidencias →</a>
+        </section>
+      </article>
+    }
+
+    <!-- ═════════ 3 · Mesa de trabajo ═════════ -->
+    @case ('3') {
+      <div class="fc">
+        <div class="fc-tasks">
+          <a class="is-main" [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><b>{{ fmt(atencion().firmaCad.length) }}</b><span>Firmas caducadas<small>Reenviar al cliente</small></span><em>→</em></a>
+          <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><b>{{ fmt(atencion().inc.length) }}</b><span>Incidencias<small>{{ atencion().suyas }} te tocan a ti</small></span><em>→</em></a>
+          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }"><b>{{ fmt(atencion().firmaPend + atencion().sinEnviar) }}</b><span>Por firmar<small>{{ mwh(atencion().kwhFirma) }} en juego</small></span><em>→</em></a>
+          <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_tramitar' }"><b>{{ fmt(atencion().tramitar) }}</b><span>Para tramitar<small>Listos para enviar</small></span><em>→</em></a>
+        </div>
+        <div class="fc-main">
+          <section class="fc-board">
+            @for (c of kanban(); track c.key) {
+              <div class="fc-col">
+                <header><i [style.background]="c.color"></i><b>{{ c.label }}</b><span>{{ fmt(c.cups) }}</span></header>
+                @for (e of c.es; track e.key) {
+                  <a class="fc-card" [routerLink]="contractsUrl" [queryParams]="{ estado: e.qp }" [style.--c]="c.color">
+                    <span>{{ e.label }}</span><b>{{ fmt(e.cups) }} <small>CUPS</small></b><small>{{ fmt(e.n) }} contratos · {{ gwh(e.kwh) }}</small>
+                  </a>
+                }
+              </div>
+            }
+          </section>
+          <aside class="pv-card fc-team">
+            <h2>Colaboradores</h2><p>Por CUPS · % que siguen activos</p>
+            <ol>@for (d of delegaciones(); track d.k; let i = $index) { <li><em>{{ i + 1 }}</em><span><b>{{ d.k }}</b><i><u [style.width.%]="d.w"></u></i></span><strong>{{ fmt(d.cups) }}<small>{{ d.ret == null ? '—' : d.ret + ' %' }}</small></strong></li> }</ol>
+          </aside>
+        </div>
+        <section class="pv-card fc-heat">
+          <div class="fa-h"><div><h2>Estado por tarifa</h2><p>CUPS en cada cruce; más oscuro, más CUPS</p></div></div>
+          <table>
+            <thead><tr><th></th>@for (c of matriz().cols; track c) { <th>{{ c }}</th> }<th>Total</th></tr></thead>
+            <tbody>@for (r of matriz().rows; track r.key) { <tr><th>{{ r.label }}</th>@for (x of r.cells; track $index) { <td [style.background]="x.v ? 'rgba(8,114,173,' + x.a + ')' : 'transparent'" [class.is-w]="x.a > .55">{{ x.v ? fmt(x.v) : '·' }}</td> }<td class="t">{{ fmt(r.tot) }}</td></tr> }</tbody>
+          </table>
+        </section>
+      </div>
     }
   }
   }
