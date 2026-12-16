@@ -466,3 +466,8 @@ a.kt-n:hover { text-decoration: underline; }
 .td-lg td:first-child { text-align: left; font-weight: 600; }
 .td-lg td i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; vertical-align: 0; }
 .td-lg td b { font-weight: 600; } .td-lg td small { display: block; font-size: 10.5px; color: var(--color-muted-foreground); }
+
+.td-wrap--col { flex-direction: column; align-items: stretch; gap: 14px; }
+.td-pair { display: flex; justify-content: space-around; }
+.td-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.td-pair figcaption { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; color: var(--color-muted-foreground); }

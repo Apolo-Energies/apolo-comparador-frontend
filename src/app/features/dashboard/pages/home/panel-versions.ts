@@ -59,6 +59,8 @@ export class PanelVersionsComponent {
   readonly ax = input<string>('1');
   /** Versión de «Altas por mes». */
   readonly am = input<string>('1');
+  /** Versión de «Cartera por tarifa». */
+  readonly ct = input<string>('1');
   protected readonly Math = Math;
   private readonly contracts = inject(ContractService);
   private readonly tramitacion = inject(TramitacionService);
