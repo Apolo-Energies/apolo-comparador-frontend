@@ -21,3 +21,145 @@
     backdrop-filter: blur(2px);
   }
 }
+
+// ═════════ Rediseño de la ficha del cliente (16-12-2026) ═════════
+$ink: #111; $mut: #6B6B6B; $line: #ECECEC; $soft: #F6F6F5; $blue: #0872AD;
+$sg: 'Space Grotesk', sans-serif;
+
+.dd { color: $ink; padding-bottom: 8px; -webkit-font-smoothing: antialiased; }
+.dd-mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: -.01em; }
+.dd-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: $mut; }
+.dd-name { font: 600 26px/1.15 $sg; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.dd-sub { margin: 8px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: $mut; b { color: $ink; font-weight: 500; } }
+.dd-sep { width: 3px; height: 3px; border-radius: 50%; background: #BDBDBD; }
+.dd-x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: $mut; background: transparent; cursor: pointer; flex: none; transition: background .15s, color .15s;
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  &:hover { background: $soft; color: $ink; } }
+
+// Estado: punto + texto
+.dd-est { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; white-space: nowrap;
+  i { width: 7px; height: 7px; border-radius: 50%; background: #9A9A9A; flex: none; }
+  &[data-tone="success"] i { background: #1F9D55; } &[data-tone="warning"] i, &[data-tone="orange"] i { background: #E0A030; }
+  &[data-tone="danger"] i { background: #D64545; } &[data-tone="info"] i { background: $blue; } &[data-tone="violet"] i { background: #7C5CD6; } }
+
+// ── V1 · Ficha ──
+.dd-h1 { padding: 22px 28px 20px; }
+.dd-h1__top { display: flex; align-items: center; justify-content: space-between; margin: -6px -8px 10px 0; }
+.dd-h1__ests { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px;
+  .dd-est { padding: 6px 12px; border-radius: 999px; background: $soft; } }
+.dd-kpis { margin: 0 28px; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; border-top: 1px solid $line; border-bottom: 1px solid $line;
+  > div { padding: 16px 0 16px 18px; border-left: 1px solid $line; &:first-child { padding-left: 0; border-left: 0; } }
+  span { display: block; font-size: 12px; color: $mut; margin-bottom: 6px; }
+  b { font: 600 26px/1 $sg; letter-spacing: -.02em; small { font-size: 13px; font-weight: 500; color: $mut; margin-left: 4px; } &.is-date { font-size: 17px; } } }
+
+// ── V2 · Pestañas ──
+.dd-h2 { padding: 22px 28px 0; }
+.dd-h2__row { display: flex; align-items: flex-start; gap: 14px; }
+.dd-h2__ico { width: 48px; height: 48px; border-radius: 14px; background: $ink; color: #fff; display: grid; place-items: center; font: 600 17px $sg; flex: none; }
+.dd-h2__id { flex: 1; min-width: 0; .dd-name { font-size: 22px; } .dd-sub { margin-top: 4px; } }
+.dd-strip { margin-top: 20px; display: grid; grid-template-columns: 1.4fr 1fr .7fr 1fr; background: $soft; border-radius: 16px; padding: 4px;
+  > div { padding: 12px 14px; border-radius: 12px; min-width: 0; }
+  > div:first-child { background: #fff; }
+  span { display: block; font-size: 11.5px; color: $mut; margin-bottom: 5px; }
+  b { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font: 600 18px/1.15 $sg; small { font-size: 12px; font-weight: 500; color: $mut; } }
+  .dd-strip__est { font: inherit; .dd-est { font-size: 13px; } } }
+
+// ── V3 · Tarjeta ──
+.dd-h3 { padding: 18px 20px 4px; }
+.dd-h3__card { background: $ink; color: #fff; border-radius: 22px; padding: 18px 22px 20px;
+  .dd-eyebrow, .dd-sub { color: rgba(255,255,255,.6); }
+  .dd-sep { background: rgba(255,255,255,.35); }
+  .dd-x { color: rgba(255,255,255,.7); &:hover { background: rgba(255,255,255,.1); color: #fff; } } }
+.dd-h3__top { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px 10px 0; }
+.dd-h3__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); }
+.dd-h3__big { span { display: block; font-size: 12px; color: rgba(255,255,255,.55); margin-bottom: 6px; }
+  b { font: 600 38px/1 $sg; letter-spacing: -.03em; small { font-size: 15px; color: rgba(255,255,255,.55); margin-left: 6px; font-weight: 500; } } }
+.dd-h3__ests { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+  .dd-est { padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; } }
+
+// ── Título de servicios ──
+.dd-sec { display: flex; align-items: center; gap: 8px; padding: 26px 28px 12px;
+  h3 { margin: 0; font: 600 16px $sg; }
+  span { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: $soft; font: 600 12px/22px $sg; text-align: center; color: $mut; } }
+[data-v="3"] .dd-sec { padding-left: 24px; }
+:host ::ng-deep .contract-drawer section.px-6.pb-8 { padding-left: 28px; padding-right: 28px; }
+
+// ── Tarjeta de servicio ──
+.dd-svc { border: 1px solid $line; border-radius: 18px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s;
+  &.is-open { border-color: #DADADA; box-shadow: 0 10px 30px -18px rgba(0,0,0,.18); } }
+.dd-svc__h { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-align: left; background: none; cursor: pointer;
+  &:hover { background: #FAFAFA; } }
+.dd-svc__ico { width: 38px; height: 38px; border-radius: 50%; background: #EAF3F9; color: $blue; display: grid; place-items: center; flex: none;
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  &[data-gas] { background: #FFF2E6; color: #D9731A; } }
+.dd-svc__id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { font-size: 12.5px; color: $mut; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.dd-chev { width: 18px; height: 18px; fill: none; stroke: $mut; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .2s; }
+.is-open .dd-chev { transform: rotate(180deg); }
+.dd-svc__b { padding: 4px 18px 18px; border-top: 1px solid $line; display: flex; flex-direction: column; gap: 18px; }
+
+.dd-p { display: inline-grid; place-items: center; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 7px; background: $soft; font: 600 11.5px $sg; color: $ink; }
+.dd-empty { font-size: 13px; color: $mut; margin: 0; }
+
+// V1: bloques
+.dd-blk { padding-top: 14px; }
+.dd-blk__h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px;
+  h4 { margin: 0; font: 600 14px $sg; } span { font-size: 12.5px; color: $mut; } }
+.dd-bars { display: flex; flex-direction: column; gap: 9px; }
+.dd-bar { display: grid; grid-template-columns: 34px 1fr 84px; align-items: center; gap: 12px;
+  b { font: 500 13px $sg; text-align: right; } }
+.dd-bar__t { height: 8px; border-radius: 999px; background: $soft; overflow: hidden; i { display: block; height: 100%; border-radius: inherit; background: $blue; } }
+
+.dd-pt { width: 100%; border-collapse: collapse; font-size: 13px;
+  th { font-size: 12px; font-weight: 500; color: $mut; text-align: right; padding: 0 0 10px 10px; vertical-align: bottom;
+    small { display: block; font-size: 11px; color: #A0A0A0; font-weight: 400; margin-top: 2px; } &:first-child { text-align: left; padding-left: 0; } }
+  td { padding: 9px 0 9px 10px; text-align: right; border-top: 1px solid $line; font: 500 13.5px $sg; font-variant-numeric: tabular-nums; &:first-child { text-align: left; padding-left: 0; } }
+  tfoot td { font-weight: 600; border-top: 1px solid #D8D8D8; &:first-child { font-family: inherit; font-size: 13px; } } }
+
+.dd-dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px;
+  > div { min-width: 0; &.w2 { grid-column: span 2; } }
+  dt { font-size: 12px; color: $mut; margin-bottom: 3px; }
+  dd { margin: 0; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; } }
+
+.dd-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  > div { background: $soft; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  span { font-size: 12px; color: $mut; }
+  .dd-extra__c b { font: 600 22px $sg; letter-spacing: -.02em; }
+  em { font-style: normal; font-size: 13.5px; color: $mut; } }
+.dd-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 10px; background: $ink; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  &:hover { background: #2A2A2A; } &:disabled { opacity: .5; } }
+
+// V2: pestañas
+.dd-tabs { display: flex; gap: 22px; border-bottom: 1px solid $line; margin: 2px 0 0;
+  button { position: relative; padding: 12px 0; font-size: 13.5px; font-weight: 500; color: $mut; background: none; cursor: pointer;
+    &.on { color: $ink; &::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: $blue; } }
+    &:hover { color: $ink; } } }
+.dd-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  > div { border: 1px solid $line; border-radius: 14px; padding: 12px 14px; }
+  span { display: block; font-size: 12px; color: $mut; margin-bottom: 5px; } b { font: 600 14px $sg; } }
+
+// V3: vigencia y casillas por periodo
+.dd-vig { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding-top: 16px;
+  span { display: block; font-size: 11.5px; color: $mut; } b { font: 600 14px $sg; } .r { text-align: right; } }
+.dd-vig__bar { position: relative; height: 6px; border-radius: 999px; background: $soft;
+  i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: $ink; }
+  em { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; border: 3px solid $blue; } }
+.dd-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dd-tile { border: 1px solid $line; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  > b { font: 600 22px/1 $sg; letter-spacing: -.02em; small { font-size: 12px; color: $mut; margin-left: 4px; font-weight: 500; } }
+  dl { margin: 0; display: flex; flex-direction: column; gap: 4px; > div { display: flex; justify-content: space-between; font-size: 12px; } dt { color: $mut; } dd { margin: 0; font: 500 12.5px $sg; } }
+  &.is-off { background: #FBFBFA; > b { color: #B5B5B5; } } }
+.dd-note { margin: -6px 0 0; font-size: 12px; color: $mut; }
+
+// Selector de versión (por encima del panel)
+.dd-picker { position: fixed; z-index: 2000; left: auto; right: 24px; bottom: 24px; transform: none; }
+
+@media (max-width: 640px) {
+  .dd-kpis, .dd-strip { grid-template-columns: 1fr 1fr; }
+  .dd-tiles { grid-template-columns: 1fr 1fr; }
+  .dd-dl, .dd-extra { grid-template-columns: 1fr; .w2 { grid-column: auto; } }
+}
+.dd-tile > .dd-p { align-self: flex-start; }
+.dd-picker { right: auto; left: 24px; }

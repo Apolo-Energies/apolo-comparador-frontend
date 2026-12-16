@@ -92,6 +92,31 @@ export class ContractDetailDrawerComponent {
   // Tarjetas de servicio plegables: con varios servicios solo el primero arranca abierto.
   readonly openServicios = signal<ReadonlySet<number>>(new Set());
 
+  // ── Rediseño de la ficha: 3 versiones con selector (16-12-2026) ──
+  readonly dvs = [{ id: '1', l: 'Ficha' }, { id: '2', l: 'Pestañas' }, { id: '3', l: 'Tarjeta' }];
+  readonly dv = signal((() => { try { return localStorage.getItem('apolo-ficha-v') ?? '1'; } catch { return '1'; } })());
+  setDv(v: string): void { this.dv.set(v); try { localStorage.setItem('apolo-ficha-v', v); } catch { /* sin almacenamiento */ } }
+  readonly ddTabs = [{ k: 'tarifa', l: 'Tarifa y consumo' }, { k: 'datos', l: 'Datos' }, { k: 'doc', l: 'Contrato' }];
+  private readonly tabs = signal<Record<number, string>>({});
+  tabOf(id: number): string { return this.tabs()[id] ?? 'tarifa'; }
+  setTab(id: number, k: string): void { this.tabs.update(t => ({ ...t, [id]: k })); }
+  /** «4.26 MWh» → «4,26» y «MWh», para poner la cifra grande y la unidad pequeña. */
+  kwhV(n: number | null | undefined): string { const t = fmtKwh(n ?? 0); return t === '—' ? '—' : t.split(' ')[0].replace('.', ','); }
+  kwhU(n: number | null | undefined): string { const t = fmtKwh(n ?? 0); return t === '—' ? '' : t.split(' ')[1] ?? ''; }
+  ini(name: string | null | undefined): string {
+    const w = (name ?? '').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 1 && !/^(CC|PP|SL|SA|DE|LA|EL|Y)$/i.test(x));
+    return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
+  }
+  barPct(rows: { consumo: number | null }[], v: number | null): number {
+    const max = Math.max(0, ...rows.map(r => r.consumo ?? 0)); return max && v ? Math.max(2, (v / max) * 100) : 0;
+  }
+  /** Parte transcurrida de la vigencia, 0–100. */
+  vigPct(s: ServicioListItem): number {
+    const a = s.FechaInicio ? Date.parse(s.FechaInicio) : NaN, b = s.FechaFin ? Date.parse(s.FechaFin) : NaN;
+    if (isNaN(a) || isNaN(b) || b <= a) return 0;
+    return Math.min(100, Math.max(0, ((Date.now() - a) / (b - a)) * 100));
+  }
+
   isServicioOpen(id: number): boolean {
     return this.openServicios().has(id);
   }
