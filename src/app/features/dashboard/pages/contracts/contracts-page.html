@@ -4,8 +4,9 @@
 </ng-template>
 
 <ng-template #clienteTpl let-row>
-  <!-- Una sola línea: punto de suministro (azul gas, negro luz) y el nombre. NIF y producto están en el detalle. -->
-  <span class="ct-cli" [class.is-gas]="row.TipoEnergia === 'gas'" [attr.title]="row.TipoEnergia === 'gas' ? 'Gas' : 'Luz'">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</span>
+  <!-- Una sola línea: punto con el color del estado y el nombre. NIF y producto están en el detalle. -->
+  @let est = singleEstado(row) ?? estadoEntries(row)[0]?.estado;
+  <span class="ct-cli" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'" [attr.title]="est ? estadoLabel(est) : ''">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</span>
 </ng-template>
 
 <ng-template #cupsTpl let-row>

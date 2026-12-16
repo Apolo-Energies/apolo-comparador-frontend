@@ -340,3 +340,9 @@
 .ct-cli.is-gas::before { background: #0872AD; }
 :host ::ng-deep .contracts-table td:nth-child(1) { white-space: nowrap; min-width: 16rem; }
 :host ::ng-deep .ct-table td:nth-child(2) { color: #5A5A5A; }
+// El punto del cliente lleva el color de su estado (mismos tonos que las píldoras)
+.ct-cli::before { background: #B5B5B5; }
+.ct-cli[data-tone="success"]::before { background: #1F9D5C; }
+.ct-cli[data-tone="warning"]::before { background: #E0A11B; }
+.ct-cli[data-tone="danger"]::before  { background: #D2473A; }
+.ct-cli[data-tone="info"]::before    { background: #0872AD; }
