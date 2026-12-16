@@ -24,6 +24,7 @@ import { HOME_URL } from './layout.helpers';
 import { ThemeService } from '../core/services/theme.service';
 import { ThemeSwitchComponent } from '../shared/ui/theme-switch/theme-switch';
 import { OpportunitiesBadgeController } from './opportunities-badge.controller';
+import { MenuExtrasComponent } from './menu-extras';
 import { BrandThemeController } from './brand-theme.controller';
 import { OnboardingTourService } from '../shared/components/onboarding-tour/onboarding-tour.service';
 import { OnboardingTourController } from './onboarding-tour.controller';
@@ -46,7 +47,7 @@ const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
 
 @Component({
   selector: 'app-layout',
-  imports: [ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -84,7 +85,8 @@ export class Layout {
   // Barras superior y lateral: versión 4 «Unificada», elegida por Javi (15-12-2026). Estilos en styles.css (body[data-bars="4"]).
   private readonly _barsFx = typeof document !== 'undefined' ? (document.body.dataset['bars'] = '4') : null;
   // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
-  readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Un color' }, { id: '3', l: 'Iconos en caja' }, { id: '4', l: 'Grande' }, { id: '5', l: 'Fino gris' }, { id: '6', l: 'Negro' }];
+  readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '7', l: 'Perfil y objetivo' }, { id: '8', l: 'Buscador y accesos' }, { id: '9', l: 'Tarjetas' }, { id: '10', l: 'Cifras' }, { id: '11', l: 'Completo' }];
+  private readonly menuExtras = viewChild(MenuExtrasComponent);
   readonly menuV = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-menu-v') ?? '1') : '1');
   private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
   setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
@@ -206,7 +208,7 @@ export class Layout {
     afterNextRender(() => this.tourController.maybeAutoStart());
     // En cada render (no solo el primero): si la cabecera se vuelve a pintar (recarga en
     // caliente, cambio de marca…) el selector de tema vuelve a su sitio en vez de desaparecer.
-    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveQuickAdd(); this.moveMenuModes(); this.syncCompactTitles(); } });
+    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveQuickAdd(); this.moveMenuExtras(); this.moveMenuModes(); this.syncCompactTitles(); } });
   }
 
   /** En modo compacto los textos del menú no se ven: cada entrada lleva su nombre como tooltip. */
@@ -242,6 +244,19 @@ export class Layout {
   }
 
   /** "Alta rápida" va justo antes del selector de tema: [Colaborador] [Alta rápida] | tema · usuario. */
+  /** Coloca los bloques nuevos del menú: arriba bajo el logo y abajo encima de «Cerrar sesión». */
+  private moveMenuExtras(): void {
+    const host = this.menuExtras()?.host.nativeElement as HTMLElement | undefined;
+    const aside = document.querySelector('#app-menu aside');
+    if (!host || !aside) return;
+    const top = host.querySelector('.mx-top') ?? aside.querySelector(':scope > .mx-top');
+    const bottom = host.querySelector('.mx-bottom') ?? aside.querySelector(':scope > .mx-bottom');
+    const logo = aside.querySelector(':scope > a');
+    const out = aside.querySelector(':scope > button');
+    if (top && logo && top.previousElementSibling !== logo) logo.after(top);
+    if (bottom && out && bottom.nextElementSibling !== out) out.before(bottom);
+  }
+
   private moveQuickAdd(): void {
     const el = this.quickAddEl()?.nativeElement;
     const sw = this.themeSwitch()?.nativeElement;
