@@ -2817,3 +2817,28 @@ body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { 
 body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent::after { display: none !important; }
 body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: #0872AD !important; color: #fff !important; }
 :is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"])[data-bars] #app-menu nav > div:last-child:not(:first-child) { margin-top: auto !important; }
+
+/* ═════════ Menú nítido (16-12-2026): texto oscuro, tamaños enteros, iconos a 1,5 px reales ═════════ */
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button { color: #262626 !important; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button span { color: inherit !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #000 !important; font-weight: 600 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 20px !important; height: 20px !important; color: #262626 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item svg,
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item svg * { stroke-width: 1.8 !important; shape-rendering: geometricPrecision; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { color: #0872AD !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: 1 !important; color: #8A8A8A !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu nav > div > p { color: #6B6B6B !important; font-size: 11px !important; line-height: 16px !important; font-weight: 600 !important; letter-spacing: .08em !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { background: #EDEDED !important; color: #262626 !important; font-weight: 600 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto span.text-sm { color: #262626 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto:hover span.text-sm { color: #B3412F !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto lib-svg-icon > span { color: #262626; }
+/* 24: misma nitidez con la fuente del sistema (San Francisco en Mac, Segoe en Windows), dibujada para pantalla */
+body[data-menu="24"][data-bars] #app-menu :is(lib-sidebar-item > button, lib-sidebar-item > button span, nav > div > p, aside > button.mt-auto span) { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important; }
+body[data-menu="24"][data-bars] #app-menu nav > div > p { letter-spacing: .04em !important; }
+/* Sin negritas: 400 en las opciones, 500 en la activa (Javi: «quizás es la negrita») */
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button, :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button span { font-weight: 400 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent, :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent span { font-weight: 500 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu nav > div > p { font-weight: 500 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { font-weight: 500 !important; }
+:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto span.text-sm { font-weight: 400 !important; }
