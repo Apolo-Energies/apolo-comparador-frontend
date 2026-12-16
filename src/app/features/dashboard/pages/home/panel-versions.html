@@ -1,11 +1,34 @@
 <div class="pv" [attr.data-v]="v()" [attr.data-s]="s()">
   <!-- Cabecera común: título y hora de carga. CUPS y consumo se ven siempre a la vez. -->
-  <header class="pv-head">
-    <div>
-      <h1 class="pv-h1">Panel de control</h1>
-      <p class="pv-sub">{{ fmt(totals().n) }} contratos · {{ fmt(totals().cups) }} CUPS · {{ mwh(totals().kwh) }} de consumo anual · actualizado a las {{ loadedAt }}</p>
-    </div>
-  </header>
+  @switch (hd()) {
+    @case ('2') { }
+    @case ('3') {
+      <header class="hd3"><span class="hd3__c">Inicio <i>/</i> <b>Panel de control</b></span><span class="hd3__t">Actualizado a las {{ loadedAt }}</span></header>
+    }
+    @case ('4') {
+      <header class="hd4">
+        <div><p class="hd4__d">{{ hoyLargo }}</p><h1 class="hd4__h">{{ saludo }}</h1></div>
+        <span class="hd4__t"><i></i>Datos al día · {{ loadedAt }}</span>
+      </header>
+    }
+    @case ('5') {
+      <header class="hd5">
+        <h1>Panel de control</h1>
+        <span class="hd5__c"><b>{{ fmt(totals().n) }}</b> contratos</span>
+        <span class="hd5__c"><b>{{ fmt(totals().cups) }}</b> CUPS</span>
+        <span class="hd5__c"><b>{{ mwh(totals().kwh) }}</b> al año</span>
+        <span class="hd5__t">{{ loadedAt }}</span>
+      </header>
+    }
+    @default {
+    <header class="pv-head">
+      <div>
+        <h1 class="pv-h1">Panel de control</h1>
+        <p class="pv-sub">{{ fmt(totals().n) }} contratos · {{ fmt(totals().cups) }} CUPS · {{ mwh(totals().kwh) }} de consumo anual · actualizado a las {{ loadedAt }}</p>
+      </div>
+    </header>
+    }
+  }
 
   @if (rowsErr()) {
     <div class="pv-card pv-empty">No se pudo cargar la cartera. <button type="button" (click)="load()">Reintentar</button></div>

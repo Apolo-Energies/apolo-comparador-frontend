@@ -214,6 +214,10 @@ export class PanelVersionsComponent {
     return days.map(x => ({ key: key(x), label: mf.format(x).replace('.', ''), year: x.getFullYear(), ...acc.get(key(x))! }));
   });
   readonly g3 = input<string>('1');
+  /** Cabecera del panel: 1 actual, 2 sin cabecera, 3 migas, 4 saludo, 5 tira con cifras. */
+  readonly hd = input<string>('1');
+  readonly hoyLargo = (() => { const s = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); return s.charAt(0).toUpperCase() + s.slice(1); })();
+  readonly saludo = (() => { const h = new Date().getHours(); return h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; })();
 
   // ══════ Panel estilo admin ══════
   readonly admTar = signal<'cups' | 'kwh'>('cups');

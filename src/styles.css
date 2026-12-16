@@ -2749,3 +2749,11 @@ body.portal-light :is(.text-primary) { color: #0872AD !important; }
 body.portal-light :is(.bg-primary\/10, .bg-primary\/5) { background-color: #E6F1F8 !important; }
 body.portal-light app-section-icon, body.portal-light .section-icon { background: #0872AD !important; }
 body.portal-light .pv-picker button.is-on b { background: #0872AD; color: #fff; }
+/* Opción activa del menú: versiones (data-act en body) */
+body.portal-light[data-act="2"] #app-menu lib-sidebar-item > button.bg-accent { background: #EEF4F9 !important; color: #0872AD !important; font-weight: 600; }
+body.portal-light[data-act="2"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
+body.portal-light[data-act="3"] #app-menu lib-sidebar-item > button.bg-accent { background: transparent !important; color: #111 !important; font-weight: 600; box-shadow: inset 3px 0 0 #0872AD; border-radius: 0 8px 8px 0 !important; }
+body.portal-light[data-act="3"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
+body.portal-light[data-act="4"] #app-menu lib-sidebar-item > button.bg-accent { background: #F2F2F2 !important; color: #111 !important; font-weight: 600; }
+body.portal-light[data-act="4"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #111 !important; }
+body.portal-light[data-act="4"] #app-menu lib-sidebar-item > button.bg-accent::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0872AD; margin-left: auto; margin-right: 4px; }
