@@ -5,7 +5,7 @@ import { SignupStore } from '../../signup.store';
 import { SIGNUP_API } from '../../signup-api';
 import { SignupApiError, signupErrorMessage } from '../../signup-errors';
 import {
-  DOCUMENT_ACCEPT, MAX_TOTAL_DOCUMENT_BYTES, documentFileError, formatFileSize, totalTooLargeMessage,
+  DOCUMENT_ACCEPT, MAX_TOTAL_DOCUMENT_BYTES, documentFileError, formatFileSize, isBrowserPreviewableImage, totalTooLargeMessage,
 } from '../../document-files';
 
 @Component({
@@ -79,8 +79,7 @@ export class StepDocuments {
     if (error) return setErr(error);
 
     setErr(null);
-    const isImage = file.type === 'image/jpeg' || file.type === 'image/png';
-    this.store.setDocument({ type: slot.type, file, previewUrl: isImage ? URL.createObjectURL(file) : null });
+    this.store.setDocument({ type: slot.type, file, previewUrl: isBrowserPreviewableImage(file) ? URL.createObjectURL(file) : null });
   }
 
   protected back(): void {

@@ -1,10 +1,11 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { AnalyticsHubNavComponent } from '../../../../shared/components/analytics-hub-nav/analytics-hub-nav';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
   Component, computed, effect, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ButtonComponent, InputFieldComponent } from '@apolo-energies/ui';
 import { ApoloIcons, DateIcon, DownloadIcon, EmailIcon, filterIcon, SearchIcon, UiIconSource, XIcon } from '@apolo-energies/icons';
 import { HistoryService, HistoryItem } from '../../../../core/services/history.service';
@@ -13,11 +14,13 @@ import { CollaboratorScopeService } from '../../../../core/services/collaborator
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { environment } from '../../../../../environments/environment';
 import { EsNumberPipe } from '../../../../shared/pipes/es-number.pipe';
+import { AuthService } from '@apolo-energies/auth';
+import { getUserRoles } from '../../../../core/helpers/auth.utils';
 
 @Component({
   selector: 'app-history-page',
   standalone: true,
-  imports: [AnalyticsHubNavComponent, DataTableComponent, PaginatorComponent, InputFieldComponent, ButtonComponent, ApoloIcons, TableSkeletonComponent],
+  imports: [AnalyticsHubNavComponent, DataTableComponent, PagerComponent, InputFieldComponent, ButtonComponent, ApoloIcons, TableSkeletonComponent],
   templateUrl: './history-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -27,6 +30,8 @@ export class HistoryPageComponent implements AfterViewInit {
   private cdr                = inject(ChangeDetectorRef);
   private globalLoading      = inject(GlobalLoadingService);
   private readonly collaboratorScope = inject(CollaboratorScopeService);
+  /** Exportar descarga el historial de todos los colaboradores: solo Master (el backend lo exige). */
+  readonly canExport = getUserRoles(inject(AuthService).currentUser()).includes('Master');
   private esNumber           = new EsNumberPipe();
   private isFirstLoad        = true;
 

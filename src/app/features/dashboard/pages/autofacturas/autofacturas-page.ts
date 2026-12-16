@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, effect, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PillComponent, PillTone } from '../../../../shared/ui/pill/pill';
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
@@ -15,13 +17,14 @@ import {
   Impuesto,
   EstadoSincronizacion,
 } from '../../../../core/models/autofactura.model';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 type Vista = 'mes' | 'colaborador';
 
 @Component({
   selector: 'app-autofacturas-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [SectionIconComponent, CommonModule, FormsModule, PillComponent, PagerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './autofacturas-page.html',
 })
@@ -38,6 +41,16 @@ export class AutofacturasPageComponent implements OnInit {
   protected readonly mes       = signal<string>(AutofacturasPageComponent.mesActual());
   /** Búsqueda por nombre/CIF de colaborador (filtro en cliente). */
   protected readonly busqueda  = signal<string>('');
+  /** Paginación en cliente (las filas del mes ya vienen completas). */
+  protected readonly pagina    = signal(1);
+  protected readonly tamPagina = signal(10);
+  private readonly ajusteFilas = effect((onCleanup) => {
+    const el = this.tablaScroll()?.nativeElement;
+    if (!el) return;
+    const ro = new ResizeObserver(() => this.ajustarFilas());
+    ro.observe(el);
+    onCleanup(() => ro.disconnect());
+  });
   protected readonly loading   = signal(false);
   protected readonly error     = signal<string | null>(null);
   protected readonly generadoEn = signal<string | null>(null);
@@ -149,6 +162,7 @@ export class AutofacturasPageComponent implements OnInit {
     if (!this.esMaster()) return;   // los no-Master no cambian de vista
     if (this.vista() === v) return;
     this.vista.set(v);
+    this.pagina.set(1);
     this.load();
   }
 
@@ -199,6 +213,7 @@ export class AutofacturasPageComponent implements OnInit {
   protected cambiarAnioCal(delta: number): void { this.anioCal.update((y) => y + delta); }
 
   protected elegirMes(ym: string, trigger: HTMLElement): void {
+    this.pagina.set(1);
     this.onMesChange(ym);
     this.cerrarCalendario(trigger);
   }
@@ -325,6 +340,40 @@ export class AutofacturasPageComponent implements OnInit {
     return filas.filter((f) => this.coincide(f.razonSocial, f.cif));
   }
 
+  /** Página válida para `total` filas (si el filtro reduce filas, no quedarse en una página vacía). */
+  protected paginaEf(total: number): number {
+    const paginas = Math.max(1, Math.ceil(total / this.tamPagina()));
+    return Math.min(this.pagina(), paginas);
+  }
+
+  private trozo<T>(filas: T[]): T[] {
+    const desde = (this.paginaEf(filas.length) - 1) * this.tamPagina();
+    return filas.slice(desde, desde + this.tamPagina());
+  }
+
+  protected paginaMes(): AutofacturaFila[] { return this.trozo(this.filasPorMes()); }
+  protected paginaColab(): DelegacionIndex[] { return this.trozo(this.delegacionesFiltradas()); }
+
+  /** Si la persona elige un tamaño en "Filas", se respeta; si no, se calcula para que quepa sin scroll. */
+  private tamManual = false;
+  protected cambiarTam(n: number, manual = false): void {
+    if (manual) this.tamManual = true;
+    if (n === this.tamPagina()) return;
+    this.tamPagina.set(n);
+    this.pagina.set(1);
+  }
+
+  /** Filas que caben en el alto disponible de la tabla (escritorio), para que no haya scroll. */
+  private readonly tablaScroll = viewChild<ElementRef<HTMLElement>>('tablaScroll');
+  private ajustarFilas(): void {
+    const el = this.tablaScroll()?.nativeElement;
+    if (!el || this.tamManual || !window.matchMedia('(min-width: 1024px)').matches) return;
+    const thead = el.querySelector('thead')?.getBoundingClientRect().height ?? 44;
+    const fila = el.querySelector<HTMLElement>('tbody > tr:not(.ui-table__detail)')?.getBoundingClientRect().height || 57;
+    const caben = Math.floor((el.clientHeight - thead - 1) / fila);
+    if (caben >= 3) this.cambiarTam(caben);
+  }
+
   protected delegacionesFiltradas(): DelegacionIndex[] {
     return this.delegaciones().filter((d) => this.coincide(d.razonSocial, d.cif));
   }
@@ -404,6 +453,20 @@ export class AutofacturasPageComponent implements OnInit {
   protected periodo(af: AutofacturaEe | AutofacturaFila): string {
     if (af.periodoInicio && af.periodoFin) return `${af.periodoInicio} – ${af.periodoFin}`;
     return af.periodoFin ?? af.periodoInicio ?? '—';
+  }
+
+  /** Cobrada = verde (ok), Emitida = azul (informativo), Simulada y otros = gris. */
+  protected estadoTone(e: string): PillTone {
+    switch ((e || '').toUpperCase()) {
+      case 'C': return 'success';
+      case 'E': return 'info';
+      default:  return 'neutral';
+    }
+  }
+
+  /** Solo E/C/S son estados reales; el resto (p. ej. "Todos", que manda EE) va como texto suave. */
+  protected estadoConocido(e: string): boolean {
+    return ['E', 'C', 'S'].includes((e || '').toUpperCase());
   }
 
   protected estadoLabel(e: string): string {

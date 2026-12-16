@@ -1,11 +1,13 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
-  Component, computed, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
+  Component, computed, effect, inject, signal, TemplateRef, untracked, ViewChild, PLATFORM_ID,
 } from '@angular/core';
+import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ButtonComponent, InputFieldComponent, SelectFieldComponent } from '@apolo-energies/ui';
 import {
   ApoloIcons, chevronRightIcon, DateIcon, EmailIcon, filterIcon,
@@ -29,14 +31,15 @@ import {
 } from './opportunities-page.helpers';
 import { OpportunityFiltersController } from './opportunities-filters.controller';
 import { OpportunitiesTableController } from './opportunities-table.controller';
+import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 type ViewMode = 'board' | 'table';
 
 @Component({
   selector: 'app-opportunities-page',
   standalone: true,
-  imports: [
-    DataTableComponent, PaginatorComponent,
+  imports: [SectionIconComponent, 
+    DataTableComponent, PagerComponent,
     InputFieldComponent, SelectFieldComponent, ButtonComponent,
     OpportunityStatusBadgeComponent,
     OpportunitiesBoardComponent,
@@ -133,8 +136,21 @@ export class OpportunitiesPageComponent implements AfterViewInit {
 
   columns: TableColumn<OpportunitySummary>[] = createOpportunityTableColumns();
 
+  private readonly scope = inject(CollaboratorScopeService);
+
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
+    // Selector "Colaborador" de la cabecera: al cambiarlo, recargar con ese colaborador
+    // (OpportunityService añade el targetUserId). La primera ejecución es la carga inicial.
+    let first = true;
+    effect(() => {
+      this.scope.selected();
+      if (first) { first = false; return; }
+      untracked(() => {
+        if (this.viewMode() === 'board') this.board?.reload();
+        else this.table.reload();
+      });
+    });
   }
 
   ngAfterViewInit() {

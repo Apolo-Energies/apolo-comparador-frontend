@@ -47,7 +47,9 @@ export function previewKind(contentType: string | null | undefined, fileName: st
   const name = (fileName ?? '').toLowerCase();
   if (ct.includes('heic') || ct.includes('heif') || /\.(heic|heif)$/.test(name)) return 'heic';
   if (ct === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
-  if (ct.startsWith('image/') || /\.(jpe?g|png|gif|webp)$/.test(name)) return 'image';
+  // TIFF no se ve en la mayoría de navegadores: se descarga.
+  if (ct.includes('tiff') || /\.tiff?$/.test(name)) return 'other';
+  if (ct.startsWith('image/') || /\.(jpe?g|jpe|jfif|pjpeg|pjp|png|gif|webp|bmp|avif)$/.test(name)) return 'image';
   return 'other';
 }
 

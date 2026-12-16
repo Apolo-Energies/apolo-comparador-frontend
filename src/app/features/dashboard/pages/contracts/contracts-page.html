@@ -1,25 +1,19 @@
 <!-- Cell templates -->
 <ng-template #tipoTpl let-row>
-  @if (row.TipoEnergia === 'gas') {
-    <span class="badge bg-sky-500/10 text-sky-700">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4 1-2 1-5 1-8Z"/></svg>
-      Gas
-    </span>
-  } @else if (row.TipoEnergia === 'luz') {
-    <span class="badge bg-amber-500/10 text-amber-700">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      Luz
-    </span>
-  } @else {
-    <span class="text-xs text-muted-foreground">—</span>
-  }
+  <app-energy-pill [tipo]="row.TipoEnergia" />
 </ng-template>
 
 <ng-template #clienteTpl let-row>
-  <p class="text-sm text-foreground">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</p>
-  @if (row.NIF || row.Producto) {
-    <p class="text-xs text-muted-foreground">{{ row.NIF }}{{ row.NIF && row.Producto ? ' · ' : '' }}{{ row.Producto }}</p>
-  }
+  <!-- Tipo de suministro (componente reutilizable) delante del cliente. -->
+  <div class="ui-client">
+    <app-energy-pill [tipo]="row.TipoEnergia" />
+    <div class="min-w-0">
+      <p class="text-sm text-foreground">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</p>
+      @if (row.NIF || row.Producto) {
+        <p class="text-xs text-muted-foreground">{{ row.NIF }}{{ row.NIF && row.Producto ? ' · ' : '' }}{{ row.Producto }}</p>
+      }
+    </div>
+  </div>
 </ng-template>
 
 <ng-template #cupsTpl let-row>
@@ -41,55 +35,34 @@
 <ng-template #firmaTpl let-row>
   <!-- Luz: Mensatek / EE. Gas: el estado de firma de Quixotic. -->
   @switch (row.EstadoFirma) {
-    @case ('firmado') {
-      <span class="badge bg-success/10 text-success">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        Firmado
-      </span>
-    }
-    @case ('pendiente') {
-      <span class="badge bg-warning/10 text-warning">
-        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-        Pendiente de firma
-      </span>
-    }
-    @case ('expirado') {
-      <span class="badge bg-muted text-muted-foreground">Firma expirada</span>
-    }
-    @case ('cancelado') {
-      <span class="badge bg-danger/10 text-danger">Firma cancelada</span>
-    }
+    @case ('firmado')   { <app-pill tone="success" mark="check">Firmado</app-pill> }
+    @case ('pendiente') { <app-pill tone="warning" mark="ring">Pendiente de firma</app-pill> }
+    @case ('expirado')  { <app-pill tone="neutral">Firma expirada</app-pill> }
+    @case ('cancelado') { <app-pill tone="danger">Firma cancelada</app-pill> }
     @default {
-      <span class="text-xs text-muted-foreground">Sin firma</span>
+      <span class="text-[13px] text-muted-foreground">Sin firma</span>
     }
   }
 </ng-template>
 
 <ng-template #incidenciaTpl let-row>
   @if (row.TieneIncidencia) {
-    <span class="badge bg-orange-500/10 text-orange-700">
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Sí
-    </span>
+    <app-pill tone="danger" mark="alert">Sí</app-pill>
   } @else {
-    <span class="text-xs text-muted-foreground">No</span>
+    <span class="text-[13px] text-muted-foreground">No</span>
   }
 </ng-template>
 
 <ng-template #estadoTpl let-row>
   @let single = singleEstado(row);
   @if (single) {
-    <span class="badge" [class]="'badge ' + estadoCls(single)">
-      {{ estadoLabel(single) }}
-    </span>
+    <app-pill [tone]="toneOf(estadoCls(single))">{{ estadoLabel(single) }}</app-pill>
   } @else {
-    <div class="flex flex-wrap items-center justify-center gap-1">
+    <div class="flex flex-col items-start gap-1">
       @for (e of estadoEntries(row); track e.estado) {
-        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold"
-              [class]="estadoCls(e.estado)"
-              [title]="e.count + ' ' + estadoLabel(e.estado)">
+        <app-pill [tone]="toneOf(estadoCls(e.estado))" [title]="e.count + ' ' + estadoLabel(e.estado)">
           {{ e.count }} · {{ estadoLabel(e.estado) }}
-        </span>
+        </app-pill>
       }
     </div>
   }
@@ -140,9 +113,13 @@
                      [value]="colFilters().incidencia" (valueChange)="setColFilter({ incidencia: $event })" />
 </ng-template>
 
-<app-page-header title="Contratos" subtitle="Haga clic en un contrato para ver su detalle, el contrato firmado y las facturas." />
+<!-- Escritorio: la página ocupa el alto de la pantalla; la tabla se desplaza por dentro con el
+     encabezado fijo y el paginador siempre visible abajo. -->
+<div class="contracts-shell flex flex-col lg:h-[calc(100dvh-10.5rem)]">
+<app-page-header icon="contratos" title="Contratos" subtitle="Haga clic en un contrato para ver su detalle, el contrato firmado y las facturas." />
 
-<div class="border border-border rounded-xl overflow-hidden bg-card">
+<div class="flex min-h-0 flex-1 flex-col border border-border rounded-xl bg-card"
+     [class.overflow-hidden]="!showTramitacion()" [class.overflow-y-auto]="showTramitacion()">
 
   @if (!hasDelegation()) {
     <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-muted-foreground">
@@ -159,55 +136,55 @@
   <div class="bg-card px-5 py-4 space-y-3">
     <div class="flex flex-col lg:flex-row lg:items-center gap-3">
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex items-center gap-0.5 rounded-lg border border-border bg-background p-[3px]" role="group" aria-label="Tipo de suministro">
+        <div class="seg" role="group" aria-label="Tipo de suministro">
           @for (t of tipoOptions; track t.value) {
             <button type="button"
                     (click)="onTipoChange(t.value)"
-                    class="px-3 py-1 text-xs font-medium rounded-md transition-colors duration-150"
-                    [class.bg-primary]="filterTipo() === t.value" [class.text-white]="filterTipo() === t.value"
-                    [class.text-muted-foreground]="filterTipo() !== t.value" [class.hover:bg-accent]="filterTipo() !== t.value"
+                    class="seg__btn"
                     [attr.aria-pressed]="filterTipo() === t.value">
               {{ t.label }}
             </button>
           }
         </div>
 
+        <!-- Incidencias es un modo: activo se tiñe de rojo, dice "Viendo incidencias" y muestra × para volver. -->
         <button type="button"
                 (click)="toggleTramitacion()"
-                class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border transition-colors"
-                [class.bg-orange-500/10]="showTramitacion()" [class.text-orange-700]="showTramitacion()"
-                [class.border-orange-500/40]="showTramitacion()"
-                [class.text-muted-foreground]="!showTramitacion()" [class.border-border]="!showTramitacion()"
-                [class.hover:text-foreground]="!showTramitacion()"
-                [attr.aria-pressed]="showTramitacion()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Incidencias
+                class="tb-btn tb-inc"
+                [class.is-on]="showTramitacion()"
+                [attr.aria-pressed]="showTramitacion()"
+                [attr.title]="showTramitacion() ? 'Volver a la lista de contratos' : 'Ver contratos con incidencia'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          {{ showTramitacion() ? 'Viendo incidencias' : 'Incidencias' }}
           @if (tramitacionItems().length > 0) {
-            <span class="inline-flex items-center px-1.5 rounded text-[10px] font-semibold tabular-nums bg-orange-500/15 text-orange-700">
-              {{ tramitacionItems().length }}
-            </span>
+            <span class="tb-count">{{ tramitacionItems().length }}</span>
+          }
+          @if (showTramitacion()) {
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="tb-inc__x"><path d="M18 6 6 18M6 6l12 12"/></svg>
           }
         </button>
       </div>
 
       @if (!showTramitacion()) {
         <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-          <label class="relative">
-            <span class="sr-only">Buscar</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                 class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <label class="relative block">
+            <span class="sr-only">Buscar contratos</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
             <input type="search"
                    placeholder="Buscar cliente, CUPS, NIF, colaborador…"
                    [value]="filter()"
                    (input)="filter.set($any($event.target).value)"
-                   (keydown.enter)="onSearch()"
-                   class="h-8 w-full sm:w-72 rounded-md border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                   (keydown.enter)="searchNow()"
+                   class="tb-input w-full sm:w-80 pl-9 pr-9" />
+            @if (filter()) {
+              <button type="button" class="tb-clear" (click)="clearSearch()" aria-label="Borrar búsqueda">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            }
           </label>
 
-          <button type="button" (click)="onSearch()"
-                  class="inline-flex items-center gap-1.5 h-8 px-3.5 text-xs font-semibold rounded-md bg-primary text-white hover:bg-primary/90 transition-colors">
-            Buscar
-          </button>
+          <button type="button" (click)="searchNow()" class="tb-primary">Buscar</button>
         </div>
       }
     </div>
@@ -215,8 +192,8 @@
     @if (!showTramitacion()) {
     <!-- Filtros siempre visibles. El borde se resalta cuando el filtro está aplicado. -->
     <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
-      <label class="flex items-center h-8 rounded-md border bg-background text-xs transition-colors focus-within:ring-2 focus-within:ring-primary/40"
-             [class.border-primary]="!!filterEstado()" [class.border-border]="!filterEstado()">
+      <label class="tb-field"
+             [class.is-on]="!!filterEstado()">
         <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Estado</span>
         <select [value]="filterEstado()"
                 (change)="onEstadoChange($any($event.target).value)"
@@ -228,8 +205,8 @@
         </select>
       </label>
 
-      <label class="flex items-center h-8 rounded-md border bg-background text-xs transition-colors focus-within:ring-2 focus-within:ring-primary/40"
-             [class.border-primary]="!!filterFaltante()" [class.border-border]="!filterFaltante()">
+      <label class="tb-field"
+             [class.is-on]="!!filterFaltante()">
         <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Campo faltante</span>
         <select [value]="filterFaltante()"
                 (change)="onFaltanteChange($any($event.target).value)"
@@ -253,8 +230,8 @@
         </select>
       </label>
 
-      <div class="flex items-center h-8 rounded-md border bg-background text-xs transition-colors focus-within:ring-2 focus-within:ring-primary/40"
-           [class.border-primary]="!!fechaDesde() || !!fechaHasta()" [class.border-border]="!fechaDesde() && !fechaHasta()">
+      <div class="tb-field"
+           [class.is-on]="!!fechaDesde() || !!fechaHasta()">
         <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Último mov.</span>
         <input type="date" aria-label="Último movimiento desde"
                class="h-full bg-transparent text-foreground focus:outline-none"
@@ -267,13 +244,13 @@
                (change)="setFechaHasta($any($event.target).value)" />
       </div>
 
-      <div class="flex items-center gap-3 ml-auto text-xs">
+      <div class="flex items-center gap-3 ml-auto text-[13px]">
         @if (!loading()) {
-          <span class="text-muted-foreground">{{ total() }} {{ total() === 1 ? 'contrato' : 'contratos' }}</span>
+          <span class="text-muted-foreground"><span class="font-medium tabular-nums text-foreground">{{ totalFmt() }}</span> {{ total() === 1 ? 'contrato' : 'contratos' }}</span>
         }
         @if (hasAnyFilter) {
           <button type="button" (click)="onClear()"
-                  class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-primary/50 bg-primary/10 text-primary font-semibold hover:bg-primary/20 transition-colors">
+                  class="tb-btn tb-btn--clear">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             Limpiar filtros
           </button>
@@ -293,7 +270,7 @@
   } @else {
 
   <!-- Table -->
-  <div class="relative contracts-table" (click)="onTableClick($event)">
+  <div class="relative contracts-table min-h-0 flex-1" (click)="onTableClick($event)">
     @if (loading()) {
       <app-table-skeleton [cols]="9" [rows]="10" />
     } @else {
@@ -330,27 +307,15 @@
     }
   </div>
 
-  <!-- Paginator -->
-  <lib-paginator
-    [currentPage]="currentPage()"
-    [totalPages]="totalPages()"
-    [totalCount]="totalCount()"
-    [pageSize]="pageSize()"
-    [borderTop]="false"
-    [borderBottom]="false"
-    [borderLeft]="false"
-    [borderRight]="false"
-    [roundedTopLeft]="false"
-    [roundedTopRight]="false"
-    [roundedBottomLeft]="false"
-    [roundedBottomRight]="false"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
-  />
+  <!-- Pie: rango, páginas y filas por página -->
+  <app-pager [page]="currentPage()" [pageSize]="pageSize()" [total]="total()" noun="contratos"
+             (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
 
   }
 
   }
+
+</div>
 
 </div>
 

@@ -1,9 +1,10 @@
+import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import {
   AfterViewInit, ChangeDetectionStrategy, Component, computed, HostListener,
   inject, signal, PLATFORM_ID, TemplateRef, ViewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DataTableComponent, PaginatorComponent, TableColumn } from '@apolo-energies/table';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { AlertComponent, AlertService, ButtonComponent, ComboboxComponent, SelectOption } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { ApoloIcons, DateIcon, DownloadIcon, filterIcon, StarIcon, UiIconSource, XIcon } from '@apolo-energies/icons';
@@ -31,7 +32,7 @@ import { UsersDataController } from './users-data.controller';
   selector: 'app-users-page',
   standalone: true,
   imports: [
-    DataTableComponent, PaginatorComponent,
+    DataTableComponent, PagerComponent,
     ComboboxComponent, ButtonComponent, AlertComponent,
     AddUserModalComponent, AddCommercialModalComponent, ManageCommissionsModalComponent,
     UserActionsMenuComponent, TableSkeletonComponent,

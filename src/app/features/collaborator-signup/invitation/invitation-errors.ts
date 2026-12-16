@@ -25,7 +25,7 @@ export function errorBody(e: unknown): ApiErrorBody {
 const MSG = {
   invitationGone: 'Tu invitación ha caducado o ya no es válida. Pide a Apolo Energies que te envíe una nueva.',
   tooLarge:       'Los documentos ocupan demasiado: el máximo es 10 MB por archivo y 25 MB en total.',
-  badFormat:      'Algún documento tiene un formato no admitido. Sube fotos JPG, PNG o HEIC, o archivos PDF.',
+  badFormat:      'Algún documento tiene un formato no admitido. Sube archivos PDF o fotos (JPG, PNG, WEBP, HEIC, GIF, BMP, TIFF o AVIF).',
   rateLimited:    'Has hecho demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
   network:        'No hemos podido conectar con Apolo Energies. Revisa tu conexión e inténtalo de nuevo.',
   server:         'Ha habido un problema en nuestros servidores. Inténtalo de nuevo en unos minutos.',

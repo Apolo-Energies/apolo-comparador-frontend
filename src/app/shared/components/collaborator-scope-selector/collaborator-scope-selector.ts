@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CollaboratorOption, CollaboratorScopeService } from '../../../core/services/collaborator-scope.service';
 import { CollaboratorDialogComponent } from '../collaborator-dialog/collaborator-dialog';
+import { ViewAsService } from '../../../core/services/view-as.service';
 
 /**
- * Hospeda el modal "ver como colaborador" — vive una sola vez en el layout.
- * Se abre desde el ítem real del sidebar "APOLO ENERGIES → Colaborador" vía
- * openCollaboratorDialogGuard (no tiene trigger propio, es solo el diálogo).
+ * Hospeda el modal "Ver como colaborador": vive una sola vez en el layout. Se abre desde el
+ * botón de la cabecera o el ítem del sidebar "APOLO ENERGIES → Colaborador" (openCollaboratorDialogGuard).
  */
 @Component({
   selector: 'app-collaborator-scope-selector',
@@ -16,6 +16,7 @@ import { CollaboratorDialogComponent } from '../collaborator-dialog/collaborator
 })
 export class CollaboratorScopeSelectorComponent {
   readonly scope = inject(CollaboratorScopeService);
+  readonly viewAs = inject(ViewAsService);
 
   onClose(): void {
     this.scope.closeDialog();

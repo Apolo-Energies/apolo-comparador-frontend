@@ -58,7 +58,9 @@
     </div>
 
     <div class="flex justify-between items-center mt-4">
-      @if (exporting()) {
+      @if (!canExport) {
+        <span></span>
+      } @else if (exporting()) {
         <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">
           <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
@@ -105,21 +107,7 @@
   </div>
 
   <!-- Paginator -->
-  <lib-paginator
-    [currentPage]="currentPage()"
-    [totalPages]="totalPages()"
-    [totalCount]="totalCount()"
-    [pageSize]="pageSize()"
-    [borderTop]="false"
-    [borderBottom]="false"
-    [borderLeft]="false"
-    [borderRight]="false"
-    [roundedTopLeft]="false"
-    [roundedTopRight]="false"
-    [roundedBottomLeft]="false"
-    [roundedBottomRight]="false"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
-  />
+  <app-pager [page]="currentPage()" [pageSize]="pageSize()" [total]="totalCount()" [totalPages]="totalPages()"
+             (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
 
 </div>

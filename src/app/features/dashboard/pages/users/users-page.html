@@ -508,22 +508,8 @@
   </div>
 
   <!-- Paginator -->
-  <lib-paginator
-    [currentPage]="usersData.currentPage()"
-    [totalPages]="usersData.totalPages()"
-    [totalCount]="usersData.totalCount()"
-    [pageSize]="usersData.pageSize()"
-    [borderTop]="false"
-    [borderBottom]="false"
-    [borderLeft]="false"
-    [borderRight]="false"
-    [roundedTopLeft]="false"
-    [roundedTopRight]="false"
-    [roundedBottomLeft]="false"
-    [roundedBottomRight]="false"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
-  />
+  <app-pager [page]="usersData.currentPage()" [pageSize]="usersData.pageSize()" [total]="usersData.totalCount()" [totalPages]="usersData.totalPages()"
+             (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
 
 </div>
 

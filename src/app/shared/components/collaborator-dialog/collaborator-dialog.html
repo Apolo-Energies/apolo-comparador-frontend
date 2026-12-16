@@ -12,7 +12,11 @@
         <div class="min-w-0">
           <h2 id="collab-dialog-title" class="text-base font-semibold text-foreground leading-tight">Ver como colaborador</h2>
           <p class="text-xs text-muted-foreground mt-0.5" style="font-variant-numeric: tabular-nums;">
-            {{ collaborators().length }} colaboradores disponibles
+            @if (busy()) {
+              <span role="status">Abriendo el portal con sus datos…</span>
+            } @else {
+              {{ collaborators().length }} colaboradores · al elegir uno verás todo el portal con sus datos, en solo lectura
+            }
           </p>
         </div>
         <button
@@ -35,7 +39,7 @@
           <input
             #searchInput
             type="text"
-            placeholder="Buscar por nombre…"
+            placeholder="Buscar por nombre, email o empresa…"
             [value]="query()"
             (input)="onQueryInput($event)"
             class="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />
@@ -61,7 +65,8 @@
             }
           </div>
         } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 transition-opacity"
+               [attr.aria-busy]="busy()" [class.opacity-60]="busy()" [class.pointer-events-none]="busy()">
 
             <!-- Todos option -->
             <button
@@ -86,7 +91,10 @@
                   <path d="M3 12h18M3 6h18M3 18h18"/>
                 </svg>
               </span>
-              <span class="text-sm font-medium truncate flex-1">Todos los colaboradores</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-medium truncate">Todos los colaboradores</span>
+                <span class="block text-xs truncate" [class.opacity-80]="isTodosSelected()" [class.text-muted-foreground]="!isTodosSelected()">Tu cuenta de Master</span>
+              </span>
               @if (isTodosSelected()) {
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5"/>
@@ -109,7 +117,13 @@
                 <span class="w-8 h-8 shrink-0 rounded-md bg-muted flex items-center justify-center text-muted-foreground text-[10px] font-semibold" aria-hidden="true">
                   {{ c.name.charAt(0).toUpperCase() }}
                 </span>
-                <span class="text-sm font-medium truncate flex-1" style="text-wrap: balance;">{{ c.name }}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-medium truncate">{{ c.name }}</span>
+                  @if (c.email || c.parent) {
+                    @let detalle = (c.email ?? '') + (c.email && c.parent ? ' · ' : '') + (c.parent ?? '');
+                    <span class="block text-xs truncate" [class.opacity-80]="isSelected(c.id)" [class.text-muted-foreground]="!isSelected(c.id)" [title]="detalle">{{ detalle }}</span>
+                  }
+                </span>
                 @if (isSelected(c.id)) {
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                     <path d="M20 6 9 17l-5-5"/>
