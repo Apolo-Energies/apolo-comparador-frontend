@@ -2842,3 +2842,46 @@ body[data-menu="24"][data-bars] #app-menu nav > div > p { letter-spacing: .04em 
 :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu nav > div > p { font-weight: 500 !important; }
 :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { font-weight: 500 !important; }
 :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto span.text-sm { font-weight: 400 !important; }
+
+/* ═════════ Menú lateral propio «lista con separadores» (app-side-nav, body[data-menu="30"]) ═════════ */
+app-side-nav { display: none; }
+body[data-menu="30"] #app-menu lib-apolo-sidebar { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; visibility: hidden !important; pointer-events: none; }
+body[data-menu="30"] #app-menu app-side-nav { display: block; height: 100%; }
+body[data-menu="30"] .mx-host { display: none !important; }
+.sn { width: 256px; height: 100%; display: flex; flex-direction: column; background: var(--color-card); padding: 0 16px 16px; box-sizing: border-box; -webkit-font-smoothing: antialiased; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #262626; }
+.sn-brand { display: flex; align-items: center; height: 74px; padding: 0 6px; flex: none; }
+.sn-brand img { height: 34px; width: auto; }
+.sn-nav { flex: 1; display: flex; flex-direction: column; overflow-y: auto; margin: 8px -16px 0; padding: 0 16px; }
+.sn-group:last-child { margin-top: auto; padding-top: 20px; }
+.sn-label { margin: 0 0 4px; padding: 0 6px; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #8A8A8A; }
+.sn-nav ul { list-style: none; margin: 0; padding: 0; }
+.sn-nav li + li { border-top: 1px solid #EFEFEF; }
+.sn-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 46px; padding: 0 6px; font-size: 14px; line-height: 20px; font-weight: 400; color: #3A3A3A; text-decoration: none; background: transparent; border: 0; cursor: pointer; text-align: left; }
+.sn-item > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #3A3A3A; }
+.sn-item > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-item:hover { color: #000; } .sn-item:hover > svg { color: #000; }
+.sn-item.is-on { color: #000; font-weight: 500; }
+.sn-item.is-on > svg { color: #0872AD; }
+.sn-item.is-on::before { content: ''; position: absolute; left: -16px; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: #0872AD; }
+.sn-chev { width: 16px !important; height: 16px !important; color: #9A9A9A !important; stroke-width: 2 !important; transition: transform .15s; }
+.sn-chev.is-open { transform: rotate(180deg); }
+.sn-badge { flex: none; font-style: normal; font-size: 11.5px; line-height: 18px; font-weight: 500; padding: 0 7px; border-radius: 999px; background: #EAF3F9; color: #0872AD; }
+.sn-sub { display: flex; flex-direction: column; padding: 0 0 8px 38px; }
+.sn-sub a { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 6px; border-radius: 8px; font-size: 13.5px; color: #5A5A5A; text-decoration: none; }
+.sn-sub a:hover { color: #000; background: #F6F6F6; }
+.sn-sub a.is-on { color: #0872AD; font-weight: 500; background: #F1F7FB; }
+.sn-user { position: relative; flex: none; display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 10px 10px 10px; border-radius: 999px; background: #F4F4F4; }
+.sn-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #111; color: #fff; font: 600 13px 'Space Grotesk', sans-serif; }
+.sn-user__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sn-user__t b { font-size: 13.5px; line-height: 18px; font-weight: 500; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-user__t small { font-size: 12px; line-height: 16px; color: #7A7A7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-more { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: transparent; border: 0; cursor: pointer; color: #5A5A5A; }
+.sn-more:hover { background: #E8E8E8; } .sn-more svg { width: 18px; height: 18px; fill: currentColor; }
+.sn-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid #E6E6E6; box-shadow: 0 12px 30px -12px rgba(0,0,0,.25); z-index: 5; }
+.sn-pop a, .sn-pop button { display: block; text-align: left; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: #262626; text-decoration: none; background: transparent; border: 0; cursor: pointer; }
+.sn-pop a:hover, .sn-pop button:hover { background: #F4F4F4; } .sn-pop .is-out { color: #B3412F; }
+/* Solo iconos */
+.app-menu[data-mode="compact"] .sn { width: 76px; padding: 0 12px 12px; }
+.app-menu[data-mode="compact"] .sn :is(.sn-item > span, .sn-label, .sn-badge, .sn-chev, .sn-sub, .sn-user__t, .sn-more) { display: none !important; }
+.app-menu[data-mode="compact"] .sn-item { justify-content: center; } .app-menu[data-mode="compact"] .sn-user { justify-content: center; padding: 6px; }
+.app-menu[data-mode="compact"] .sn-brand img { height: 24px; max-width: 48px; object-fit: cover; object-position: left; }

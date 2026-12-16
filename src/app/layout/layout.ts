@@ -1,3 +1,4 @@
+import { SideNavComponent } from './side-nav';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
@@ -47,7 +48,7 @@ const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
 
 @Component({
   selector: 'app-layout',
-  imports: [MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [SideNavComponent, MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -87,7 +88,7 @@ export class Layout {
   // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
   readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '23', l: 'Nítido' }, { id: '24', l: 'Nítido, fuente del sistema' }];
   private readonly menuExtras = viewChild(MenuExtrasComponent);
-  readonly menuV = signal((() => { try { const v = localStorage.getItem('apolo-menu-v'); return v && ['1', '23', '24'].includes(v) ? v : '1'; } catch { return '1'; } })()); // Limpieza del menú: versiones 20–22 en prueba (16-12-2026).
+  readonly menuV = signal('30'); // Menú propio «lista con separadores» (side-nav.ts), fijado por Javi el 16-12-2026.
   private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
   setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
   readonly menuMode = signal<MenuMode>(readMenuMode());
