@@ -4,16 +4,8 @@
 </ng-template>
 
 <ng-template #clienteTpl let-row>
-  <!-- Tipo de suministro (componente reutilizable) delante del cliente. -->
-  <div class="ui-client">
-    <app-energy-pill [tipo]="row.TipoEnergia" />
-    <div class="min-w-0">
-      <p class="text-sm text-foreground">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</p>
-      @if (row.NIF || row.Producto) {
-        <p class="text-xs text-muted-foreground">{{ row.NIF }}{{ row.NIF && row.Producto ? ' · ' : '' }}{{ row.Producto }}</p>
-      }
-    </div>
-  </div>
+  <!-- Una sola línea: punto de suministro (azul gas, negro luz) y el nombre. NIF y producto están en el detalle. -->
+  <span class="ct-cli" [class.is-gas]="row.TipoEnergia === 'gas'" [attr.title]="row.TipoEnergia === 'gas' ? 'Gas' : 'Luz'">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</span>
 </ng-template>
 
 <ng-template #cupsTpl let-row>

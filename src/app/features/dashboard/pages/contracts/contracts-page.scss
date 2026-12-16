@@ -333,3 +333,10 @@
 }
 .ct[data-tp="4"] .ct-chips button:not(.is-on) { background: var(--color-card); border: 1px solid var(--color-border); }
 .ct[data-tp="4"] .ct-chips { padding-left: 4px; }
+
+// Tabla simplificada: cliente en una línea con un punto de suministro
+.ct-cli { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26rem; }
+.ct-cli::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #111; flex: none; }
+.ct-cli.is-gas::before { background: #0872AD; }
+:host ::ng-deep .contracts-table td:nth-child(1) { white-space: nowrap; min-width: 16rem; }
+:host ::ng-deep .ct-table td:nth-child(2) { color: #5A5A5A; }

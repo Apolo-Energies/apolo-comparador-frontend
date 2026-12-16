@@ -193,16 +193,13 @@ export class ContractsPageComponent implements AfterViewInit {
 
   // Mismas columnas que el listado de contratos de Quixotic, más Tipo (luz/gas), Colaborador e Incidencia.
   // Al pulsar una fila se abre el detalle (onTableClick).
+  /** Tabla simplificada (16-12-2026): solo lo esencial; el resto está en el detalle del contrato. */
   readonly columns = signal<TableColumn<ContratoClienteRow>[]>([
     { key: 'NombreCliente',   label: 'Cliente' },
     { key: 'NombreDelegacion', label: 'Colaborador' },
     { key: 'CUPS',            label: 'CUPS' },
-    { key: 'FechaInicio',     label: 'Inicio' },
-    { key: 'FechaFin',        label: 'Fin' },
-    { key: 'FechaCreacion',   label: 'Creación' },
     { key: 'EstadoResumen',   label: 'Estado' },
-    { key: 'EstadoFirma',     label: 'Firma' },
-    { key: 'TieneIncidencia', label: 'Incidencia' },
+    { key: 'FechaCreacion',   label: 'Creación' },
   ]);
 
   readonly estadoCls      = estadoCls;
