@@ -111,7 +111,7 @@
   <label class="ct-search">
     <span class="sr-only">Buscar contratos</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input type="search" placeholder="Buscar cliente, CUPS, NIF, colaborador…" [value]="filter()"
+    <input type="search" placeholder="Buscar…" [attr.title]="'Cliente, CUPS, NIF o colaborador'" [value]="filter()"
            (input)="filter.set($any($event.target).value)" (keydown.enter)="searchNow()" />
     @if (filter()) {
       <button type="button" class="ct-search__x" (click)="clearSearch()" aria-label="Borrar búsqueda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -199,34 +199,6 @@
 
 <!-- Tabla «Apolo»: filas altas con iniciales, estado con punto y texto, icono de suministro y ojo para ver -->
 <ng-template #apoloTpl>
-  <div class="ap-bar">
-    <div class="ap-views" role="group" aria-label="Vistas">
-      <button type="button" class="ap-view" [class.is-on]="sinVista()" (click)="verTodos()">Todos</button>
-      @for (x of vistas(); track x.n) {
-        <button type="button" class="ap-view" [class.is-on]="!sinVista() && isVista(x)" (click)="applyVista(x)">{{ x.n }}
-          <span class="ap-view__x" role="button" aria-label="Borrar vista" (click)="delVista(x.n, $event)">×</span></button>
-      }
-      @if (nuevaVista()) {
-        <input #vn class="ap-view-in" placeholder="Nombre de la vista" autofocus (keydown.enter)="addVista(vn.value)" (keydown.escape)="nuevaVista.set(false)" (blur)="addVista(vn.value)" />
-      } @else {
-        <button type="button" class="ap-new" (click)="nuevaVista.set(true)" title="Guarda los filtros actuales como una vista">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Guardar vista
-        </button>
-      }
-    </div>
-    <div class="ap-cols">
-      <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-        Columnas <em>{{ cols().length + 1 }}</em>
-      </button>
-      @if (colsOpen()) {
-        <div class="ap-pop" role="menu">
-          <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
-          @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
-        </div>
-      }
-    </div>
-  </div>
   @if (loading()) { <app-table-skeleton [cols]="5" [rows]="10" /> } @else {
     <table class="ap-t">
       <thead><tr>
@@ -243,7 +215,7 @@
         @for (r of visibleData(); track r.RowKey) {
           @let est = estadoDe(r);
           <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)">
-            <td><span class="ap-cli"><i class="ap-ava" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ ini(r) }}</i><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
+            <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
             @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
             @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
             @if (has('col')) { <td class="ap-g">{{ r.NombreDelegacion || '—' }}</td> }
@@ -315,39 +287,6 @@
     </section>
   } @else {
 
-  @if (v() !== '3') {
-  <!-- Resumen por estados, como las pestañas del Panel de control -->
-  <section class="ct-card ct-sum">
-    <div class="ct-sum__h" role="tablist" aria-label="Estado de los contratos">
-      <button type="button" role="tab" [class.is-on]="!grupoSel()" [attr.aria-selected]="!grupoSel()" (click)="pickGrupo('')">
-        <span>Todos</span>
-        @if (conteoListo()) { <b>{{ nf.format(conteo().total) }}</b><small>{{ nf.format(conteo().cups) }} CUPS</small> } @else { <b class="ct-skel"></b><small>&nbsp;</small> }
-      </button>
-      @for (g of conteo().grupos; track g.key) {
-        <button type="button" role="tab" [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" [attr.aria-selected]="grupoSel() === g.key" (click)="pickGrupo(g.key)">
-          <span><i class="ct-dot"></i>{{ g.label }}</span>
-          @if (conteoListo()) { <b>{{ nf.format(g.n) }}</b><small>{{ nf.format(g.cups) }} CUPS · {{ g.hint }}</small><small class="ct-pct">{{ pctR(g.n) }} % del total</small> } @else { <b class="ct-skel"></b><small>&nbsp;</small> }
-        </button>
-      }
-    </div>
-    @if (conteoListo()) {
-      <div class="ct-bar" aria-hidden="true">
-        @for (g of conteo().grupos; track g.key) { <i [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" [style.width.%]="pctOf(g.n)" (click)="pickGrupo(g.key)"></i> }
-      </div>
-    }
-    @for (g of conteo().grupos; track g.key) {
-      @if (grupoSel() === g.key && g.est.length > 1) {
-        <div class="ct-chips" role="group" [attr.aria-label]="'Estados de ' + g.label">
-          <span class="ct-chips__t">{{ filterEstado() ? 'Filtrando por' : 'Elija un estado' }}</span>
-          @for (e of g.est; track e.key) {
-            <button type="button" [class.is-on]="filterEstado() === e.key" (click)="pickEstado(e.key)">{{ e.label }} <em>{{ nf.format(e.n) }}</em></button>
-          }
-        </div>
-      }
-    }
-  </section>
-  }
-
   <div class="ct-body">
     @if (v() === '3') {
     <!-- Versión 3: los filtros viven en una columna propia -->
@@ -382,12 +321,40 @@
     <section class="ct-card ct-main">
       <div class="ct-tools">
         <ng-container [ngTemplateOutlet]="searchTpl" />
-        @if (v() !== '3') { <ng-container [ngTemplateOutlet]="tipoSegTpl" /><ng-container [ngTemplateOutlet]="incBtnTpl" /> }
+        @if (v() !== '3') { <ng-container [ngTemplateOutlet]="tipoSegTpl" /> }
+        @if (!showTramitacion()) {
+          <label class="ct-field" [class.is-on]="!!filterEstado()">
+            <span>Estado</span>
+            <select [value]="filterEstado()" (change)="onEstadoChange($any($event.target).value)">
+              <option value="">Todos</option>
+              @for (o of estadoOptions; track o.value) { <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option> }
+            </select>
+          </label>
+          <label class="ct-field" [class.is-on]="!!colFilters().firma">
+            <span>Firma</span>
+            <select [value]="colFilters().firma" (change)="setColFilter({ firma: $any($event.target).value })">
+              <option value="">Todas</option>
+              @for (o of firmaOptions; track o.value) { <option [value]="o.value" [selected]="colFilters().firma === o.value">{{ o.label }}</option> }
+            </select>
+          </label>
+        }
+        @if (v() !== '3') { <ng-container [ngTemplateOutlet]="incBtnTpl" /> }
         <ng-container [ngTemplateOutlet]="countTpl" />
-      </div>
-      @if (!showTramitacion()) {
-        <div class="ct-tools ct-tools--f"><ng-container [ngTemplateOutlet]="moreFiltersTpl" /></div>
+        @if (tb() === '5' && !showTramitacion()) {
+    <div class="ap-cols">
+      <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        Columnas <em>{{ cols().length + 1 }}</em>
+      </button>
+      @if (colsOpen()) {
+        <div class="ap-pop" role="menu">
+          <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
+          @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
+        </div>
       }
+    </div>
+        }
+      </div>
       @if (showTramitacion()) { <ng-container [ngTemplateOutlet]="tramTpl" /> }
       @else {
         @if (v() === '2') { <ng-container [ngTemplateOutlet]="listTpl" /> } @else { <ng-container [ngTemplateOutlet]="tableTpl" /> }
@@ -398,10 +365,6 @@
   }
 </div>
 
-<div class="mv-picker mv-picker--on ct-picker ct-picker--up" role="group" aria-label="Formato del resumen">
-  <span class="mv-picker__t">Arriba</span>
-  @for (o of tps; track o.id) { <button type="button" [class.is-on]="tp() === o.id" (click)="setTp(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
-</div>
 <div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Formato de la tabla">
   <span class="mv-picker__t">Tabla</span>
   @for (o of tbs; track o.id) { <button type="button" [class.is-on]="tb() === o.id" (click)="setTb(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }

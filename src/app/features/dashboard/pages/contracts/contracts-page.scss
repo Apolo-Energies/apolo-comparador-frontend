@@ -397,3 +397,18 @@
 .ap-eye, .ap-eye-h { width: 44px; text-align: right; padding-right: 20px !important; }
 .ap-eye svg { width: 18px; height: 18px; fill: none; stroke: #B5B5B5; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .ap-t tbody tr:hover .ap-eye svg { stroke: #0872AD; }
+
+// Sin vistas: la barra de la tabla solo lleva «Columnas» a la derecha
+.ap-bar { justify-content: flex-end; padding-top: 0; }
+.ap-t td { padding-top: 15px; padding-bottom: 15px; }
+.ct-tools .ct-count { margin-left: auto; }
+
+.ct-tools { flex-wrap: nowrap; }
+.ct-tools .ct-search { flex: 1 1 220px; }
+.ct-tools .ct-field select { max-width: 130px; }
+.ct-tools .ct-count { white-space: nowrap; }
+@media (max-width: 1250px) { .ct-tools { flex-wrap: wrap; } }
+.ct-tools .ct-field select { width: 104px; max-width: none; }
+.ct-tools { gap: 8px; }
+.ct-tools .ct-search { flex: 1 1 200px; min-width: 180px; }
+.ct-tools .ap-colbtn { padding: 0 10px; }

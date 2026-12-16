@@ -120,7 +120,7 @@ export class Layout {
   readonly menuModesPlaced = signal(false);
   readonly isDesktop = signal(true);
   /** Migas de pan: se recalculan con la URL. */
-  readonly crumbs = computed(() =>
+  readonly crumbs = computed(() => (this.currentUrl() ?? '').startsWith('/dashboard/contratos') ? [] : // Contratos sin migas (Javi, 16-12-2026)
     buildCrumbs(this.currentUrl(), this.refreshTokenService.getUserIdFromToken()?.toString() ?? null,
       environment.features.userDetail && this.brandModules.brandAllows('comparator')));
 
