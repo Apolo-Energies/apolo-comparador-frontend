@@ -82,6 +82,13 @@
     }
 
     }
+    @if (wide()) {
+      <div class="dd-wtabs" role="tablist">
+        @for (t of wTabs; track t.k) {
+          <button type="button" role="tab" [class.on]="wtab() === t.k" [attr.aria-selected]="wtab() === t.k" (click)="wtab.set(t.k)">{{ t.l }}</button>
+        }
+      </div>
+    }
     <div class="dd-sec">
       <h3>{{ c.Origen === 'quixotic' ? 'Contrato de gas' : 'Servicios' }}</h3>
       @if (c.Origen !== 'quixotic') { <span>{{ services().length }}</span> }
@@ -287,6 +294,87 @@
               @if (open) {
                 <div class="dd-svc__b">
                 @switch (bodyV()) {
+                  @case ('w') {
+                    @switch (wtab()) {
+                      @case ('consumos') {
+                        <div class="dd-wk">
+                          <div><span>Consumo anual</span><b>{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></b></div>
+                          <div><span>Periodo con más consumo</span><b>{{ topPeriodo(precios) }}</b></div>
+                          <div><span>Tarifa de acceso</span><b>{{ s.Tarifa || '—' }}</b></div>
+                        </div>
+                        @if (precios.length > 0) {
+                          <div class="dd-bars">
+                            @for (r of precios; track r.p) {
+                              <div class="dd-bar"><span class="dd-p">{{ r.p }}</span><div class="dd-bar__t"><i [style.width.%]="barPct(precios, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div>
+                            }
+                          </div>
+                        } @else { <p class="dd-empty">Sin consumos por periodo.</p> }
+                      }
+                      @case ('precios') {
+                        <div class="dd-blk__h dd-pad"><h4>{{ s.NombreOfertaCTF || 'Tarifa' }}</h4><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
+                        @if (precios.length > 0) {
+                          <table class="dd-pt">
+                            <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }}<small>c€/kWh</small></th><th>Potencia<small>c€/kW·día</small></th></tr></thead>
+                            <tbody>
+                              @for (r of precios; track r.p) {
+                                <tr><td><span class="dd-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td></tr>
+                              }
+                            </tbody>
+                          </table>
+                        } @else { <p class="dd-empty">Sin precios informados.</p> }
+                      }
+                      @case ('comisiones') {
+                        <div class="dd-com">
+                          <span>Comisión estimada (margen sin IVA)</span>
+                          <b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b>
+                          <p>Calculada sobre un consumo anual de {{ fmtKwh(consumoServicio(s)) }} con la tarifa {{ s.NombreOfertaCTF || '—' }}.</p>
+                        </div>
+                        <dl class="dd-dl">
+                          <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
+                          <div><dt>Delegación</dt><dd>{{ s.NombreDelegacion || '—' }}</dd></div>
+                        </dl>
+                      }
+                      @case ('facturas') {
+                        @let fx = facturasCache()[s.Id];
+                        @if (fx === 'loading') { <p class="dd-empty">Cargando facturas…</p> }
+                        @else if (fx === 'error') { <p class="dd-empty">No se pudieron cargar las facturas.</p> }
+                        @else if (fx === undefined) {
+                          <div class="dd-fx0"><p>Las facturas se consultan al momento.</p><button type="button" class="dd-btn" (click)="loadFacturas(s)">Ver facturas</button></div>
+                        } @else if (fx.length === 0) { <p class="dd-empty">Sin facturas para este contrato.</p> }
+                        @else {
+                          <table class="dd-pt dd-fx">
+                            <thead><tr><th>Nº</th><th>Emisión</th><th>Periodo</th><th>Consumo</th><th>Importe</th><th></th></tr></thead>
+                            <tbody>
+                              @for (f of fx; track f.id) {
+                                <tr><td class="dd-mono">{{ f.numero || '—' }}</td><td>{{ fmtDate(f.fechaEmision) }}</td><td>{{ fmtDate(f.fechaInicio) }} – {{ fmtDate(f.fechaFin) }}</td>
+                                  <td>{{ f.consumoKwh !== null ? fmtKwh(f.consumoKwh) : '—' }}</td><td>{{ f.importe !== null ? fmtEuros(f.importe) : '—' }}</td>
+                                  <td>@if (f.idArchivo) { <button type="button" class="dd-lnk" (click)="downloadFactura(f.idArchivo)">PDF</button> }</td></tr>
+                              }
+                            </tbody>
+                          </table>
+                        }
+                      }
+                      @default {
+                        <div class="dd-facts">
+                          <div><span>Estado desde</span><b>{{ fmtDate(s.FechaEstado) }}</b></div>
+                          <div><span>Vigencia</span><b>{{ (s.FechaInicio || s.FechaFin) ? fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin) : 'Sin fechas' }}</b></div>
+                          <div><span>Renovación</span><b>{{ s.Renovacion ? 'Sí' : 'No' }}</b></div>
+                        </div>
+                        <dl class="dd-dl">
+                          <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
+                          <div><dt>Cuenta de domiciliación</dt><dd class="dd-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
+                          <div class="w2"><dt>Dirección fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
+                          <div class="w2"><dt>Dirección de suministro</dt><dd [title]="s.DireccionSuministro || ''">{{ localizacion(s) }}</dd></div>
+                        </dl>
+                        <div class="dd-extra__d dd-doc">
+                          <span>Contrato firmado</span>
+                          @if (s.IdContratoFirmado) {
+                            <button type="button" class="dd-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar PDF' }}</button>
+                          } @else { <em>No disponible</em> }
+                        </div>
+                      }
+                    }
+                  }
                   @case ('2') {
                     <div class="dd-tabs" role="tablist">
                       @for (t of ddTabs; track t.k) {
@@ -442,6 +530,7 @@
                       Renovar
                     </button>
                   }
+                  @if (!wide()) {
                   <button type="button"
                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors"
                           [class]="expandedFacturas() === s.Id
@@ -453,6 +542,7 @@
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
                     Facturas
                   </button>
+                  }
                   <button type="button"
                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors"
                           [class]="expandedIncidencias() === s.Id

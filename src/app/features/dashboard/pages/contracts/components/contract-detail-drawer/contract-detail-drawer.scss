@@ -190,3 +190,25 @@ $sg: 'Space Grotesk', sans-serif;
 [data-mode="modal"].dd--wide { background: #fff; }
 [data-mode="fila"].dd--wide { padding: 0 6px 6px; background: transparent; .dd-top { padding: 10px 0 14px; } .dd-aside { position: static; } }
 .dd-inline { border: 1px solid $line; border-radius: 22px; background: #F7F7F6; padding: 4px 18px 18px; }
+
+// Pestañas de la ficha ancha (16-12-2026)
+.dd-wtabs { grid-area: sec; display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: #fff; border: 1px solid $line; border-radius: 999px; width: max-content; max-width: 100%; overflow-x: auto;
+  button { height: 34px; padding: 0 16px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: $mut; background: none; cursor: pointer; white-space: nowrap;
+    &:hover { color: $ink; } &.on { background: $ink; color: #fff; } } }
+.dd--wide { grid-template-areas: "top top" "aside sec" "aside title" "aside body"; grid-template-rows: auto auto auto 1fr;
+  > .dd-sec { grid-area: title; } }
+[data-mode="fila"].dd--wide .dd-wtabs { background: #fff; }
+.dd-svc__b > .dd-facts, .dd-svc__b > .dd-wk, .dd-svc__b > .dd-com { margin-top: 14px; }
+.dd-wk { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px;
+  > div { background: $soft; border-radius: 14px; padding: 14px 16px; }
+  span { display: block; font-size: 12px; color: $mut; margin-bottom: 6px; }
+  b { font: 600 22px/1 $sg; letter-spacing: -.02em; small { font-size: 12px; color: $mut; margin-left: 4px; font-weight: 500; } } }
+.dd-pad { padding-top: 14px; margin-bottom: 0; }
+.dd-com { background: $ink; color: #fff; border-radius: 18px; padding: 20px 22px;
+  span { font-size: 12.5px; color: rgba(255,255,255,.6); } b { display: block; font: 600 40px/1.1 $sg; letter-spacing: -.03em; margin: 8px 0 6px; }
+  p { margin: 0; font-size: 13px; color: rgba(255,255,255,.65); } }
+.dd-fx0 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 16px; border: 1px dashed #D9D9D9; border-radius: 14px; p { margin: 0; font-size: 13px; color: $mut; } }
+.dd-fx { margin-top: 10px; th:nth-child(2), th:nth-child(3), td:nth-child(2), td:nth-child(3) { text-align: left; } td { font-size: 13px; } }
+.dd-lnk { color: $blue; font-weight: 600; font-size: 12.5px; background: none; cursor: pointer; &:hover { text-decoration: underline; } }
+.dd-doc { background: $soft; border-radius: 14px; padding: 14px 16px; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between;
+  span { font-size: 13px; color: $mut; } em { font-style: normal; font-size: 13px; color: $mut; } .dd-btn { align-self: center; } }

@@ -46,7 +46,13 @@ export class ContractDetailDrawerComponent {
   readonly prev = output<void>();
   readonly next = output<void>();
   readonly wide = computed(() => this.mode() !== 'lateral');
-  readonly bodyV = computed(() => (this.wide() ? '1' : this.dv()));
+  readonly bodyV = computed(() => (this.wide() ? 'w' : this.dv()));
+  readonly wTabs = [{ k: 'cliente', l: 'Datos del cliente' }, { k: 'consumos', l: 'Consumos' }, { k: 'precios', l: 'Precios' }, { k: 'comisiones', l: 'Comisiones' }, { k: 'facturas', l: 'Facturas' }];
+  readonly wtab = signal('cliente');
+  topPeriodo(rows: { p: string; consumo: number | null }[]): string {
+    const t = [...rows].sort((a, b) => (b.consumo ?? 0) - (a.consumo ?? 0))[0];
+    return t?.consumo ? t.p : '—';
+  }
   readonly drawerCls = computed(() => this.mode() === 'pagina' ? 'contract-drawer cd-page'
     : this.mode() === 'modal' ? 'contract-drawer cd-modal' : 'contract-drawer w-screen md:!w-[55vw] md:!max-w-3xl');
 
@@ -511,7 +517,7 @@ export class ContractDetailDrawerComponent {
   }
 
 
-  private loadFacturas(s: ServicioListItem): void {
+  loadFacturas(s: ServicioListItem): void {
     const cache = this.facturasCache();
     if (cache[s.Id] && cache[s.Id] !== 'error') return;
     this.facturasCache.set({ ...cache, [s.Id]: 'loading' });
