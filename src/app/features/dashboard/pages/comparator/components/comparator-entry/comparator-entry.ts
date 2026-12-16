@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { ComboboxComponent, ComboboxOption } from '@apolo-energies/ui';
@@ -6,6 +6,7 @@ import { ComparadorCompareEvent } from '../../comparator-events.model';
 import { ComparadorUser } from '../../comparator-ui.model';
 
 const ACCEPT = '.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.pdf';
+const EXTS = ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'tif', 'tiff', 'pdf'];
 
 /**
  * Entrada del comparador rediseñada (16-12-2026): elegir suministro, subir la factura y comparar
@@ -35,7 +36,15 @@ export class ComparatorEntryComponent {
   readonly userChange = output<string>();
 
   readonly accept = ACCEPT;
-  readonly file = signal<File | null>(null);
+  private readonly picked = signal<File | null>(null);
+  /** Archivo válido y ya preparado: solo entonces se puede comparar. */
+  readonly file = computed(() => this.state() === 'ok' ? this.picked() : null);
+  readonly state = signal<'idle' | 'up' | 'ok' | 'error'>('idle');
+  readonly prog = signal(0);
+  readonly err = signal('');
+  readonly tile = computed(() => { const f = this.picked(); return f ? { name: f.name, ext: this.fileExt(f), size: this.fileSize(f) } : null; });
+  private timer: ReturnType<typeof setInterval> | null = null;
+  constructor() { inject(DestroyRef).onDestroy(() => this.stop()); }
   readonly drag = signal(false);
   readonly internalUser = signal('');
   readonly usersAsOptions = computed<ComboboxOption[]>(() => this.users().map(u => ({ id: u.id, name: u.name })));
@@ -55,16 +64,38 @@ export class ComparatorEntryComponent {
   pick(ev: Event): void {
     const el = ev.target as HTMLInputElement;
     const f = el.files?.[0] ?? null;
-    if (f) this.file.set(f);
+    if (f) this.load(f);
     el.value = '';
   }
   onDrop(ev: DragEvent): void {
     ev.preventDefault(); this.drag.set(false);
     const f = ev.dataTransfer?.files?.[0];
-    if (f) this.file.set(f);
+    if (f) this.load(f);
   }
   onDragOver(ev: DragEvent): void { ev.preventDefault(); this.drag.set(true); }
-  clear(ev?: Event): void { ev?.stopPropagation(); this.file.set(null); }
+  clear(ev?: Event): void { ev?.preventDefault(); ev?.stopPropagation(); this.stop(); this.picked.set(null); this.state.set('idle'); this.prog.set(0); this.err.set(''); }
+
+  /** Comprueba tipo y tamaño y prepara el archivo en local (lectura en el navegador, sin enviar nada). */
+  private load(f: File): void {
+    this.stop(); this.picked.set(f); this.err.set(''); this.prog.set(0);
+    const ext = (f.name.split('.').pop() ?? '').toLowerCase();
+    if (!EXTS.includes(ext)) { this.fail('Formato no admitido.'); return; }
+    if (f.size === 0) { this.fail('El archivo está vacío.'); return; }
+    this.state.set('up');
+    const r = new FileReader();
+    r.onprogress = e => { if (e.lengthComputable) this.prog.set(Math.min(95, Math.round(e.loaded / e.total * 95))); };
+    r.onerror = () => this.fail('No se ha podido abrir.');
+    r.onload = () => {
+      // Un pequeño recorrido final para que el progreso se vea aunque el archivo cargue al instante.
+      this.timer = setInterval(() => {
+        const p = this.prog() + 8;
+        if (p >= 100) { this.prog.set(100); this.stop(); this.state.set('ok'); } else this.prog.set(p);
+      }, 40);
+    };
+    r.readAsArrayBuffer(f);
+  }
+  private fail(msg: string): void { this.stop(); this.err.set(msg); this.state.set('error'); this.prog.set(100); }
+  private stop(): void { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   onUser(value: string | number): void { const id = String(value); this.internalUser.set(id); this.userChange.emit(id); }
   go(): void {
     const f = this.file();

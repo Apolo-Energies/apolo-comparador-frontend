@@ -92,18 +92,48 @@
         <ng-container [ngTemplateOutlet]="energyTpl" />
         <div class="ce4__u"><ng-container [ngTemplateOutlet]="userTpl" /></div>
       </div>
-      <label class="ce4__mid">
+      <label class="ce4__mid" [class.is-err]="state() === 'error'">
         <input type="file" [accept]="accept" (change)="pick($event)" class="ce-file" />
-        @if (file(); as f) {
-          <span class="ce-doc ce4__doc"><b>{{ fileExt(f) }}</b></span>
-          <b class="ce4__h">{{ f.name }}</b>
-          <small>{{ fileSize(f) }} · <button type="button" class="ce4__chg" (click)="clear($event)">cambiar archivo</button></small>
+        <span class="ce4__ring" [class.is-ok]="state() === 'ok'" [class.is-err]="state() === 'error'" aria-hidden="true">
+          @switch (state()) {
+            @case ('ok') { <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg> }
+            @case ('error') { <svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg> }
+            @default { <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> }
+          }
+        </span>
+        @if (state() === 'error') {
+          <b class="ce4__h">No podemos leer este archivo</b>
+          <small>{{ err() }} Prueba con otro.</small>
+        } @else if (file()) {
+          <b class="ce4__h">{{ loading() ? 'Leyendo la factura…' : 'Factura lista' }}</b>
+          <small>Revisa el archivo y pulsa «Comparar factura».</small>
         } @else {
-          <span class="ce4__ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
-          <b class="ce4__h">Suelta la factura en cualquier parte</b>
-          <small>o haz clic para buscarla · PDF o foto</small>
+          <b class="ce4__h">Arrastra y suelta la factura</b>
+          <small>o <span class="ce4__sel">elige un archivo</span> de tu equipo</small>
+          <span class="ce4__types">PDF, JPG, PNG, WEBP, BMP o TIFF</span>
         }
       </label>
+
+      <!-- Archivo, al estilo del «File Upload» de BoardUI: ficha con progreso y estado -->
+      @if (tile(); as t) {
+        <div class="ce4__tile" [class.is-err]="state() === 'error'" [class.is-ok]="state() === 'ok'">
+          <span class="ce4__ft">{{ t.ext }}</span>
+          <div class="ce4__fm">
+            <div class="ce4__fr">
+              <b>{{ t.name }}</b>
+              <span class="ce4__st">
+                @switch (state()) {
+                  @case ('up') { {{ t.size }} · subiendo {{ prog() }} % }
+                  @case ('ok') { {{ t.size }} · <i class="ok">Lista</i> }
+                  @case ('error') { <i class="ko">{{ err() }}</i> }
+                }
+              </span>
+            </div>
+            <span class="ce4__bar"><i [style.width.%]="state() === 'error' ? 100 : prog()" [class.is-ok]="state() === 'ok'" [class.is-err]="state() === 'error'" [class.is-read]="loading()"></i></span>
+          </div>
+          <button type="button" class="ce4__x" (click)="clear($event)" aria-label="Quitar archivo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      }
       <div class="ce4__bot">
         <div class="ce4__links">
           @if (showMultiple()) { <a routerLink="/dashboard/comparator-multiple">Comparativas múltiples</a> }

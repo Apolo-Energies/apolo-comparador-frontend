@@ -119,3 +119,25 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .ce5__cta .ce-cta { width: 100%; }
 .ce5__links { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 1100px) { .ce5 { grid-template-columns: 1fr; } }
+
+// ── A pantalla · subida al estilo BoardUI ──
+.ce4__ring { transition: background .2s, color .2s, box-shadow .2s;
+  &.is-ok { background: #E7F6EE; color: #1F9D55; box-shadow: 0 0 0 14px #F3FBF6; }
+  &.is-err { background: #FDECEC; color: #D93636; box-shadow: 0 0 0 14px #FEF6F6; } }
+.ce4__sel { color: $blue; font-weight: 600; }
+.ce4__types { margin-top: 4px; font-size: 12.5px; color: #9A9A9A; }
+.ce4__tile { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; width: min(560px, 100%); margin: -8px auto 22px; padding: 14px 14px 14px 16px; border: 1px solid $line; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.05);
+  &.is-err { border-color: #F5C2C2; background: #FFFBFB; } }
+.ce4__ft { width: 40px; height: 46px; border-radius: 9px; background: $ink; color: #fff; display: grid; place-items: end center; padding-bottom: 6px; font: 600 9.5px $sg; letter-spacing: .04em; flex: none;
+  .is-err & { background: #D93636; } }
+.ce4__fm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ce4__fr { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  b { font: 600 14px $sg; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.ce4__st { font-size: 12.5px; color: $mut; white-space: nowrap; font-variant-numeric: tabular-nums;
+  i { font-style: normal; font-weight: 600; } .ok { color: #1F9D55; } .ko { color: #D93636; } }
+.ce4__bar { height: 6px; border-radius: 999px; background: #EFEFEF; overflow: hidden;
+  i { display: block; height: 100%; border-radius: inherit; background: $blue; transition: width .15s linear;
+    &.is-ok { background: #1F9D55; } &.is-err { background: #D93636; }
+    &.is-read { background: linear-gradient(90deg, $blue 0 40%, #7CC0E8 50%, $blue 60% 100%); background-size: 200% 100%; animation: ce-read 1.2s linear infinite; } } }
+@keyframes ce-read { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.ce4__x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: $mut; cursor: pointer; flex: none; svg { width: 16px; height: 16px; } &:hover { background: $soft; color: $ink; } }

@@ -18,9 +18,11 @@
 
 <div class="h-full flex flex-col gap-3">
 
-  <app-comparator-hub-nav tab="comparar" energy="gas" />
-
-  <app-comparator-upload
+  <!-- Misma entrada que luz, «A pantalla» (Javi, 16-12-2026) -->
+  <app-comparator-entry
+    v="4"
+    energy="gas"
+    [showMultiple]="false"
     [showUserSelector]="isMaster()"
     [users]="users()"
     [usersLoading]="usersLoading()"

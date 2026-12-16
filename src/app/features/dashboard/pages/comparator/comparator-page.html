@@ -19,7 +19,7 @@
 <div class="h-full flex flex-col gap-3 cmp-page">
 
   <app-comparator-entry
-    [v]="cv()"
+    v="4"
     energy="luz"
     [gasAvailable]="gasAvailable"
     [showUserSelector]="isMaster()"
@@ -32,10 +32,6 @@
     (userChange)="selectedUserId.set($event)"
   />
 
-  <div class="mv-picker mv-picker--on" role="group" aria-label="Versión del comparador">
-    <span>Comparador</span>
-    @for (o of cvs; track o.id) { <button type="button" [class.on]="cv() === o.id" (click)="setCv(o.id)">{{ o.l }}</button> }
-  </div>
 
   <app-comparator-modal
     [open]="modalOpen()"
