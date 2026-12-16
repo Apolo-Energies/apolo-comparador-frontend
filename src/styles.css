@@ -2571,3 +2571,50 @@ body[data-bars="5"] lib-apolo-header header { border-bottom: 0 !important; box-s
 lib-apolo-header lib-user-menu { display: none !important; }
 .quick-add.is-placed.is-visible { background: var(--color-primary) !important; color: #fff !important; border-color: transparent !important; }
 .quick-add.is-placed.is-visible:hover { background: color-mix(in srgb, var(--color-primary) 88%, black) !important; }
+
+/* ═════ Selector de versiones del menú lateral ═════ */
+.mv-picker { position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111; color: #fff; font: 500 12px 'Space Grotesk', system-ui, sans-serif; box-shadow: 0 8px 24px -8px rgba(0,0,0,.4); }
+.mv-picker__t { padding: 0 8px 0 10px; opacity: .6; }
+.mv-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 999px; color: #fff; background: transparent; cursor: pointer; }
+.mv-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
+.mv-picker button.is-on { background: #fff; color: #111; } .mv-picker button.is-on b { background: #111; color: #fff; }
+
+/* Comunes: todo el menú en Space Grotesk */
+body[data-menu] #app-menu, body[data-menu] #app-menu * { font-family: 'Space Grotesk', system-ui, sans-serif; }
+
+/* 2 · Un color: iconos azul de marca, trazo redondeado algo más grueso, texto 14,5 */
+body[data-menu="2"] #app-menu .tool-ic { color: #0872AD !important; stroke-width: 1.9; }
+body[data-menu="2"] #app-menu lib-sidebar-item > button { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; border-radius: 10px; }
+body[data-menu="2"] #app-menu lib-sidebar-item > button.bg-accent { background: #E8F2F9 !important; color: #0872AD !important; }
+
+/* 3 · Iconos en caja: cada icono dentro de un cuadrado redondeado azul claro, un solo color */
+body[data-menu="3"] #app-menu lib-sidebar-item > button { font-size: 14px; font-weight: 500; padding-top: 6px; padding-bottom: 6px; border-radius: 12px; }
+body[data-menu="3"] #app-menu button > div:first-child lib-svg-icon > span { width: 30px !important; height: 30px !important; border-radius: 9px; background: #EEF5FA; }
+body[data-menu="3"] #app-menu .tool-ic { color: #0872AD !important; width: 17px; height: 17px; stroke-width: 1.9; }
+body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent { background: #fff !important; box-shadow: 0 1px 3px rgba(16,32,56,.08), 0 0 0 1px #ECECEE; }
+body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: #0872AD; }
+body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
+
+/* 4 · Grande: texto 16, iconos en círculo gris, activo en píldora negra */
+body[data-menu="4"] #app-menu lib-sidebar-item > button { text-align: left; white-space: nowrap; font-size: 15px; font-weight: 500; letter-spacing: -.015em; padding-top: 7px; padding-bottom: 7px; border-radius: 999px; }
+body[data-menu="4"] #app-menu button > div:first-child lib-svg-icon > span { width: 32px !important; height: 32px !important; border-radius: 50%; background: #F2F2F3; }
+body[data-menu="4"] #app-menu .tool-ic { color: #3F3F46 !important; width: 17px; height: 17px; stroke-width: 1.8; }
+body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent { background: #111 !important; color: #fff !important; }
+body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: rgba(255,255,255,.14); }
+body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
+body[data-menu="4"] #app-menu nav p { font-size: 12px; letter-spacing: .08em; color: #A1A1AA !important; }
+
+/* 5 · Fino gris: iconos grises finos, texto 13,5, activo con barra azul a la izquierda */
+body[data-menu="5"] #app-menu .tool-ic { color: #8A8A8A !important; stroke-width: 1.5; }
+body[data-menu="5"] #app-menu lib-sidebar-item > button { font-size: 13.5px; font-weight: 400; color: #52525B; border-radius: 8px; position: relative; }
+body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent { background: #F4F4F5 !important; color: #111 !important; font-weight: 500; }
+body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent::before { content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: #0872AD; }
+body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
+body[data-menu="5"] #app-menu nav p { font-size: 11px; letter-spacing: .1em; font-weight: 500; }
+
+/* 6 · Negro: iconos y texto en negro, 15 px, activo con fondo gris y texto en negrita */
+body[data-menu="6"] #app-menu .tool-ic { color: #111 !important; stroke-width: 1.8; }
+body[data-menu="6"] #app-menu lib-sidebar-item > button { font-size: 15px; font-weight: 500; color: #27272A; letter-spacing: -.01em; border-radius: 10px; }
+body[data-menu="6"] #app-menu lib-sidebar-item > button.bg-accent { background: #EDEDEF !important; color: #000 !important; font-weight: 600; }
+body[data-menu="6"] #app-menu nav p { color: #A1A1AA !important; }
+body[data-menu="4"] #app-menu lib-sidebar-item > button { padding-left: 8px; padding-right: 10px; }

@@ -163,3 +163,10 @@
   </div>
 }
 
+
+<div class="mv-picker" role="group" aria-label="Versión del menú lateral">
+  <span class="mv-picker__t">Menú</span>
+  @for (o of menuVs; track o.id) {
+    <button type="button" [class.is-on]="menuV() === o.id" (click)="setMenuV(o.id)"><b>{{ o.id }}</b>{{ o.l }}</button>
+  }
+</div>

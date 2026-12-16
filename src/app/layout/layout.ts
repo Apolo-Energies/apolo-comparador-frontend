@@ -83,6 +83,11 @@ export class Layout {
   // completo, solo iconos (compacto) u oculto. En móvil se sigue usando el drawer del paquete.
   // Barras superior y lateral: versión 4 «Unificada», elegida por Javi (15-12-2026). Estilos en styles.css (body[data-bars="4"]).
   private readonly _barsFx = typeof document !== 'undefined' ? (document.body.dataset['bars'] = '4') : null;
+  // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
+  readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Un color' }, { id: '3', l: 'Iconos en caja' }, { id: '4', l: 'Grande' }, { id: '5', l: 'Fino gris' }, { id: '6', l: 'Negro' }];
+  readonly menuV = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-menu-v') ?? '1') : '1');
+  private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
+  setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
   readonly menuMode = signal<MenuMode>(readMenuMode());
   readonly menuOpen = computed(() => this.menuMode() !== 'hidden');
   readonly menuModes: { mode: MenuMode; label: string }[] = [
