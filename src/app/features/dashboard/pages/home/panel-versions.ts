@@ -5,6 +5,7 @@ import { PanelProComponent } from './panel-pro';
 import { MesChartComponent } from './mes-chart';
 import { TARIFA_TONOS, TarifaDonutComponent } from './tarifa-donut';
 import { EvoChartComponent } from './evo-chart';
+import { AdminChartComponent } from './admin-chart';
 import { ContractService } from '../../../../core/services/contract.service';
 import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
 import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
@@ -42,7 +43,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 @Component({
   selector: 'app-panel-versions',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent, MesChartComponent, TarifaDonutComponent],
+  imports: [AdminChartComponent, RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent, MesChartComponent, TarifaDonutComponent],
   templateUrl: './panel-versions.html',
   styleUrl: './panel-versions.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -213,6 +214,78 @@ export class PanelVersionsComponent {
     return days.map(x => ({ key: key(x), label: mf.format(x).replace('.', ''), year: x.getFullYear(), ...acc.get(key(x))! }));
   });
   readonly g3 = input<string>('1');
+
+  // ══════ Panel estilo admin ══════
+  readonly admTar = signal<'cups' | 'kwh'>('cups');
+  readonly admTab = signal<'cad' | 'firmar' | 'inc'>('cad');
+  readonly admPage = signal(0);
+  readonly admSel = signal<ReadonlySet<number>>(new Set());
+  readonly hoyTxt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date());
+  /** Últimos 60 días día a día: los 30 últimos son el periodo actual y los 30 de antes el anterior. */
+  readonly adm = computed(() => {
+    const d = this.rows() ?? [];
+    const now = new Date();
+    const days = Array.from({ length: 60 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - 59 + i));
+    const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const acc = new Map(days.map(x => [key(x), { c: 0, k: 0 }]));
+    const y = now.getFullYear();
+    const mc = Array(12).fill(0), mp = Array(12).fill(0), mk = Array(12).fill(0), mkp = Array(12).fill(0);
+    for (const r of d) {
+      const f = r.FechaCreacion ?? '';
+      const a = acc.get(f.slice(0, 10)); if (a) { a.c += this.cupsOf(r); a.k += r.ConsumoTotal || 0; }
+      const fy = +f.slice(0, 4), fm = +f.slice(5, 7) - 1;
+      if (fy === y) { mc[fm] += this.cupsOf(r); mk[fm] += (r.ConsumoTotal || 0) / 1000; }
+      else if (fy === y - 1) { mp[fm] += this.cupsOf(r); mkp[fm] += (r.ConsumoTotal || 0) / 1000; }
+    }
+    const vals = days.map(x => acc.get(key(x))!);
+    const df = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+    const cur = vals.slice(30), prev = vals.slice(0, 30);
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    const curC = cur.map(v => v.c), prevC = prev.map(v => v.c), curK = cur.map(v => v.k / 1000), prevK = prev.map(v => v.k / 1000);
+    const ch = (a: number, b: number) => (b ? ((a - b) / b) * 100 : null);
+    const sC = sum(curC), pC = sum(prevC), sK = sum(curK), pK = sum(prevK);
+    const avg = sC ? (sK * 1000) / sC : 0, avgP = pC ? (pK * 1000) / pC : 0;
+    const rango = (xs: Date[]) => `${df.format(xs[0]).replace('.', '')} – ${df.format(xs[xs.length - 1]).replace('.', '')}`;
+    const mf = new Intl.DateTimeFormat('es-ES', { month: 'short' });
+    return {
+      labels: days.slice(30).map(x => df.format(x).replace('.', '')),
+      curC, prevC, curK, prevK,
+      sC, pC, sK, pK, avg, avgP,
+      dC: ch(sC, pC), dK: ch(sK, pK), dA: ch(avg, avgP),
+      rCur: rango(days.slice(30)), rPrev: rango(days.slice(0, 30)),
+      meses: Array.from({ length: 12 }, (_, i) => mf.format(new Date(y, i, 1)).replace('.', '')),
+      mc, mp, mk, mkp, y, sMC: sum(mc), sMK: sum(mk), sMP: sum(mp.slice(0, now.getMonth() + 1)),
+    };
+  });
+  /** Línea pequeña (sparkline) para una serie, en un lienzo de 100×32. */
+  spark(xs: number[]): string {
+    const max = Math.max(1, ...xs), n = Math.max(1, xs.length - 1);
+    return xs.map((v, i) => `${i ? 'L' : 'M'} ${((i / n) * 100).toFixed(2)} ${(30 - (v / max) * 28).toFixed(2)}`).join(' ');
+  }
+  pctTxt(n: number | null): string { return n == null ? '—' : `${nf1.format(Math.abs(n))} %`; }
+  readonly admTarList = computed(() => {
+    const m = this.admTar();
+    const list = [...this.tarifas()].sort((a, b) => (m === 'cups' ? b.cups - a.cups : b.kwh - a.kwh));
+    const max = Math.max(1, ...list.map(x => (m === 'cups' ? x.cups : x.kwh)));
+    return list.map(x => ({ k: x.k, v: m === 'cups' ? this.fmt(x.cups) : this.mwh(x.kwh), p: m === 'cups' ? x.pc : x.pk, w: ((m === 'cups' ? x.cups : x.kwh) / max) * 100 }));
+  });
+  /** Filas de la tabla según la pestaña. */
+  readonly admRows = computed(() => {
+    const d = this.rows() ?? [];
+    const t = this.admTab();
+    if (t === 'inc') return (this.inc() ?? []).map(i => ({ cli: i.clienteNombre || 'Contrato', sub: i.registro?.motivo || i.estadoContrato || 'Incidencia en la tramitación', cups: i.cups || '—', tarifa: '—', kwh: 0, col: '—', fecha: i.registro?.desde ?? i.fechaEstado ?? '', estado: (!i.registro || i.registro.resultado == null) ? 'Le toca a usted' : 'En revisión', tono: (!i.registro || i.registro.resultado == null) ? 'warn' : 'info', q: { tramitacion: 1 } as Record<string, unknown> }));
+    const xs = t === 'cad'
+      ? d.filter(r => r.EstadoFirma === 'expirado' || r.EstadoFirma === 'cancelado')
+      : d.filter(r => r.EstadoFirma === 'pendiente' || ((r.EstadoResumen ?? '').toUpperCase() === 'PARA_FIRMA' && !r.EstadoFirma));
+    return xs.map(r => ({ cli: r.NombreComercialCliente || r.NombreCliente || 'Cliente', sub: r.NIF || '', cups: r.CUPS?.[0] ?? '—', tarifa: r.Tarifa || '—', kwh: r.ConsumoTotal || 0, col: r.NombreDelegacion || '—', fecha: r.FechaCreacion ?? '',
+      estado: t === 'cad' ? (r.EstadoFirma === 'cancelado' ? 'Firma cancelada' : 'Firma caducada') : (r.EstadoFirma === 'pendiente' ? 'Esperando firma' : 'Sin enviar'),
+      tono: t === 'cad' ? 'bad' : (r.EstadoFirma === 'pendiente' ? 'info' : 'warn'), q: { q: r.NIF } as Record<string, unknown> }));
+  });
+  readonly admPageRows = computed(() => this.admRows().slice(this.admPage() * 8, this.admPage() * 8 + 8));
+  setAdmTab(t: 'cad' | 'firmar' | 'inc'): void { this.admTab.set(t); this.admPage.set(0); this.admSel.set(new Set()); }
+  toggleSel(i: number): void { const s = new Set(this.admSel()); if (s.has(i)) s.delete(i); else s.add(i); this.admSel.set(s); }
+  toggleAll(): void { const n = this.admPageRows().length; this.admSel.set(this.admSel().size === n ? new Set() : new Set(Array.from({ length: n }, (_, i) => i))); }
+
   readonly mesesLine = computed(() => {
     const ms = this.meses();
     const pts = (f: (x: (typeof ms)[number]) => number) => ms.map((x, i) => `${(i / (ms.length - 1)) * 100},${95 - f(x) * 0.9}`).join(' ');
@@ -358,6 +431,7 @@ export class PanelVersionsComponent {
   });
 
   // ── Formato ─────────────────────────────────────────────────────────────
+  nf1(n: number): string { return nf1.format(n); }
   fmt(n: number | null | undefined): string { return n == null ? '—' : nf.format(Math.round(n)); }
   mwh(kwh: number | null | undefined): string {
     if (kwh == null) return '—';

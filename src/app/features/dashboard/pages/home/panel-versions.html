@@ -49,6 +49,81 @@
           </div>
         }
         <!-- Tarjetas 11 · Las cifras son la cabecera de la gráfica -->
+        <!-- Arriba 2 · Analítica: tira de cifras con minigráfica y gráfica con el periodo anterior -->
+        @case ('13') {
+          <section class="ad-card ad-metrics">
+            <div class="ad-m"><span class="ad-m__l">CUPS dados de alta</span>
+              <div class="ad-m__r"><b>{{ fmt(adm().sC) }}</b><span class="ad-chg" [class.is-down]="(adm().dC ?? 0) < 0">{{ (adm().dC ?? 0) < 0 ? '↘' : '↗' }} {{ pctTxt(adm().dC) }}</span></div>
+              <svg class="ad-spk" viewBox="0 0 100 32" preserveAspectRatio="none"><path [attr.d]="spark(adm().prevC)" class="is-prev"/><path [attr.d]="spark(adm().curC)"/></svg></div>
+            <div class="ad-m"><span class="ad-m__l">Consumo dado de alta</span>
+              <div class="ad-m__r"><b>{{ fmt(adm().sK) }}<small> MWh</small></b><span class="ad-chg" [class.is-down]="(adm().dK ?? 0) < 0">{{ (adm().dK ?? 0) < 0 ? '↘' : '↗' }} {{ pctTxt(adm().dK) }}</span></div>
+              <svg class="ad-spk" viewBox="0 0 100 32" preserveAspectRatio="none"><path [attr.d]="spark(adm().prevK)" class="is-prev"/><path [attr.d]="spark(adm().curK)"/></svg></div>
+            <div class="ad-m"><span class="ad-m__l">CUPS en cartera</span>
+              <div class="ad-m__r"><b>{{ fmt(totals().cups) }}</b><span class="ad-chg is-flat">{{ mwh(totals().kwh) }}</span></div>
+              <svg class="ad-spk" viewBox="0 0 100 32" preserveAspectRatio="none"><path [attr.d]="spark(adm().mc)"/></svg></div>
+            <a class="ad-m" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="ad-m__l">Incidencias</span>
+              <div class="ad-m__r"><b>{{ fmt(atencion().inc.length) }}</b><span class="ad-chg is-down">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</span></div>
+              <span class="ad-m__s">{{ fmt(atencion().firmaPend + atencion().sinEnviar) }} pendientes de firma</span></a>
+          </section>
+          <section class="ad-card">
+            <div class="ad-card__h"><h2 class="ad-u">Altas de CUPS a lo largo del tiempo</h2><span class="ad-muted">Últimos 30 días frente a los 30 anteriores</span></div>
+            <div class="ad-big"><b>{{ fmt(adm().sC) }}</b><span class="ad-chg" [class.is-down]="(adm().dC ?? 0) < 0">{{ (adm().dC ?? 0) < 0 ? '↘' : '↗' }} {{ pctTxt(adm().dC) }}</span></div>
+            <div class="ad-plot"><app-admin-chart [labels]="adm().labels" [cur]="adm().curC" [prev]="adm().prevC" [curLabel]="adm().rCur" [prevLabel]="adm().rPrev" unit="CUPS" /></div>
+            <div class="ad-legend"><span><i></i>{{ adm().rCur }}</span><span><i class="is-prev"></i>{{ adm().rPrev }}</span></div>
+          </section>
+        }
+        <!-- Arriba 3 · Cifra protagonista: una tarjeta grande a la izquierda y la gráfica a la derecha -->
+        @case ('14') {
+          <div class="tp-hero">
+            <section class="pv-card tp-big">
+              <span class="tp-k">CUPS en cartera</span>
+              <b class="tp-v">{{ fmt(totals().cups) }}</b>
+              <span class="tp-d" [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }} · +{{ fmt(vent().aC) }} en 30 días</span>
+              <div class="tp-split">
+                <div><span>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b></div>
+                <div><span>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<em> kWh</em></b></div>
+              </div>
+              <a class="tp-alert" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><i></i><span><b>{{ fmt(atencion().firmaCad.length) }} firmas caducadas</b><small>{{ fmt(atencion().inc.length) }} incidencias abiertas</small></span><em>→</em></a>
+            </section>
+            <section class="pv-card tp-chart">
+              <div class="tp-ch"><div><p class="tp-t">Altas y bajas</p><p class="tp-s">Últimos 12 meses</p></div><span class="pv-lg"><i style="background:#0872AD"></i>Altas <i style="background:#2BAE7E"></i>Consumo <i style="background:#E07A6A"></i>Bajas</span></div>
+              <app-evo-chart [meses]="meses()" [variant]="l()" [axes]="ax()" />
+            </section>
+          </div>
+        }
+        <!-- Arriba 4 · Cuatro tarjetas sueltas con su minigráfica y la gráfica debajo en otra tarjeta -->
+        @case ('15') {
+          <div class="tp-four">
+            <div class="pv-card tp-kc" style="--c:#0872AD"><span class="tp-k"><i></i>CUPS en cartera</span><b>{{ fmt(totals().cups) }}</b><span class="tp-chip" [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</span>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path [attr.d]="areas().c.area" fill="#0872AD" fill-opacity=".1"/><path [attr.d]="areas().c.line" fill="none" stroke="#0872AD" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="pv-card tp-kc" style="--c:#2BAE7E"><span class="tp-k"><i></i>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b><span class="tp-chip" [class.is-down]="(vent().dK ?? 0) < 0">{{ dpct(vent().dK) }}</span>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path [attr.d]="areas().k.area" fill="#2BAE7E" fill-opacity=".1"/><path [attr.d]="areas().k.line" fill="none" stroke="#2BAE7E" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="pv-card tp-kc" style="--c:#7A5AF8"><span class="tp-k"><i></i>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }}<em> kWh</em></b><span class="tp-chip" [class.is-down]="(vent().dA ?? 0) < 0">{{ dpct(vent().dA) }}</span>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path [attr.d]="areas().k.line" fill="none" stroke="#7A5AF8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+            <a class="pv-card tp-kc is-alert" style="--c:#E07A6A" [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span class="tp-k"><i></i>Incidencias</span><b>{{ fmt(atencion().inc.length) }}</b><span class="tp-chip is-down">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</span>
+              <span class="tp-kc__s">{{ fmt(atencion().firmaPend + atencion().sinEnviar) }} pendientes de firma · {{ mwh(atencion().kwhFirma) }}</span></a>
+          </div>
+          <section class="pv-card tp-wide">
+            <div class="tp-ch"><div><p class="tp-t">Altas y bajas · últimos 12 meses</p><p class="tp-s">{{ fmt(adm().sMC) }} CUPS dados de alta en {{ adm().y }}</p></div><span class="pv-lg"><i style="background:#0872AD"></i>Altas <i style="background:#2BAE7E"></i>Consumo <i style="background:#E07A6A"></i>Bajas</span></div>
+            <app-evo-chart [meses]="meses()" [variant]="l()" [axes]="ax()" />
+          </section>
+        }
+        <!-- Arriba 5 · Lista de cifras a la izquierda y barras por mes a la derecha, en una sola tarjeta -->
+        @case ('16') {
+          <section class="pv-card tp-list">
+            <ul>
+              <li><span>CUPS en cartera</span><b>{{ fmt(totals().cups) }}</b><em [class.is-down]="(vent().dC ?? 0) < 0">{{ dpct(vent().dC) }}</em></li>
+              <li><span>Consumo anual</span><b>{{ mwh(totals().kwh) }}</b><em [class.is-down]="(vent().dK ?? 0) < 0">{{ dpct(vent().dK) }}</em></li>
+              <li><span>Medio por CUPS</span><b>{{ fmt(totals().kwh / (totals().cups || 1)) }} <small>kWh</small></b><em [class.is-down]="(vent().dA ?? 0) < 0">{{ dpct(vent().dA) }}</em></li>
+              <li><a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: 1 }"><span>Incidencias</span><b>{{ fmt(atencion().inc.length) }}</b><em class="is-down">{{ fmt(atencion().firmaCad.length) }} firmas caducadas</em></a></li>
+            </ul>
+            <div class="tp-list__c">
+              <div class="tp-ch"><div><p class="tp-t">Altas por mes, este año frente al anterior</p><p class="tp-s">{{ fmt(adm().sMC) }} CUPS en {{ adm().y }} · {{ fmt(adm().sMP) }} en el mismo periodo de {{ adm().y - 1 }}</p></div>
+                <span class="pv-lg"><i style="background:#0872AD"></i>{{ adm().y }} <i style="background:#D9E6EF"></i>{{ adm().y - 1 }}</span></div>
+              <div class="tp-plot"><app-admin-chart kind="bar" [labels]="adm().meses" [cur]="adm().mc" [prev]="adm().mp" [curLabel]="'' + adm().y" [prevLabel]="'' + (adm().y - 1)" unit="CUPS" /></div>
+            </div>
+          </section>
+        }
         @case ('11') {
           <section class="pv-card kt-tabs">
             <div class="kt-tabs__h">
@@ -106,7 +181,7 @@
           </div>
         }
       }
-      @if (k() !== '11') {
+      @if (!['11','13','14','15','16'].includes(k())) {
       <section class="pv-card pv-evocard">
         <div class="pv-card__h"><h2>Evolución de las altas</h2><span class="pv-lg"><i style="background:#0872AD"></i>CUPS <i style="background:#2BAE7E"></i>Consumo</span></div>
         @if (s() === '1') { <ng-container *ngTemplateOutlet="evoTpl" /> } @else { <ng-container *ngTemplateOutlet="areaTpl" /> }

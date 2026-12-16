@@ -228,6 +228,9 @@ export class HomePage {
   /** Versiones del Panel que Javi mantiene (15-12-2026): 1 Resumen y 3 Analítica. */
   /** Panel definitivo elegido por Javi (las demás versiones quedan en el historial de la rama). */
   readonly pv = signal<string>('final');
+  readonly kss = [{ id: '11', l: 'Actual' }, { id: '13', l: 'Analítica' }, { id: '14', l: 'Cifra grande' }, { id: '15', l: 'Cuatro tarjetas' }, { id: '16', l: 'Lista y barras' }];
+  readonly ks = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-panel-k') ?? '11') : '11');
+  setKs(v: string): void { this.ks.set(v); try { localStorage.setItem('apolo-panel-k', v); } catch { /* sin almacenamiento */ } }
   readonly pss = [{ id: '1', l: 'Tres tarjetas' }, { id: '2', l: 'Una tarjeta' }, { id: '3', l: 'Altas por día' }, { id: '4', l: 'Semicírculos' }];
   readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-g3'); return v && ['1', '2', '3', '4'].includes(v) ? v : '1'; } catch { return '1'; } })());
   setPs(id: string): void { this.ps.set(id); try { localStorage.setItem('apolo-panel-g3', id); } catch { /* sin almacenamiento */ } }

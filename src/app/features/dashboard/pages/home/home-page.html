@@ -1,5 +1,9 @@
 @if (pv() !== '0') {
-  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" am="4" [g3]="ps()" />
+  <app-panel-versions v="final" s="1" [k]="ks()" l="2" ax="1" am="4" [g3]="ps()" />
+  <div class="pv-picker pv-picker--up" role="group" aria-label="Versión del bloque de arriba">
+    <span class="pv-picker__t">Arriba</span>
+    @for (o of kss; track o.id) { <button type="button" [class.is-on]="ks() === o.id" (click)="setKs(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
+  </div>
   <div class="pv-picker" role="group" aria-label="Versión de la fila de tres">
     <span class="pv-picker__t">Fila</span>
     @for (o of pss; track o.id) { <button type="button" [class.is-on]="ps() === o.id" (click)="setPs(o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
