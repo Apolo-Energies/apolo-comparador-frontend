@@ -164,6 +164,39 @@
   </div>
 </ng-template>
 
+<ng-template #estadoSelTpl>
+  <label class="ct-field" [class.is-on]="!!filterEstado()">
+    <span>Estado</span>
+    <select [value]="filterEstado()" (change)="onEstadoChange($any($event.target).value)">
+      <option value="">Todos</option>
+      @for (o of estadoOptions; track o.value) { <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option> }
+    </select>
+  </label>
+</ng-template>
+<ng-template #firmaSelTpl>
+  <label class="ct-field" [class.is-on]="!!colFilters().firma">
+    <span>Firma</span>
+    <select [value]="colFilters().firma" (change)="setColFilter({ firma: $any($event.target).value })">
+      <option value="">Todas</option>
+      @for (o of firmaOptions; track o.value) { <option [value]="o.value" [selected]="colFilters().firma === o.value">{{ o.label }}</option> }
+    </select>
+  </label>
+</ng-template>
+<ng-template #colsTpl>
+  <div class="ap-cols">
+    <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      Columnas <em>{{ cols().length + 1 }}</em>
+    </button>
+    @if (colsOpen()) {
+      <div class="ap-pop" role="menu">
+        <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
+        @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
+      </div>
+    }
+  </div>
+</ng-template>
+
 <ng-template #countTpl>
   <div class="ct-count">
     @if (!loading()) { <span><b>{{ totalFmt() }}</b> {{ total() === 1 ? 'contrato' : 'contratos' }}</span> }
@@ -319,42 +352,84 @@
     }
 
     <section class="ct-card ct-main">
-      <div class="ct-tools">
-        <ng-container [ngTemplateOutlet]="searchTpl" />
-        @if (v() !== '3') { <ng-container [ngTemplateOutlet]="tipoSegTpl" /> }
-        @if (!showTramitacion()) {
-          <label class="ct-field" [class.is-on]="!!filterEstado()">
-            <span>Estado</span>
-            <select [value]="filterEstado()" (change)="onEstadoChange($any($event.target).value)">
-              <option value="">Todos</option>
-              @for (o of estadoOptions; track o.value) { <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option> }
-            </select>
-          </label>
-          <label class="ct-field" [class.is-on]="!!colFilters().firma">
-            <span>Firma</span>
-            <select [value]="colFilters().firma" (change)="setColFilter({ firma: $any($event.target).value })">
-              <option value="">Todas</option>
-              @for (o of firmaOptions; track o.value) { <option [value]="o.value" [selected]="colFilters().firma === o.value">{{ o.label }}</option> }
-            </select>
-          </label>
+      @switch (fl()) {
+        @case ('2') {
+          <!-- Dos niveles: buscar y acciones arriba; filtros y total debajo -->
+          <div class="fl2">
+            <div class="fl2__a">
+              <ng-container [ngTemplateOutlet]="searchTpl" />
+              <div class="fl2__act"><ng-container [ngTemplateOutlet]="incBtnTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+            </div>
+            @if (!showTramitacion()) {
+              <div class="fl2__b">
+                <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                <i class="fl-sep"></i>
+                <ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                <ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                <ng-container [ngTemplateOutlet]="countTpl" />
+              </div>
+            }
+          </div>
         }
-        @if (v() !== '3') { <ng-container [ngTemplateOutlet]="incBtnTpl" /> }
-        <ng-container [ngTemplateOutlet]="countTpl" />
-        @if (tb() === '5' && !showTramitacion()) {
-    <div class="ap-cols">
-      <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-        Columnas <em>{{ cols().length + 1 }}</em>
-      </button>
-      @if (colsOpen()) {
-        <div class="ap-pop" role="menu">
-          <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
-          @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
-        </div>
+        @case ('3') {
+          <!-- Botón «Filtros»: los filtros viven en un panel y lo aplicado se ve como fichas -->
+          <div class="ct-tools fl3">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            @if (!showTramitacion()) {
+              <div class="fl3__f">
+                <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nFiltros() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Filtros @if (nFiltros()) { <em>{{ nFiltros() }}</em> }
+                </button>
+                @if (fltOpen()) {
+                  <div class="fl3__pop">
+                    <p>Suministro</p><ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                    <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                    <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                    <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onClear()">Quitar filtros</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                  </div>
+                }
+              </div>
+            }
+            <div class="fl3__r"><ng-container [ngTemplateOutlet]="incBtnTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo()) { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              <span class="fl3__n">{{ totalFmt() }} contratos</span>
+            </div>
+          }
+        }
+        @case ('4') {
+          <!-- Cabecera con el total grande y todos los filtros como píldoras -->
+          <div class="fl4">
+            <div class="fl4__a">
+              <h2>@if (!loading()) { {{ totalFmt() }} } <span>{{ showTramitacion() ? 'con incidencia' : 'contratos' }}</span></h2>
+              <div class="fl4__r"><ng-container [ngTemplateOutlet]="searchTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+            </div>
+            <div class="fl4__b">
+              @if (!showTramitacion()) {
+                <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                <ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                <ng-container [ngTemplateOutlet]="firmaSelTpl" />
+              }
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (hasAnyFilter) { <button type="button" class="ct-clear" (click)="onClear()">Limpiar filtros</button> }
+            </div>
+          </div>
+        }
+        @default {
+          <div class="ct-tools">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+            @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="estadoSelTpl" /><ng-container [ngTemplateOutlet]="firmaSelTpl" /> }
+            <ng-container [ngTemplateOutlet]="incBtnTpl" />
+            <ng-container [ngTemplateOutlet]="countTpl" />
+            @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+          </div>
+        }
       }
-    </div>
-        }
-      </div>
       @if (showTramitacion()) { <ng-container [ngTemplateOutlet]="tramTpl" /> }
       @else {
         @if (v() === '2') { <ng-container [ngTemplateOutlet]="listTpl" /> } @else { <ng-container [ngTemplateOutlet]="tableTpl" /> }
@@ -365,9 +440,9 @@
   }
 </div>
 
-<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Formato de la tabla">
-  <span class="mv-picker__t">Tabla</span>
-  @for (o of tbs; track o.id) { <button type="button" [class.is-on]="tb() === o.id" (click)="setTb(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
+<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Colocación de los filtros">
+  <span class="mv-picker__t">Filtros</span>
+  @for (o of fls; track o.id) { <button type="button" [class.is-on]="fl() === o.id" (click)="setFl(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
 </div>
 
 <!-- Client detail drawer -->

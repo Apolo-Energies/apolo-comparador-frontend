@@ -412,3 +412,43 @@
 .ct-tools { gap: 8px; }
 .ct-tools .ct-search { flex: 1 1 200px; min-width: 180px; }
 .ct-tools .ap-colbtn { padding: 0 10px; }
+
+// ═════════ Colocación de los filtros (16-12-2026) ═════════
+.ct-field select { appearance: none; -webkit-appearance: none; padding-right: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center / 14px; }
+.fl-sep { width: 1px; height: 22px; background: var(--color-border); }
+// 2 · Dos niveles
+.fl2 { padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 12px; }
+.fl2__a { display: flex; align-items: center; gap: 10px; }
+.fl2__a .ct-search { max-width: 460px; flex: 1; height: 42px; }
+.fl2__act { display: flex; gap: 8px; margin-left: auto; }
+.fl2__b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed #E6E6E6; }
+.fl2__b .ct-field { border: 0; background: #F4F4F4; } .fl2__b .ct-field.is-on { background: #EDF5FA; }
+// 3 · Botón Filtros
+.fl3 .ct-search { max-width: 360px; }
+.fl3__f { position: relative; }
+.fl3__btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--color-border); background: #fff; font-size: 13px; color: #262626; cursor: pointer; }
+.fl3__btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.fl3__btn em { font-style: normal; font: 600 11.5px 'Space Grotesk', sans-serif; min-width: 18px; height: 18px; display: grid; place-items: center; border-radius: 999px; background: #0872AD; color: #fff; }
+.fl3__btn.is-on { border-color: #0872AD; color: #0872AD; }
+.fl3__pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 25; width: 300px; padding: 14px; border-radius: 16px; background: #fff; border: 1px solid #E6E6E6; box-shadow: 0 18px 40px -16px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 6px; }
+.fl3__pop p { margin: 6px 0 2px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9A9A9A; }
+.fl3__pop .ct-field { width: 100%; } .fl3__pop .ct-field select { width: 100% !important; } .fl3__pop .ct-seg { display: flex; } .fl3__pop .ct-seg button { flex: 1; }
+.fl3__foot { display: flex; justify-content: space-between; margin-top: 10px; }
+.fl3__ok { height: 32px; padding: 0 16px; border-radius: 10px; background: #111; color: #fff; font-size: 13px; cursor: pointer; }
+.fl3__r { display: flex; gap: 8px; margin-left: auto; }
+.fl3__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 18px 12px; }
+.fl3__chips button { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 12px; border-radius: 999px; background: #EDF5FA; color: #0872AD; font-size: 12.5px; cursor: pointer; }
+.fl3__chips button b { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; font-weight: 400; }
+.fl3__chips button:hover b { background: rgba(8,114,173,.15); }
+.fl3__n { margin-left: auto; font: 500 13px 'Space Grotesk', sans-serif; color: #6B6B6B; }
+// 4 · Total y píldoras
+.fl4 { padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 14px; }
+.fl4__a { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fl4 h2 { margin: 0; font: 600 30px/1 'Space Grotesk', sans-serif; letter-spacing: -.035em; }
+.fl4 h2 span { font-size: 15px; font-weight: 500; letter-spacing: 0; color: #8A8A8A; }
+.fl4__r { display: flex; align-items: center; gap: 8px; } .fl4__r .ct-search { width: 300px; border-radius: 999px; }
+.fl4__b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fl4 .ct-seg, .fl4 .ct-seg button { border-radius: 999px; }
+.fl4 .ct-field { border-radius: 999px; padding-left: 14px; }
+.fl4 .ct-inc { height: 34px; }
+.fl4 .ap-colbtn { border-radius: 999px; }

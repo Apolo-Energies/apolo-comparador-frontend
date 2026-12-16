@@ -221,8 +221,14 @@ export class ContractsPageComponent implements AfterViewInit {
   readonly tbs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Limpia' }, { id: '3', l: 'Compacta' }, { id: '4', l: 'Filas sueltas' }, { id: '5', l: 'Apolo' }];
   readonly tps = [{ id: '1', l: 'Pestañas' }, { id: '2', l: 'Tarjetas' }, { id: '3', l: 'Barra' }, { id: '4', l: 'Píldoras' }];
   private ls(k: string, ok: string[]): string { try { const x = localStorage.getItem(k); return x && ok.includes(x) ? x : '1'; } catch { return '1'; } }
-  readonly tb = signal(this.ls('apolo-contratos-tb', ['1', '2', '3', '4', '5']));
+  readonly tb = signal('5'); // Tabla «Apolo» fijada por Javi (16-12-2026)
   readonly tp = signal(this.ls('apolo-contratos-tp', ['1', '2', '3', '4']));
+  readonly fls = [{ id: '1', l: 'Una barra' }, { id: '2', l: 'Dos niveles' }, { id: '3', l: 'Botón Filtros' }, { id: '4', l: 'Total y píldoras' }];
+  readonly fl = signal(this.ls('apolo-contratos-fl', ['1', '2', '3', '4']));
+  setFl(x: string): void { this.fl.set(x); this.fltOpen.set(false); try { localStorage.setItem('apolo-contratos-fl', x); } catch { /* */ } }
+  readonly fltOpen = signal(false);
+  readonly nFiltros = computed(() => (this.filterTipo() ? 1 : 0) + (this.filterEstado() ? 1 : 0) + (this.colFilters().firma ? 1 : 0));
+  firmaLabel(v: string): string { return this.firmaOptions.find(o => o.value === v)?.label ?? v; }
   setTb(x: string): void { this.tb.set(x); try { localStorage.setItem('apolo-contratos-tb', x); } catch { /* */ } }
   setTp(x: string): void { this.tp.set(x); try { localStorage.setItem('apolo-contratos-tp', x); } catch { /* */ } }
   pctR(n: number): string { return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(this.pctOf(n)); }
