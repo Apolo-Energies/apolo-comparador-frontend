@@ -2885,3 +2885,44 @@ body[data-menu="30"] .mx-host { display: none !important; }
 .app-menu[data-mode="compact"] .sn :is(.sn-item > span, .sn-label, .sn-badge, .sn-chev, .sn-sub, .sn-user__t, .sn-more) { display: none !important; }
 .app-menu[data-mode="compact"] .sn-item { justify-content: center; } .app-menu[data-mode="compact"] .sn-user { justify-content: center; padding: 6px; }
 .app-menu[data-mode="compact"] .sn-brand img { height: 24px; max-width: 48px; object-fit: cover; object-position: left; }
+
+/* ═════════ Menú propio: versiones sin separadores (16-12-2026) ═════════ */
+.sn[data-v] .sn-nav li + li { border-top: 0; }
+.sn[data-v] .sn-item.is-on::before { display: none; }
+.sn[data-v] .sn-nav ul { display: flex; flex-direction: column; gap: 2px; }
+.sn[data-v] .sn-item { height: 42px; padding: 0 12px; border-radius: 12px; }
+.sn[data-v] .sn-item:hover { background: #F5F5F5; }
+.sn[data-v] .sn-label { padding: 0 12px; margin-bottom: 6px; }
+.sn[data-v] .sn-sub { padding-left: 44px; }
+/* a · Píldora: fondo azul suave en la activa */
+.sn[data-v="a"] .sn-item.is-on { background: #EDF5FA; color: #0872AD; }
+.sn[data-v="a"] .sn-item.is-on > svg { color: #0872AD; }
+/* b · Fichas: cada icono en una ficha redondeada; la activa se rellena de azul */
+.sn[data-v="b"] .sn-item { height: 48px; padding: 0 8px; gap: 12px; }
+.sn[data-v="b"] .sn-item > svg:not(.sn-chev) { box-sizing: content-box; padding: 7px; border-radius: 11px; background: #F3F3F3; width: 18px; height: 18px; }
+.sn[data-v="b"] .sn-item:hover { background: transparent; } .sn[data-v="b"] .sn-item:hover > svg:not(.sn-chev) { background: #E9E9E9; }
+.sn[data-v="b"] .sn-item.is-on > svg:not(.sn-chev) { background: #0872AD; color: #fff; box-shadow: 0 4px 10px -4px rgba(8,114,173,.6); }
+.sn[data-v="b"] .sn-sub { padding-left: 52px; }
+/* c · Negro: la activa en píldora negra con texto blanco y punto azul */
+.sn[data-v="c"] .sn-item { border-radius: 999px; }
+.sn[data-v="c"] .sn-item.is-on { background: #111; color: #fff; }
+.sn[data-v="c"] .sn-item.is-on > svg { color: #fff; }
+.sn[data-v="c"] .sn-item.is-on .sn-chev { color: #fff !important; }
+.sn[data-v="c"] .sn-item.is-on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #3BA3DC; flex: none; }
+.sn[data-v="c"] .sn-item.is-on:has(.sn-chev)::after { display: none; }
+.sn[data-v="c"] .sn-sub a { border-radius: 999px; }
+/* d · Flotante: menú gris claro y la activa como tarjeta blanca con sombra */
+.sn[data-v="d"] { background: #F4F4F5; }
+.sn[data-v="d"] .sn-item:hover { background: rgba(255,255,255,.6); }
+.sn[data-v="d"] .sn-item.is-on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 12px -6px rgba(0,0,0,.12); }
+.sn[data-v="d"] .sn-item.is-on > svg { color: #0872AD; }
+.sn[data-v="d"] .sn-sub a.is-on { background: #fff; }
+.sn[data-v="d"] .sn-user { background: #fff; }
+/* e · Aire: sin fondos, filas amplias; la activa en azul con su icono en un círculo */
+.sn[data-v="e"] .sn-nav ul { gap: 6px; }
+.sn[data-v="e"] .sn-item { height: 44px; font-size: 14.5px; color: #6B6B6B; }
+.sn[data-v="e"] .sn-item > svg:not(.sn-chev) { color: #8A8A8A; }
+.sn[data-v="e"] .sn-item:hover { background: transparent; color: #111; }
+.sn[data-v="e"] .sn-item.is-on { color: #0872AD; }
+.sn[data-v="e"] .sn-item.is-on > svg:not(.sn-chev) { color: #0872AD; box-sizing: content-box; padding: 6px; margin: -6px; border-radius: 50%; background: #EDF5FA; }
+.sn[data-v="e"] .sn-label { letter-spacing: .1em; color: #B0B0B0; }

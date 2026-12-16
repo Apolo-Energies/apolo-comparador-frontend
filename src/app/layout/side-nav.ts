@@ -7,14 +7,14 @@ interface NavItem { key: string; label: string; icon: string; url?: string; matc
 
 /** Iconos lineales (viewBox 24, trazo 1,8): el mismo grosor en todos para que el menú se vea nítido. */
 const IC: Record<string, string> = {
-  panel: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
-  contratos: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-  analitica: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
-  comparador: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
-  sips: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11.5 7.5 9.5 11h3l-2 3.5"/>',
-  facturacion: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
-  soporte: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .3c0 1.7-2.5 2.2-2.5 3.7M12 17h.01"/>',
-  ajustes: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  panel: '<rect x="3.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.5"/>',
+  contratos: '<rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+  analitica: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 16v-3M12 16V8M16 16v-5"/>',
+  comparador: '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 7h5a2 2 0 0 1 2 2v5M14 17H9a2 2 0 0 1-2-2v-5"/>',
+  sips: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v3l2 1.5"/>',
+  facturacion: '<path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8.5h5M9.5 12.5h5"/>',
+  soporte: '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19a3 3 0 0 1-3 3h-2"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8c.9 0 1.6.7 1.7 1.6l.1.8c.6.2 1.1.5 1.6.9l.7-.4c.8-.4 1.8-.2 2.3.6.5.8.2 1.8-.5 2.3l-.7.4c.1.6.1 1.2 0 1.8l.7.4c.7.5 1 1.5.5 2.3-.5.8-1.5 1-2.3.6l-.7-.4c-.5.4-1 .7-1.6.9l-.1.8c-.1.9-.8 1.6-1.7 1.6s-1.6-.7-1.7-1.6l-.1-.8a6 6 0 0 1-1.6-.9l-.7.4c-.8.4-1.8.2-2.3-.6-.5-.8-.2-1.8.5-2.3l.7-.4a6 6 0 0 1 0-1.8l-.7-.4c-.7-.5-1-1.5-.5-2.3.5-.8 1.5-1 2.3-.6l.7.4c.5-.4 1-.7 1.6-.9l.1-.8c.1-.9.8-1.6 1.7-1.6z"/>',
 };
 
 /**
@@ -27,7 +27,7 @@ const IC: Record<string, string> = {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="sn">
+    <aside class="sn" [attr.data-v]="v()">
       <a routerLink="/dashboard/inicio" class="sn-brand" aria-label="Ir al Panel de control">
         @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
       </a>
@@ -77,6 +77,10 @@ const IC: Record<string, string> = {
         }
       </div>
     </aside>
+    <div class="mv-picker mv-picker--on" role="group" aria-label="Versión del menú lateral">
+      <span class="mv-picker__t">Menú</span>
+      @for (o of vs; track o.id) { <button type="button" [class.is-on]="v() === o.id" (click)="setV(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
+    </div>
   `,
 })
 export class SideNavComponent {
@@ -111,6 +115,9 @@ export class SideNavComponent {
     ] },
   ];
 
+  readonly vs = [{ id: 'a', l: 'Píldora' }, { id: 'b', l: 'Fichas' }, { id: 'c', l: 'Negro' }, { id: 'd', l: 'Flotante' }, { id: 'e', l: 'Aire' }];
+  readonly v = signal((() => { try { const x = localStorage.getItem('apolo-sn-v'); return x && 'abcde'.includes(x) ? x : 'a'; } catch { return 'a'; } })());
+  setV(x: string): void { this.v.set(x); try { localStorage.setItem('apolo-sn-v', x); } catch { /* sin almacenamiento */ } }
   readonly open = signal<string | null>(null);
   readonly userOpen = signal(false);
   readonly opp = signal('');
