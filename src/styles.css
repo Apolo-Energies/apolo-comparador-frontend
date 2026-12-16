@@ -2757,3 +2757,5 @@ body.portal-light[data-act="3"] #app-menu lib-sidebar-item > button.bg-accent .t
 body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #F2F2F2 !important; color: #111 !important; font-weight: 600; }
 body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #111 !important; }
 body.portal-light #app-menu lib-sidebar-item > button.bg-accent::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0872AD; margin-left: auto; margin-right: 4px; }
+/* Mismo aire arriba que a los lados dentro del marco de contenido (24px) */
+body.portal-light main.bg-body.py-4 { padding-top: 24px; }
