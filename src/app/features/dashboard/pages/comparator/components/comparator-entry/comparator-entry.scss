@@ -84,3 +84,38 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   .ce1__side { position: static; }
   .ce2__more { grid-template-columns: 1fr; }
 }
+
+// ── Soltar B · A pantalla ──
+.ce4 { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 150px); border: 1.5px dashed #D6D6D6; border-radius: 32px; background: #fff; padding: 20px; transition: border-color .15s, background .15s;
+  &.is-drag { border-color: $blue; background: #F3F8FC; } &.has-file { border-style: solid; border-color: $line; } }
+.ce4__top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  .ce-user { margin: 0; display: flex; align-items: center; gap: 10px; .ce-lbl { margin: 0; } } }
+.ce4__u { min-width: 320px; }
+.ce4__mid { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; cursor: pointer;
+  small { font-size: 14px; color: $mut; } }
+.ce4__ring { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: $blue; background: #EAF3F9; box-shadow: 0 0 0 14px #F4F9FC; svg { width: 34px; height: 34px; } }
+.ce4__h { font: 600 38px/1.1 $sg; letter-spacing: -.03em; max-width: 720px; overflow-wrap: anywhere; }
+.ce4__doc { width: 72px; height: 84px; border-radius: 14px; b { font-size: 13px; } }
+.ce4__chg, .ce5__chg { position: relative; z-index: 2; background: none; color: $blue; font-weight: 600; cursor: pointer; padding: 0; &:hover { text-decoration: underline; } }
+.ce4__bot { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.ce4__links { display: flex; gap: 8px; a { height: 36px; padding: 0 16px; border-radius: 999px; background: $soft; font-size: 13px; font-weight: 500; color: $ink; text-decoration: none; display: inline-flex; align-items: center; &:hover { background: #ECECEA; } } }
+.ce4__cta { text-align: right; }
+
+// ── Soltar C · Oscura ──
+.ce5 { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: stretch; }
+.ce5__zone { position: relative; display: flex; flex-direction: column; min-height: 480px; padding: 22px; border-radius: 32px; background: $ink; color: #fff; overflow: hidden; transition: box-shadow .15s;
+  &::before { content: ''; position: absolute; inset: 14px; border: 1.5px dashed rgba(255,255,255,.18); border-radius: 22px; pointer-events: none; transition: border-color .15s; }
+  &.is-drag::before, &:hover::before { border-color: rgba(8,114,173,.9); }
+  .ce-eyebrow { color: rgba(255,255,255,.5); }
+  .ce-seg { background: rgba(255,255,255,.1); a { color: rgba(255,255,255,.65); &:hover { color: #fff; } &.on { background: #fff; color: $ink; } } } }
+.ce5__top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 6px; }
+.ce5__mid { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; cursor: pointer;
+  b { font: 600 36px/1.1 $sg; letter-spacing: -.03em; max-width: 620px; overflow-wrap: anywhere; } small { font-size: 14px; color: rgba(255,255,255,.6); }
+  .ce5__chg { color: #7CC0E8; } }
+.ce5__up, .ce5__ok { width: 84px; height: 84px; border-radius: 50%; background: $blue; color: #fff; display: grid; place-items: center; svg { width: 32px; height: 32px; } }
+.ce5__ok { background: #1F9D55; }
+.ce5__side { display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid $line; border-radius: 28px; padding: 22px; }
+.ce5__sum { padding: 14px 16px; border-radius: 16px; background: $soft; .ce-lbl { margin-bottom: 4px; } b { font: 600 15px $sg; overflow-wrap: anywhere; } }
+.ce5__cta .ce-cta { width: 100%; }
+.ce5__links { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1100px) { .ce5 { grid-template-columns: 1fr; } }

@@ -41,8 +41,8 @@ export class Comparator {
   readonly gasAvailable   = environment.features.userDetail;
 
   // Rediseño de la entrada (16-12-2026): 3 versiones con selector.
-  readonly cvs = [{ id: '1', l: 'Pasos' }, { id: '2', l: 'Soltar' }, { id: '3', l: 'Dos columnas' }];
-  readonly cv = signal((() => { try { return localStorage.getItem('apolo-comparador-v') ?? '1'; } catch { return '1'; } })());
+  readonly cvs = [{ id: '2', l: 'Tarjeta' }, { id: '4', l: 'A pantalla' }, { id: '5', l: 'Oscura' }]; // variantes de «Soltar» (Javi)
+  readonly cv = signal((() => { try { const x = localStorage.getItem('apolo-comparador-v'); return x === '4' || x === '5' ? x : '2'; } catch { return '2'; } })());
   setCv(v: string): void { this.cv.set(v); try { localStorage.setItem('apolo-comparador-v', v); } catch { /* sin almacenamiento */ } }
   readonly usersLoading   = signal(false);
   readonly users          = signal<ComparadorUser[]>([]);
