@@ -2759,3 +2759,61 @@ body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color
 body.portal-light #app-menu lib-sidebar-item > button.bg-accent::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0872AD; margin-left: auto; margin-right: 4px; }
 /* Mismo aire arriba que a los lados dentro del marco de contenido (24px) */
 body.portal-light main.bg-body.py-4 { padding-top: 24px; }
+
+/* ═════════ Menú lateral: versiones de limpieza (16-12-2026) · body[data-menu="20|21|22"] ═════════ */
+.mv-picker.mv-picker--on { display: flex !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu .px-2:has(> a[href*="fast-discharge"]) { display: none !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu nav > div { border-bottom: 0 !important; padding-bottom: 0 !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto { border-top: 0 !important; padding: 12px 16px 18px !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto span.text-sm { color: #8A8A8A !important; font-size: 13px !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto:hover { background: transparent !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto:hover span.text-sm { color: #B3412F !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto lib-svg-icon > span { width: 17px !important; height: 17px !important; color: #A0A0A0; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { background: transparent !important; color: #9A9A9A !important; font: 500 12px 'Space Grotesk', sans-serif !important; padding: 0 !important; }
+
+/* 20 · Limpio: misma estructura, menos ruido */
+body[data-menu="20"][data-bars] #app-menu nav > div > p { font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .1em !important; color: #ABABAB !important; margin-bottom: 4px !important; }
+body[data-menu="20"][data-bars] #app-menu nav { padding-top: 8px !important; }
+body[data-menu="20"][data-bars] #app-menu nav > div + div { margin-top: 22px !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button { padding: 7px 12px !important; font-size: 14px !important; font-weight: 500 !important; color: #5A5A5A !important; min-height: 0 !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child { gap: 11px !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 18px !important; height: 18px !important; color: #9A9A9A !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg, body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg * { stroke-width: 1.6 !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: .35; transform: scale(.85); }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #111 !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { color: #0872AD !important; }
+body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button:not(.bg-accent):hover { background: #F6F6F6 !important; color: #111 !important; }
+
+/* 21 · Solo texto: sin iconos, tipografía como protagonista, raya azul en lo activo */
+body[data-menu="21"][data-bars] #app-menu nav > div > p { visibility: hidden; height: 0; margin: 0 !important; }
+body[data-menu="21"][data-bars] #app-menu nav > div + div { margin-top: 18px !important; padding-top: 18px !important; border-top: 1px solid #EFEFEF !important; }
+body[data-menu="21"][data-bars] #app-menu nav { padding-top: 18px !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-apolo-icons { display: none !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { display: none !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button { padding: 6px 14px 6px 16px !important; font: 500 15px 'Space Grotesk', sans-serif !important; letter-spacing: -.01em; color: #7A7A7A !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button:hover { color: #111 !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #111 !important; font-weight: 600 !important; background: transparent !important; box-shadow: inset 2px 0 0 #0872AD !important; border-radius: 0 !important; }
+body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button.bg-accent::after { display: none !important; }
+body[data-menu="21"][data-bars] #app-menu aside > button.mt-auto lib-apolo-icons { display: none !important; }
+body[data-menu="21"][data-bars] #app-menu aside > button.mt-auto > div { margin-left: 4px !important; }
+
+/* 22 · Agrupado: tres grupos con nombre y el icono en una pastilla */
+body[data-menu="22"][data-bars] #app-menu nav > div > p { font-size: 0 !important; margin: 0 0 6px !important; }
+body[data-menu="22"][data-bars] #app-menu nav > div:first-child > p::after { content: 'Cartera'; }
+body[data-menu="22"][data-bars] #app-menu nav > div:nth-child(2) > p::after { content: 'Ayuda'; }
+body[data-menu="22"][data-bars] #app-menu nav > div > p::after,
+body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(5)::before,
+body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(8)::before { display: block; font: 600 11.5px 'Space Grotesk', sans-serif; letter-spacing: .02em; text-transform: none; color: #9A9A9A; padding: 0 0 0 14px; }
+body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(5)::before { content: 'Contratos'; margin: 18px 0 6px; }
+body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(8)::before { content: 'Ventas'; margin: 18px 0 6px; }
+body[data-menu="22"][data-bars] #app-menu nav > div + div { margin-top: 20px !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button { padding: 4px 10px 4px 6px !important; font-size: 13.5px !important; font-weight: 500 !important; color: #4A4A4A !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child { gap: 10px !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 30px !important; height: 30px !important; padding: 7px; border-radius: 9px; background: #F3F3F3; color: #5A5A5A !important; box-sizing: border-box; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg, body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg * { stroke-width: 1.7 !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: .3; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button:hover { background: transparent !important; color: #111 !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { background: transparent !important; color: #111 !important; font-weight: 600 !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent::after { display: none !important; }
+body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: #0872AD !important; color: #fff !important; }
+:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"])[data-bars] #app-menu nav > div:last-child:not(:first-child) { margin-top: auto !important; }
