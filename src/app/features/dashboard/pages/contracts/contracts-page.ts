@@ -1,4 +1,4 @@
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
+import { NgTemplateOutlet } from '@angular/common';
 import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { PillComponent, toneOf } from '../../../../shared/ui/pill/pill';
 import { EnergyPillComponent } from '../../../../shared/ui/pill/energy-pill';
@@ -43,10 +43,17 @@ import {
   ColumnFilterComponent, ColumnFilterOption, ColumnFilterRange,
 } from '../../../../shared/components/column-filter/column-filter.component';
 
+const GRUPOS_CT: { key: string; label: string; hint: string; estados: string[] }[] = [
+  { key: 'activo', label: 'Activos', hint: 'Suministrando', estados: ['activo'] },
+  { key: 'curso', label: 'En curso', hint: 'Del previo a la validación', estados: ['previo', 'para_estudio', 'para_firma', 'para_tramitar', 'confirmado', 'valido'] },
+  { key: 'fin', label: 'Bajas y finalizados', hint: 'Ya no suministran', estados: ['finalizado', 'baja'] },
+  { key: 'rech', label: 'Rechazados', hint: 'KO, desestimados y anulados', estados: ['ko', 'desestimado', 'anulado'] },
+];
+
 @Component({
   selector: 'app-contracts-page',
   standalone: true,
-  imports: [PageHeaderComponent, 
+  imports: [NgTemplateOutlet, 
     DataTableComponent, PagerComponent, PillComponent, EnergyPillComponent,
     TableSkeletonComponent,
     ContractDetailDrawerComponent,
@@ -210,6 +217,55 @@ export class ContractsPageComponent implements AfterViewInit {
 
   private readonly route = inject(ActivatedRoute);
 
+  // ── Rediseño (16-12-2026): resumen por estados como en el Panel y tres versiones de la página ──
+  readonly vs = [{ id: '1', l: 'Pestañas' }, { id: '2', l: 'Lista' }, { id: '3', l: 'Filtros al lado' }];
+  readonly v = signal((() => { try { const x = localStorage.getItem('apolo-contratos-v'); return x && ['1', '2', '3'].includes(x) ? x : '1'; } catch { return '1'; } })());
+  setV(x: string): void { this.v.set(x); try { localStorage.setItem('apolo-contratos-v', x); } catch { /* sin almacenamiento */ } }
+
+  readonly grupos = GRUPOS_CT;
+  /** Todos los contratos (sin paginar) solo para contar por estado, igual que el Panel de control. */
+  private readonly allRows = signal<ContratoClienteRow[] | null>(null);
+  readonly conteo = computed(() => {
+    const d = this.allRows() ?? [];
+    const by = new Map<string, { n: number; cups: number }>();
+    for (const r of d) {
+      const k = (r.EstadoResumen ?? '').toLowerCase();
+      const a = by.get(k) ?? { n: 0, cups: 0 }; a.n++; a.cups += r.CUPS?.length || 1; by.set(k, a);
+    }
+    const grupos = GRUPOS_CT.map(g => {
+      const est = g.estados.map(e => ({ key: e, label: estadoLabel(e), ...(by.get(e) ?? { n: 0, cups: 0 }) }));
+      return { ...g, est, n: est.reduce((a, x) => a + x.n, 0), cups: est.reduce((a, x) => a + x.cups, 0) };
+    });
+    return { total: d.length, cups: d.reduce((a, r) => a + (r.CUPS?.length || 1), 0), grupos, firmaPend: d.filter(r => r.EstadoFirma === 'pendiente').length };
+  });
+  readonly conteoListo = computed(() => this.allRows() !== null);
+  /** Grupo abierto en el resumen: el del estado filtrado o el que se ha pulsado. */
+  private readonly grupoPulsado = signal<string>('');
+  readonly grupoSel = computed(() => {
+    const e = this.filterEstado();
+    if (e) return GRUPOS_CT.find(g => g.estados.includes(e))?.key ?? '';
+    return this.grupoPulsado();
+  });
+  pickGrupo(k: string): void {
+    this.grupoPulsado.set(k);
+    const g = GRUPOS_CT.find(x => x.key === k);
+    if (!k) { if (this.filterEstado()) this.onEstadoChange(''); return; }
+    if (g && g.estados.length === 1) this.onEstadoChange(g.estados[0]);
+    else if (this.filterEstado() && !g?.estados.includes(this.filterEstado())) this.onEstadoChange('');
+  }
+  pickEstado(e: string): void { this.onEstadoChange(this.filterEstado() === e ? '' : e); }
+  readonly nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+  ini(r: ContratoClienteRow): string {
+    const n = (r.RazonSocialCliente || r.NombreCliente || '?').trim();
+    return n.split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+  }
+  private loadConteo(): void {
+    this.contractService.getContratos({ limit: 20000, orderBy: 'FechaCreacion', targetUserId: this.collaboratorScope.selected()?.id }).subscribe({
+      next: r => this.allRows.set(r.data ?? []),
+      error: () => this.allRows.set([]),
+    });
+  }
+
   constructor() {
     // Enlaces desde el Resumen: ?estado=activo precarga el filtro de estado y
     // ?tramitacion=1 abre el panel "En tramitación". No cambia la llamada HTTP (ya admite estado).
@@ -222,6 +278,7 @@ export class ContractsPageComponent implements AfterViewInit {
       this.delegationId.set(this.refreshToken.getDelegationIdFromToken());
       if (this.hasDelegation()) {
         this.load();
+        this.loadConteo();
         this.loadTramitacion();
         if (abrirTramitacion && !this.showTramitacion()) this.toggleTramitacion();
       }
@@ -240,6 +297,7 @@ export class ContractsPageComponent implements AfterViewInit {
       if (!this.hasDelegation()) return;
       this.list.currentPage.set(1);
       this.load();
+      this.loadConteo();
     });
   }
 
