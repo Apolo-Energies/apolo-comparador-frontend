@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { BrandModulesService } from '../core/services/brand-modules.service';
 import { BrandConfig } from '../core/models/brand.model';
 import { environment } from '../../environments/environment';
+import { applyFavicon } from '../core/utils/document-branding';
 
 const TENANT_BRANDING = environment as { faviconUrl?: string; appTitle?: string };
 
@@ -46,7 +47,7 @@ export class BrandThemeController {
    */
   private resetToTenantDefault(): void {
     this.logoUrl.set(null);
-    if (TENANT_BRANDING.faviconUrl) this.applyFavicon(TENANT_BRANDING.faviconUrl);
+    if (TENANT_BRANDING.faviconUrl) applyFavicon(TENANT_BRANDING.faviconUrl);
     if (TENANT_BRANDING.appTitle) document.title = TENANT_BRANDING.appTitle;
     this.loading.set(false);
   }
@@ -56,18 +57,10 @@ export class BrandThemeController {
     if (logo) this.logoUrl.set(logo);
 
     const favicon = config.images.find(img => img.kind === 'favicon')?.url;
-    if (favicon) this.applyFavicon(favicon);
+    if (favicon) applyFavicon(favicon);
 
     if (config.name) document.title = config.name;
 
     this.loading.set(false);
-  }
-
-  private applyFavicon(url: string): void {
-    const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']")
-      ?? document.createElement('link');
-    link.rel = 'icon';
-    link.href = url;
-    if (!link.isConnected) document.head.appendChild(link);
   }
 }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from 
 import { isPlatformBrowser } from '@angular/common';
 import { AlertComponent, AlertService, ButtonComponent } from '@apolo-energies/ui';
 import { BrandService } from '../../../../core/services/brand.service';
-import { BrandSummary } from '../../../../core/models/brand.model';
+import { BrandSubdomain, BrandSummary } from '../../../../core/models/brand.model';
 import { BrandFormDialogComponent } from './components/brand-form-dialog/brand-form-dialog';
 import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
 
@@ -65,4 +65,38 @@ export class BrandsPageComponent {
   onFormSaved(): void {
     this.load();
   }
+
+  /** Slugs con una petición de subdominio en curso. */
+  readonly provisioning = signal<ReadonlySet<string>>(new Set());
+
+  /** Crea el subdominio (marcas anteriores) o vuelve a comprobarlo / reintentarlo. */
+  provisionSubdomain(row: BrandSummary): void {
+    if (this.provisioning().has(row.slug)) return;
+    this.provisioning.update(s => new Set(s).add(row.slug));
+    this.brandService.provisionSubdomain(row.slug).subscribe({
+      next: subdomain => {
+        this.done(row.slug);
+        this.data.update(list => list.map(b => (b.id === row.id ? { ...b, subdomain } : b)));
+        this.alert.show(SUBDOMAIN_MESSAGES[subdomain.status](subdomain), subdomain.status === 'Failed' ? 'error' : 'success', 6000);
+      },
+      error: err => {
+        this.done(row.slug);
+        this.alert.show(err?.error?.detail ?? 'No se pudo crear el subdominio.', 'error', 5000);
+      },
+    });
+  }
+
+  private done(slug: string): void {
+    this.provisioning.update(s => {
+      const next = new Set(s);
+      next.delete(slug);
+      return next;
+    });
+  }
 }
+
+const SUBDOMAIN_MESSAGES: Record<BrandSubdomain['status'], (s: BrandSubdomain) => string> = {
+  Active:  s => `${s.host} ya está funcionando.`,
+  Pending: s => `${s.host} creado. Puede tardar unos minutos en funcionar (DNS y certificado).`,
+  Failed:  s => `No se pudo crear ${s.host}: ${s.error ?? 'error desconocido'}`,
+};

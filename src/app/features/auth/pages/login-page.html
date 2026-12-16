@@ -4,11 +4,18 @@
   <div class="grid grid-cols-1 md:grid-cols-2 md:h-full">
 
     <div class="hidden md:flex items-center justify-center h-full">
-      <apolo-login-slider [slides]="slides()" />
+      @if (brandLogo(); as logo) {
+        <img [src]="logo" [alt]="brand()?.name ?? ''" class="max-w-[70%] max-h-[50%] object-contain" />
+      } @else if (!brandPending()) {
+        <apolo-login-slider [slides]="slides()" />
+      }
     </div>
 
     <div class="flex justify-center md:items-start items-start py-10 md:py-0 md:pl-10">
       <div class="w-full max-w-md mt-0 md:mt-20">
+        @if (brandLogo(); as logo) {
+          <img [src]="logo" [alt]="brand()?.name ?? ''" class="md:hidden mx-auto mb-6 max-h-16 object-contain" />
+        }
         <p class="text-3xl font-semibold mb-6 md:mb-8 leading-tight text-foreground text-center md:text-left">
           {{ titleLine1() }}<br />{{ titleLine2() }}
         </p>

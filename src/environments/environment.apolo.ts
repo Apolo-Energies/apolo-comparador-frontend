@@ -9,6 +9,8 @@ export const environment = {
   invertLogoOnLight: false,
   faviconUrl: '/apolo/favicon.ico',
   appTitle: 'APOLO ENERGIES',
+  // Subdominios automáticos de las marcas blancas: {slug}.apoloenergies.es (login con su logo).
+  brandRootDomain: 'apoloenergies.es' as string | undefined,
   contractsUrl: null as string | null,
   supportUrl:   null as string | null,
   auth: {

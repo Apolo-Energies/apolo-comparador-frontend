@@ -16,6 +16,7 @@ import {
   CreateBrandApiCredentialResponse,
   CreateBrandRequest,
   CreateBrandResponse,
+  BrandSubdomain,
 } from '../models/brand.model';
 
 @Injectable({ providedIn: 'root' })
@@ -33,6 +34,11 @@ export class BrandService {
 
   create(payload: CreateBrandRequest): Observable<CreateBrandResponse> {
     return this.http.post<CreateBrandResponse>(this.base, payload);
+  }
+
+  /** Crea o vuelve a comprobar el subdominio de la marca (idempotente: sirve de reintento). */
+  provisionSubdomain(slug: string): Observable<BrandSubdomain> {
+    return this.http.post<BrandSubdomain>(`${this.base}/${encodeURIComponent(slug)}/subdomain`, {});
   }
 
   /** Sube un archivo a S3 y lo agrega a la marca (no borra las existentes). */
