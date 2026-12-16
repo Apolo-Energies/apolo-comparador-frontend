@@ -1,0 +1,144 @@
+<!-- Piezas comunes -->
+<ng-template #energyTpl>
+  @if (gasAvailable()) {
+    <div class="ce-seg" role="tablist" aria-label="Suministro">
+      <a [routerLink]="luzRoute" role="tab" [class.on]="energy() === 'luz'" [attr.aria-selected]="energy() === 'luz'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Luz</a>
+      <a [routerLink]="gasRoute" role="tab" [class.on]="energy() === 'gas'" [attr.aria-selected]="energy() === 'gas'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg>Gas</a>
+    </div>
+  }
+</ng-template>
+
+<ng-template #userTpl>
+  @if (showUserSelector()) {
+    <div class="ce-user">
+      <span class="ce-lbl">Colaborador</span>
+      @if (usersLoading()) { <div class="ce-skel"></div> }
+      @else { <ui-combobox placeholder="Elige para quién es la comparación" [options]="usersAsOptions()" [value]="userId()" (valueChange)="onUser($event)" /> }
+    </div>
+  }
+</ng-template>
+
+<ng-template #dropTpl let-big="big">
+  <label class="ce-drop" [class.is-drag]="drag()" [class.has-file]="!!file()" [class.is-big]="big"
+         (dragover)="onDragOver($event)" (dragleave)="drag.set(false)" (drop)="onDrop($event)">
+    <input type="file" [accept]="accept" (change)="pick($event)" class="ce-file" />
+    @if (file(); as f) {
+      <span class="ce-doc"><b>{{ fileExt(f) }}</b></span>
+      <span class="ce-drop__t">
+        <b>{{ f.name }}</b>
+        <small>{{ fileSize(f) }} · lista para comparar</small>
+      </span>
+      <button type="button" class="ce-chg" (click)="clear($event)">Cambiar</button>
+    } @else {
+      <span class="ce-up" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+      <span class="ce-drop__t">
+        <b>{{ big ? 'Suelta aquí la factura' : 'Arrastra la factura o búscala' }}</b>
+        <small>PDF o foto · JPG, PNG, WEBP, BMP o TIFF</small>
+      </span>
+      @if (!big) { <span class="ce-pick">Elegir archivo</span> }
+    }
+  </label>
+</ng-template>
+
+<ng-template #ctaTpl>
+  <button type="button" class="ce-cta" [disabled]="!canCompare()" (click)="go()">
+    {{ loading() ? 'Leyendo la factura…' : 'Comparar factura' }}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </button>
+  @if (file() && needsUser()) { <p class="ce-warn">Elige el colaborador para continuar.</p> }
+</ng-template>
+
+<ng-template #multiTpl>
+  @if (showMultiple()) {
+    <a routerLink="/dashboard/comparator-multiple" class="ce-link">
+      <span class="ce-link__i" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="12" height="15" rx="3"/><path d="M8 3h9a3 3 0 0 1 3 3v11"/></svg></span>
+      <span><b>Comparativas múltiples</b><small>Hasta 10 facturas a la vez</small></span>
+      <svg class="ce-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+  }
+</ng-template>
+
+@switch (v()) {
+  <!-- ═══ 2 · Soltar: una gran zona de carga ═══ -->
+  @case ('2') {
+    <section class="ce2">
+      <div class="ce2__bar">
+        <ng-container [ngTemplateOutlet]="energyTpl" />
+        <div class="ce2__u"><ng-container [ngTemplateOutlet]="userTpl" /></div>
+      </div>
+      <ng-container [ngTemplateOutlet]="dropTpl" [ngTemplateOutletContext]="{ big: true }" />
+      <div class="ce2__foot">
+        <p>Leemos la factura, la comparamos con la tarifa de Apolo y creamos la oportunidad.</p>
+        <ng-container [ngTemplateOutlet]="ctaTpl" />
+      </div>
+    </section>
+    <div class="ce2__more">
+      <ng-container [ngTemplateOutlet]="multiTpl" />
+      <a routerLink="/dashboard/consulta-sips" class="ce-link">
+        <span class="ce-link__i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span>
+        <span><b>Consulta SIPS</b><small>Datos de un punto de suministro por su CUPS</small></span>
+        <svg class="ce-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+  }
+
+  <!-- ═══ 3 · Dos columnas: tarjeta negra + carga ═══ -->
+  @case ('3') {
+    <section class="ce3">
+      <div class="ce3__dark">
+        <span class="ce-eyebrow">Comparador</span>
+        <h2>¿Cuánto puede ahorrar tu cliente?</h2>
+        <p>Sube su última factura y en unos segundos verás la propuesta de Apolo y tu comisión.</p>
+        <ng-container [ngTemplateOutlet]="energyTpl" />
+        <ol class="ce3__how">
+          <li><b>01</b>Leemos la factura</li>
+          <li><b>02</b>Ajustas tarifa y márgenes</li>
+          <li><b>03</b>Descargas la propuesta</li>
+        </ol>
+      </div>
+      <div class="ce3__card">
+        <ng-container [ngTemplateOutlet]="userTpl" />
+        <span class="ce-lbl">Factura del cliente</span>
+        <ng-container [ngTemplateOutlet]="dropTpl" [ngTemplateOutletContext]="{ big: false }" />
+        <div class="ce3__cta"><ng-container [ngTemplateOutlet]="ctaTpl" /></div>
+        <ng-container [ngTemplateOutlet]="multiTpl" />
+      </div>
+    </section>
+  }
+
+  <!-- ═══ 1 · Pasos ═══ -->
+  @default {
+    <section class="ce1">
+      <ol class="ce1__steps">
+        <li class="ce1__s is-done">
+          <span class="ce1__n">1</span>
+          <div class="ce1__b"><h3>Suministro</h3><p>Elige qué factura vas a comparar.</p><ng-container [ngTemplateOutlet]="energyTpl" /></div>
+        </li>
+        <li class="ce1__s" [class.is-done]="!!file() && !needsUser()" [class.is-on]="step() === 2">
+          <span class="ce1__n">2</span>
+          <div class="ce1__b"><h3>Factura</h3><p>Súbela en PDF o como foto; la leemos por ti.</p>
+            <ng-container [ngTemplateOutlet]="userTpl" />
+            <ng-container [ngTemplateOutlet]="dropTpl" [ngTemplateOutletContext]="{ big: false }" />
+          </div>
+        </li>
+        <li class="ce1__s" [class.is-on]="step() === 3">
+          <span class="ce1__n">3</span>
+          <div class="ce1__b"><h3>Comparar</h3><p>Verás la propuesta, el ahorro del cliente y tu comisión.</p><ng-container [ngTemplateOutlet]="ctaTpl" /></div>
+        </li>
+      </ol>
+      <aside class="ce1__side">
+        <div class="ce1__info">
+          <span class="ce-eyebrow">Qué obtienes</span>
+          <ul>
+            <li><b>Ahorro</b>Cuánto pagaría el cliente con Apolo frente a su tarifa actual.</li>
+            <li><b>Comisión</b>Lo que ganas tú con esa propuesta.</li>
+            <li><b>Propuesta</b>PDF o Excel listo para enviar, y la oportunidad creada.</li>
+          </ul>
+        </div>
+        <ng-container [ngTemplateOutlet]="multiTpl" />
+      </aside>
+    </section>
+  }
+}

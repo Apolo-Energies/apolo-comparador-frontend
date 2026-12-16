@@ -1,4 +1,3 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -9,7 +8,7 @@ import { CommissionService } from '../../../../core/services/commission.service'
 import { UserService } from '../../../../core/services/user.service';
 import { SubUsersService } from '../../../../core/services/sub-users.service';
 import { SipsService } from '../../../../core/services/sips.service';
-import { ComparatorUploadComponent } from './components/comparator-upload/comparator-upload';
+import { ComparatorEntryComponent } from './components/comparator-entry/comparator-entry';
 import { ComparatorModalComponent } from './components/comparator-modal/comparator-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { ComparadorFormValue } from '../../../../core/models/comparator.model';
@@ -23,7 +22,7 @@ import { buildProductsByTariff, shortIsoDate } from './comparator.helpers';
 @Component({
   selector: 'app-comparator',
   standalone: true,
-  imports: [ComparatorHubNavComponent, ComparatorUploadComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent, RouterLink],
+  imports: [ComparatorEntryComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent, RouterLink],
   templateUrl: './comparator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -39,6 +38,12 @@ export class Comparator {
   // ── state ──────────────────────────────────────────────────────────────────
 
   readonly isApolo        = environment.clientName === 'apolo';
+  readonly gasAvailable   = environment.features.userDetail;
+
+  // Rediseño de la entrada (16-12-2026): 3 versiones con selector.
+  readonly cvs = [{ id: '1', l: 'Pasos' }, { id: '2', l: 'Soltar' }, { id: '3', l: 'Dos columnas' }];
+  readonly cv = signal((() => { try { return localStorage.getItem('apolo-comparador-v') ?? '1'; } catch { return '1'; } })());
+  setCv(v: string): void { this.cv.set(v); try { localStorage.setItem('apolo-comparador-v', v); } catch { /* sin almacenamiento */ } }
   readonly usersLoading   = signal(false);
   readonly users          = signal<ComparadorUser[]>([]);
   readonly subUserPoolPct = signal<number | null>(null);
