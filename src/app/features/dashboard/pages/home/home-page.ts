@@ -233,7 +233,6 @@ export class HomePage {
   private lsGet(k: string, d: string): string { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
   readonly hds = signal(this.lsGet('apolo-panel-hd', '1'));
   readonly acts = signal(this.lsGet('apolo-menu-act', '1'));
-  private readonly actFx = effect(() => { document.body.dataset['act'] = this.acts(); });
   pick(sg: WritableSignal<string>, key: string, v: string): void { sg.set(v); try { localStorage.setItem(key, v); } catch { /* sin almacenamiento */ } }
   readonly kss = [{ id: '11', l: 'Actual' }, { id: '13', l: 'Analítica' }, { id: '14', l: 'Cifra grande' }, { id: '15', l: 'Cuatro tarjetas' }, { id: '16', l: 'Lista y barras' }];
   readonly ks = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-panel-k') ?? '11') : '11');

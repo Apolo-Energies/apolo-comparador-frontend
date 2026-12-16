@@ -1,13 +1,5 @@
 @if (pv() !== '0') {
-  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" am="4" g3="4" [hd]="hds()" />
-  <div class="pv-picker pv-picker--up" role="group" aria-label="Versión de la cabecera">
-    <span class="pv-picker__t">Título</span>
-    @for (o of hdl; track o.id) { <button type="button" [class.is-on]="hds() === o.id" (click)="pick(hds, 'apolo-panel-hd', o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
-  </div>
-  <div class="pv-picker" role="group" aria-label="Versión de la opción activa del menú">
-    <span class="pv-picker__t">Menú</span>
-    @for (o of actl; track o.id) { <button type="button" [class.is-on]="acts() === o.id" (click)="pick(acts, 'apolo-menu-act', o.id)"><b>{{ o.id }}</b>{{ o.l }}</button> }
-  </div>
+  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" am="4" g3="4" hd="2" />
 
 } @else {
 <div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">
