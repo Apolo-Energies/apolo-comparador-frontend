@@ -255,7 +255,7 @@
 
           <!-- Ahorro cliente -->
           <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ahorro cliente</p>
+            <p class="text-sm font-medium text-foreground mb-1">{{ publicLead() ? 'Ahorro para tu cliente' : 'Ahorro cliente' }}</p>
             <p class="text-xl font-bold text-foreground">{{ truncate(r.ahorroEstudio) }}€ al mes</p>
             <p
               class="text-xl font-bold"
@@ -267,6 +267,12 @@
               [class.text-success]="r.ahorro_porcent > 0"
               [class.text-danger]="r.ahorro_porcent <= 0"
             >{{ r.ahorro_porcent > 0 ? '+' : '-' }} {{ r.ahorro_porcent < 0 ? r.ahorro_porcent * -1 : r.ahorro_porcent }}% de ahorro</p>
+            @if (publicLead()) {
+              <p class="mt-3 pt-3 border-t border-border flex items-start gap-2 text-xs text-muted-foreground">
+                <span aria-hidden="true" class="mt-px flex shrink-0"><lib-apolo-icons [icon]="infoIcon" /></span>
+                Los precios mostrados son precios base: no incluyen la fee del colaborador.
+              </p>
+            }
           </div>
 
         </div>
@@ -277,7 +283,7 @@
           <!-- Header -->
           <div class="flex items-center gap-3">
             <lib-apolo-icons [icon]="lightningIcon" class="flex items-center shrink-0" />
-            <p class="flex-1 text-lg font-semibold text-foreground">Precios ofertados</p>
+            <p class="flex-1 text-lg font-semibold text-foreground">{{ publicLead() ? 'Precios base ofertados' : 'Precios ofertados' }}</p>
             <button
               class="h-8 w-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:bg-accent transition-colors"
               (click)="periodosOpen.set(!periodosOpen())"
@@ -325,6 +331,27 @@
 
         </div>
 
+        <!-- Captación de colaboradores (solo comparador público de la web) -->
+        @if (publicLead() && commercialUrl()) {
+          <section aria-labelledby="comparator-fee-cta-title" class="rounded-xl border border-primary-button/20 bg-primary-button/10 p-4">
+            <h3 id="comparator-fee-cta-title" class="text-sm font-semibold text-foreground">Pruébalo con tu fee</h3>
+            <p class="mt-1 text-sm text-foreground/80">
+              Habla con un comercial, consigue acceso a la plataforma y compara añadiendo tu fee.
+            </p>
+            <!-- target="_top": el comparador vive en un iframe de apoloenergies.es; el enlace navega esa
+                 página (formulario #form_colab), no el iframe. -->
+            <a
+              [href]="commercialUrl()"
+              target="_top"
+              class="mt-3 inline-flex w-full min-h-10 items-center justify-center gap-2 rounded-md bg-primary-button px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-button/90"
+              (click)="commercialClick.emit()"
+            >
+              <span aria-hidden="true" class="flex shrink-0"><lib-apolo-icons [icon]="supportIcon" /></span>
+              Hablar con un comercial
+            </a>
+          </section>
+        }
+
       } @else {
         <!-- Empty state -->
         <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
@@ -339,6 +366,17 @@
   </div>
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  @if (publicLead()) {
+    <!-- Comparador público: la acción principal es el bloque del comercial; aquí solo el PDF, como enlace. -->
+    <div class="comparator-modal__footer flex items-center justify-center px-6 py-3 border-t border-border">
+      <button
+        type="button"
+        class="min-h-10 px-3 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
+        [disabled]="!result() || !!downloadingType()"
+        (click)="onContratar()"
+      >{{ downloadingType() === 'contratar' ? 'Descargando…' : contratarButtonLabel() }}</button>
+    </div>
+  } @else {
   <div class="comparator-modal__footer flex items-center justify-between gap-2 px-6 py-4 border-t border-border">
     @if (showExcelButton()) {
       @if (downloadingType() === 'excel') {
@@ -398,5 +436,6 @@
       />
     }
   </div>
+  }
 
 </ui-dialog>

@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
-import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, LightningIcon, UiIconSource } from '@apolo-energies/icons';
+import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, InfoIcon, LightningIcon, SupportIcon, UiIconSource } from '@apolo-energies/icons';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
 import { ComparadorDownloadEvent } from '../../comparator-events.model';
 import { ComparatorProductsByTariff } from '../../comparator-ui.model';
@@ -59,6 +59,16 @@ export class ComparatorModalComponent {
   readonly showContratarButton  = input(false);
   readonly showProductoSelector = input(true);
 
+  // ── comparador público de la web (captación de colaboradores) ───────────────
+  /**
+   * Modo de /comparador-publico: textos de "precios base", bloque "Pruébalo con tu fee" con el
+   * enlace al comercial y pie con solo "Ver comparativa". En false (comparador interno y
+   * landings /:slug) el modal queda exactamente como antes.
+   */
+  readonly publicLead    = input(false);
+  /** Destino de "Hablar con un comercial" (solo con publicLead). Navega la página que contiene el iframe. */
+  readonly commercialUrl = input('');
+
   // ── button labels / variants ───────────────────────────────────────────────
   readonly contratarButtonLabel   = input<string>('Contratar Apolo');
   readonly pdfButtonLabel         = input<string>('Descargar PDF');
@@ -70,11 +80,15 @@ export class ComparatorModalComponent {
   readonly formChange = output<ComparadorFormValue>();
   readonly download   = output<ComparadorDownloadEvent>();
   readonly contratar  = output<ComparadorFormValue>();
+  /** Clic en "Hablar con un comercial" (para el tracking del embudo; la navegación la hace el enlace). */
+  readonly commercialClick = output<void>();
 
   // ── icons ──────────────────────────────────────────────────────────────────
   readonly excelIcon:     UiIconSource = { type: 'apolo', icon: FileSpreadsheetIcon, size: 16 };
   readonly pdfIcon:       UiIconSource = { type: 'apolo', icon: FileDownIcon,        size: 16 };
   readonly lightningIcon: UiIconSource = { type: 'apolo', icon: LightningIcon,       size: 36 };
+  readonly infoIcon:      UiIconSource = { type: 'apolo', icon: InfoIcon,            size: 16 };
+  readonly supportIcon:   UiIconSource = { type: 'apolo', icon: SupportIcon,         size: 16 };
 
   // ── UI state ───────────────────────────────────────────────────────────────
   readonly periodosOpen = signal(false);
