@@ -494,3 +494,27 @@
 .ap-ck input:indeterminate { border-color: #0872AD; background: #0872AD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E") no-repeat center / 12px; }
 .ap-ck input:focus-visible { outline: 2px solid #0872AD; outline-offset: 2px; }
 .ap-ck input:checked, .ap-ck input:indeterminate { background-color: #0872AD !important; border-color: #0872AD !important; }
+
+// La tabla cabe siempre entera: anchos fijos y textos largos con puntos suspensivos (16-12-2026)
+.ap-t { table-layout: fixed; }
+.ap-t th, .ap-t td { overflow: hidden; text-overflow: ellipsis; }
+.ap-t th.ap-ck, .ap-t td.ap-ck { width: 44px; }
+.ap-t .ap-cli { max-width: 100%; min-width: 0; }
+.ap-t .ap-cli b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ap-t th:nth-child(2) { width: auto; }
+.ap-t .ap-mono, .ap-t .ap-g { max-width: none; }
+.ap-t col, .ap-t th { box-sizing: border-box; }
+.ap-t th.c-nif { width: 116px; } .ap-t th.c-est { width: 140px; } .ap-t th.c-col { width: 20%; }
+.ap-t th.c-cups { width: 200px; } .ap-t th.c-tipo { width: 96px; } .ap-t th.c-fecha { width: 104px; }
+.ap-t th.ap-eye-h { width: 48px; }
+// Casilla: algo más pequeña, trazo más fino y centrada con el nombre
+.ap-t td.ap-ck, .ap-t th.ap-ck { vertical-align: middle; padding-right: 0 !important; }
+.ap-ck input { display: block; width: 16px; height: 16px; border-width: 1.25px; margin: 0; }
+.ap-ck input:checked, .ap-ck input:indeterminate { background-size: 10px !important; }
+.flB button, .flB .ap-colbtn, .flB__n { white-space: nowrap; }
+.ap-t th.c-cups { width: 190px; } .ap-t th.c-col { width: 18%; }
+// Más sitio para el cliente cuando hay 6 columnas
+.ap-t th.c-nif { width: 104px; } .ap-t th.c-est { width: 124px; } .ap-t th.c-col { width: 16%; }
+.ap-t th.c-cups { width: 184px; } .ap-t th.c-tipo { width: 84px; } .ap-t th.ap-eye-h { width: 40px; }
+.ap-t td .ap-mono { font-size: 12px; letter-spacing: -.01em; }
+.ap-t th.c-est { width: 136px; } .ap-t th.c-cups { width: 200px; } .ap-t th.c-tipo { width: 108px; } .ap-t th.c-col { width: 15%; }

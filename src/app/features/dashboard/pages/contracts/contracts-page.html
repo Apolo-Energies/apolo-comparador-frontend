@@ -251,12 +251,12 @@
       <thead><tr>
         <th class="ap-ck"><input type="checkbox" aria-label="Seleccionar los contratos de esta página" [checked]="pageAllSel()" [indeterminate]="pageSomeSel()" (change)="togglePage()" /></th>
         <th>Cliente</th>
-        @if (has('nif')) { <th>NIF / CIF</th> }
-        @if (has('estado')) { <th>Estado</th> }
-        @if (has('col')) { <th>Colaborador</th> }
-        @if (has('cups')) { <th>CUPS</th> }
-        @if (has('tipo')) { <th>Suministro</th> }
-        @if (has('fecha')) { <th class="r">Creación</th> }
+        @if (has('nif')) { <th class="c-nif">NIF / CIF</th> }
+        @if (has('estado')) { <th class="c-est">Estado</th> }
+        @if (has('col')) { <th class="c-col">Colaborador</th> }
+        @if (has('cups')) { <th class="c-cups">CUPS</th> }
+        @if (has('tipo')) { <th class="c-tipo">Suministro</th> }
+        @if (has('fecha')) { <th class="r c-fecha">Creación</th> }
         <th class="ap-eye-h"><span class="sr-only">Ver</span></th>
       </tr></thead>
       <tbody>
