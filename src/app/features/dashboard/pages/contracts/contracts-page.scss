@@ -486,3 +486,11 @@
 .ap-selbar__x { height: 32px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; cursor: pointer; }
 .ap-selbar__x:hover { background: rgba(255,255,255,.18); }
 .ap-colbtn:disabled { opacity: .5; cursor: default; }
+
+// Casillas de selección circulares (16-12-2026)
+.ap-ck input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; border-radius: 50%; border: 1.5px solid #C4C4C4; background: #fff; display: inline-grid; place-items: center; transition: border-color .12s, background .12s; }
+.ap-ck input:hover { border-color: #0872AD; }
+.ap-ck input:checked { border-color: #0872AD; background: #0872AD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") no-repeat center / 12px; }
+.ap-ck input:indeterminate { border-color: #0872AD; background: #0872AD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E") no-repeat center / 12px; }
+.ap-ck input:focus-visible { outline: 2px solid #0872AD; outline-offset: 2px; }
+.ap-ck input:checked, .ap-ck input:indeterminate { background-color: #0872AD !important; border-color: #0872AD !important; }
