@@ -262,7 +262,7 @@
       <tbody>
         @for (r of visibleData(); track r.RowKey) {
           @let est = estadoDe(r);
-          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)">
+          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)" [class.is-exp]="fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey">
             <td class="ap-ck" (click)="toggleSel(r, $event)"><input type="checkbox" [checked]="isSel(r)" [attr.aria-label]="'Seleccionar ' + (r.RazonSocialCliente || r.NombreCliente)" (click)="$event.stopPropagation()" (change)="toggleSel(r)" /></td>
             <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
             @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
@@ -278,6 +278,11 @@
             @if (has('fecha')) { <td class="ap-date r">{{ fmtDate(r.FechaCreacion) }}</td> }
             <td class="ap-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></td>
           </tr>
+          @if (fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey) {
+            <tr class="ap-exp"><td [attr.colspan]="nApCols()">
+              <app-contract-detail-drawer [client]="r" mode="fila" [pos]="selPos()" [hasPrev]="selIdx() > 0" [hasNext]="selIdx() < visibleData().length - 1" (prev)="stepDetail(-1)" (next)="stepDetail(1)" (closed)="closeDetail()" />
+            </td></tr>
+          }
         }
       </tbody>
     </table>
@@ -527,7 +532,19 @@
 
 
 <!-- Client detail drawer -->
-<app-contract-detail-drawer
-  [client]="selectedClient()"
-  (closed)="closeDetail()"
-/>
+@if (fichaFmt() !== 'fila') {
+  <app-contract-detail-drawer
+    [client]="selectedClient()"
+    [mode]="fichaFmt()"
+    [pos]="selPos()"
+    [hasPrev]="selIdx() > 0"
+    [hasNext]="selIdx() >= 0 && selIdx() < visibleData().length - 1"
+    (prev)="stepDetail(-1)"
+    (next)="stepDetail(1)"
+    (closed)="closeDetail()"
+  />
+}
+<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Cómo se abre la ficha">
+  <span>Ficha</span>
+  @for (o of fichaFmts; track o.id) { <button type="button" [class.on]="fichaFmt() === o.id" (click)="setFichaFmt(o.id); closeDetail()">{{ o.l }}</button> }
+</div>

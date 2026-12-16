@@ -38,6 +38,17 @@ export class ContractDetailDrawerComponent {
   readonly client = input<ContratoClienteRow | null>(null);
 
   readonly closed = output<void>();
+  /** Cómo se abre la ficha: página propia, ventana centrada, desplegada en la fila o panel lateral. */
+  readonly mode    = input<'pagina' | 'modal' | 'fila' | 'lateral'>('lateral');
+  readonly pos     = input<string>('');
+  readonly hasPrev = input(false);
+  readonly hasNext = input(false);
+  readonly prev = output<void>();
+  readonly next = output<void>();
+  readonly wide = computed(() => this.mode() !== 'lateral');
+  readonly bodyV = computed(() => (this.wide() ? '1' : this.dv()));
+  readonly drawerCls = computed(() => this.mode() === 'pagina' ? 'contract-drawer cd-page'
+    : this.mode() === 'modal' ? 'contract-drawer cd-modal' : 'contract-drawer w-screen md:!w-[55vw] md:!max-w-3xl');
 
   private contractService  = inject(ContractService);
   private quixoticContracts = inject(QuixoticContractService);

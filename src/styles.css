@@ -2934,3 +2934,10 @@ body[data-menu="30"] .mx-host { display: none !important; }
 .sn-label { display: none; }
 .sn, .sn-item, .sn-sub a, .sn-pop a, .sn-pop button, .sn-user__t b, .sn-user__t small, .sn-badge { font-family: 'Space Grotesk', system-ui, sans-serif; }
 .sn-nav { margin-top: 4px; }
+
+/* Ficha del servicio a pantalla (página) y en ventana centrada (16-12-2026) */
+.p-drawer-mask:has(.cd-page) { background: transparent !important; backdrop-filter: none !important; }
+.p-drawer-mask:has(.cd-modal) { align-items: center !important; justify-content: center !important; background: rgba(17,17,17,.32) !important; }
+.p-drawer.cd-page { position: fixed !important; inset: 0 0 0 256px !important; width: auto !important; height: 100vh !important; border-left: 0 !important; box-shadow: none !important; background: #F4F4F3 !important; }
+.p-drawer.cd-modal { width: min(1120px, 92vw) !important; height: 90vh !important; margin: auto !important; border-radius: 26px !important; overflow: hidden; border: 0 !important; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35) !important; }
+.p-drawer.cd-modal { position: fixed !important; inset: 5vh auto auto 50% !important; translate: -50% 0; margin: 0 !important; box-shadow: 0 0 0 100vmax rgba(17,17,17,.34), 0 40px 80px -30px rgba(0,0,0,.35) !important; }

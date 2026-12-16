@@ -518,3 +518,9 @@
 .ap-t th.c-cups { width: 184px; } .ap-t th.c-tipo { width: 84px; } .ap-t th.ap-eye-h { width: 40px; }
 .ap-t td .ap-mono { font-size: 12px; letter-spacing: -.01em; }
 .ap-t th.c-est { width: 136px; } .ap-t th.c-cups { width: 200px; } .ap-t th.c-tipo { width: 108px; } .ap-t th.c-col { width: 15%; }
+
+// Ficha desplegada en la fila (16-12-2026)
+.ap-t tbody tr.is-exp { background: #F7F9FB; }
+.ap-t tbody tr.is-exp td { border-bottom-color: transparent; }
+.ap-t tbody tr.ap-exp:hover { background: transparent; }
+.ap-t tbody tr.ap-exp > td { padding: 0 14px 18px !important; white-space: normal; overflow: visible; cursor: default; }

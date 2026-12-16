@@ -1,16 +1,38 @@
-<p-drawer
-  position="right"
-  [visible]="visible()"
-  (visibleChange)="onVisibleChange($event)"
-  styleClass="contract-drawer w-screen md:!w-[55vw] md:!max-w-3xl"
-  [dismissible]="true"
-  [showCloseIcon]="false"
-  [modal]="true"
-  [closeOnEscape]="true"
->
+<ng-template #body>
   @if (client(); as c) {
     <!-- ===================== CABECERA (3 versiones) ===================== -->
-    <div class="dd" [attr.data-v]="dv()">
+    <div class="dd" [attr.data-v]="dv()" [class.dd--wide]="wide()" [attr.data-mode]="mode()">
+    @if (wide()) {
+      <div class="dd-top">
+        @if (mode() === 'pagina') {
+          <button type="button" class="dd-back" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
+        } @else {
+          <span class="dd-eyebrow">Ficha del servicio</span>
+        }
+        <div class="dd-nav">
+          @if (pos()) { <span>{{ pos() }}</span> }
+          <button type="button" class="dd-arrow" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="dd-arrow" [disabled]="!hasNext()" (click)="next.emit()" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          @if (mode() !== 'pagina') { <button type="button" class="dd-x" (click)="closeDrawer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button> }
+        </div>
+      </div>
+      <aside class="dd-aside">
+        <div class="dd-h3__card">
+          <span class="dd-eyebrow">Cliente</span>
+          <h2 class="dd-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h2>
+          <p class="dd-sub"><span class="dd-mono">{{ c.NIF || '—' }}</span></p>
+          <div class="dd-h3__big"><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
+          <div class="dd-h3__ests">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
+        </div>
+        <dl class="dd-facts2">
+          <div><dt>Servicios</dt><dd>{{ c.NumServicios }}</dd></div>
+          <div><dt>Próximo vencimiento</dt><dd>{{ fmtDate(c.ProximoVencimiento) }}</dd></div>
+          <div><dt>Último movimiento</dt><dd>{{ fmtDate(c.UltimoMovimiento) }}</dd></div>
+          <div><dt>Comercial</dt><dd>{{ c.NombreComercialCliente || '—' }}</dd></div>
+          <div><dt>Colaborador</dt><dd>{{ c.NombreDelegacion || '—' }}</dd></div>
+        </dl>
+      </aside>
+    } @else {
     @switch (dv()) {
       @case ('2') {
         <header class="dd-h2">
@@ -59,6 +81,7 @@
       }
     }
 
+    }
     <div class="dd-sec">
       <h3>{{ c.Origen === 'quixotic' ? 'Contrato de gas' : 'Servicios' }}</h3>
       @if (c.Origen !== 'quixotic') { <span>{{ services().length }}</span> }
@@ -263,7 +286,7 @@
 
               @if (open) {
                 <div class="dd-svc__b">
-                @switch (dv()) {
+                @switch (bodyV()) {
                   @case ('2') {
                     <div class="dd-tabs" role="tablist">
                       @for (t of ddTabs; track t.k) {
@@ -688,12 +711,25 @@
       }
     </section>
     </div>
-    <div class="mv-picker mv-picker--on dd-picker" role="group" aria-label="Versión de la ficha">
-      <span>Versión</span>
-      @for (o of dvs; track o.id) { <button type="button" [class.on]="dv() === o.id" (click)="setDv(o.id)">{{ o.l }}</button> }
-    </div>
   }
-</p-drawer>
+</ng-template>
+
+@if (mode() === 'fila') {
+  <div class="dd-inline"><ng-container [ngTemplateOutlet]="body" /></div>
+} @else {
+  <p-drawer
+    [position]="mode() === 'lateral' ? 'right' : 'full'"
+    [visible]="visible()"
+    (visibleChange)="onVisibleChange($event)"
+    [styleClass]="drawerCls()"
+    [dismissible]="true"
+    [showCloseIcon]="false"
+    [modal]="mode() === 'lateral'"
+    [closeOnEscape]="true"
+  >
+    <ng-container [ngTemplateOutlet]="body" />
+  </p-drawer>
+}
 
 <!-- Modal: Cerrar incidencia -->
 <p-dialog

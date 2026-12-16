@@ -424,8 +424,19 @@ export class ContractsPageComponent implements AfterViewInit {
   }
 
   openDetail(c: ContratoClienteRow): void {
+    // En «Fila», pulsar la fila abierta la vuelve a plegar.
+    if (this.fichaFmt() === 'fila' && this.selectedClient()?.RowKey === c.RowKey) { this.selectedClient.set(null); return; }
     this.selectedClient.set(c);
   }
+
+  // ── Cómo se abre la ficha del servicio (selector «Ficha», 16-12-2026) ──
+  readonly fichaFmts = [{ id: 'pagina', l: 'Página' }, { id: 'modal', l: 'Ventana' }, { id: 'fila', l: 'En la fila' }] as const;
+  readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>((() => { try { const x = localStorage.getItem('apolo-ficha-fmt'); return x === 'modal' || x === 'fila' ? x : 'pagina'; } catch { return 'pagina'; } })());
+  setFichaFmt(v: 'pagina' | 'modal' | 'fila'): void { this.fichaFmt.set(v); try { localStorage.setItem('apolo-ficha-fmt', v); } catch { /* sin almacenamiento */ } }
+  readonly selIdx = computed(() => { const k = this.selectedClient()?.RowKey; return k ? this.visibleData().findIndex(r => r.RowKey === k) : -1; });
+  readonly selPos = computed(() => this.selIdx() < 0 ? '' : `${this.selIdx() + 1} de ${this.visibleData().length}`);
+  stepDetail(d: number): void { const r = this.visibleData()[this.selIdx() + d]; if (r) this.selectedClient.set(r); }
+  readonly nApCols = computed(() => 3 + this.cols().length);
 
   closeDetail(): void {
     this.selectedClient.set(null);
