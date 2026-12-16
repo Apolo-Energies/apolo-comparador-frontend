@@ -112,10 +112,10 @@
         @if (s() === '1') { <ng-container *ngTemplateOutlet="evoTpl" /> } @else { <ng-container *ngTemplateOutlet="areaTpl" /> }
       </section>
       }
-      <div class="pv-grid3">
+      <div class="pv-grid3" [attr.data-g3]="g3()">
         <section class="pv-card g3-side">
           <div class="pv-card__h"><h2>CUPS por tarifa</h2></div>
-          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" variant="cups" metric="cups" /></div>
+          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" [variant]="g3() === '4' ? 'half' : 'cups'" metric="cups" /></div>
           <ul class="g3-list">
             @for (t of tarifas(); track t.k; let i = $index) {
               <li><i [style.background]="tonos[i] ?? tonos[tonos.length - 1]"></i><span>{{ t.k }}</span><b>{{ pct(t.pc) }}</b><small>{{ fmt(t.cups) }}</small></li>
@@ -123,12 +123,17 @@
           </ul>
         </section>
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span></div>
-          <app-mes-chart [meses]="meses()" variant="s" />
+          @if (g3() === '3') {
+            <div class="pv-card__h"><h2>Altas por día</h2><span class="pv-muted">Últimos 30 días · {{ fmt(vent().aC) }} CUPS</span></div>
+            <app-mes-chart [meses]="dias()" variant="d" />
+          } @else {
+            <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span></div>
+            <app-mes-chart [meses]="meses()" variant="s" />
+          }
         </section>
         <section class="pv-card g3-side">
           <div class="pv-card__h"><h2>Consumo por tarifa</h2></div>
-          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" variant="kwh" metric="kwh" /></div>
+          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" [variant]="g3() === '4' ? 'half' : 'kwh'" metric="kwh" /></div>
           <ul class="g3-list">
             @for (t of tarifas(); track t.k; let i = $index) {
               <li><i [style.background]="tonos[i] ?? tonos[tonos.length - 1]"></i><span>{{ t.k }}</span><b>{{ pct(t.pk) }}</b><small>{{ gwh(t.kwh) }}</small></li>

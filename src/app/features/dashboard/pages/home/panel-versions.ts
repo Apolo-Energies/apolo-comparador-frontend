@@ -201,6 +201,18 @@ export class PanelVersionsComponent {
     const maxC = Math.max(1, ...list.map(x => x.cups)), maxK = Math.max(1, ...list.map(x => x.kwh));
     return list.map(x => ({ ...x, value: m === 'cups' ? x.cups : x.kwh, h: ((m === 'cups' ? x.cups : x.kwh) / max) * 100, hc: (x.cups / maxC) * 100, hk: (x.kwh / maxK) * 100, pa: (x.act / maxC) * 100, pac: ((x.act + x.curso) / maxC) * 100 }));
   });
+  /** Altas de los últimos 30 días, día a día. */
+  readonly dias = computed(() => {
+    const d = this.rows() ?? [];
+    const now = new Date();
+    const days = Array.from({ length: 30 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29 + i));
+    const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const acc = new Map(days.map(x => [key(x), { cups: 0, kwh: 0 }]));
+    for (const r of d) { const a = acc.get((r.FechaCreacion ?? '').slice(0, 10)); if (a) { a.cups += this.cupsOf(r); a.kwh += r.ConsumoTotal || 0; } }
+    const mf = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+    return days.map(x => ({ key: key(x), label: mf.format(x).replace('.', ''), year: x.getFullYear(), ...acc.get(key(x))! }));
+  });
+  readonly g3 = input<string>('1');
   readonly mesesLine = computed(() => {
     const ms = this.meses();
     const pts = (f: (x: (typeof ms)[number]) => number) => ms.map((x, i) => `${(i / (ms.length - 1)) * 100},${95 - f(x) * 0.9}`).join(' ');

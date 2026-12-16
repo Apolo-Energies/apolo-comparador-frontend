@@ -483,3 +483,8 @@ a.kt-n:hover { text-decoration: underline; }
 .g3-list span { font-weight: 600; } .g3-list b { font-weight: 600; } .g3-list small { font-size: 11px; color: var(--color-muted-foreground); min-width: 62px; text-align: right; }
 .pv-grid3 > .pv-card { display: flex; flex-direction: column; }
 .pv-grid3 app-mes-chart { flex: 1; min-height: 260px; }
+
+/* Versión 2: una sola tarjeta con separadores */
+.pv-grid3[data-g3="2"] { gap: 0; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; }
+.pv-grid3[data-g3="2"] > .pv-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.pv-grid3[data-g3="2"] > .pv-card + .pv-card { border-left: 1px solid var(--color-border); }

@@ -80,7 +80,10 @@ export class MesChartComponent implements OnDestroy {
         ctx.restore();
       },
     };
-    if (v === 'c') datasets = [
+    if (v === 'd') datasets = [
+      { label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: tone(B, 0.05), hoverBackgroundColor: B, borderRadius: 3, borderSkipped: 'bottom', categoryPercentage: 0.78, barPercentage: 0.9 },
+    ];
+    else if (v === 'c') datasets = [
       { label: 'CUPS', data: cups, yAxisID: 'y', backgroundColor: tone(B), hoverBackgroundColor: B, borderRadius: 4, borderSkipped: 'bottom', barPercentage: 0.9, categoryPercentage: 0.62 },
       { label: 'Consumo', data: kwh, yAxisID: 'y1', backgroundColor: tone(G), hoverBackgroundColor: G, borderRadius: 4, borderSkipped: 'bottom', barPercentage: 0.9, categoryPercentage: 0.62 },
     ];
@@ -123,7 +126,7 @@ export class MesChartComponent implements OnDestroy {
         interaction: { mode: 'index', intersect: false },
         layout: { padding: { top: 6 } },
         scales: {
-          x: { stacked: v === '3' || v === 's', grid: { display: false }, border: { display: false }, ticks: { color: '#9A9A9A', font: { family: F, size: 11 }, padding: 8 } },
+          x: { stacked: v === '3' || v === 's', grid: { display: false }, border: { display: false }, ticks: { color: '#9A9A9A', font: { family: F, size: 11 }, padding: 8, autoSkip: true, maxRotation: 0, ...(v === 'd' ? { maxTicksLimit: 8 } : {}) } },
           y: { ...hidden, stacked: v === '3' || v === 's', ...(v === '5' ? { max: Math.max(...cups) * 1.04 } : {}) },
           y1: { ...hidden, display: false, ...(y1 ? {} : {}) },
         },
@@ -142,7 +145,7 @@ export class MesChartComponent implements OnDestroy {
                 if (v === 's') return ` ${nf.format(n)} ${l!.toLowerCase()}`;
                 return ` ${nf.format(n)} CUPS de alta`;
               },
-              afterBody: i => (v === 's' ? [` Total: ${nf.format(ms[i[0].dataIndex].cups)} CUPS · ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh`] : v === 'l' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '5' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '3' ? [` Saldo: ${nf.format(ms[i[0].dataIndex].cups - (ms[i[0].dataIndex].bajas ?? 0))} CUPS`] : []),
+              afterBody: i => (v === 'd' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === 's' ? [` Total: ${nf.format(ms[i[0].dataIndex].cups)} CUPS · ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh`] : v === 'l' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '5' ? [` ${nf1.format(ms[i[0].dataIndex].kwh / 1e6)} GWh de consumo`] : v === '3' ? [` Saldo: ${nf.format(ms[i[0].dataIndex].cups - (ms[i[0].dataIndex].bajas ?? 0))} CUPS`] : []),
               labelPointStyle: () => ({ pointStyle: 'circle', rotation: 0 }),
               labelColor: i => { const c = v === 's' ? (i.dataset.backgroundColor as string) : i.dataset.label === 'Consumo' ? G : i.dataset.label === 'Bajas' ? R : B; return { borderColor: c, backgroundColor: c, borderWidth: 0 }; },
             },
