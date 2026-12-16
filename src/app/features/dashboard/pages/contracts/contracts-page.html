@@ -183,6 +183,11 @@
   </label>
 </ng-template>
 <ng-template #colsTpl>
+  @if (!nSel()) {
+    <button type="button" class="ap-colbtn" (click)="downloadExcel()" [disabled]="exporting() || !total()" title="Descarga en Excel todos los contratos que cumplen los filtros">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Preparando…' : 'Excel' }}
+    </button>
+  }
   <div class="ap-cols">
     <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -232,9 +237,19 @@
 
 <!-- Tabla «Apolo»: filas altas con iniciales, estado con punto y texto, icono de suministro y ojo para ver -->
 <ng-template #apoloTpl>
+  @if (nSel()) {
+    <div class="ap-selbar">
+      <b>{{ nSel() }}</b> {{ nSel() === 1 ? 'contrato seleccionado' : 'contratos seleccionados' }}
+      <button type="button" class="ap-selbar__dl" (click)="downloadExcel()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar Excel
+      </button>
+      <button type="button" class="ap-selbar__x" (click)="clearSel()">Quitar selección</button>
+    </div>
+  }
   @if (loading()) { <app-table-skeleton [cols]="5" [rows]="10" /> } @else {
     <table class="ap-t">
       <thead><tr>
+        <th class="ap-ck"><input type="checkbox" aria-label="Seleccionar los contratos de esta página" [checked]="pageAllSel()" [indeterminate]="pageSomeSel()" (change)="togglePage()" /></th>
         <th>Cliente</th>
         @if (has('nif')) { <th>NIF / CIF</th> }
         @if (has('estado')) { <th>Estado</th> }
@@ -247,7 +262,8 @@
       <tbody>
         @for (r of visibleData(); track r.RowKey) {
           @let est = estadoDe(r);
-          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)">
+          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)">
+            <td class="ap-ck" (click)="toggleSel(r, $event)"><input type="checkbox" [checked]="isSel(r)" [attr.aria-label]="'Seleccionar ' + (r.RazonSocialCliente || r.NombreCliente)" (click)="$event.stopPropagation()" (change)="toggleSel(r)" /></td>
             <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
             @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
             @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
@@ -508,10 +524,7 @@
   }
 </div>
 
-<div class="mv-picker mv-picker--on ct-picker" role="group" aria-label="Colocación de los filtros">
-  <span class="mv-picker__t">Filtros</span>
-  @for (o of fls; track o.id) { <button type="button" [class.is-on]="fl() === o.id" (click)="setFl(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
-</div>
+
 
 <!-- Client detail drawer -->
 <app-contract-detail-drawer

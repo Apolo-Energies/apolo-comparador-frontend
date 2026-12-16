@@ -1,4 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { buildXlsx } from '../../../../core/helpers/xlsx.utils';
+import { saveBlob } from '../../../../core/helpers/download.utils';
 import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { PillComponent, toneOf } from '../../../../shared/ui/pill/pill';
 import { EnergyPillComponent } from '../../../../shared/ui/pill/energy-pill';
@@ -224,7 +226,7 @@ export class ContractsPageComponent implements AfterViewInit {
   readonly tb = signal('5'); // Tabla «Apolo» fijada por Javi (16-12-2026)
   readonly tp = signal(this.ls('apolo-contratos-tp', ['1', '2', '3', '4']));
   readonly fls = [{ id: '5', l: 'Mezcla A · Total y Filtros' }, { id: '6', l: 'Mezcla B · Luz/Gas y Más filtros' }];
-  readonly fl = signal((() => { try { const x = localStorage.getItem('apolo-contratos-fl'); return x === '6' ? '6' : '5'; } catch { return '5'; } })());
+  readonly fl = signal('6'); // Mezcla B «Luz/Gas y Más filtros» fijada por Javi (16-12-2026)
   setFl(x: string): void { this.fl.set(x); this.fltOpen.set(false); try { localStorage.setItem('apolo-contratos-fl', x); } catch { /* */ } }
   readonly fltOpen = signal(false);
   readonly nMas = computed(() => (this.filterEstado() ? 1 : 0) + (this.colFilters().firma ? 1 : 0));
@@ -261,6 +263,45 @@ export class ContractsPageComponent implements AfterViewInit {
   }
   verTodos(): void { this.list.filter.set(''); this.list.filterTipo.set(''); this.grupoPulsado.set(''); this.onEstadoChange(''); this.loadTramitacion(); }
   estadoDe(r: ContratoClienteRow): string | null { return this.singleEstado(r) ?? this.estadoEntries(r)[0]?.estado ?? null; }
+
+  // ── Selección de filas y descarga en Excel (generado en el navegador) ──
+  readonly sel = signal<Map<string, ContratoClienteRow>>(new Map());
+  readonly nSel = computed(() => this.sel().size);
+  readonly exporting = signal(false);
+  isSel(r: ContratoClienteRow): boolean { return this.sel().has(r.RowKey ?? ''); }
+  toggleSel(r: ContratoClienteRow, ev?: Event): void {
+    ev?.stopPropagation();
+    const m = new Map(this.sel()); const k = r.RowKey ?? ''; if (m.has(k)) m.delete(k); else m.set(k, r); this.sel.set(m);
+  }
+  readonly pageAllSel = computed(() => { const d = this.visibleData(); const m = this.sel(); return d.length > 0 && d.every(r => m.has(r.RowKey ?? '')); });
+  readonly pageSomeSel = computed(() => { const m = this.sel(); return !this.pageAllSel() && this.visibleData().some(r => m.has(r.RowKey ?? '')); });
+  togglePage(): void {
+    const m = new Map(this.sel()); const all = this.pageAllSel();
+    for (const r of this.visibleData()) { const k = r.RowKey ?? ''; if (all) m.delete(k); else m.set(k, r); }
+    this.sel.set(m);
+  }
+  clearSel(): void { this.sel.set(new Map()); }
+  /** Descarga lo seleccionado o, sin selección, todo lo que cumple los filtros actuales. */
+  downloadExcel(): void {
+    if (this.nSel()) { this.writeExcel([...this.sel().values()], `contratos-seleccion-${this.sel().size}`); return; }
+    this.exporting.set(true);
+    this.contractService.getContratos(this.list.exportQuery()).subscribe({
+      next: r => { this.exporting.set(false); this.writeExcel(r.data ?? [], 'contratos'); },
+      error: () => this.exporting.set(false),
+    });
+  }
+  private writeExcel(rows: ContratoClienteRow[], base: string): void {
+    const firma = (v?: string | null) => this.firmaOptions.find(o => o.value === v)?.label ?? 'Sin firma';
+    const estado = (r: ContratoClienteRow) => this.estadoEntries(r).map(e => (e.count > 1 ? e.count + ' ' : '') + this.estadoLabel(e.estado)).join(', ') || (r.EstadoResumen ? this.estadoLabel(r.EstadoResumen) : '');
+    const header = ['Cliente', 'NIF / CIF', 'CUPS', 'Suministro', 'Estado', 'Firma', 'Incidencia', 'Colaborador', 'Producto', 'Tarifa', 'Consumo (kWh)', 'Inicio', 'Fin', 'Creación'];
+    const data = rows.map(r => [
+      r.RazonSocialCliente || r.NombreCliente || '', r.NIF || '', (r.CUPS ?? []).join(', '), r.TipoEnergia === 'gas' ? 'Gas' : 'Luz',
+      estado(r), firma(r.EstadoFirma), r.TieneIncidencia ? 'Sí' : 'No', r.NombreDelegacion || '', r.Producto || '', r.Tarifa || '',
+      r.ConsumoTotal != null ? Math.round(r.ConsumoTotal) : null, this.fmtDate(r.FechaInicio), this.fmtDate(r.FechaFin), this.fmtDate(r.FechaCreacion),
+    ].map(v => (v === '—' ? '' : v)));
+    const hoy = new Date().toISOString().slice(0, 10);
+    saveBlob(buildXlsx('Contratos', header, data, [36, 14, 26, 10, 18, 18, 10, 30, 22, 10, 14, 12, 12, 12]), `${base}-${hoy}.xlsx`);
+  }
 
   pctOf(n: number): number { const t = this.conteo().total; return t ? (n / t) * 100 : 0; }
 

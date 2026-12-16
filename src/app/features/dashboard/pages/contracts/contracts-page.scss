@@ -471,3 +471,18 @@
 .flB__n { font-size: 13px; color: #8A8A8A; white-space: nowrap; margin-right: 4px; } .flB__n b { font: 600 14px 'Space Grotesk', sans-serif; color: #111; }
 .fl3__r { align-items: center; }
 .flB__n { display: inline-flex; align-items: baseline; gap: 4px; }
+
+// ═════════ Selección y Excel (16-12-2026) ═════════
+.ap-t .ap-ck { width: 40px; padding-right: 0 !important; }
+.ap-t th.ap-ck + th, .ap-t td.ap-ck + td { padding-left: 8px; }
+.ap-ck input { width: 16px; height: 16px; accent-color: #0872AD; cursor: pointer; vertical-align: middle; }
+.ap-t tbody tr.is-sel { background: #F1F7FB; }
+.ap-t tbody tr.is-sel:hover { background: #E8F2F9; }
+.ap-selbar { display: flex; align-items: center; gap: 12px; margin: 0 14px 10px; padding: 8px 8px 8px 16px; border-radius: 14px; background: #111; color: #fff; font-size: 13px; }
+.ap-selbar b { font: 600 15px 'Space Grotesk', sans-serif; margin-right: -6px; }
+.ap-selbar__dl { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 10px; background: #0872AD; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ap-selbar__dl:hover { background: #0A80C2; }
+.ap-selbar__dl svg, .ap-colbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ap-selbar__x { height: 32px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; cursor: pointer; }
+.ap-selbar__x:hover { background: rgba(255,255,255,.18); }
+.ap-colbtn:disabled { opacity: .5; cursor: default; }
