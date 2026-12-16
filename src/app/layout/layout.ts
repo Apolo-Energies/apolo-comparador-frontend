@@ -106,7 +106,7 @@ export class Layout {
   /** "Alta rápida" en la cabecera: en todas las páginas menos el Panel de control (ya lo tiene en la banda) y el propio alta. */
   readonly showQuickAdd = computed(() => {
     const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
-    return path !== HOME_URL && !path.startsWith('/dashboard/fast-discharge');
+    return !path.startsWith('/dashboard/fast-discharge');
   });
   /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
   readonly menuModesPlaced = signal(false);
@@ -241,8 +241,9 @@ export class Layout {
     const el = this.quickAddEl()?.nativeElement;
     const sw = this.themeSwitch()?.nativeElement;
     const group = document.querySelector('lib-apolo-header header > div > div.shrink-0');
-    if (!el || !group || el.parentElement === group) return;
-    group.insertBefore(el, sw && sw.parentElement === group ? sw : group.firstChild);
+    if (!el || !group || (el.parentElement === group && group.lastElementChild === el)) return;
+    // Va al final de la cabecera, en el sitio del antiguo botón de la cuenta (la cuenta sigue en el menú lateral).
+    void sw; group.appendChild(el);
     el.classList.add('is-placed');
   }
 

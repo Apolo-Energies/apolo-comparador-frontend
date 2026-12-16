@@ -2566,3 +2566,8 @@ body[data-bars="5"] lib-apolo-header header { border-bottom: 0 !important; box-s
   body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: var(--color-accent) !important; box-shadow: none !important; }
   body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: var(--color-muted) !important; }
 }
+
+/* Cabecera: sin botón de la cuenta (está en el menú lateral); «Alta rápida» ocupa su sitio, a la derecha */
+lib-apolo-header lib-user-menu { display: none !important; }
+.quick-add.is-placed.is-visible { background: var(--color-primary) !important; color: #fff !important; border-color: transparent !important; }
+.quick-add.is-placed.is-visible:hover { background: color-mix(in srgb, var(--color-primary) 88%, black) !important; }
