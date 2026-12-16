@@ -87,7 +87,7 @@ export class Layout {
   // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
   readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '7', l: 'Perfil y objetivo' }, { id: '8', l: 'Buscador y accesos' }, { id: '9', l: 'Tarjetas' }, { id: '10', l: 'Cifras' }, { id: '11', l: 'Completo' }];
   private readonly menuExtras = viewChild(MenuExtrasComponent);
-  readonly menuV = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-menu-v') ?? '1') : '1');
+  readonly menuV = signal('1'); // Menús 2–11 descartados (16-12-2026): queda el actual.
   private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
   setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
   readonly menuMode = signal<MenuMode>(readMenuMode());
