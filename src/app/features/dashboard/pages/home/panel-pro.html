@@ -57,7 +57,7 @@
 <!-- Tarjetas: una sola banda con separadores, cifra, variación y minigráfico -->
 <section class="pp-kpis">
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#0872AD"></span>CUPS en cartera</header>
+    <header><span class="pp-kpi__dot" style="--c:#111111"></span>CUPS en cartera</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ fmt(totals().cups) }}</b>
       <span class="pp-delta" title="Altas de los últimos 30 días frente a los 30 anteriores" [class.is-down]="(ventana().dCups ?? 0) < 0">{{ delta(ventana().dCups) }}</span>
@@ -66,7 +66,7 @@
     <div class="pp-kpi__spark"><canvas #cvS0></canvas></div>
   </article>
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#2BAE7E"></span>Consumo anual</header>
+    <header><span class="pp-kpi__dot" style="--c:#8A8A8A"></span>Consumo anual</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ gwh(totals().kwh) }}</b>
       <span class="pp-delta" [class.is-down]="(ventana().dKwh ?? 0) < 0">{{ delta(ventana().dKwh) }}</span>
@@ -75,7 +75,7 @@
     <div class="pp-kpi__spark"><canvas #cvS1></canvas></div>
   </article>
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#7A5AF8"></span>Consumo medio por CUPS</header>
+    <header><span class="pp-kpi__dot" style="--c:#5A5A5A"></span>Consumo medio por CUPS</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ fmt(totals().kwh / (totals().cups || 1)) }}<small>kWh</small></b>
       <span class="pp-delta" [class.is-down]="(ventana().dAvg ?? 0) < 0">{{ delta(ventana().dAvg) }}</span>
@@ -84,7 +84,7 @@
     <div class="pp-kpi__spark"><canvas #cvS2></canvas></div>
   </article>
   <article class="pp-kpi">
-    <header><span class="pp-kpi__dot" style="--c:#E0675A"></span>Incidencias abiertas</header>
+    <header><span class="pp-kpi__dot" style="--c:#3A3A3A"></span>Incidencias abiertas</header>
     <div class="pp-kpi__row">
       <b class="pp-kpi__v">{{ fmt(atencion().inc) }}</b>
       <span class="pp-delta is-flat">{{ fmt(atencion().cad + atencion().pend + atencion().tram) }} avisos</span>
@@ -103,8 +103,8 @@
     <div>
       <h2>Evolución de las altas</h2>
       <div class="pp-sum">
-        <span><i style="background:#0872AD"></i><b>{{ fmt(resumen12().cups) }}</b> CUPS</span>
-        <span><i style="background:#2BAE7E"></i><b>{{ gwh(resumen12().kwh) }}</b> de consumo</span>
+        <span><i style="background:#111111"></i><b>{{ fmt(resumen12().cups) }}</b> CUPS</span>
+        <span><i style="background:#8A8A8A"></i><b>{{ gwh(resumen12().kwh) }}</b> de consumo</span>
         <small>en los últimos {{ range() }} meses</small>
       </div>
     </div>

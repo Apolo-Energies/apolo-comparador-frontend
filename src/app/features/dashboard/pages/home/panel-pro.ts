@@ -12,18 +12,18 @@ import { TramitacionItem } from '../../../../core/services/tramitacion.service';
  * 30 días anteriores y minigráfico, evolución con dos ejes, altas apiladas por
  * estado y reparto por tarifa en anillos. Todo se calcula con la cartera local.
  */
-const BLUE = '#0872AD';
-const GREEN = '#2BAE7E';
-const VIOLET = '#7A5AF8';
-const RED = '#E0675A';
-const GRUPO_COL = { activo: '#2BAE7E', curso: '#0872AD', fin: '#C3CAD4', rech: '#EF8B7F' } as const;
+const BLUE = '#111111';
+const GREEN = '#8A8A8A';
+const VIOLET = '#5A5A5A';
+const RED = '#3A3A3A';
+const GRUPO_COL = { activo: '#8A8A8A', curso: '#111111', fin: '#C3CAD4', rech: '#EF8B7F' } as const;
 const GRUPO_LBL = { activo: 'Activos', curso: 'En curso', fin: 'Bajas y finalizados', rech: 'Rechazados' } as const;
 type Grupo = keyof typeof GRUPO_COL;
 const GRUPO_DE: Record<string, Grupo> = {
   PREVIO: 'curso', PARA_ESTUDIO: 'curso', PARA_FIRMA: 'curso', PARA_TRAMITAR: 'curso', CONFIRMADO: 'curso', VALIDO: 'curso',
   ACTIVO: 'activo', FINALIZADO: 'fin', BAJA: 'fin', KO: 'rech', DESESTIMADO: 'rech', ANULADO: 'rech',
 };
-const TARIFA_COL = ['#0872AD', '#2BAE7E', '#7A5AF8', '#F2A93B', '#20B5C9', '#C3CAD4'];
+const TARIFA_COL = ['#111111', '#8A8A8A', '#5A5A5A', '#F2A93B', '#20B5C9', '#C3CAD4'];
 
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });

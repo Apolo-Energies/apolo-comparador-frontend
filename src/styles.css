@@ -2704,3 +2704,33 @@ body[data-menu="11"] #app-menu .mx-goal__s { display: none; }
 body[data-menu="9"] #app-menu nav { padding-left: 8px !important; padding-right: 8px !important; } body[data-menu="9"] #app-menu nav > div > div { padding-left: 2px !important; padding-right: 2px !important; }
 .mv-picker { display: none !important; }
 .pv-picker.pv-picker--up { bottom: 60px; }
+
+/* ═════ CRM en blanco y negro (16-12-2026): paleta monocroma; el color queda solo para variaciones y estados ═════ */
+body.portal-light {
+  --color-primary: #111111;
+  --color-primary-foreground: #ffffff;
+  --color-primary-button: #111111;
+  --color-primary-button-foreground: #ffffff;
+  --color-accent: #F1F1F1;
+  --color-ring: #9A9A9A;
+  --tool-inicio: #111111; --tool-mercado: #111111; --tool-resumen: #111111; --tool-contratos: #111111;
+  --tool-autofacturas: #111111; --tool-oportunidades: #111111; --tool-comparador: #111111; --tool-sips: #111111;
+  --tool-alta: #111111; --tool-colaboradores: #111111; --tool-soporte: #111111; --tool-cuenta: #111111;
+}
+body.portal-light .tool-ic { color: #111111 !important; }
+body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #111111 !important; color: #fff !important; }
+body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
+body.portal-light #app-menu nav p { color: #9A9A9A !important; }
+body.portal-light .quick-add.is-placed.is-visible { background: #111111 !important; color: #fff !important; }
+body.portal-light .quick-add.is-placed.is-visible:hover { background: #000 !important; }
+body.portal-light :is(.text-primary, .text-accent) { color: #111111 !important; }
+body.portal-light :is(.bg-primary\/10, .bg-primary\/5) { background-color: #F1F1F1 !important; }
+body.portal-light .pv-picker { background: #111111; }
+/* Etiquetas de tipo (luz/gas/info/violeta) en grises; los estados de éxito/aviso/error conservan su color discreto */
+body.portal-light {
+  --tone-luz: #111111; --tone-luz-bg: #EDEDED; --tone-luz-dot: #111111;
+  --tone-gas: #3A3A3A; --tone-gas-bg: #F5F5F5; --tone-gas-dot: #6B6B6B;
+  --tone-info: #111111; --tone-info-bg: #EDEDED; --tone-info-dot: #111111;
+  --tone-violet: #111111; --tone-violet-bg: #EDEDED; --tone-violet-dot: #111111;
+}
+body.portal-light app-section-icon, body.portal-light .section-icon { background: #111111 !important; color: #fff !important; }

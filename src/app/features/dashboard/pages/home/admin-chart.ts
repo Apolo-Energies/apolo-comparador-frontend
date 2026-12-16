@@ -44,12 +44,12 @@ export class AdminChartComponent implements OnDestroy {
     const bar = this.kind() === 'bar';
     const u = this.unit();
     const ds: any[] = [{
-      label: this.curLabel(), data: this.cur(), borderColor: '#0872AD', backgroundColor: bar ? '#0872AD' : 'transparent',
-      borderWidth: bar ? 0 : 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: '#0872AD', tension: .35,
+      label: this.curLabel(), data: this.cur(), borderColor: '#111111', backgroundColor: bar ? '#111111' : 'transparent',
+      borderWidth: bar ? 0 : 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: '#111111', tension: .35,
       borderRadius: 4, maxBarThickness: 18, order: 1,
     }];
     if (this.prev()) ds.push({
-      label: this.prevLabel(), data: this.prev(), borderColor: '#A8C7DD', backgroundColor: bar ? '#D9E6EF' : 'transparent',
+      label: this.prevLabel(), data: this.prev(), borderColor: '#B5B5B5', backgroundColor: bar ? '#E3E3E3' : 'transparent',
       borderWidth: bar ? 0 : 2, borderDash: bar ? undefined : [4, 4], pointRadius: 0, pointHoverRadius: 4, tension: .35,
       borderRadius: 4, maxBarThickness: 18, order: 2,
     });

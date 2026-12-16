@@ -5,7 +5,7 @@ import type { Chart } from 'chart.js';
 export interface TarifaDonut { k: string; pc: number; pk: number; cups: number; kwh: number }
 
 /** Tonos del azul de marca para cada tarifa, de más a menos CUPS. */
-export const TARIFA_TONOS = ['#0872AD', '#3D94C8', '#76B4DB', '#A8D0EA', '#D0E6F4', '#C9CED6'];
+export const TARIFA_TONOS = ['#111111', '#3A3A3A', '#6B6B6B', '#9A9A9A', '#C4C4C4', '#E2E2E2'];
 const F = "'Space Grotesk', sans-serif";
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
@@ -36,7 +36,7 @@ export class TarifaDonutComponent implements OnDestroy {
   private readonly cv = viewChild<ElementRef<HTMLCanvasElement>>('cv');
   private readonly platformId = inject(PLATFORM_ID);
   private lib: typeof import('chart.js') | null = null;
-  private chart: Chart | null = null;
+  private chart: { destroy(): void } | null = null;
   private readonly ready = signal(false);
 
   constructor() {
