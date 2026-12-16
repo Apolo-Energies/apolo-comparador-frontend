@@ -212,3 +212,10 @@ $sg: 'Space Grotesk', sans-serif;
 .dd-lnk { color: $blue; font-weight: 600; font-size: 12.5px; background: none; cursor: pointer; &:hover { text-decoration: underline; } }
 .dd-doc { background: $soft; border-radius: 14px; padding: 14px 16px; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between;
   span { font-size: 13px; color: $mut; } em { font-style: normal; font-size: 13px; color: $mut; } .dd-btn { align-self: center; } }
+// Fechas de inicio y baja, destacadas
+.dd-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  > div { background: #fff; border: 1px solid $line; border-radius: 16px; padding: 12px 14px; }
+  span { display: block; font-size: 12px; color: $mut; margin-bottom: 5px; }
+  b { font: 600 17px $sg; letter-spacing: -.01em; } }
+.dd-dates--svc { grid-template-columns: repeat(3, 1fr); margin-top: 14px;
+  > div { background: $soft; border: 0; } > div:first-child b { color: $ink; } }

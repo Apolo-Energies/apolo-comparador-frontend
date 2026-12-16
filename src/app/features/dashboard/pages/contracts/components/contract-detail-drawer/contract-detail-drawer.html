@@ -24,6 +24,10 @@
           <div class="dd-h3__big"><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
           <div class="dd-h3__ests">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
         </div>
+        <div class="dd-dates">
+          <div><span>Fecha de inicio</span><b>{{ c.FechaInicio ? fmtDate(c.FechaInicio) : 'Sin fecha' }}</b></div>
+          <div><span>Fecha de baja</span><b>{{ c.FechaFin ? fmtDate(c.FechaFin) : 'Sin fecha' }}</b></div>
+        </div>
         <dl class="dd-facts2">
           <div><dt>Servicios</dt><dd>{{ c.NumServicios }}</dd></div>
           <div><dt>Próximo vencimiento</dt><dd>{{ fmtDate(c.ProximoVencimiento) }}</dd></div>
@@ -295,6 +299,11 @@
                 <div class="dd-svc__b">
                 @switch (bodyV()) {
                   @case ('w') {
+                    <div class="dd-dates dd-dates--svc">
+                      <div><span>Fecha de inicio</span><b>{{ s.FechaInicio ? fmtDate(s.FechaInicio) : 'Sin fecha' }}</b></div>
+                      <div><span>Fecha de baja</span><b>{{ s.FechaFin ? fmtDate(s.FechaFin) : 'Sin fecha' }}</b></div>
+                      @if (diasBaja(s) !== null) { <div><span>{{ diasBaja(s)! >= 0 ? 'Quedan' : 'De baja hace' }}</span><b>{{ abs(diasBaja(s)!) }} días</b></div> }
+                    </div>
                     @switch (wtab()) {
                       @case ('consumos') {
                         <div class="dd-wk">
@@ -356,8 +365,8 @@
                       }
                       @default {
                         <div class="dd-facts">
-                          <div><span>Estado desde</span><b>{{ fmtDate(s.FechaEstado) }}</b></div>
-                          <div><span>Vigencia</span><b>{{ (s.FechaInicio || s.FechaFin) ? fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin) : 'Sin fechas' }}</b></div>
+                          <div><span>Estado</span><b>{{ estadoLabel(s.Estado) }}</b></div>
+                          <div><span>Fecha de estado</span><b>{{ fmtDate(s.FechaEstado) }}</b></div>
                           <div><span>Renovación</span><b>{{ s.Renovacion ? 'Sí' : 'No' }}</b></div>
                         </div>
                         <dl class="dd-dl">

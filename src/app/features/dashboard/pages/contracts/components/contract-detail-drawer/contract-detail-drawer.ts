@@ -49,6 +49,8 @@ export class ContractDetailDrawerComponent {
   readonly bodyV = computed(() => (this.wide() ? 'w' : this.dv()));
   readonly wTabs = [{ k: 'cliente', l: 'Datos del cliente' }, { k: 'consumos', l: 'Consumos' }, { k: 'precios', l: 'Precios' }, { k: 'comisiones', l: 'Comisiones' }, { k: 'facturas', l: 'Facturas' }];
   readonly wtab = signal('cliente');
+  diasBaja(s: ServicioListItem): number | null { return s.FechaFin ? calcDias(s.FechaFin) : null; }
+  readonly abs = Math.abs;
   topPeriodo(rows: { p: string; consumo: number | null }[]): string {
     const t = [...rows].sort((a, b) => (b.consumo ?? 0) - (a.consumo ?? 0))[0];
     return t?.consumo ? t.p : '—';
