@@ -237,10 +237,32 @@ export class ContractsPageComponent implements AfterViewInit {
   pctR(n: number): string { return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(this.pctOf(n)); }
   // ── Tabla «Apolo»: columnas a elegir y vistas guardadas (en este navegador) ──
   readonly colsAll = [
-    { k: 'nif', l: 'NIF / CIF' }, { k: 'estado', l: 'Estado' }, { k: 'col', l: 'Colaborador' },
+    { k: 'nif', l: 'NIF / CIF' }, { k: 'estado', l: 'Estado' }, { k: 'firma', l: 'Firma' }, { k: 'col', l: 'Colaborador' },
     { k: 'cups', l: 'CUPS' }, { k: 'tipo', l: 'Suministro' }, { k: 'fecha', l: 'Creación' },
   ];
-  readonly cols = signal<string[]>((() => { try { const x = JSON.parse(localStorage.getItem('apolo-contratos-cols') ?? 'null'); return Array.isArray(x) ? x : ['nif', 'estado', 'col', 'tipo']; } catch { return ['nif', 'estado', 'col', 'tipo']; } })());
+  readonly cols = signal<string[]>((() => {
+    const def = ['nif', 'estado', 'firma', 'col', 'tipo'];
+    try {
+      const x = JSON.parse(localStorage.getItem('apolo-contratos-cols') ?? 'null');
+      if (!Array.isArray(x)) return def;
+      // La columna Firma se añadió después: se incorpora una vez a las selecciones guardadas.
+      if (!localStorage.getItem('apolo-contratos-cols-firma2')) {
+        localStorage.setItem('apolo-contratos-cols-firma2', '1');
+        if (!x.includes('firma')) { const i = x.indexOf('estado'); x.splice(i >= 0 ? i + 1 : x.length, 0, 'firma'); }
+        localStorage.setItem('apolo-contratos-cols', JSON.stringify(x));
+      }
+      return x;
+    } catch { return def; }
+  })());
+  firmaInfo(v: string | null | undefined): { t: string; l: string } {
+    switch (v) {
+      case 'firmado': return { t: 'ok', l: 'Firmado' };
+      case 'pendiente': return { t: 'wait', l: 'Pendiente' };
+      case 'expirado': return { t: 'off', l: 'Expirado' };
+      case 'cancelado': return { t: 'ko', l: 'Cancelado' };
+      default: return { t: 'none', l: 'Sin enviar' };
+    }
+  }
   readonly colsOpen = signal(false);
   has(k: string): boolean { return this.cols().includes(k); }
   toggleCol(k: string): void {
@@ -429,10 +451,8 @@ export class ContractsPageComponent implements AfterViewInit {
     this.selectedClient.set(c);
   }
 
-  // ── Cómo se abre la ficha del servicio (selector «Ficha», 16-12-2026) ──
-  readonly fichaFmts = [{ id: 'pagina', l: 'Página' }, { id: 'modal', l: 'Ventana' }, { id: 'fila', l: 'En la fila' }] as const;
-  readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>((() => { try { const x = localStorage.getItem('apolo-ficha-fmt'); return x === 'modal' || x === 'fila' ? x : 'pagina'; } catch { return 'pagina'; } })());
-  setFichaFmt(v: 'pagina' | 'modal' | 'fila'): void { this.fichaFmt.set(v); try { localStorage.setItem('apolo-ficha-fmt', v); } catch { /* sin almacenamiento */ } }
+  // Ficha del servicio fijada en «Ventana» por Javi (16-12-2026).
+  readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>('modal');
   readonly selIdx = computed(() => { const k = this.selectedClient()?.RowKey; return k ? this.visibleData().findIndex(r => r.RowKey === k) : -1; });
   readonly selPos = computed(() => this.selIdx() < 0 ? '' : `${this.selIdx() + 1} de ${this.visibleData().length}`);
   stepDetail(d: number): void { const r = this.visibleData()[this.selIdx() + d]; if (r) this.selectedClient.set(r); }
