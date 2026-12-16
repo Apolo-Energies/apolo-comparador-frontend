@@ -112,44 +112,28 @@
         @if (s() === '1') { <ng-container *ngTemplateOutlet="evoTpl" /> } @else { <ng-container *ngTemplateOutlet="areaTpl" /> }
       </section>
       }
-      <div class="pv-grid2">
-        <section class="pv-card">
-          <div class="pv-card__h"><h2>Altas por mes</h2>
-            @if (am() === '4') { <span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span> }
-            @else if (am() === '1') { <span class="pv-lg"><i style="background:#0872AD"></i>CUPS <i style="background:#2BAE7E"></i>Consumo</span> }
-            @else { <span class="pv-lg"><i style="background:#0872AD"></i>CUPS dados de alta</span> }
-          </div>
-          @if (am() === '3') {
-            <div class="am-heat">
-              @for (m of meses(); track m.key) {
-                <div class="am-heat__c" [style.--h]="m.hc / 100" [title]="m.label + ' ' + m.year + ': ' + fmt(m.cups) + ' CUPS · ' + gwh(m.kwh)">
-                  <span class="am-heat__m">{{ m.label }}</span><b>{{ fmt(m.cups) }}</b><small>{{ gwh(m.kwh) }}</small>
-                </div>
-              }
-            </div>
-          } @else {
-            <app-mes-chart [meses]="meses()" [variant]="am() === '1' ? 'c' : am() === '2' ? 'l' : 's'" />
-          }
+      <div class="pv-grid3">
+        <section class="pv-card g3-side">
+          <div class="pv-card__h"><h2>CUPS por tarifa</h2></div>
+          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" variant="cups" metric="cups" /></div>
+          <ul class="g3-list">
+            @for (t of tarifas(); track t.k; let i = $index) {
+              <li><i [style.background]="tonos[i] ?? tonos[tonos.length - 1]"></i><span>{{ t.k }}</span><b>{{ pct(t.pc) }}</b><small>{{ fmt(t.cups) }}</small></li>
+            }
+          </ul>
         </section>
         <section class="pv-card">
-          <div class="pv-card__h"><h2>Cartera por tarifa</h2><span class="pv-muted">% de CUPS y % de consumo</span></div>
-          <div class="td-wrap" [class.td-wrap--col]="ct() === '2' || ct() === '3'">
-            @switch (ct()) {
-              @case ('2') { <div class="td-pair"><figure><app-tarifa-donut [tarifas]="tarifas()" variant="cups" metric="cups" /><figcaption>CUPS</figcaption></figure><figure><app-tarifa-donut [tarifas]="tarifas()" variant="kwh" metric="kwh" /><figcaption>Consumo</figcaption></figure></div> }
-              @case ('3') { <div class="td-pair"><figure><app-tarifa-donut [tarifas]="tarifas()" variant="half" metric="cups" /><figcaption>CUPS</figcaption></figure><figure><app-tarifa-donut [tarifas]="tarifas()" variant="half" metric="kwh" /><figcaption>Consumo</figcaption></figure></div> }
-              @case ('4') { <app-tarifa-donut [tarifas]="tarifas()" variant="radial" /> }
-              @default { <app-tarifa-donut [tarifas]="tarifas()" /> }
+          <div class="pv-card__h"><h2>Altas por mes</h2><span class="pv-lg am-lg2"><i class="a1"></i>Activas <i class="a2"></i>En curso <i class="a3"></i>Bajas y rechazadas</span></div>
+          <app-mes-chart [meses]="meses()" variant="s" />
+        </section>
+        <section class="pv-card g3-side">
+          <div class="pv-card__h"><h2>Consumo por tarifa</h2></div>
+          <div class="g3-donut"><app-tarifa-donut [tarifas]="tarifas()" variant="kwh" metric="kwh" /></div>
+          <ul class="g3-list">
+            @for (t of tarifas(); track t.k; let i = $index) {
+              <li><i [style.background]="tonos[i] ?? tonos[tonos.length - 1]"></i><span>{{ t.k }}</span><b>{{ pct(t.pk) }}</b><small>{{ gwh(t.kwh) }}</small></li>
             }
-            <table class="td-lg">
-              <thead><tr><th></th><th>CUPS</th><th>Consumo</th></tr></thead>
-              <tbody>
-                @for (t of tarifas(); track t.k; let i = $index) {
-                  <tr><td><i [style.background]="tonos[i] ?? tonos[tonos.length - 1]"></i>{{ t.k }}</td><td><b>{{ pct(t.pc) }}</b><small>{{ fmt(t.cups) }}</small></td><td><b>{{ pct(t.pk) }}</b><small>{{ gwh(t.kwh) }}</small></td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <p class="pv-note">@switch (ct()) { @case ('4') { Cada anillo es una tarifa y se llena con su parte del consumo, de fuera adentro: 2.0TD, 3.0TD, 6.1TD y Gas. } @case ('1') { Anillo exterior: parte de los CUPS. Anillo interior: parte del consumo. } @default { A la izquierda el reparto de los CUPS y a la derecha el del consumo. } } Las tarifas grandes concentran el consumo con pocos CUPS.</p>
+          </ul>
         </section>
       </div>
       }

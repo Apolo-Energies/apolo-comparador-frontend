@@ -15,7 +15,7 @@ const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16);
   selector: 'app-mes-chart',
   standalone: true,
   template: `<div class="mc"><canvas #cv></canvas></div>`,
-  styles: [`.mc { position: relative; height: 240px; } canvas { max-width: 100%; }`],
+  styles: [`:host { display: block; } .mc { position: relative; height: 100%; min-height: 240px; } canvas { max-width: 100%; }`],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MesChartComponent implements OnDestroy {

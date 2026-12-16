@@ -471,3 +471,15 @@ a.kt-n:hover { text-decoration: underline; }
 .td-pair { display: flex; justify-content: space-around; }
 .td-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .td-pair figcaption { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; color: var(--color-muted-foreground); }
+
+/* Fila de tres: CUPS por tarifa · Altas por mes · Consumo por tarifa */
+.pv-grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 1100px) { .pv-grid3 { grid-template-columns: 1fr 1fr; } .pv-grid3 > :nth-child(2) { grid-column: 1 / -1; order: -1; } }
+@media (max-width: 640px) { .pv-grid3 { grid-template-columns: 1fr; } }
+.g3-donut { display: flex; justify-content: center; padding: 2px 0 12px; }
+.g3-list { list-style: none; margin: 0; padding: 0; font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; }
+.g3-list li { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid var(--color-border); }
+.g3-list i { width: 9px; height: 9px; border-radius: 3px; align-self: center; }
+.g3-list span { font-weight: 600; } .g3-list b { font-weight: 600; } .g3-list small { font-size: 11px; color: var(--color-muted-foreground); min-width: 62px; text-align: right; }
+.pv-grid3 > .pv-card { display: flex; flex-direction: column; }
+.pv-grid3 app-mes-chart { flex: 1; min-height: 260px; }
