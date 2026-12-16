@@ -185,6 +185,7 @@
 </ng-template>
 
 <ng-template #tableTpl>
+  @if (tb() === '5') { <ng-container [ngTemplateOutlet]="apoloTpl" /> } @else {
   <div class="relative contracts-table ct-table" (click)="onTableClick($event)">
     @if (loading()) { <app-table-skeleton [cols]="9" [rows]="10" /> } @else {
       <lib-data-table [data]="visibleData()" [columns]="columns()" rowKey="RowKey"
@@ -193,6 +194,74 @@
       @if (visibleData().length === 0) { <ng-container [ngTemplateOutlet]="emptyTpl" /> }
     }
   </div>
+  }
+</ng-template>
+
+<!-- Tabla «Apolo»: filas altas con iniciales, estado con punto y texto, icono de suministro y ojo para ver -->
+<ng-template #apoloTpl>
+  <div class="ap-bar">
+    <div class="ap-views" role="group" aria-label="Vistas">
+      <button type="button" class="ap-view" [class.is-on]="sinVista()" (click)="verTodos()">Todos</button>
+      @for (x of vistas(); track x.n) {
+        <button type="button" class="ap-view" [class.is-on]="!sinVista() && isVista(x)" (click)="applyVista(x)">{{ x.n }}
+          <span class="ap-view__x" role="button" aria-label="Borrar vista" (click)="delVista(x.n, $event)">×</span></button>
+      }
+      @if (nuevaVista()) {
+        <input #vn class="ap-view-in" placeholder="Nombre de la vista" autofocus (keydown.enter)="addVista(vn.value)" (keydown.escape)="nuevaVista.set(false)" (blur)="addVista(vn.value)" />
+      } @else {
+        <button type="button" class="ap-new" (click)="nuevaVista.set(true)" title="Guarda los filtros actuales como una vista">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Guardar vista
+        </button>
+      }
+    </div>
+    <div class="ap-cols">
+      <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        Columnas <em>{{ cols().length + 1 }}</em>
+      </button>
+      @if (colsOpen()) {
+        <div class="ap-pop" role="menu">
+          <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
+          @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
+        </div>
+      }
+    </div>
+  </div>
+  @if (loading()) { <app-table-skeleton [cols]="5" [rows]="10" /> } @else {
+    <table class="ap-t">
+      <thead><tr>
+        <th>Cliente</th>
+        @if (has('nif')) { <th>NIF / CIF</th> }
+        @if (has('estado')) { <th>Estado</th> }
+        @if (has('col')) { <th>Colaborador</th> }
+        @if (has('cups')) { <th>CUPS</th> }
+        @if (has('tipo')) { <th>Suministro</th> }
+        @if (has('fecha')) { <th class="r">Creación</th> }
+        <th class="ap-eye-h"><span class="sr-only">Ver</span></th>
+      </tr></thead>
+      <tbody>
+        @for (r of visibleData(); track r.RowKey) {
+          @let est = estadoDe(r);
+          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)">
+            <td><span class="ap-cli"><i class="ap-ava" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ ini(r) }}</i><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
+            @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
+            @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
+            @if (has('col')) { <td class="ap-g">{{ r.NombreDelegacion || '—' }}</td> }
+            @if (has('cups')) { <td class="ap-mono">{{ r.CUPS?.[0] || '—' }}</td> }
+            @if (has('tipo')) {
+              <td><span class="ap-tipo" [class.is-gas]="r.TipoEnergia === 'gas'">
+                @if (r.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3 4.5 5.2 4.5 10a4.5 4.5 0 0 1-9 0c0-2 .8-3.3 2-4.5.3 1.5 1 2.5 2 2.5 0-2.5-1-4.5.5-8Z"/></svg>Gas }
+                @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>Luz }
+              </span></td>
+            }
+            @if (has('fecha')) { <td class="ap-date r">{{ fmtDate(r.FechaCreacion) }}</td> }
+            <td class="ap-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (visibleData().length === 0) { <ng-container [ngTemplateOutlet]="emptyTpl" /> }
+  }
 </ng-template>
 
 <ng-template #listTpl>

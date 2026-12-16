@@ -218,14 +218,43 @@ export class ContractsPageComponent implements AfterViewInit {
   /** Versión fijada por Javi: 1 «Pestañas» (16-12-2026). Las otras dos siguen en el código. */
   readonly v = signal('1');
   // Formatos en prueba: tabla y resumen de arriba, combinables.
-  readonly tbs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Limpia' }, { id: '3', l: 'Compacta' }, { id: '4', l: 'Filas sueltas' }];
+  readonly tbs = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Limpia' }, { id: '3', l: 'Compacta' }, { id: '4', l: 'Filas sueltas' }, { id: '5', l: 'Apolo' }];
   readonly tps = [{ id: '1', l: 'Pestañas' }, { id: '2', l: 'Tarjetas' }, { id: '3', l: 'Barra' }, { id: '4', l: 'Píldoras' }];
   private ls(k: string, ok: string[]): string { try { const x = localStorage.getItem(k); return x && ok.includes(x) ? x : '1'; } catch { return '1'; } }
-  readonly tb = signal(this.ls('apolo-contratos-tb', ['1', '2', '3', '4']));
+  readonly tb = signal(this.ls('apolo-contratos-tb', ['1', '2', '3', '4', '5']));
   readonly tp = signal(this.ls('apolo-contratos-tp', ['1', '2', '3', '4']));
   setTb(x: string): void { this.tb.set(x); try { localStorage.setItem('apolo-contratos-tb', x); } catch { /* */ } }
   setTp(x: string): void { this.tp.set(x); try { localStorage.setItem('apolo-contratos-tp', x); } catch { /* */ } }
   pctR(n: number): string { return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(this.pctOf(n)); }
+  // ── Tabla «Apolo»: columnas a elegir y vistas guardadas (en este navegador) ──
+  readonly colsAll = [
+    { k: 'nif', l: 'NIF / CIF' }, { k: 'estado', l: 'Estado' }, { k: 'col', l: 'Colaborador' },
+    { k: 'cups', l: 'CUPS' }, { k: 'tipo', l: 'Suministro' }, { k: 'fecha', l: 'Creación' },
+  ];
+  readonly cols = signal<string[]>((() => { try { const x = JSON.parse(localStorage.getItem('apolo-contratos-cols') ?? 'null'); return Array.isArray(x) ? x : ['nif', 'estado', 'col', 'tipo']; } catch { return ['nif', 'estado', 'col', 'tipo']; } })());
+  readonly colsOpen = signal(false);
+  has(k: string): boolean { return this.cols().includes(k); }
+  toggleCol(k: string): void {
+    const n = this.has(k) ? this.cols().filter(x => x !== k) : this.colsAll.map(c => c.k).filter(x => x === k || this.has(x));
+    this.cols.set(n); try { localStorage.setItem('apolo-contratos-cols', JSON.stringify(n)); } catch { /* */ }
+  }
+  readonly vistas = signal<{ n: string; estado: string; tipo: TipoEnergia | ''; q: string }[]>((() => { try { return JSON.parse(localStorage.getItem('apolo-contratos-vistas') ?? '[]'); } catch { return []; } })());
+  readonly nuevaVista = signal(false);
+  private saveVistas(v: { n: string; estado: string; tipo: TipoEnergia | ''; q: string }[]): void { this.vistas.set(v); try { localStorage.setItem('apolo-contratos-vistas', JSON.stringify(v)); } catch { /* */ } }
+  addVista(n: string): void {
+    n = n.trim(); this.nuevaVista.set(false); if (!n) return;
+    this.saveVistas([...this.vistas().filter(x => x.n !== n), { n, estado: this.filterEstado(), tipo: this.filterTipo(), q: this.filter() }]);
+  }
+  delVista(n: string, ev: Event): void { ev.stopPropagation(); this.saveVistas(this.vistas().filter(x => x.n !== n)); }
+  isVista(x: { estado: string; tipo: string; q: string }): boolean { return x.estado === this.filterEstado() && x.tipo === this.filterTipo() && x.q === this.filter(); }
+  readonly sinVista = computed(() => !this.filterEstado() && !this.filterTipo() && !this.filter());
+  applyVista(x: { estado: string; tipo: TipoEnergia | ''; q: string }): void {
+    this.list.filter.set(x.q); this.list.filterTipo.set(x.tipo); this.grupoPulsado.set('');
+    this.onEstadoChange(x.estado); this.loadTramitacion();
+  }
+  verTodos(): void { this.list.filter.set(''); this.list.filterTipo.set(''); this.grupoPulsado.set(''); this.onEstadoChange(''); this.loadTramitacion(); }
+  estadoDe(r: ContratoClienteRow): string | null { return this.singleEstado(r) ?? this.estadoEntries(r)[0]?.estado ?? null; }
+
   pctOf(n: number): number { const t = this.conteo().total; return t ? (n / t) * 100 : 0; }
 
   readonly grupos = GRUPOS_CT;
