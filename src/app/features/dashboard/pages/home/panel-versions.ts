@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { PanelProComponent } from './panel-pro';
 import { MesChartComponent } from './mes-chart';
+import { TARIFA_TONOS, TarifaDonutComponent } from './tarifa-donut';
 import { EvoChartComponent } from './evo-chart';
 import { ContractService } from '../../../../core/services/contract.service';
 import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
@@ -41,7 +42,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, minimumFr
 @Component({
   selector: 'app-panel-versions',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent, MesChartComponent],
+  imports: [RouterLink, NgTemplateOutlet, PanelProComponent, EvoChartComponent, MesChartComponent, TarifaDonutComponent],
   templateUrl: './panel-versions.html',
   styleUrl: './panel-versions.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,6 +148,7 @@ export class PanelVersionsComponent {
     return `conic-gradient(${stops.join(', ')})`;
   }
 
+  protected readonly tonos = TARIFA_TONOS;
   readonly tarifas = computed(() => {
     const d = this.rows() ?? [];
     const acc = new Map<string, { cups: number; kwh: number }>();
