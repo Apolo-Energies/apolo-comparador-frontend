@@ -70,17 +70,17 @@ const IC: Record<string, string> = {
         </button>
         @if (userOpen()) {
           <div class="sn-pop" role="menu">
-            @if (profileUrl) { <a role="menuitem" [routerLink]="profileUrl" (click)="userOpen.set(false)">Mi perfil</a> }
-            <a role="menuitem" routerLink="/dashboard/settings/users" (click)="userOpen.set(false)">Ajustes</a>
+            @if (profileUrl) { <a role="menuitem" [routerLink]="profileUrl" (click)="userOpen.set(false)">Mi perfil</a><hr /> }
+            <p class="sn-pop__h">Ajustes</p>
+            <a role="menuitem" routerLink="/dashboard/settings/users" (click)="userOpen.set(false)">Usuarios</a>
+            <a role="menuitem" routerLink="/dashboard/settings/my-collaborators" (click)="userOpen.set(false)">Mis colaboradores</a>
+            <a role="menuitem" routerLink="/dashboard/settings/commission" (click)="userOpen.set(false)">Comisiones</a>
+            <hr />
             <button type="button" role="menuitem" class="is-out" (click)="userOpen.set(false); logout.emit()">Cerrar sesión</button>
           </div>
         }
       </div>
     </aside>
-    <div class="mv-picker mv-picker--on" role="group" aria-label="Versión del menú lateral">
-      <span class="mv-picker__t">Menú</span>
-      @for (o of vs; track o.id) { <button type="button" [class.is-on]="v() === o.id" (click)="setV(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
-    </div>
   `,
 })
 export class SideNavComponent {
@@ -104,19 +104,12 @@ export class SideNavComponent {
       { key: 'comparador', label: 'Comparador', icon: 'comparador', url: '/dashboard/comparador', match: ['/dashboard/comparador', '/dashboard/comparator'] },
       { key: 'sips', label: 'Consulta SIPS', icon: 'sips', url: '/dashboard/consulta-sips', match: ['/dashboard/consulta-sips', '/dashboard/sips'] },
       { key: 'facturacion', label: 'Facturación', icon: 'facturacion', url: '/dashboard/autofacturas', match: ['/dashboard/autofacturas'] },
-    ] },
-    { t: 'Soporte', items: [
       { key: 'soporte', label: 'Soporte comercial', icon: 'soporte', url: '/dashboard/support', match: ['/dashboard/support'] },
-      { key: 'ajustes', label: 'Ajustes', icon: 'ajustes', match: ['/dashboard/settings'], children: [
-        { label: 'Usuarios', url: '/dashboard/settings/users' },
-        { label: 'Mis colaboradores', url: '/dashboard/settings/my-collaborators' },
-        { label: 'Comisiones', url: '/dashboard/settings/commission' },
-      ] },
     ] },
   ];
 
   readonly vs = [{ id: 'a', l: 'Píldora' }, { id: 'b', l: 'Fichas' }, { id: 'c', l: 'Negro' }, { id: 'd', l: 'Flotante' }, { id: 'e', l: 'Aire' }];
-  readonly v = signal((() => { try { const x = localStorage.getItem('apolo-sn-v'); return x && 'abcde'.includes(x) ? x : 'a'; } catch { return 'a'; } })());
+  readonly v = signal((() => { try { return 'a'; } catch { return 'a'; } })());
   setV(x: string): void { this.v.set(x); try { localStorage.setItem('apolo-sn-v', x); } catch { /* sin almacenamiento */ } }
   readonly open = signal<string | null>(null);
   readonly userOpen = signal(false);
