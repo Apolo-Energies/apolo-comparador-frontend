@@ -353,6 +353,74 @@
 
     <section class="ct-card ct-main">
       @switch (fl()) {
+        @case ('5') {
+          <!-- Mezcla A: total grande (de la 4) con el botón «Filtros» y sus fichas (de la 3) -->
+          <div class="flA">
+            <h2>@if (!loading()) { {{ totalFmt() }} } <span>{{ showTramitacion() ? 'con incidencia' : 'contratos' }}</span></h2>
+            <div class="flA__r">
+              <ng-container [ngTemplateOutlet]="searchTpl" />
+              @if (!showTramitacion()) {
+                <div class="fl3__f">
+                  <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nFiltros() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Filtros @if (nFiltros()) { <em>{{ nFiltros() }}</em> }
+                  </button>
+                  @if (fltOpen()) {
+                    <div class="fl3__pop is-right">
+                      <p>Suministro</p><ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                      <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                      <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                      <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onClear()">Quitar filtros</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                    </div>
+                  }
+                </div>
+              }
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+            </div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo() && fl() === '5') { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              @if (fl() === '5' || nMas()) { <button type="button" class="fl-clear" (click)="onClear()">Quitar todo</button> }
+            </div>
+          }
+        }
+        @case ('6') {
+          <!-- Mezcla B: Luz/Gas a la vista en píldora (de la 4) y Estado y Firma dentro de «Más filtros» (de la 3) -->
+          <div class="ct-tools flB">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            @if (!showTramitacion()) {
+              <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+              <div class="fl3__f">
+                <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nMas() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Más filtros @if (nMas()) { <em>{{ nMas() }}</em> }
+                </button>
+                @if (fltOpen()) {
+                  <div class="fl3__pop">
+                    <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                    <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                    <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onEstadoChange(''); setColFilter({ firma: '' })">Quitar</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                  </div>
+                }
+              </div>
+            }
+            <div class="fl3__r">
+              <span class="flB__n">@if (!loading()) { <b>{{ totalFmt() }}</b> contratos }</span>
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+            </div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo() && fl() === '5') { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              @if (fl() === '5' || nMas()) { <button type="button" class="fl-clear" (click)="onClear()">Quitar todo</button> }
+            </div>
+          }
+        }
         @case ('2') {
           <!-- Dos niveles: buscar y acciones arriba; filtros y total debajo -->
           <div class="fl2">

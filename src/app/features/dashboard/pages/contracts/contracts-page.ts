@@ -223,10 +223,11 @@ export class ContractsPageComponent implements AfterViewInit {
   private ls(k: string, ok: string[]): string { try { const x = localStorage.getItem(k); return x && ok.includes(x) ? x : '1'; } catch { return '1'; } }
   readonly tb = signal('5'); // Tabla «Apolo» fijada por Javi (16-12-2026)
   readonly tp = signal(this.ls('apolo-contratos-tp', ['1', '2', '3', '4']));
-  readonly fls = [{ id: '1', l: 'Una barra' }, { id: '2', l: 'Dos niveles' }, { id: '3', l: 'Botón Filtros' }, { id: '4', l: 'Total y píldoras' }];
-  readonly fl = signal(this.ls('apolo-contratos-fl', ['1', '2', '3', '4']));
+  readonly fls = [{ id: '5', l: 'Mezcla A · Total y Filtros' }, { id: '6', l: 'Mezcla B · Luz/Gas y Más filtros' }];
+  readonly fl = signal((() => { try { const x = localStorage.getItem('apolo-contratos-fl'); return x === '6' ? '6' : '5'; } catch { return '5'; } })());
   setFl(x: string): void { this.fl.set(x); this.fltOpen.set(false); try { localStorage.setItem('apolo-contratos-fl', x); } catch { /* */ } }
   readonly fltOpen = signal(false);
+  readonly nMas = computed(() => (this.filterEstado() ? 1 : 0) + (this.colFilters().firma ? 1 : 0));
   readonly nFiltros = computed(() => (this.filterTipo() ? 1 : 0) + (this.filterEstado() ? 1 : 0) + (this.colFilters().firma ? 1 : 0));
   firmaLabel(v: string): string { return this.firmaOptions.find(o => o.value === v)?.label ?? v; }
   setTb(x: string): void { this.tb.set(x); try { localStorage.setItem('apolo-contratos-tb', x); } catch { /* */ } }

@@ -452,3 +452,22 @@
 .fl4 .ct-field { border-radius: 999px; padding-left: 14px; }
 .fl4 .ct-inc { height: 34px; }
 .fl4 .ap-colbtn { border-radius: 999px; }
+
+// ═════════ Mezclas de la 3 y la 4 (16-12-2026) ═════════
+.fl3__pop.is-right { left: auto; right: 0; }
+.fl-clear { background: transparent !important; color: #6B6B6B !important; padding: 0 8px !important; }
+.fl-clear:hover { color: #111 !important; }
+// A · Total y Filtros
+.flA { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px 14px; }
+.flA h2 { margin: 0; font: 600 30px/1 'Space Grotesk', sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+.flA h2 span { font-size: 15px; font-weight: 500; letter-spacing: 0; color: #8A8A8A; }
+.flA__r { display: flex; align-items: center; gap: 8px; }
+.flA__r .ct-search { width: 280px; flex: none; }
+.flA + .fl3__chips { padding-left: 20px; }
+// B · Luz/Gas y Más filtros, en píldoras
+.flB .ct-search { max-width: 320px; border-radius: 999px; }
+.flB .ct-seg, .flB .ct-seg button { border-radius: 999px; }
+.flB .fl3__btn, .flB .ct-inc, .flB .ap-colbtn { border-radius: 999px; }
+.flB__n { font-size: 13px; color: #8A8A8A; white-space: nowrap; margin-right: 4px; } .flB__n b { font: 600 14px 'Space Grotesk', sans-serif; color: #111; }
+.fl3__r { align-items: center; }
+.flB__n { display: inline-flex; align-items: baseline; gap: 4px; }
