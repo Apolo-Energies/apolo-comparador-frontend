@@ -141,8 +141,11 @@ export class ComparatorModalComponent {
         const tarifas  = Object.keys(this.productsByTariff());
         const ocrTarifa = ocr.contrato?.tarifa ?? '';
         const tariff   = tarifas.includes(ocrTarifa) ? ocrTarifa : (tarifas[0] ?? '');
-        // No se auto-selecciona producto: el colaborador lo elige a mano antes de calcular.
-        this.form.reset(tariff, '', this.referrerDefaultFee(), this.avgOmiePrice() ?? 0);
+        // Con selector visible no se auto-selecciona producto: el colaborador lo elige a mano antes
+        // de calcular. Sin selector (comparadores públicos) nadie puede elegirlo, así que se toma el
+        // producto que ofrece la tarifa; si no, se calcularía sin producto (energía a 0, ahorro irreal).
+        const producto = this.showProductoSelector() ? '' : (this.productsByTariff()[tariff]?.[0] ?? '');
+        this.form.reset(tariff, producto, this.referrerDefaultFee(), this.avgOmiePrice() ?? 0);
         this.emitFormChange();
       });
     });

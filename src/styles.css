@@ -505,6 +505,11 @@ body.apolo-light {
   --color-muted:              #f1f5f9;
   --color-muted-foreground:   #64748b;
 
+  /* Verde/rojo legibles sobre blanco (AA), los mismos que el portal claro. Los de :root son para
+     fondo oscuro (#1AD598 sobre blanco da 1,9:1). */
+  --color-success:            #176f42;
+  --color-danger:             #b3261e;
+
   background-color: #ffffff;
   font-family: 'Space Grotesk', system-ui, sans-serif;
 }
