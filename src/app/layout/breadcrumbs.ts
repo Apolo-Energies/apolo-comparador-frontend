@@ -111,6 +111,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
         ? [{ label: 'Altas colaboradores' }, { label: 'Revisión de altas', url: '/dashboard/collaborator-reviews' }, { label: 'Detalle' }]
         : [{ label: 'Altas colaboradores' }, { label: 'Revisión de altas' }];
     case 'landings': return [{ label: 'Landings' }];
+    case 'leads-web': return [{ label: 'Leads web' }];
     case 'brands': return seg[1] ? [{ label: 'Marcas blancas', url: '/dashboard/brands' }, { label: 'Detalle' }] : [{ label: 'Marcas blancas' }];
     case 'energies': return [{ label: 'Facturación' }];
     case 'forbidden': return [{ label: 'Sin acceso' }];

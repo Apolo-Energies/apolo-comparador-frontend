@@ -230,6 +230,16 @@ export const DASHBOARD_ROUTES: Routes = [
             .then(m => m.CollaboratorContractsPage),
       },
 
+      // Master only — leads del comparador web (descargas del PDF en apoloenergies.es)
+      {
+        path: 'leads-web',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master'] },
+        loadComponent: () =>
+          import('./pages/public-leads/public-leads-page')
+            .then(m => m.PublicLeadsPage),
+      },
+
       // Master only — Landings personalizadas
       {
         path: 'landings',

@@ -75,6 +75,7 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
         { title: 'Tarifas',    url: '/dashboard/tariffs',             access: ['support:view'] },
         ...(isApolo && !isColaborador ? [
           { title: 'Landings', url: '/dashboard/landings', access: ['analytics:view'] },
+          { title: 'Leads web', url: '/dashboard/leads-web', access: ['analytics:view'] },
           { title: 'Marcas Blancas', url: '/dashboard/brands', access: ['analytics:view'] },
         ] : []),
       ];
@@ -202,6 +203,7 @@ function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): Sidebar
         // ternario externo no lo excluye).
         ...(isApolo && !isColaborador ? [
           { title: 'Landings', url: '/dashboard/landings', access: ['analytics:view'] },
+          { title: 'Leads web', url: '/dashboard/leads-web', access: ['analytics:view'] },
           { title: 'Marcas Blancas', url: '/dashboard/brands', access: ['analytics:view'] },
         ] : []),
       ];

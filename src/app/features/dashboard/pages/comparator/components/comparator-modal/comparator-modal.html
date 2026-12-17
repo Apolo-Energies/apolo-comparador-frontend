@@ -6,6 +6,136 @@
 >
 
   <!-- ── Body ───────────────────────────────────────────────────────────── -->
+  @if (publicLead() && view() === 'lead') {
+    <!-- Vista "Tus datos": el PDF se descarga tras dejar nombre, correo y teléfono. -->
+    <form id="public-lead-form" class="flex flex-col gap-5 p-12" novalidate (submit)="submitLead($event)">
+      <div>
+        <h2 class="text-lg font-semibold text-foreground">Descarga tu comparativa</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Déjanos tus datos y descarga el PDF.</p>
+      </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="lead-name" class="text-sm font-medium text-foreground">Nombre</label>
+          <input
+            id="lead-name"
+            data-lead-field="name"
+            type="text"
+            name="name"
+            autocomplete="name"
+            required
+            [value]="leadName()"
+            [attr.aria-invalid]="leadError('name') ? 'true' : 'false'"
+            [attr.aria-describedby]="leadError('name') ? 'lead-name-error' : null"
+            [disabled]="leadSending()"
+            (input)="onLeadInput('name', $any($event.target).value)"
+            (blur)="onLeadBlur('name')"
+            class="min-h-11 w-full rounded-md border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+            [class.border-border]="!leadError('name')"
+            [class.border-danger]="!!leadError('name')"
+          />
+          @if (leadError('name'); as error) {
+            <p id="lead-name-error" class="flex items-center gap-1.5 text-sm text-danger">
+              <span role="img" aria-label="Error" class="font-semibold">!</span>{{ error }}
+            </p>
+          }
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lead-email" class="text-sm font-medium text-foreground">Correo</label>
+          <input
+            id="lead-email"
+            data-lead-field="email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email" spellcheck="false" required
+            [value]="leadEmail()"
+            [attr.aria-invalid]="leadError('email') ? 'true' : 'false'"
+            [attr.aria-describedby]="leadError('email') ? 'lead-email-error' : null"
+            [disabled]="leadSending()"
+            (input)="onLeadInput('email', $any($event.target).value)"
+            (blur)="onLeadBlur('email')"
+            class="min-h-11 w-full rounded-md border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+            [class.border-border]="!leadError('email')"
+            [class.border-danger]="!!leadError('email')"
+          />
+          @if (leadError('email'); as error) {
+            <p id="lead-email-error" class="flex items-center gap-1.5 text-sm text-danger">
+              <span role="img" aria-label="Error" class="font-semibold">!</span>{{ error }}
+            </p>
+          }
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lead-phone" class="text-sm font-medium text-foreground">Teléfono</label>
+          <div class="flex gap-2">
+            <!-- Prefijo: el select nativo va encima, transparente, para tener teclado, lector de pantalla y
+                 menú nativo en móvil; debajo se ve la bandera (SVG: en Windows los emoji de bandera salen como letras). -->
+            <div class="relative flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-background pl-3 pr-2 text-base text-foreground focus-within:ring-2 focus-within:ring-primary/30"
+                 [class.opacity-60]="leadSending()">
+              <svg class="h-4 w-6 shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10" [attr.viewBox]="'0 0 ' + leadCountry().vw + ' ' + leadCountry().vh"
+                   preserveAspectRatio="none" aria-hidden="true">
+                @switch (leadCountry().iso) {
+                  @case ('ES') { <rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/> }
+                  @case ('PT') { <rect width="5" height="3" fill="#FF0000"/><rect width="2" height="3" fill="#046A38"/><circle cx="2" cy="1.5" r="0.62" fill="#FFE900"/> }
+                  @case ('FR') { <rect width="3" height="2" fill="#FFFFFF"/><rect width="1" height="2" fill="#002654"/><rect x="2" width="1" height="2" fill="#CE1126"/> }
+                  @case ('IT') { <rect width="3" height="2" fill="#FFFFFF"/><rect width="1" height="2" fill="#009246"/><rect x="2" width="1" height="2" fill="#CE2B37"/> }
+                  @case ('AD') { <rect width="3" height="2" fill="#FEDF00"/><rect width="1" height="2" fill="#10069F"/><rect x="2" width="1" height="2" fill="#D50032"/> }
+                  @case ('DE') { <rect width="5" height="3" fill="#000000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/> }
+                  @case ('GB') {
+                    <rect width="60" height="30" fill="#012169"/>
+                    <path d="M0,0 60,30M60,0 0,30" stroke="#FFFFFF" stroke-width="6"/>
+                    <path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="2"/>
+                    <path d="M30,0V30M0,15H60" stroke="#FFFFFF" stroke-width="10"/>
+                    <path d="M30,0V30M0,15H60" stroke="#C8102E" stroke-width="6"/>
+                  }
+                }
+              </svg>
+              <span class="tabular-nums" aria-hidden="true">{{ leadCountry().dial }}</span>
+              <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <select
+                aria-label="Prefijo del país"
+                name="phone-country"
+                autocomplete="tel-country-code"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                [value]="leadCountry().iso"
+                [disabled]="leadSending()"
+                (change)="onLeadCountryChange($any($event.target).value)"
+              >
+                @for (c of leadCountries; track c.iso) {
+                  <option [value]="c.iso">{{ c.name }} ({{ c.dial }})</option>
+                }
+              </select>
+            </div>
+            <input
+              id="lead-phone"
+              data-lead-field="phone"
+              type="tel"
+              name="phone"
+              autocomplete="tel-national"
+              inputmode="tel" required
+              [attr.placeholder]="leadCountry().iso === 'ES' ? '600 000 000' : null"
+              [value]="leadPhone()"
+              [attr.aria-invalid]="leadError('phone') ? 'true' : 'false'"
+              [attr.aria-describedby]="leadError('phone') ? 'lead-phone-error' : null"
+              [disabled]="leadSending()"
+              (input)="onLeadPhoneInput($any($event.target))"
+              (blur)="onLeadBlur('phone')"
+              class="min-h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+              [class.border-border]="!leadError('phone')"
+              [class.border-danger]="!!leadError('phone')"
+            />
+          </div>
+          @if (leadError('phone'); as error) {
+            <p id="lead-phone-error" class="flex items-center gap-1.5 text-sm text-danger">
+              <span role="img" aria-label="Error" class="font-semibold">!</span>{{ error }}
+            </p>
+          }
+        </div>
+
+      @if (leadServerMessage(); as message) {
+        <p role="alert" class="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{{ message }}</p>
+      }
+    </form>
+  } @else {
   <div class="space-y-6 p-12">
 
     <!-- LEFT: Formulario ──────────────────────────────────────────────── -->
@@ -255,7 +385,7 @@
 
           <!-- Ahorro cliente -->
           <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ahorro cliente</p>
+            <p class="text-sm font-medium text-foreground mb-1">{{ publicLead() ? 'Ahorro para tu cliente' : 'Ahorro cliente' }}</p>
             <p class="text-xl font-bold text-foreground">{{ truncate(r.ahorroEstudio) }}€ al mes</p>
             <p
               class="text-xl font-bold"
@@ -267,6 +397,12 @@
               [class.text-success]="r.ahorro_porcent > 0"
               [class.text-danger]="r.ahorro_porcent <= 0"
             >{{ r.ahorro_porcent > 0 ? '+' : '-' }} {{ r.ahorro_porcent < 0 ? r.ahorro_porcent * -1 : r.ahorro_porcent }}% de ahorro</p>
+            @if (publicLead()) {
+              <p class="mt-3 pt-3 border-t border-border flex items-start gap-2 text-xs text-muted-foreground">
+                <span aria-hidden="true" class="mt-px flex shrink-0"><lib-apolo-icons [icon]="infoIcon" /></span>
+                Los precios mostrados son precios base: no incluyen la fee del colaborador.
+              </p>
+            }
           </div>
 
         </div>
@@ -277,7 +413,7 @@
           <!-- Header -->
           <div class="flex items-center gap-3">
             <lib-apolo-icons [icon]="lightningIcon" class="flex items-center shrink-0" />
-            <p class="flex-1 text-lg font-semibold text-foreground">Precios ofertados</p>
+            <p class="flex-1 text-lg font-semibold text-foreground">{{ publicLead() ? 'Precios base ofertados' : 'Precios ofertados' }}</p>
             <button
               class="h-8 w-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:bg-accent transition-colors"
               (click)="periodosOpen.set(!periodosOpen())"
@@ -325,6 +461,16 @@
 
         </div>
 
+        <!-- Captación de colaboradores (solo comparador público de la web) -->
+        @if (publicLead()) {
+          <section aria-labelledby="comparator-fee-cta-title" class="rounded-xl border border-primary-button/20 bg-primary-button/10 p-4">
+            <h3 id="comparator-fee-cta-title" class="text-sm font-semibold text-foreground">Pruébalo con tu fee</h3>
+            <p class="mt-1 text-sm text-foreground/80">
+              Habla con un comercial, consigue acceso a la plataforma y compara añadiendo tu fee.
+            </p>
+          </section>
+        }
+
       } @else {
         <!-- Empty state -->
         <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
@@ -337,8 +483,42 @@
       }
 
   </div>
+  }
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  @if (publicLead()) {
+    <!-- Comparador público. Móvil: columna con la acción principal arriba; escritorio: fila a la derecha. -->
+    <div class="comparator-modal__footer flex flex-col-reverse gap-2 px-6 py-4 border-t border-border sm:flex-row sm:justify-end">
+      @if (view() === 'lead') {
+        <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60" [disabled]="leadSending()" (click)="backToResult()">Volver</button>
+        <button type="submit" form="public-lead-form" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary-button px-4 py-2 text-sm font-semibold text-primary-button-foreground transition-colors hover:bg-primary-button/90 disabled:cursor-not-allowed disabled:opacity-60" [disabled]="leadSending()">
+          @if (leadSending()) {
+            <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"/>
+              <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/>
+            </svg>
+            Descargando…
+          } @else {
+            <span aria-hidden="true" class="flex shrink-0"><lib-apolo-icons [icon]="pdfIcon" /></span>
+            Descargar PDF
+          }
+        </button>
+      } @else {
+        <button #downloadPdfButton type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60" [disabled]="!result()" (click)="openLeadForm()">
+          <span aria-hidden="true" class="flex shrink-0"><lib-apolo-icons [icon]="pdfIcon" /></span>
+          Descargar PDF
+        </button>
+        @if (commercialUrl()) {
+          <!-- target="_top": el comparador vive en un iframe de apoloenergies.es; el enlace navega esa
+               página (formulario #form_colab), no el iframe. -->
+          <a [href]="commercialUrl()" target="_top" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary-button px-4 py-2 text-sm font-semibold text-primary-button-foreground transition-colors hover:bg-primary-button/90 disabled:cursor-not-allowed disabled:opacity-60" (click)="commercialClick.emit()">
+            <span aria-hidden="true" class="flex shrink-0"><lib-apolo-icons [icon]="supportIcon" /></span>
+            Hablar con un comercial
+          </a>
+        }
+      }
+    </div>
+  } @else {
   <div class="comparator-modal__footer flex items-center justify-between gap-2 px-6 py-4 border-t border-border">
     @if (showExcelButton()) {
       @if (downloadingType() === 'excel') {
@@ -398,5 +578,6 @@
       />
     }
   </div>
+  }
 
 </ui-dialog>

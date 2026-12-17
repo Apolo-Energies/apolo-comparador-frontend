@@ -1,0 +1,112 @@
+<ui-alert />
+
+<div class="space-y-5">
+  <app-page-header title="Leads web"
+                   subtitle="Visitantes del comparador de apoloenergies.es que dejaron sus datos para descargar la comparativa." />
+
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="relative">
+      <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, correo, teléfono o CUPS…"
+             aria-label="Buscar lead"
+             class="h-9 w-80 max-w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
+    </div>
+    @if (searchInput()) {
+      <button type="button" class="text-xs text-muted-foreground hover:text-foreground" (click)="clearSearch()">Limpiar búsqueda</button>
+    }
+    <span class="ml-auto text-xs tabular-nums text-muted-foreground" aria-live="polite">
+      {{ totalCount() }} {{ totalCount() === 1 ? 'lead' : 'leads' }}
+    </span>
+  </div>
+
+  <div class="overflow-hidden rounded-lg border border-border shadow-sm">
+    @if (loading() && !data()) {
+      <app-table-skeleton [cols]="6" [rows]="8" />
+    } @else if (error() && !data()) {
+      <div class="flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <p class="text-sm text-danger">No se pudieron cargar los leads.</p>
+        <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="flex flex-col items-center justify-center px-6 py-16 text-center text-muted-foreground">
+        <svg class="mb-3 size-10 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <p class="text-sm">{{ searchInput() ? 'Ningún lead coincide con la búsqueda' : 'Todavía nadie ha descargado una comparativa desde la web' }}</p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto" [class.opacity-60]="loading()">
+        <table class="w-full text-sm">
+          <thead class="bg-card text-[11px] uppercase tracking-wide text-muted-foreground">
+            <tr class="border-b border-border">
+              <th scope="col" class="px-4 py-3 text-left font-semibold">Fecha</th>
+              <th scope="col" class="px-3 py-3 text-left font-semibold">Contacto</th>
+              <th scope="col" class="px-3 py-3 text-left font-semibold">Titular</th>
+              <th scope="col" class="px-3 py-3 text-left font-semibold">Suministro</th>
+              <th scope="col" class="px-3 py-3 text-right font-semibold">Ahorro</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold">PDF</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border/60 text-foreground">
+            @for (lead of rows(); track lead.id) {
+              <tr class="transition-colors hover:bg-accent/20">
+                <td class="whitespace-nowrap px-4 py-2.5 tabular-nums">
+                  <div>{{ lead.createdAt | date: 'dd/MM/yyyy' }}</div>
+                  <div class="text-[11px] text-muted-foreground">{{ lead.createdAt | date: 'HH:mm' }}</div>
+                </td>
+                <td class="px-3 py-2.5">
+                  <div class="font-medium">{{ lead.contactName }}</div>
+                  <div class="text-[11px] text-muted-foreground">
+                    <a class="hover:text-foreground hover:underline" [href]="'mailto:' + lead.contactEmail">{{ lead.contactEmail }}</a>
+                    · <a class="tabular-nums hover:text-foreground hover:underline" [href]="'tel:' + lead.contactPhone">{{ lead.contactPhone }}</a>
+                  </div>
+                </td>
+                <td class="px-3 py-2.5">
+                  @if (lead.holderName) {
+                    <div>{{ lead.holderName }}</div>
+                    <div class="text-[11px] text-muted-foreground">{{ lead.holderNif }}</div>
+                  } @else {
+                    <span class="text-muted-foreground" title="La factura no traía NIF: no hay ficha de cliente">Sin ficha</span>
+                  }
+                </td>
+                <td class="px-3 py-2.5">
+                  <div>{{ lead.tariff ?? '—' }}@if (lead.product) { · {{ lead.product }} }</div>
+                  <div class="font-mono text-[11px] text-muted-foreground">{{ lead.cups ?? '—' }}</div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums"
+                    [class.text-success]="(lead.annualSavings ?? 0) > 0"
+                    [class.text-danger]="(lead.annualSavings ?? 0) < 0">
+                  {{ formatSavings(lead) }}
+                </td>
+                <td class="px-4 py-2.5 text-right">
+                  @if (lead.hasPdf) {
+                    <button type="button"
+                            class="inline-flex min-h-9 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent/30 disabled:opacity-60"
+                            [disabled]="openingPdf() === lead.id"
+                            [attr.aria-label]="'Abrir el PDF de ' + lead.contactName"
+                            (click)="openPdf(lead)">
+                      {{ openingPdf() === lead.id ? 'Abriendo…' : 'Abrir' }}
+                    </button>
+                  } @else {
+                    <span class="text-xs text-muted-foreground">No guardado</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <lib-paginator
+        [currentPage]="page()"
+        [totalPages]="totalPages()"
+        [totalCount]="totalCount()"
+        [pageSize]="pageSize()"
+        [borderBottom]="false"
+        [borderLeft]="false"
+        [borderRight]="false"
+        [roundedTopLeft]="false"
+        [roundedTopRight]="false"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="onPageSize($event)"
+      />
+    }
+  </div>
+</div>

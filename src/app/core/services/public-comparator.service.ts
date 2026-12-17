@@ -4,6 +4,30 @@ import { environment } from '../../../environments/environment';
 import { Provider } from '../models/provider.model';
 import { OcrResult } from '../models/comparator.model';
 
+/** Cuerpo de POST /public/leads ("Descargar PDF" del comparador de la web). */
+export interface PublicLeadRequest {
+  publicComparisonId: string | null;
+  contactName:  string;
+  contactEmail: string;
+  contactPhone: string;
+  holder: {
+    name: string | null; nif: string | null; cups: string | null;
+    address: string | null; postalCode: string | null; province: string | null;
+  };
+  summary: {
+    tariff: string; product: string;
+    monthlySavings: number; annualSavings: number; savingsPercent: number;
+  };
+  pdf: unknown;
+}
+
+/** Datos que el visitante escribe en "Tus datos". */
+export interface PublicLeadContact {
+  name:  string;
+  email: string;
+  phone: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PublicComparatorService {
   private http = inject(HttpClient);
@@ -53,5 +77,10 @@ export class PublicComparatorService {
       payload,
       { responseType: 'blob' },
     );
+  }
+
+  /** Registra el lead y devuelve el PDF de la comparativa (blob). 400 = datos inválidos, 429 = demasiados intentos. */
+  createLead(body: PublicLeadRequest) {
+    return this.http.post(`${environment.apiUrl}/public/leads`, body, { responseType: 'blob' });
   }
 }
