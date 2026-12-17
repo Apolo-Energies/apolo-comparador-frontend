@@ -11,10 +11,11 @@ import {
   ViewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComparatorService } from '../../core/services/comparator.service';
-import { PublicComparatorService } from '../../core/services/public-comparator.service';
+import { PublicComparatorService, PublicLeadContact } from '../../core/services/public-comparator.service';
 import { ComparatorUploadComponent } from '../dashboard/pages/comparator/components/comparator-upload/comparator-upload';
-import { ComparatorModalComponent } from '../dashboard/pages/comparator/components/comparator-modal/comparator-modal';
+import { ComparatorModalComponent, PublicLeadState } from '../dashboard/pages/comparator/components/comparator-modal/comparator-modal';
 import { OfferRequestWizardComponent } from '../dashboard/pages/comparator/components/offer-request-wizard/offer-request-wizard';
 import { BrandLoaderComponent } from '../../shared/components/brand-loader/brand-loader.component';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../core/models/comparator.model';
@@ -67,6 +68,7 @@ export class PublicComparator implements AfterViewInit, OnDestroy {
   readonly loading         = signal(false);
   readonly downloadingType = signal<'contratar' | null>(null);
   readonly modalOpen       = signal(false);
+  readonly leadState       = signal<PublicLeadState>('idle');
   readonly result         = signal<ComparadorResult | null>(null);
   readonly ocrResult      = signal<OcrResult | null>(null);
   readonly fileId         = signal<string>('');
@@ -184,6 +186,7 @@ export class PublicComparator implements AfterViewInit, OnDestroy {
     this.publicComparatorService.upload(event.file).subscribe({
       next: (res) => {
         this.fileId.set(res.fileId);
+        this.leadState.set('idle');
         this.ocrResult.set(res.ocrData);
         this.loading.set(false);
         this.modalOpen.set(true);
@@ -214,6 +217,28 @@ export class PublicComparator implements AfterViewInit, OnDestroy {
       this.fileId(),
       () => this.downloadingType.set(null),
     );
+  }
+
+  /** "Descargar PDF" con datos: el backend registra el lead, avisa a Apolo y devuelve el PDF. */
+  onLeadSubmit(event: { contact: PublicLeadContact; formValue: ComparadorFormValue }): void {
+    const result = this.result();
+    const ocr = this.ocrResult();
+    if (!result || !ocr || this.leadState() === 'sending') return;
+
+    this.leadState.set('sending');
+    this.comparatorService.downloadPublicLeadPdf(
+      this.withPublicFees(event.formValue),
+      result,
+      ocr,
+      this.fileId(),
+      event.contact,
+      this.comparisonId() || null,
+    ).subscribe({
+      next: () => this.leadState.set('sent'),
+      error: (err: HttpErrorResponse) => this.leadState.set(
+        err.status === 429 ? 'rate-limited' : err.status === 400 ? 'invalid' : 'error',
+      ),
+    });
   }
 
   /** Clic en "Hablar con un comercial": mismo evento de intención que "Solicitar oferta". */

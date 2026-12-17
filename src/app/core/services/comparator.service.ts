@@ -10,7 +10,7 @@ import {
 } from '../models/comparison-history.model';
 import { ProviderService } from './provider.service';
 import { CommissionService } from './commission.service';
-import { PublicComparatorService } from './public-comparator.service';
+import { PublicComparatorService, PublicLeadContact } from './public-comparator.service';
 import { calcularFactura } from './calculator.helpers';
 import { buildComparatorReportPayload } from './comparator-report.helpers';
 import { FLAT_COMMISSION_PRODUCTS, FLAT_COMMISSION_PRODUCT_NAMES } from '../../shared/constants/flat-commission-products';
@@ -221,6 +221,50 @@ export class ComparatorService {
       next: blob => { this.triggerBlobDownload(blob as Blob, 'comparador.pdf'); onSettled?.(); },
       error: () => onSettled?.(),
     });
+  }
+
+  /**
+   * "Descargar PDF" del comparador de la web: envía contacto + titular + resumen + comparativa,
+   * el backend registra el lead y avisa a Apolo, y el PDF que devuelve se descarga aquí.
+   */
+  downloadPublicLeadPdf(
+    form: ComparadorFormValue,
+    result: ComparadorResult,
+    ocr: OcrResult,
+    fileId: string,
+    contact: PublicLeadContact,
+    publicComparisonId: string | null,
+  ): Observable<Blob> {
+    const cliente = ocr.cliente;
+    const direccion = [
+      cliente?.direccion?.tipo_via,
+      cliente?.direccion?.nombre_via,
+      cliente?.direccion?.numero,
+      cliente?.direccion?.detalles,
+    ].filter(Boolean).join(' ');
+
+    return this.publicService.createLead({
+      publicComparisonId,
+      contactName:  contact.name,
+      contactEmail: contact.email,
+      contactPhone: contact.phone,
+      holder: {
+        name:       cliente?.titular ?? null,
+        nif:        cliente?.nif ?? null,
+        cups:       cliente?.cups ?? null,
+        address:    direccion || null,
+        postalCode: cliente?.direccion?.cp ?? null,
+        province:   cliente?.direccion?.provincia ?? null,
+      },
+      summary: {
+        tariff:         form.tariff,
+        product:        form.producto,
+        monthlySavings: result.ahorroEstudio,
+        annualSavings:  result.ahorroXAnio,
+        savingsPercent: result.ahorro_porcent,
+      },
+      pdf: this.buildReportPayload(form, result, ocr, fileId),
+    }).pipe(tap(blob => this.triggerBlobDownload(blob, 'Comparativa_Apolo.pdf')));
   }
 
   /**

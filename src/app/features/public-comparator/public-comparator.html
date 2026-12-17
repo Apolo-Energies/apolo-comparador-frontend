@@ -31,6 +31,7 @@
     [showProductoSelector]="false"
     [publicLead]="isApoloLead"
     [commercialUrl]="commercialUrl"
+    [leadState]="leadState()"
     contratarButtonLabel="Ver comparativa"
     pdfButtonLabel="Solicitar oferta"
     contratarButtonVariant="secondary"
@@ -40,6 +41,7 @@
     (download)="onSolicitarOferta($event.formValue)"
     (contratar)="onVerComparativa($event)"
     (commercialClick)="onCommercialClick()"
+    (leadSubmit)="onLeadSubmit($event)"
   />
 
   @if (!isApoloLead) {

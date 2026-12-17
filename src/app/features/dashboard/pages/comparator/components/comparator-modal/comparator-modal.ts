@@ -1,11 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
+  ElementRef,
+  Injector,
+  inject,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, InfoIcon, LightningIcon, SupportIcon, UiIconSource } from '@apolo-energies/icons';
@@ -16,6 +22,28 @@ import { Tariff } from '../../../../../../core/models/provider.model';
 import { PERIOD_NUMBERS } from '../../../../../../shared/constants/period';
 import { FIXED_NO_ADJUSTMENT_MESSAGE, getProductFeeFlags } from '../../../../../../core/helpers/product-fee-flags.utils';
 import { ComparatorFormController } from './comparator-form.controller';
+import { PublicLeadContact } from '../../../../../../core/services/public-comparator.service';
+
+/** Estado del envío de "Tus datos" (lo gestiona la página; el modal solo lo pinta). */
+export type PublicLeadState = 'idle' | 'sending' | 'sent' | 'invalid' | 'error' | 'rate-limited';
+
+type LeadField = 'name' | 'email' | 'phone';
+
+// Mismas reglas que el backend (CreatePublicLeadUseCase) para no mandar nada que vaya a rechazar.
+const LEAD_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEAD_PHONE_CHARS_RE = /^[0-9 ().-]+$/;
+
+/** Prefijos del teléfono de "Tus datos". España primero (público de apoloenergies.es). vw/vh: proporción de la bandera. */
+export const LEAD_COUNTRIES = [
+  { iso: 'ES', name: 'España',      dial: '+34',  vw: 3,  vh: 2 },
+  { iso: 'PT', name: 'Portugal',    dial: '+351', vw: 5,  vh: 3 },
+  { iso: 'FR', name: 'Francia',     dial: '+33',  vw: 3,  vh: 2 },
+  { iso: 'AD', name: 'Andorra',     dial: '+376', vw: 3,  vh: 2 },
+  { iso: 'IT', name: 'Italia',      dial: '+39',  vw: 3,  vh: 2 },
+  { iso: 'DE', name: 'Alemania',    dial: '+49',  vw: 5,  vh: 3 },
+  { iso: 'GB', name: 'Reino Unido', dial: '+44',  vw: 60, vh: 30 },
+] as const;
+type LeadCountry = (typeof LEAD_COUNTRIES)[number];
 import {
   formatEurValue,
   formatPctValue,
@@ -68,6 +96,8 @@ export class ComparatorModalComponent {
   readonly publicLead    = input(false);
   /** Destino de "Hablar con un comercial" (solo con publicLead). Navega la página que contiene el iframe. */
   readonly commercialUrl = input('');
+  /** Estado del envío de "Tus datos" (solo con publicLead). 'sent' vuelve a la vista del resultado. */
+  readonly leadState     = input<PublicLeadState>('idle');
 
   // ── button labels / variants ───────────────────────────────────────────────
   readonly contratarButtonLabel   = input<string>('Contratar Apolo');
@@ -82,6 +112,8 @@ export class ComparatorModalComponent {
   readonly contratar  = output<ComparadorFormValue>();
   /** Clic en "Hablar con un comercial" (para el tracking del embudo; la navegación la hace el enlace). */
   readonly commercialClick = output<void>();
+  /** "Descargar PDF" con los datos del visitante (solo con publicLead). */
+  readonly leadSubmit = output<{ contact: PublicLeadContact; formValue: ComparadorFormValue }>();
 
   // ── icons ──────────────────────────────────────────────────────────────────
   readonly excelIcon:     UiIconSource = { type: 'apolo', icon: FileSpreadsheetIcon, size: 16 };
@@ -92,6 +124,52 @@ export class ComparatorModalComponent {
 
   // ── UI state ───────────────────────────────────────────────────────────────
   readonly periodosOpen = signal(false);
+
+  // ── "Tus datos" (comparador público) ───────────────────────────────────────
+  private readonly injector = inject(Injector);
+  private readonly leadNameInput = viewChild<ElementRef<HTMLInputElement>>('leadNameInput');
+  private readonly downloadPdfButton = viewChild<ElementRef<HTMLButtonElement>>('downloadPdfButton');
+
+  readonly view       = signal<'result' | 'lead'>('result');
+  readonly leadName   = signal('');
+  readonly leadEmail  = signal('');
+  readonly leadPhone  = signal('');
+  readonly leadCountries = LEAD_COUNTRIES;
+  readonly leadCountry   = signal<LeadCountry>(LEAD_COUNTRIES[0]);
+  /** Campos que el visitante ya tocó y dejó (los errores solo se muestran después de interactuar). */
+  private readonly leadTouched   = signal<ReadonlySet<LeadField>>(new Set());
+  private readonly leadSubmitted = signal(false);
+
+  readonly leadErrors = computed<Partial<Record<LeadField, string>>>(() => {
+    const errors: Partial<Record<LeadField, string>> = {};
+    const name = this.leadName().trim();
+    if (name.length < 2 || name.length > 120) errors.name = 'Escribe tu nombre.';
+
+    const email = this.leadEmail().trim();
+    if (!LEAD_EMAIL_RE.test(email) || email.length > 254) errors.email = 'Escribe un correo con el formato nombre@dominio.es.';
+
+    const phone = this.leadPhone().trim();
+    const national = phone.replace(/\D/g, '');
+    if (this.leadCountry().iso === 'ES') {
+      if (!LEAD_PHONE_CHARS_RE.test(phone) || !/^[6789]\d{8}$/.test(national)) {
+        errors.phone = 'Escribe un teléfono español de 9 cifras, por ejemplo 600 000 000.';
+      }
+    } else if (!LEAD_PHONE_CHARS_RE.test(phone) || national.length < 6 || national.length > 12) {
+      errors.phone = 'Escribe el número sin el prefijo, de 6 a 12 cifras.';
+    }
+    return errors;
+  });
+
+  readonly leadSending = computed(() => this.leadState() === 'sending');
+
+  readonly leadServerMessage = computed(() => {
+    switch (this.leadState()) {
+      case 'invalid':      return 'Revisa tus datos e inténtalo de nuevo.';
+      case 'rate-limited': return 'Demasiados intentos. Prueba de nuevo en unos minutos.';
+      case 'error':        return 'No hemos podido generar el PDF. Inténtalo de nuevo.';
+      default:             return null;
+    }
+  });
 
   // ── form (tariff / producto / fees / comisión) ──────────────────────────────
   private readonly form = new ComparatorFormController({
@@ -147,7 +225,14 @@ export class ComparatorModalComponent {
         const producto = this.showProductoSelector() ? '' : (this.productsByTariff()[tariff]?.[0] ?? '');
         this.form.reset(tariff, producto, this.referrerDefaultFee(), this.avgOmiePrice() ?? 0);
         this.emitFormChange();
+        this.resetLeadForm(ocr.cliente?.titular ?? '');
       });
+    });
+
+    // Descarga hecha: vuelve al resultado con el foco en el botón que abrió "Tus datos".
+    effect(() => {
+      if (this.leadState() !== 'sent') return;
+      untracked(() => this.backToResult());
     });
 
     effect(() => {
@@ -185,6 +270,89 @@ export class ComparatorModalComponent {
     this.contratar.emit(this.form.buildFormValue());
   }
 
+  // ── "Tus datos" ────────────────────────────────────────────────────────────
+
+  openLeadForm() {
+    if (!this.result()) return;
+    this.view.set('lead');
+    afterNextRender(() => this.leadNameInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  backToResult() {
+    this.view.set('result');
+    afterNextRender(() => this.downloadPdfButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  onLeadInput(field: LeadField, value: string) {
+    if (field === 'name') this.leadName.set(value);
+    else if (field === 'email') this.leadEmail.set(value);
+    else this.leadPhone.set(value);
+  }
+
+  onLeadCountryChange(iso: string) {
+    const country = LEAD_COUNTRIES.find(c => c.iso === iso);
+    if (country) this.leadCountry.set(country);
+  }
+
+  /** Si pegan o autocompletan el número con prefijo (+34 600…, 0034 600…), se elige el país y se quita del campo. */
+  onLeadPhoneInput(input: HTMLInputElement) {
+    let value = input.value;
+    const compact = value.replace(/[\s().-]/g, '').replace(/^00/, '+');
+    if (compact.startsWith('+')) {
+      const match = [...LEAD_COUNTRIES].sort((a, b) => b.dial.length - a.dial.length).find(c => compact.startsWith(c.dial));
+      if (match) {
+        this.leadCountry.set(match);
+        value = compact.slice(match.dial.length);
+        input.value = value;
+      }
+    }
+    this.leadPhone.set(value);
+  }
+
+  onLeadBlur(field: LeadField) {
+    const value = field === 'name' ? this.leadName() : field === 'email' ? this.leadEmail() : this.leadPhone();
+    if (!value.trim() || this.leadTouched().has(field)) return;
+    this.leadTouched.update(set => new Set(set).add(field));
+  }
+
+  /** Error visible del campo: solo tras tocarlo y dejarlo, o tras intentar enviar. */
+  leadError(field: LeadField): string | null {
+    const shown = this.leadSubmitted() || this.leadTouched().has(field);
+    return shown ? (this.leadErrors()[field] ?? null) : null;
+  }
+
+  submitLead(event: Event) {
+    event.preventDefault();
+    if (this.leadSending() || !this.result()) return;
+    this.leadSubmitted.set(true);
+
+    const errors = this.leadErrors();
+    const firstInvalid = (['name', 'email', 'phone'] as const).find(f => errors[f]);
+    if (firstInvalid) {
+      (event.target as HTMLFormElement).querySelector<HTMLInputElement>(`[data-lead-field="${firstInvalid}"]`)?.focus();
+      return;
+    }
+
+    this.leadSubmit.emit({
+      contact: {
+        name:  this.leadName().trim(),
+        email: this.leadEmail().trim(),
+        phone: `${this.leadCountry().dial} ${this.leadPhone().replace(/\D/g, '')}`,
+      },
+      formValue: this.form.buildFormValue(),
+    });
+  }
+
+  private resetLeadForm(holderName: string) {
+    this.view.set('result');
+    this.leadName.set(toDisplayName(holderName));
+    this.leadEmail.set('');
+    this.leadPhone.set('');
+    this.leadCountry.set(LEAD_COUNTRIES[0]);
+    this.leadTouched.set(new Set());
+    this.leadSubmitted.set(false);
+  }
+
   private emitFormChange() {
     this.formChange.emit(this.form.buildFormValue());
   }
@@ -205,4 +373,14 @@ export class ComparatorModalComponent {
   readonly formatEur   = formatEurValue;
   readonly formatPct   = formatPctValue;
   readonly formatPrice = formatPriceValue;
+}
+
+/** "GARCIA LOPEZ, ANA" → "Ana Garcia Lopez" para prerrellenar el nombre con el titular de la factura. */
+function toDisplayName(raw: string): string {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const comma = clean.indexOf(',');
+  const ordered = comma > 0 ? `${clean.slice(comma + 1).trim()} ${clean.slice(0, comma).trim()}`.trim() : clean;
+  if (ordered !== ordered.toUpperCase()) return ordered;
+  return ordered.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
