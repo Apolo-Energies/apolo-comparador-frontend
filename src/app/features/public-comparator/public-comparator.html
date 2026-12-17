@@ -29,6 +29,9 @@
     [showExcelButton]="false"
     [showContratarButton]="true"
     [showProductoSelector]="false"
+    [publicLead]="isApoloLead"
+    [commercialUrl]="commercialUrl"
+    [leadState]="leadState()"
     contratarButtonLabel="Ver comparativa"
     pdfButtonLabel="Solicitar oferta"
     contratarButtonVariant="secondary"
@@ -37,15 +40,19 @@
     (formChange)="onFormChange($event)"
     (download)="onSolicitarOferta($event.formValue)"
     (contratar)="onVerComparativa($event)"
+    (commercialClick)="onCommercialClick()"
+    (leadSubmit)="onLeadSubmit($event)"
   />
 
-  <app-offer-request-wizard
-    [open]="wizardOpen()"
-    [ocrResult]="ocrResult()"
-    [tariff]="wizardTariff()"
-    [product]="wizardProduct()"
-    [isPublic]="true"
-    (openChange)="onWizardOpenChange($event)"
-    (submitted)="onWizardSubmitted()"
-  />
+  @if (!isApoloLead) {
+    <app-offer-request-wizard
+      [open]="wizardOpen()"
+      [ocrResult]="ocrResult()"
+      [tariff]="wizardTariff()"
+      [product]="wizardProduct()"
+      [isPublic]="true"
+      (openChange)="onWizardOpenChange($event)"
+      (submitted)="onWizardSubmitted()"
+    />
+  }
 </div>
