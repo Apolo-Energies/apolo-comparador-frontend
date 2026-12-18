@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { DashStatsService } from '../../../../core/services/dash-stats.service';
 import { ContratoClienteRow } from '../../../../core/models/contrato.model';
-import { GAUGE_ALPHA, NcAreaComponent, NcBarsComponent, NcGaugeComponent } from './noche-charts';
+import { NcAreaComponent, NcBarsComponent, NcGaugeComponent } from './noche-charts';
 
 const DAY = 86400000;
 const CURSO = new Set(['PREVIO', 'PARA_ESTUDIO', 'PARA_FIRMA', 'PARA_TRAMITAR', 'CONFIRMADO', 'VALIDO']);
@@ -19,6 +19,16 @@ type GrafId = 'consumo' | 'neto';
 const GRAF_KEY = 'apolo-panel-grafica';
 type MedId = 'energia' | 'estados' | 'tarifas' | 'firma' | 'colab' | 'renov';
 const MED_KEY = 'apolo-panel-medidor';
+/** Colores del medidor: con significado donde lo hay (verde bien, ámbar pendiente, rojo mal) y distintos por categoría en el resto. */
+const COL = { verde: '#22C55E', ambar: '#F59E0B', naranja: '#F97316', rojo: '#EF4444', azul: '#3B82F6', violeta: '#8B5CF6', turquesa: '#14B8A6', gris: '#71717A', luz: '#FACC15' };
+const COL_POR: Record<string, string> = {
+  Luz: COL.luz, Gas: COL.azul,
+  Activos: COL.verde, 'En curso': COL.ambar, Bajas: COL.rojo,
+  Firmados: COL.verde, Pendientes: COL.ambar, Caducados: COL.rojo, Cancelados: COL.gris,
+  'En 30 días': COL.rojo, 'De 31 a 60 días': COL.naranja, 'De 61 a 90 días': COL.ambar, 'Más adelante': COL.gris,
+  Otros: COL.gris, Otras: COL.gris, Resto: COL.gris, 'Sin tarifa': COL.gris, 'Sin colaborador': COL.gris,
+};
+const COL_SERIE = [COL.azul, COL.violeta, COL.turquesa, COL.ambar];
 const MEDS: { id: MedId; l: string }[] = [
   { id: 'energia', l: 'Luz y gas' }, { id: 'estados', l: 'Estados' }, { id: 'tarifas', l: 'Tarifas' },
   { id: 'firma', l: 'Firma' }, { id: 'colab', l: 'Colaboradores' }, { id: 'renov', l: 'Renovaciones' },
@@ -144,7 +154,7 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
             </div>
             <button type="button" class="np-gnav__b" aria-label="Versión siguiente" (click)="stepMed(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
           </div>
-          <app-nc-gauge [value]="1" [parts]="med().shares" [size]="230">
+          <app-nc-gauge [value]="1" [parts]="med().shares" [colors]="medColors()" [size]="230">
             <div class="np-gauge__c">
               <span class="np-gauge__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="med().icon"/></svg></span>
               <p class="np-sub">{{ med().label }}</p>
@@ -153,7 +163,7 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
           </app-nc-gauge>
           <ul class="np-gleg">
             @for (p of med().parts; track p.l; let i = $index) {
-              <li><i [style.opacity]="alpha[i]"></i><u>{{ p.l }}</u><b>{{ p.pct }} %</b></li>
+              <li><i [style.background]="p.c"></i><u>{{ p.l }}</u><b>{{ p.pct }} %</b></li>
             }
           </ul>
           <a class="np-btn" [routerLink]="med().url">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
@@ -302,8 +312,8 @@ export class PanelNocheComponent {
 
   /* ── Medidor: varias versiones (Javi, 18-12-2026) ── */
   readonly meds = MEDS;
-  readonly alpha = GAUGE_ALPHA;
   readonly medId = signal<MedId>(((): MedId => { try { const v = localStorage.getItem(MED_KEY) as MedId; return MEDS.some(g => g.id === v) ? v : 'energia'; } catch { return 'energia'; } })());
+  readonly medColors = computed(() => this.med().parts.map(p => p.c));
   readonly medName = computed(() => MEDS.find(m => m.id === this.medId())?.l ?? '');
   stepMed(d: number): void { const i = MEDS.findIndex(m => m.id === this.medId()); this.setMed(MEDS[(i + d + MEDS.length) % MEDS.length].id); }
   setMed(id: MedId): void { this.medId.set(id); try { localStorage.setItem(MED_KEY, id); } catch { /* sin almacenamiento */ } }
@@ -317,7 +327,8 @@ export class PanelNocheComponent {
       if (top && e.length > top + 1) e = [...e.slice(0, top), [otros, e.slice(top).reduce((a, [, n]) => a + n, 0)]];
       const t = e.reduce((a, [, n]) => a + n, 0) || 1;
       let used = 0;
-      const parts = e.map(([l, n], i) => { const pct = i === e.length - 1 ? Math.max(0, 100 - used) : Math.round((n / t) * 100); used += pct; return { l, n, pct }; });
+      let j = 0;
+      const parts = e.map(([l, n], i) => { const pct = i === e.length - 1 ? Math.max(0, 100 - used) : Math.round((n / t) * 100); used += pct; return { l, n, pct, c: COL_POR[l] ?? COL_SERIE[j++ % COL_SERIE.length] }; });
       return { parts, shares: e.map(([, n]) => n / t) };
     };
     const count = <T,>(xs: T[], key: (x: T) => string, w: (x: T) => number = () => 1) => { const m = new Map<string, number>(); for (const x of xs) m.set(key(x), (m.get(key(x)) ?? 0) + w(x)); return m; };

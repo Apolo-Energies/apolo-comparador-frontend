@@ -225,13 +225,16 @@ export class NcGaugeComponent extends NcBase {
   readonly size = input(220);
   /** Reparto opcional en tramos (cuotas de 0 a 1, en orden); cada tramo va en un tono, del más fuerte al más suave. */
   readonly parts = input<number[] | null>(null);
+  /** Color de cada tramo (si falta, va en gris con su tono). */
+  readonly colors = input<string[] | null>(null);
 
   constructor() {
     super();
-    effect(() => { const v = this.value(), pa = this.parts(); this.tone(); if (this.ready()) this.draw(v, pa); });
+    effect(() => { const v = this.value(), pa = this.parts(); this.colors(); this.tone(); if (this.ready()) this.draw(v, pa); });
   }
 
   private draw(v: number, parts: number[] | null): void {
+    const cs = this.colors();
     const el = this.cv()?.nativeElement; if (!el || !this.m) return;
     this.chart?.destroy();
     const P = this.P;
@@ -243,7 +246,9 @@ export class NcGaugeComponent extends NcBase {
       for (const sh of parts) { acc += Math.max(0, sh); ends.push(Math.round(Math.min(1, acc) * N)); }
       col = Array.from({ length: N }, (_, i) => {
         const k = ends.findIndex(e => i < e);
-        return k < 0 ? P.gOff : `rgba(${P.gOn},${GAUGE_ALPHA[Math.min(k, GAUGE_ALPHA.length - 1)]})`;
+        if (k < 0) return P.gOff;
+        if (cs?.[k]) return cs[k];
+        return `rgba(${P.gOn},${GAUGE_ALPHA[Math.min(k, GAUGE_ALPHA.length - 1)]})`;
       });
     } else {
       const on = Math.round(Math.max(0, Math.min(1, v)) * N);
