@@ -716,3 +716,8 @@ body[data-skin="noche"] .ct .fl3__ok { background: var(--n-raise) !important; co
 body[data-skin="noche"] .ct .fl3__ok:hover { background: var(--n-hover) !important; }
 body[data-skin="noche"] .ct :is(.ct-clear, .fl-clear) { color: var(--n-mute) !important; background: transparent !important; }
 body[data-skin="noche"] .ct :is(.ct-clear, .fl-clear):hover { color: var(--n-strong) !important; }
+/* Contratos sin columna derecha (Javi, 18-12-2026): la tabla ocupa todo el ancho */
+body[data-skin="noche"] .ct .cx { grid-template-columns: minmax(0, 1fr); }
+body[data-skin="noche"] .ct .cx > .np-main { border-right: 0; }
+body[data-skin="noche"] .ct .ap-cli b { max-width: 320px; }
+body[data-skin="noche"] .ct .ap-t td.ap-g { max-width: 13rem; }

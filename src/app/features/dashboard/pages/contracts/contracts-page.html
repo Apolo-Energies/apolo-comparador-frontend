@@ -558,45 +558,6 @@
   </div>
   </div>
 
-  <aside class="np-side cx-side">
-    <section class="np-cell np-attn">
-      <p class="np-lbl">Requiere atención</p>
-      <ul>
-        @for (a of cxAttn(); track a.id) {
-          <li>
-            <button type="button" [class.is-on]="cxAttnOn(a.id)" (click)="cxAttnGo(a.id)">
-              <svg class="np-attn__ic" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.ic"/></svg>
-              <span class="np-attn__t">{{ a.l }}</span>
-              <b class="np-count">{{ conteoListo() ? nf.format(a.n) : '—' }}</b>
-              <svg class="np-attn__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
-    <section class="np-cell np-budget cx-bud">
-      <p class="np-lbl">Estado de la cartera</p>
-      <p class="np-num">{{ conteoListo() ? nf.format(conteo().total) : '—' }} <small>contratos</small></p>
-      <div class="np-seg">
-        @for (s of cxSeg(); track s.k) {
-          <div class="np-seg__p" [style.flex-grow]="s.n || 0.0001" [attr.title]="s.l + ': ' + nf.format(s.n)">
-            <span class="np-seg__pct">{{ s.pct }} %</span>
-            <i class="np-seg__bar" [style.background]="s.c"></i>
-          </div>
-        }
-      </div>
-      <ul class="np-legend cx-legend">
-        @for (s of cxSeg(); track s.k) { <li><i [style.background]="s.c"></i><u>{{ s.l }}</u></li> }
-      </ul>
-    </section>
-    <section class="np-cell np-active cx-luz">
-      <p class="np-lbl">Suministro</p>
-      <p class="np-num">{{ conteoListo() ? nf.format(cxLuz().luz) : '—' }} <small>de luz</small></p>
-      <div class="np-ticks" [style.--p]="cxLuz().pct + '%'"><span>{{ cxLuz().pct }} %</span></div>
-      <ul class="np-legend"><li><i class="is-on"></i><u>Luz</u></li><li><i></i><u>Gas · {{ nf.format(cxLuz().gas) }}</u></li></ul>
-      <button type="button" class="np-btn cx-btn" (click)="onTipoChange(filterTipo() === 'gas' ? '' : 'gas')">{{ filterTipo() === 'gas' ? 'Ver todos' : 'Ver solo gas' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
-    </section>
-  </aside>
   </div>
   }
 </div>
