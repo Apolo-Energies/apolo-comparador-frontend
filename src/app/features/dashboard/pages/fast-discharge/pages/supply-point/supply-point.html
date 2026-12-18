@@ -1,14 +1,10 @@
-    <div class="flex items-center justify-center min-h-full px-4 py-8">
-      <div class="w-full max-w-2xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6"
-           style="max-height: 90vh; overflow-y: auto;">
-
-        <!-- Header -->
-        <div>
-          <p class="text-xl font-bold text-foreground">Datos del Punto de Suministro</p>
-          <p class="text-sm text-muted-foreground">Introduce el CUPS para obtener los datos automáticamente.</p>
-        </div>
-
-        <form (submit)="$event.preventDefault(); onSubmit()" class="space-y-5">
+<div class="fd-step">
+<header class="fd-h">
+  <p class="fd-k">Paso 2 de 5</p>
+  <h1>Punto de suministro</h1>
+  <p>Escribe el CUPS y pulsa Validar: traemos la dirección, la tarifa y las potencias del SIPS.</p>
+</header>
+<form (submit)="$event.preventDefault(); onSubmit()" class="fd-form fd-form--top">
 
           <!-- CUPS + Validar -->
           <div>
@@ -49,13 +45,14 @@
               <span class="text-danger text-xs mt-1 block">Este campo es obligatorio</span>
             }
             @if (validationError()) {
-              <div class="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 space-y-0.5">
+              <div class="fd-note fd-note--warn">
                 <p class="font-semibold">No se pudo validar el CUPS</p>
                 <p>El SIPS no está disponible o el código no existe. Completa los campos manualmente.</p>
               </div>
             }
           </div>
 
+          <h2 class="fd-sec">Dirección del suministro</h2>
           <!-- Dirección + CNAE -->
           <div class="flex gap-4">
             <div class="flex-1">
@@ -177,7 +174,7 @@
 
           <!-- Potencias -->
           <div class="space-y-3">
-            <p class="text-sm font-semibold text-primary-button">Potencias <span class="font-normal text-muted-foreground">(kW)</span>:</p>
+            <h2 class="fd-sec">Potencia contratada <small>kW por periodo</small></h2>
             <div class="grid grid-cols-3 gap-4">
               @for (p of periods; track p) {
                 <div class="flex flex-col gap-1">
@@ -208,11 +205,10 @@
           </div>
 
           <!-- Footer -->
-          <div class="border-t border-border pt-4 flex items-center justify-between">
-            <ui-button label="Volver"     variant="secondary" size="sm" type="button" (click)="onBack()" />
-            <ui-button label="Siguiente"  size="sm"          type="submit" />
+          <div class="fd-foot">
+            <button type="button" class="fd-btn" (click)="onBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+            <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
 
         </form>
-      </div>
-    </div>
+</div>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonComponent, AlertService } from '@apolo-energies/ui';
 import { AlertComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
@@ -22,7 +22,7 @@ const TRAMITE_LABELS: Record<string, string> = {
 
 @Component({
   selector: 'app-fd-review',
-  imports: [ButtonComponent, AlertComponent],
+  imports: [ButtonComponent, AlertComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './review.html',
 })

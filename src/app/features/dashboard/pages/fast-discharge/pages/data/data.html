@@ -1,12 +1,11 @@
-    <div class="flex items-center justify-center min-h-full px-4 py-8">
-      <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6">
-
-        <div>
-          <p class="text-xl font-bold text-foreground">Datos del cliente</p>
-          <p class="text-sm text-muted-foreground">Introduce los datos de contacto del cliente.</p>
-        </div>
-
-        <form (submit)="$event.preventDefault(); onSubmit()" class="space-y-5">
+<div class="fd-step">
+<header class="fd-h">
+  <p class="fd-k">Paso 1 de 5</p>
+  <h1>Datos del cliente</h1>
+  <p>Quién contrata, cómo contactarle, su cuenta y su dirección fiscal.</p>
+</header>
+<form (submit)="$event.preventDefault(); onSubmit()" class="fd-form">
+          <h2 class="fd-sec">Cliente</h2>
 
           <!-- Tipo de persona -->
           <div class="flex flex-col gap-1">
@@ -111,8 +110,8 @@
             </div>
 
             <!-- Otro firmante -->
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-foreground">El firmante es otra persona distinta del cliente</span>
+            <div class="fd-sw">
+              <span class="fd-sw__l">El firmante es otra persona distinta del cliente</span>
               <button
                 type="button" role="switch" [attr.aria-checked]="otroFirmante()"
                 class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
@@ -126,9 +125,7 @@
           }
 
           @if (showFirmante()) {
-            @if (isCompany()) {
-              <p class="text-sm font-medium text-foreground">Datos del representante legal</p>
-            }
+            <h2 class="fd-sec">{{ isCompany() ? 'Representante legal' : 'Firmante' }}</h2>
             <div class="grid grid-cols-2 gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-sm font-medium text-muted-foreground">{{ isCompany() ? 'NIF *' : 'NIF Firmante *' }}</label>
@@ -173,7 +170,7 @@
           }
 
           <!-- Cuenta bancaria -->
-          <p class="text-sm font-medium text-foreground">Cuenta bancaria</p>
+          <h2 class="fd-sec">Cuenta bancaria</h2>
 
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium text-muted-foreground">Nombre completo del titular de la cuenta *</label>
@@ -220,6 +217,7 @@
           </div>
 
           <!-- Dirección -->
+          <h2 class="fd-sec">Dirección fiscal</h2>
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium text-muted-foreground">Dirección *</label>
             <input [class]="inputCls" placeholder="Calle Mayor 1, piso 2"
@@ -330,10 +328,10 @@
             @if (errors()['municipio']) { <span class="text-danger text-xs">{{ errors()['municipio'] }}</span> }
           </div>
 
-          <div class="border-t border-border pt-4 flex justify-center">
-            <ui-button label="Siguiente" size="sm" type="submit" />
+          <div class="fd-foot">
+            <a class="fd-btn" routerLink="/dashboard/fast-discharge/select-type">Cancelar</a>
+            <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
 
         </form>
-      </div>
-    </div>
+</div>

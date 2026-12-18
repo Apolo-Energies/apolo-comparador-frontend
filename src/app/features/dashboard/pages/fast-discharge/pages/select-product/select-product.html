@@ -1,37 +1,23 @@
 <app-loading-overlay [loading]="isLoading()" />
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-2xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6"
-       style="max-height: 90vh; overflow-y: auto;">
-
-    <div>
-      <p class="text-xl font-bold text-foreground">Selecciona el Producto</p>
-      <p class="text-sm text-muted-foreground">Elige el tipo de trámite y configura las condiciones del contrato.</p>
-    </div>
-
-    <form (submit)="$event.preventDefault(); onSubmit()" class="space-y-6">
+<div class="fd-step">
+<header class="fd-h">
+  <p class="fd-k">Paso 3 de 5</p>
+  <h1>Producto y precio</h1>
+  <p>Elige el trámite, la tarifa y el producto, y ajusta el fee: el precio y tu comisión se calculan al momento.</p>
+</header>
+<form (submit)="$event.preventDefault(); onSubmit()" class="fd-form">
+      <h2 class="fd-sec">Tipo de trámite</h2>
 
       <!-- Tramite type pills -->
-      <div class="grid grid-cols-2 gap-3">
+      <div class="fd-opts">
         @for (opt of tramiteOptions; track opt.value) {
           <button
             type="button"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl border transition-all text-left"
-            [style.border-color]="isSelected(opt.value) ? 'var(--color-accent, #12AFF0)' : ''"
-            [style.background-color]="isSelected(opt.value) ? 'rgba(18, 175, 240, 0.07)' : ''"
+            class="fd-opt" [class.is-on]="isSelected(opt.value)" [attr.aria-pressed]="isSelected(opt.value)"
             (click)="toggle(opt.value)"
           >
-            <span
-              class="relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 transition-all duration-200"
-              [style.background-color]="isSelected(opt.value) ? 'var(--color-accent, #12AFF0)' : ''"
-              [style.border-color]="isSelected(opt.value) ? 'var(--color-accent, #12AFF0)' : ''"
-            >
-              <span
-                class="pointer-events-none inline-block h-4 w-4 rounded-full shadow-sm transition-transform duration-200"
-                style="background: white;"
-                [style.transform]="isSelected(opt.value) ? 'translateX(16px)' : 'translateX(0)'"
-              ></span>
-            </span>
-            <span class="text-sm font-medium text-foreground">{{ opt.label }}</span>
+            <i class="fd-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i>
+            <span>{{ opt.label }}</span>
           </button>
         }
       </div>
@@ -45,6 +31,7 @@
 
       @if (!isSelected('AUTOCONSUMO')) {
 
+        <h2 class="fd-sec">Tarifa y producto</h2>
         <!-- Tarifa + Tipo de producto + OMIE -->
         <div class="grid grid-cols-3 gap-3">
           <div>
@@ -76,6 +63,7 @@
           </div>
         </div>
 
+        <h2 class="fd-sec">Fee</h2>
         <!-- Fee energía -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
@@ -100,6 +88,7 @@
 
       <!-- Price table -->
       @if (priceTable().length > 0) {
+        <h2 class="fd-sec">Precios resultantes</h2>
         <div class="rounded-xl border border-border overflow-hidden">
           <table class="w-full text-xs">
             <thead>
@@ -128,6 +117,7 @@
 
       <!-- Result cards -->
       @if (showCards()) {
+        <h2 class="fd-sec">Lo que supone</h2>
         <div class="grid grid-cols-2 gap-3">
 
           <!-- Comisión comercial -->
@@ -177,11 +167,10 @@
       }
 
       <!-- Footer -->
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Volver"    variant="secondary" size="sm" type="button" (click)="onBack()" />
-        <ui-button label="Siguiente" size="sm"           type="submit" />
-      </div>
+      <div class="fd-foot">
+            <button type="button" class="fd-btn" (click)="onBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+            <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
 
     </form>
-  </div>
 </div>

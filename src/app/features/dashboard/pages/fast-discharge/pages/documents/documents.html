@@ -1,36 +1,15 @@
 <ui-alert />
 
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 flex flex-col" style="max-height: 90vh">
-
-    <!-- Header fijo -->
-    <div class="shrink-0 space-y-2">
-      <div class="flex justify-between text-sm text-muted-foreground">
-        <span>Documentación</span>
-        <span>{{ progress() }}%</span>
-      </div>
-      <div class="w-full bg-muted rounded-full h-1.5">
-        <div
-          class="bg-primary-button h-1.5 rounded-full transition-all duration-300"
-          [style.width.%]="progress()"
-        ></div>
-      </div>
-    </div>
-
-    <!-- Cuerpo con scroll -->
-    <div class="flex-1 overflow-y-auto mt-4 pr-1">
-      <app-form-document
-        [isCompany]="isCompany()"
-        [documents]="documents()"
-        (fileSelect)="onFileSelect($event)"
-      />
-    </div>
-
-    <!-- Footer fijo -->
-    <div class="shrink-0 border-t border-border pt-4 mt-4 flex items-center justify-between">
-      <ui-button label="Volver"    variant="secondary" size="sm" type="button" (click)="onBack()" />
-      <ui-button label="Siguiente" size="sm"           [disabled]="loading()" (click)="onSubmit()" />
-    </div>
-
+<div class="fd-step">
+<header class="fd-h">
+  <p class="fd-k">Paso 4 de 5</p>
+  <h1>Documentación</h1>
+  <p>Sube los documentos del titular. Valen PDF o foto (JPG, PNG o WEBP).</p>
+</header>
+  <div class="fd-prog"><div class="fd-prog__t"><i [style.width.%]="progress()"></i></div><span>{{ progress() }} % completado</span></div>
+  <app-form-document [isCompany]="isCompany()" [documents]="documents()" (fileSelect)="onFileSelect($event)" />
+  <div class="fd-foot">
+    <button type="button" class="fd-btn" (click)="onBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+    <button type="button" class="fd-btn fd-btn--pri" [disabled]="loading()" (click)="onSubmit()">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>
