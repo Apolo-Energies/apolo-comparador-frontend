@@ -421,9 +421,36 @@ html body[data-skin="noche"][data-tone="light"] #app-menu .app-menu__inner { bor
 html body[data-skin="noche"][data-tone="light"] #app-menu .nv-brand img { filter: brightness(0) invert(1); }
 
 
-/* ═════ Logo del menú (Javi, 18-12-2026): grande, del borde donde empieza el texto de las opciones al borde donde acaba ═════ */
+/* ═════ Formas de poner el logo (body[data-logo], selector «Logo» abajo) ═════ */
 html body[data-skin="noche"] #app-menu { overflow: visible; }
 .nv-top { height: auto; margin-bottom: 20px; padding: 6px 10px 0; }
-.nv-brand { display: block; width: 100%; text-decoration: none; }
-.nv-brand img { display: block; width: 100%; height: auto; max-width: none; max-height: 56px; object-fit: contain; object-position: left center; }
+.nv-brand { display: flex; align-items: center; gap: 10px; width: 100%; text-decoration: none; }
+.nv-brand__sym, .nv-brand__name { display: none; }
+.nv-brand__name { font: 600 15px/1 var(--n-num); letter-spacing: -0.01em; color: var(--n-strong); white-space: nowrap; }
+.nv-brand .nv-brand__word { display: block; height: auto; max-width: none; object-fit: contain; object-position: left center; }
+/* 1 · Ancho completo: del inicio al final del texto de las opciones */
+body[data-logo="1"] .nv-brand .nv-brand__word { width: 100%; max-height: 56px; }
+/* 2 · Mediano: a la izquierda, alineado con el texto, a dos tercios del ancho */
+body[data-logo="2"] .nv-top { padding-top: 10px; margin-bottom: 22px; }
+body[data-logo="2"] .nv-brand .nv-brand__word { width: auto; height: 26px; }
+/* 3 · Como el vídeo: símbolo pequeño y el nombre en texto, discreto */
+body[data-logo="3"] .nv-top { padding: 4px 10px 0; margin-bottom: 16px; }
+body[data-logo="3"] .nv-brand__word { display: none !important; }
+body[data-logo="3"] .nv-brand__sym { display: block; width: 18px; height: 18px; object-fit: contain; }
+body[data-logo="3"] .nv-brand__name { display: block; }
+/* 4 · Solo el símbolo: el símbolo de Apolo grande, sin nombre */
+body[data-logo="4"] .nv-top { padding: 8px 10px 0; margin-bottom: 20px; }
+body[data-logo="4"] .nv-brand__word { display: none !important; }
+body[data-logo="4"] .nv-brand__sym { display: block; width: 36px; height: 36px; object-fit: contain; }
+/* 5 · Abajo: el menú empieza por el selector de cartera y el logo va abajo, encima del usuario */
+body[data-logo="5"] .nv-top { order: 5; margin: 6px 0 14px; padding: 14px 10px 0; border-top: 1px solid var(--n-line); }
+body[data-logo="5"] .nv-user-wrap { order: 6; }
+body[data-logo="5"] .nv-brand .nv-brand__word { width: auto; height: 22px; opacity: .85; }
+body[data-logo="5"] .nv-org-wrap { margin-top: 4px; }
 .nv-fold, .nf-handle, .nf-tab, .nt-menubtn { display: none !important; }
+
+.lt-picker { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111113; color: #fff; font: 500 12px var(--n-ui); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); border: 1px solid #2A2A2E; }
+.lt-picker > span { padding: 0 8px 0 10px; opacity: .6; }
+.lt-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; border: 0; background: transparent; color: #D4D4D8; cursor: pointer; font: inherit; }
+.lt-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
+.lt-picker button.is-on { background: #fff; color: #111; } .lt-picker button.is-on b { background: #111; color: #fff; }
