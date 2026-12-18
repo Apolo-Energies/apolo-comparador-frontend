@@ -55,7 +55,7 @@ export class ContractDetailDrawerComponent {
   readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
   readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina3'); return v && /^l[1-4]$/.test(v) ? v : 'l1'; } catch { return 'l1'; } })());
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
-  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
   readonly ptab = signal('resumen');
   /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
   tabMeta(k: string, s: ServicioListItem, c: ContratoClienteRow): string {
@@ -63,13 +63,14 @@ export class ContractDetailDrawerComponent {
       case 'producto':   return s.NombreOfertaCTF || '—';
       case 'suministro': return fmtKwh(this.consumoServicio(s));
       case 'cliente':    return s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—';
+      case 'punto':      return s.CUPS || '—';
       case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
       case 'incid':      { const i = this.incidenciasCache()[s.Id]; return Array.isArray(i) ? (i.length ? `${i.length} registradas` : 'Ninguna') : (c.TieneIncidencia ? 'Hay una abierta' : 'Sin incidencias'); }
       case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
       default:           return this.siguiente(s, c).t;
     }
   }
-  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro', 'incid'] }, { l: 'Cliente', k: ['cliente', 'docs', 'facturas'] }];
+  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro', 'incid'] }, { l: 'Cliente', k: ['cliente', 'punto', 'docs', 'facturas'] }];
   tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
   /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
   tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
@@ -80,6 +81,7 @@ export class ContractDetailDrawerComponent {
       case 'cliente': return s.EmailFacturacion && s.CodigoCuentaDomiciliacion ? 'ok' : 'warn';
       case 'producto': return s.NombreOfertaCTF ? 'ok' : 'warn';
       case 'suministro': return this.periodos(s).length ? 'ok' : 'warn';
+      case 'punto':      return s.CUPS && s.DireccionSuministro ? 'ok' : 'warn';
       default: return 'mute';
     }
   }
@@ -88,6 +90,7 @@ export class ContractDetailDrawerComponent {
     producto: 'M20 7 12 3 4 7v10l8 4 8-4zM4 7l8 4 8-4M12 11v10',
     suministro: 'M13 2 4 14h7l-1 8 9-12h-7z',
     cliente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+    punto: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     docs: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
     incid: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
     facturas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
