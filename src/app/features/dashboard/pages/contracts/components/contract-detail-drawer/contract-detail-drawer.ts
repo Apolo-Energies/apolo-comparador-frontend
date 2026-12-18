@@ -54,7 +54,7 @@ export class ContractDetailDrawerComponent {
   readonly pvs = [{ id: '1', l: 'Resumen' }, { id: '2', l: 'Pestañas' }, { id: '3', l: 'Expediente' }];
   readonly pv = signal((() => { try { return localStorage.getItem('apolo-ficha-pagina') ?? '1'; } catch { return '1'; } })());
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina', v); } catch { /* sin almacenamiento */ } }
-  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'suministro', l: 'Suministro y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'facturas', l: 'Facturas' }];
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }];
   readonly ptab = signal('resumen');
   readonly svc = computed(() => this.services()[0] ?? null);
 
@@ -73,6 +73,34 @@ export class ContractDetailDrawerComponent {
     if (kind === 'edit') this.toggleEdit(s); else this.toggleIncidencias(s.Id);
     setTimeout(() => document.querySelector('.fp-panels > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
+  /** Fee (indexado) o precio de energía medio, en €/MWh, de los periodos con valor. */
+  feeMwh(s: ServicioListItem): number | null {
+    const v = this.periodos(s).map(r => r.energia).filter((x): x is number => !!x);
+    if (!v.length) return null;
+    return (v.reduce((a, b) => a + b, 0) / v.length) * 10; // c€/kWh → €/MWh
+  }
+  feeIgual(s: ServicioListItem): boolean { const v = this.periodos(s).map(r => r.energia).filter(x => !!x); return v.every(x => x === v[0]); }
+  margenMwh(s: ServicioListItem): number | null {
+    const mwh = this.consumoServicio(s) / 1000;
+    return mwh > 0 && s.ImporteBaseComisiones ? s.ImporteBaseComisiones / mwh : null;
+  }
+  fmtNum(v: number | null, d = 2): string { return v === null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  esEmpresa(nif: string | null | undefined): boolean { return /^[ABCDEFGHJNPQRSUVW]/i.test((nif ?? '').trim()); }
+  /** Documentación que pide un contrato según sea empresa o particular. Solo el contrato firmado tiene registro hoy. */
+  docs(s: ServicioListItem, c: ContratoClienteRow): { l: string; d: string; ok: boolean; firmado?: boolean }[] {
+    const nif = s.NIFTitularSuministro || c.NIF;
+    const base = this.esEmpresa(nif)
+      ? [{ l: 'CIF de la empresa', d: 'Tarjeta de identificación fiscal' }, { l: 'Escritura y poderes', d: 'Constitución y poderes del firmante' },
+         { l: 'DNI del administrador', d: 'Por las dos caras' }]
+      : [{ l: 'DNI o NIE del titular', d: 'Por las dos caras' }];
+    return [
+      ...base.map(x => ({ ...x, ok: false })),
+      { l: 'Titularidad de la cuenta', d: 'Certificado o recibo del banco', ok: false },
+      { l: 'Última factura', d: 'De la comercializadora anterior', ok: false },
+      { l: 'Contrato firmado', d: s.IdContratoFirmado ? 'PDF disponible' : 'Aún sin firmar', ok: !!s.IdContratoFirmado, firmado: true },
+    ];
+  }
+  docsOk(s: ServicioListItem, c: ContratoClienteRow): number { return this.docs(s, c).filter(d => d.ok).length; }
   conKw(f: { kw: number | null }[]): boolean { return f.some(r => !!r.kw); }
   fmtKw(v: number | null): string { return v ? `${v.toLocaleString('es-ES', { maximumFractionDigits: 3 })} kW` : '—'; }
   pagoLabel(t: string | null | undefined): string {

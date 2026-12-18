@@ -906,3 +906,19 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 /* Paneles de edición e incidencias dentro de la página */
 .fp-panels:not(:empty) > * { margin: 0; border-top: 0 !important; border-bottom: 1px solid var(--n-line); padding: 20px 28px !important; background: transparent !important; }
 @media (max-width: 1180px) { .fp-grid, .fp-exp { grid-template-columns: 1fr; } .fp-col--side, .fp-exp__l { border-left: 0; border-right: 0; } .fp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-cell--2 { grid-template-columns: 1fr; } }
+/* Producto, margen y documentación (18-12-2026) */
+.fp-prod { margin: 6px 0 4px; font: 500 18px/24px var(--n-num); color: var(--n-strong); }
+.fp-dl .fp-num { margin-bottom: 8px; }
+.fp-dl dd small { color: var(--n-mute); }
+.fp-docs { list-style: none; margin: 0; padding: 0; }
+.fp-docs li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--n-line); }
+.fp-docs li:first-child { border-top: 0; }
+.fp-docs li > i { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px dashed var(--n-line2); display: grid; place-items: center; }
+.fp-docs li.is-ok > i { border: 0; background: #22C55E; color: #fff; } .fp-docs li > i svg { width: 11px; height: 11px; stroke-width: 2.4; }
+.fp-docs li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fp-docs b { font-weight: 500; font-size: 13px; color: var(--n-text); } .fp-docs span { font-size: 12px; color: var(--n-mute); }
+.fp-docs em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--n-hover); color: var(--n-mute); }
+.fp-docs li:not(.is-ok) em { color: #F59E0B; }
+.fp-docs--w { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.fp-docs--w li:nth-child(2) { border-top: 0; }
+.fp-docs .fp-lnk { font-size: 12.5px; }

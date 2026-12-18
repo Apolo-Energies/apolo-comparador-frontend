@@ -611,6 +611,8 @@
               <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
             </div>
             <aside class="fp-col fp-col--side">
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
               <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
             </aside>
           </div>
@@ -624,6 +626,8 @@
           </nav>
           @switch (ptab()) {
             @case ('suministro') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section> }
+            @case ('producto') { <section class="fp-cell fp-cell--pad fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section> }
+            @case ('docs') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
             @case ('cliente') { <section class="fp-cell fp-cell--pad fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
             @case ('facturas') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
             @default {
@@ -644,6 +648,8 @@
             <div class="fp-exp__r">
               <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
               <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
+              <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section>
               <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
               <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
             </div>
@@ -697,7 +703,7 @@
 <ng-template #fpKpis let-s let-c="c">
   <section class="fp-kpis">
     <div><p class="fp-lbl">Consumo anual</p><p class="fp-num">{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></p><p class="fp-note">Más consumo en {{ topPeriodo(periodos(s)) }}</p></div>
-    <div><p class="fp-lbl">Comisión estimada</p><p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}</p><p class="fp-note">Margen sin IVA</p></div>
+    <div><p class="fp-lbl">Margen anual</p><p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}</p><p class="fp-note">{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh · ' : '' }}sin IVA</p></div>
     <div><p class="fp-lbl">{{ diasBaja(s) !== null && diasBaja(s)! < 0 ? 'De baja hace' : 'Quedan' }}</p><p class="fp-num">{{ diasBaja(s) !== null ? abs(diasBaja(s)!) : '—' }}<small>{{ diasBaja(s) !== null ? 'días' : '' }}</small></p><p class="fp-note">Fin {{ s.FechaFin ? fmtDate(s.FechaFin) : 'sin fecha' }}{{ s.Renovacion ? ' · se renueva' : '' }}</p></div>
     <div><p class="fp-lbl">Firma</p><p class="fp-num fp-num--t">{{ firmaLabel(c.EstadoFirma) }}</p><p class="fp-note">Estado desde {{ fmtDate(s.FechaEstado) }}</p></div>
   </section>
@@ -1075,3 +1081,45 @@
   </div>
 </p-dialog>
 
+
+<!-- Producto contratado y fee -->
+<ng-template #fpProd let-s>
+  <div class="fp-dl">
+    <p class="fp-lbl">Producto contratado</p>
+    <p class="fp-prod">{{ s.NombreOfertaCTF || 'Sin producto' }}</p>
+    <dl>
+      <div><dt>Tipo de precio</dt><dd>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</dd></div>
+      <div><dt>Tarifa de acceso</dt><dd>{{ s.Tarifa || '—' }}</dd></div>
+      <div><dt>{{ esIndexado(s) ? 'Fee sobre índice' : 'Precio de energía' }}</dt><dd>{{ feeMwh(s) !== null ? fmtNum(feeMwh(s)) + ' €/MWh' : '—' }}@if (feeMwh(s) !== null && !feeIgual(s)) { <small> media</small> }</dd></div>
+      <div><dt>Renovación automática</dt><dd>{{ s.Renovacion ? 'Sí' : 'No' }}</dd></div>
+    </dl>
+  </div>
+</ng-template>
+
+<!-- Margen que genera -->
+<ng-template #fpMargen let-s>
+  <div class="fp-dl">
+    <p class="fp-lbl">Margen que genera</p>
+    <p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}<small>al año, sin IVA</small></p>
+    <dl>
+      <div><dt>Por MWh</dt><dd>{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh' : '—' }}</dd></div>
+      <div><dt>Al mes</dt><dd>{{ s.ImporteBaseComisiones ? fmtEuros(s.ImporteBaseComisiones / 12) : '—' }}</dd></div>
+      <div><dt>Sobre un consumo de</dt><dd>{{ fmtKwh(consumoServicio(s)) }}</dd></div>
+    </dl>
+  </div>
+</ng-template>
+
+<!-- Documentación del contrato -->
+<ng-template #fpDocs let-s let-c="c" let-wide="wide">
+  <div class="fp-h"><p class="fp-lbl">Documentación</p><span>{{ docsOk(s, c) }} de {{ docs(s, c).length }}</span></div>
+  <ul class="fp-docs" [class.fp-docs--w]="wide">
+    @for (d of docs(s, c); track d.l) {
+      <li [class.is-ok]="d.ok">
+        <i aria-hidden="true">@if (d.ok) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>
+        <div><b>{{ d.l }}</b><span>{{ d.d }}</span></div>
+        @if (d.firmado && d.ok) { <button type="button" class="fp-lnk" (click)="downloadContratoFirmado(s)">Descargar</button> }
+        @else { <em>{{ d.ok ? 'Subido' : 'Falta' }}</em> }
+      </li>
+    }
+  </ul>
+</ng-template>
