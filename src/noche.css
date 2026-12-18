@@ -1260,3 +1260,19 @@ body[data-skin="noche"] .font-mono { font-family: inherit !important; font-varia
 .fd-tc__go { margin: 20px 28px 0 !important; align-self: flex-start; }
 .fd-type__f { padding: 0 28px; }
 .fd-step .fp-dl .fp-lbl, .fd-step .fp-h .fp-lbl { color: var(--n-strong); font-weight: 600; font-size: 13px; }
+/* Alta rápida unificada (luz y gas en el mismo marco) y arreglos de la segunda pasada */
+.fd-rail__h { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; padding-bottom: 16px; }
+.fd-rail__t { margin: 0; }
+.fd-seg--full { display: grid; grid-template-columns: 1fr 1fr; }
+.fd-seg a { display: grid; place-items: center; height: 30px; border-radius: 6px; font-size: 13px; color: var(--n-text2); text-decoration: none; }
+.fd-seg a.is-on { background: var(--n-card); color: var(--n-strong); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.fd-step .fd-form > .fd-sec:first-child { margin-top: 4px; padding-top: 18px; border-top: 0; }
+.fd-step > .fd-h + .fd-form { padding-top: 0; }
+.fd-form > .fd-foot { margin: 14px -28px -22px; }
+.fd-foot { background: var(--n-bg); backdrop-filter: none; }
+.fd-step .fd-form > section { display: flex; flex-direction: column; gap: 10px; }
+.fd-step .fd-form > section > .fd-sec { margin-left: -28px; margin-right: -28px; }
+.fd-step .grid.gap-x-6 > div > p.text-xs { font-size: 12px; color: var(--n-mute); }
+.fd-step .font-mono { font-family: inherit !important; }
+.fd-step .text-xl.font-bold { font: 500 20px/26px var(--n-num) !important; }
+.fd-step .fd-form > :first-child:not(.fd-sec):not(section) { margin-top: 18px !important; }

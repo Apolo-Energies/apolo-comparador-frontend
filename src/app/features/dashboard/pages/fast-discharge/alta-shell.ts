@@ -1,0 +1,96 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, startWith } from 'rxjs';
+import { FastDischargeStore } from './store/fast-discharge.store';
+import { AltaRapidaGasStore } from '../gas-quixotic-contracts/alta-rapida/store/alta-rapida-gas.store';
+
+interface AltaStep { path: string; l: string; }
+
+const BASE = { luz: '/dashboard/fast-discharge', gas: '/dashboard/gas/quixotic-contracts/new' } as const;
+
+/**
+ * Marco único del alta rápida (luz y gas): a la izquierda se elige el suministro y se ven los pasos
+ * con lo ya rellenado; a la derecha va el paso actual. Luz y gas van a sistemas distintos, por eso
+ * cada uno conserva sus formularios, pero el recorrido y el aspecto son los mismos.
+ */
+@Component({
+  selector: 'app-alta-shell',
+  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+  <div class="fd">
+    <aside class="fd-rail" aria-label="Pasos del alta">
+      <div class="fd-rail__h">
+        <p class="fd-rail__t">Alta rápida</p>
+        <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+          <a role="radio" [attr.aria-checked]="tipo() === 'luz'" [class.is-on]="tipo() === 'luz'" [routerLink]="base.luz + '/data'">Luz</a>
+          <a role="radio" [attr.aria-checked]="tipo() === 'gas'" [class.is-on]="tipo() === 'gas'" [routerLink]="base.gas + '/cliente'">Gas</a>
+        </div>
+      </div>
+      <ol class="fd-steps">
+        @for (s of steps(); track s.path; let i = $index) {
+          <li [class.is-on]="i === current()" [class.is-done]="i < current()">
+            @if (i < current()) {
+              <a [routerLink]="base[tipo()] + '/' + s.path">
+                <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i>
+                <span><b>{{ s.l }}</b>@if (meta(i)) { <small>{{ meta(i) }}</small> }</span>
+              </a>
+            } @else {
+              <div [attr.aria-current]="i === current() ? 'step' : null">
+                <i aria-hidden="true">{{ i + 1 }}</i>
+                <span><b>{{ s.l }}</b>@if (meta(i)) { <small>{{ meta(i) }}</small> }</span>
+              </div>
+            }
+          </li>
+        }
+      </ol>
+      <div class="fd-rail__f">
+        <p class="fd-k">Tenga a mano</p>
+        <ul>
+          @for (t of prep(); track t) { <li>{{ t }}</li> }
+        </ul>
+      </div>
+    </aside>
+    <section class="fd-main"><ng-content /></section>
+  </div>`,
+})
+export class AltaShellComponent {
+  readonly tipo = input<'luz' | 'gas'>('luz');
+  readonly base = BASE;
+  private readonly router = inject(Router);
+  private readonly luz = inject(FastDischargeStore);
+  private readonly gas = inject(AltaRapidaGasStore);
+
+  private readonly url = toSignal(this.router.events.pipe(
+    filter(e => e instanceof NavigationEnd), map(() => this.router.url), startWith(this.router.url)), { initialValue: this.router.url });
+
+  readonly steps = computed<AltaStep[]>(() => this.tipo() === 'luz'
+    ? [{ path: 'data', l: 'Datos del cliente' }, { path: 'supply-point', l: 'Punto de suministro' }, { path: 'select-product', l: 'Producto y precio' }, { path: 'documents', l: 'Documentación' }, { path: 'review', l: 'Revisión y envío' }]
+    : [{ path: 'cliente', l: 'Datos del cliente' }, { path: 'direccion-pago', l: 'Dirección y pago' }, { path: 'suministro-contrato', l: 'Punto de suministro' }, { path: 'producto-activacion', l: 'Producto y activación' }, { path: 'revision', l: 'Revisión y envío' }]);
+
+  readonly current = computed(() => {
+    const seg = this.url().split('?')[0].split('/').pop() || '';
+    return Math.max(0, this.steps().findIndex(s => s.path === seg));
+  });
+
+  readonly prep = computed(() => this.tipo() === 'luz'
+    ? ['DNI del titular, por las dos caras', 'Una factura reciente', 'Si es empresa: CIF y escrituras o poderes']
+    : ['Datos del titular', 'CUPS de gas', 'IBAN para la domiciliación']);
+
+  /** Lo ya rellenado en cada paso, para verlo sin volver atrás. */
+  meta(i: number): string {
+    if (this.tipo() === 'gas') {
+      const d = this.gas.draft();
+      return [d.fullName, d.billingAddressCityName || d.bankAccountNumber.slice(-4), d.cups, d.productId, ''][i] ?? '';
+    }
+    const p = this.luz.person(), sp = this.luz.supplyPoint(), pr = this.luz.product(), docs = this.luz.documents();
+    switch (i) {
+      case 0: return p ? (p.type === 'Company' ? p.companyName : `${p.name} ${p.surnames}`.trim()) : '';
+      case 1: return sp?.cups ?? '';
+      case 2: return pr ? [pr.productName, pr.tariffCode].filter(Boolean).join(' · ') : '';
+      case 3: { const n = Object.values(docs).filter(Boolean).length; return n ? `${n} ${n === 1 ? 'archivo' : 'archivos'}` : ''; }
+      default: return '';
+    }
+  }
+}

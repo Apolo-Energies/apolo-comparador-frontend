@@ -1,12 +1,10 @@
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6">
-
-    <div>
-      <p class="text-xl font-bold text-foreground">Alta rápida de gas — Cliente</p>
-      <p class="text-sm text-muted-foreground">Datos personales del cliente que se dará de alta en Quixotic.</p>
-    </div>
-
-    <form (submit)="$event.preventDefault(); next()" class="space-y-5">
+<div class="fd-step">
+  <header class="fd-h">
+    <p class="fd-k">Paso 1 de 5</p>
+    <h1>Datos del cliente</h1>
+    <p>Quién contrata el gas y cómo contactarle.</p>
+  </header>
+<form (submit)="$event.preventDefault(); next()" class="fd-form">
 
       <div class="flex flex-col gap-1">
         <label class="text-sm font-medium text-muted-foreground">Nombre completo *</label>
@@ -73,11 +71,10 @@
         </div>
       }
 
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Cancelar" variant="outline" size="sm" type="button" (click)="cancel()" />
-        <ui-button label="Siguiente" size="sm" type="submit" />
+      <div class="fd-foot">
+        <button type="button" class="fd-btn" (click)="cancel()">Cancelar</button>
+        <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
     </form>
-  </div>
 </div>

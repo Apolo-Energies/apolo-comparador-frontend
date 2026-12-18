@@ -1,16 +1,12 @@
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6">
+<div class="fd-step">
+  <header class="fd-h">
+    <p class="fd-k">Paso 2 de 5</p>
+    <h1>Dirección y pago</h1>
+    <p>Dirección de facturación y cuenta para domiciliar los recibos.</p>
+  </header>
+<form (submit)="$event.preventDefault(); next()" class="fd-form">
 
-    <div>
-      <p class="text-xl font-bold text-foreground">Dirección de facturación y pago</p>
-      <p class="text-sm text-muted-foreground">Todos estos campos son opcionales para esta prueba.</p>
-    </div>
-
-    <form (submit)="$event.preventDefault(); next()" class="space-y-5">
-
-      <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">
-        Dirección de facturación
-      </p>
+      <h2 class="fd-sec">Dirección de facturación</h2>
 
       <div class="grid grid-cols-3 gap-4">
         <div class="flex flex-col gap-1">
@@ -63,9 +59,7 @@
         </div>
       </div>
 
-      <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1 pt-2">
-        Datos bancarios
-      </p>
+      <h2 class="fd-sec">Datos bancarios</h2>
 
       <div class="flex flex-col gap-1">
         <label class="text-sm font-medium text-muted-foreground">IBAN</label>
@@ -74,11 +68,10 @@
         @if (ibanError()) { <span class="text-danger text-xs">{{ ibanError() }}</span> }
       </div>
 
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Volver" variant="outline" size="sm" type="button" (click)="back()" />
-        <ui-button label="Siguiente" size="sm" type="submit" [disabled]="!!ibanError()" />
+      <div class="fd-foot">
+        <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+        <button type="submit" class="fd-btn fd-btn--pri" [disabled]="!!ibanError()">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
     </form>
-  </div>
 </div>

@@ -1,10 +1,8 @@
 <ui-alert />
 
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-2xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6"
-       style="max-height: 90vh; overflow-y: auto;">
-
-    @if (result(); as res) {
+<div class="fd-step">
+  @if (result(); as res) {
+<div class="fd-form fd-form--top">
       <!-- Éxito -->
       <div class="flex flex-col items-center gap-3 text-center py-4">
         <div class="rounded-full bg-green-100 dark:bg-green-900/40 p-4">
@@ -52,19 +50,21 @@
         </div>
       }
 
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Nueva alta" variant="outline" size="sm" type="button" (click)="newAlta()" />
-        <ui-button [label]="isMaster() ? 'Ir al listado' : 'Volver'" size="sm" type="button" (click)="finish()" />
+      <div class="fd-foot">
+        <button type="button" class="fd-btn" (click)="newAlta()">Nueva alta</button>
+        <button type="button" class="fd-btn fd-btn--pri" (click)="finish()">{{ isMaster() ? 'Ir al listado' : 'Terminar' }}</button>
       </div>
+</div>
 
     } @else {
       <!-- Revisión previa al envío -->
-      <div>
-        <p class="text-xl font-bold text-foreground">Revisión</p>
-        <p class="text-sm text-muted-foreground">Comprueba los datos antes de enviarlos a Quixotic.</p>
-      </div>
-
-      @if (errorInfo(); as err) {
+      <header class="fd-h">
+    <p class="fd-k">Paso 5 de 5</p>
+    <h1>Revisión y envío</h1>
+    <p>Comprueba que todo está bien antes de enviar el alta.</p>
+  </header>
+<div class="fd-form">
+@if (errorInfo(); as err) {
         <div class="rounded-lg border border-red-300/50 bg-red-50 dark:bg-red-900/20 px-4 py-3 space-y-2">
           <p class="text-sm font-semibold text-red-700 dark:text-danger">{{ err.error }}</p>
           @if (err.step) {
@@ -80,7 +80,7 @@
       }
 
       <section class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">Cliente</p>
+        <h2 class="fd-sec">Cliente</h2>
         <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <div><p class="text-xs text-muted-foreground">Nombre</p><p class="font-medium text-foreground">{{ draft().fullName || '—' }}</p></div>
           <div><p class="text-xs text-muted-foreground">Documento</p><p class="font-medium text-foreground">{{ draft().documentType }} {{ draft().documentNumber || '—' }}</p></div>
@@ -90,7 +90,7 @@
       </section>
 
       <section class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">Dirección y pago</p>
+        <h2 class="fd-sec">Dirección y pago</h2>
         <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <div class="col-span-2">
             <p class="text-xs text-muted-foreground">Dirección de facturación</p>
@@ -103,7 +103,7 @@
       </section>
 
       <section class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">Suministro y contrato</p>
+        <h2 class="fd-sec">Suministro y contrato</h2>
         <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <div class="col-span-2"><p class="text-xs text-muted-foreground">CUPS</p><p class="font-medium font-mono text-foreground text-xs">{{ draft().cups || '—' }}</p></div>
           <div><p class="text-xs text-muted-foreground">Nombre del suministro</p><p class="font-medium text-foreground">{{ draft().supplyPointName || '—' }}</p></div>
@@ -112,18 +112,17 @@
       </section>
 
       <section class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">Producto y activación</p>
+        <h2 class="fd-sec">Producto y activación</h2>
         <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <div><p class="text-xs text-muted-foreground">Product Id</p><p class="font-medium text-foreground">{{ draft().productId || '—' }}</p></div>
           <div><p class="text-xs text-muted-foreground">Tarifa ATR / Activación</p><p class="font-medium text-foreground">{{ draft().contractAtrRate || '—' }} / {{ draft().activationType || '—' }}</p></div>
         </div>
       </section>
 
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Volver" variant="outline" size="sm" type="button" [disabled]="sending()" (click)="back()" />
-        <ui-button [label]="sending() ? 'Enviando...' : 'Enviar alta rápida'" size="sm" type="button" [disabled]="sending()" (click)="submit()" />
+      <div class="fd-foot">
+        <button type="button" class="fd-btn" [disabled]="sending()" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+        <button type="button" class="fd-btn fd-btn--pri" [disabled]="sending()" (click)="submit()">{{ sending() ? 'Enviando…' : 'Enviar alta' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
+</div>
     }
-
-  </div>
 </div>
