@@ -265,7 +265,7 @@
           @let est = estadoDe(r);
           <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)" [class.is-exp]="fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey">
             <td class="ap-ck" (click)="toggleSel(r, $event)"><input type="checkbox" [checked]="isSel(r)" [attr.aria-label]="'Seleccionar ' + (r.RazonSocialCliente || r.NombreCliente)" (click)="$event.stopPropagation()" (change)="toggleSel(r)" /></td>
-            <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
+            <td><span class="ap-cli"><i class="cn-ava" aria-hidden="true">{{ ini(r) }}</i><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
             @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
             @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
             @if (has('firma')) { @let fi = firmaInfo(r.EstadoFirma); <td><span class="ap-firma" [attr.data-t]="fi.t">
@@ -348,6 +348,41 @@
       <small>Contacte con un administrador para que le asigne una delegación y pueda ver sus contratos.</small>
     </section>
   } @else {
+
+  <!-- Resumen por estados con el estilo del vídeo (18-12-2026): cifras en celdas con líneas finas; se pulsa para filtrar -->
+  <section class="cn-sum" aria-label="Contratos por estado">
+    <button type="button" class="cn-k" data-g="todos" [class.is-on]="!grupoSel()" (click)="pickGrupo('')">
+      <span class="cn-k__l">Todos</span>
+      <b class="cn-k__n">{{ conteoListo() ? nf.format(conteo().total) : '—' }}</b>
+      <span class="cn-k__s">{{ conteoListo() ? nf.format(conteo().cups) + ' CUPS' : '' }}</span>
+      <span class="cn-k__bar"><i style="width: 100%"></i></span>
+    </button>
+    @for (g of conteo().grupos; track g.key) {
+      <button type="button" class="cn-k" [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" (click)="pickGrupo(g.key)">
+        <span class="cn-k__l"><i class="cn-dot"></i>{{ g.label }}</span>
+        <b class="cn-k__n">{{ conteoListo() ? nf.format(g.n) : '—' }}</b>
+        <span class="cn-k__s">{{ conteoListo() ? pctR(g.n) + ' % del total' : '' }}</span>
+        <span class="cn-k__bar"><i [style.width.%]="pctOf(g.n)"></i></span>
+      </button>
+    }
+    @if (conteoListo() && conteo().firmaPend) {
+      <button type="button" class="cn-k cn-k--att" [class.is-on]="colFilters().firma === 'pendiente'"
+              (click)="setColFilter({ firma: colFilters().firma === 'pendiente' ? '' : 'pendiente' })">
+        <span class="cn-k__l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Pendientes de firma</span>
+        <b class="cn-k__n">{{ nf.format(conteo().firmaPend) }}</b>
+        <span class="cn-k__s">Pulsa para verlos</span>
+      </button>
+    }
+  </section>
+  @for (g of conteo().grupos; track g.key) {
+    @if (grupoSel() === g.key && g.est.length > 1) {
+      <div class="cn-sub" role="group" [attr.aria-label]="'Estados de ' + g.label">
+        @for (e of g.est; track e.key) {
+          <button type="button" [class.is-on]="filterEstado() === e.key" (click)="pickEstado(e.key)" [disabled]="!e.n">{{ e.label }}<em>{{ nf.format(e.n) }}</em></button>
+        }
+      </div>
+    }
+  }
 
   <div class="ct-body">
     @if (v() === '3') {
