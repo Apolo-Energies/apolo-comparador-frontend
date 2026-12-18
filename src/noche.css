@@ -214,7 +214,8 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 /* ── Panel de control ──────────────────────────────────────────────────── */
 .np { display: grid; grid-template-columns: minmax(0, 1fr) 300px; margin: -8px -28px -32px; min-height: calc(100vh - 64px); font-family: var(--n-ui); color: var(--n-text); }
 .np svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.np-main { min-width: 0; border-right: 1px solid var(--n-line); }
+.np-main { min-width: 0; border-right: 1px solid var(--n-line); display: flex; flex-direction: column; }
+.np-main > .np-row2 { flex: 1; border-bottom: 0; }
 .np-side { min-width: 0; display: flex; flex-direction: column; }
 .np-full { grid-column: 1 / -1; border-top: 1px solid var(--n-line); }
 .np-cell { padding: 22px 28px; border-bottom: 1px solid var(--n-line); min-width: 0; }
