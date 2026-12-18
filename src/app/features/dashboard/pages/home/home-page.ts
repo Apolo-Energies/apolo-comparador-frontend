@@ -16,6 +16,7 @@ import { PorMesResponse } from '../../../../core/models/autofactura.model';
 import { NavSectionsService } from '../../../../layout/nav-sections.service';
 import { HOME_URL } from '../../../../layout/layout.helpers';
 import { PanelVersionsComponent } from './panel-versions';
+import { PanelNocheComponent } from './panel-noche';
 import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
 
 /** Tarjeta de acceso directo: una herramienta del portal. */
@@ -105,7 +106,7 @@ function ym(d: Date): string {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, PanelVersionsComponent],
+  imports: [PanelNocheComponent, RouterLink, NgTemplateOutlet, PanelVersionsComponent],
   templateUrl: './home-page.html',
   styles: `
     /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */

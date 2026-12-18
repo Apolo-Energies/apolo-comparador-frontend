@@ -1,9 +1,5 @@
 @if (pv() !== '0') {
-  <app-panel-versions v="final" s="1" k="11" l="2" ax="1" am="4" g3="4" hd="2" [full]="fulls()" />
-  <div class="pv-picker" role="group" aria-label="Versión del panel">
-    <span class="pv-picker__t">Panel</span>
-    @for (o of fulll; track o.id) { <button type="button" [class.is-on]="fulls() === o.id" (click)="pick(fulls, 'apolo-panel-full', o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button> }
-  </div>
+  <app-panel-noche />
 
 } @else {
 <div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">

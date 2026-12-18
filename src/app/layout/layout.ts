@@ -1,4 +1,6 @@
 import { SideNavComponent } from './side-nav';
+import { NocheTopComponent } from './noche-top';
+import { startNocheRemap } from './noche-remap';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
@@ -48,7 +50,7 @@ const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
 
 @Component({
   selector: 'app-layout',
-  imports: [SideNavComponent, MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [NocheTopComponent, SideNavComponent, MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -85,6 +87,12 @@ export class Layout {
   // completo, solo iconos (compacto) u oculto. En móvil se sigue usando el drawer del paquete.
   // Barras superior y lateral: versión 4 «Unificada», elegida por Javi (15-12-2026). Estilos en styles.css (body[data-bars="4"]).
   private readonly _barsFx = typeof document !== 'undefined' ? (document.body.dataset['bars'] = '4') : null;
+  // Estilo del vídeo de referencia (18-12-2026, rama estilo-video-oscuro): todo el portal en negro, menú
+  // con selector de cartera y Panel en rejilla con líneas finas. Estilos en src/noche.css.
+  private readonly _skinFx = typeof document !== 'undefined' ? (document.body.dataset['skin'] = 'noche') : null;
+  /** Migas completas para la barra superior (también en Contratos, Comparador y SIPS). */
+  readonly ntCrumbs = computed(() => buildCrumbs(this.currentUrl(), this.refreshTokenService.getUserIdFromToken()?.toString() ?? null,
+    environment.features.userDetail && this.brandModules.brandAllows('comparator')));
   // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
   readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '23', l: 'Nítido' }, { id: '24', l: 'Nítido, fuente del sistema' }];
   private readonly menuExtras = viewChild(MenuExtrasComponent);
@@ -162,6 +170,10 @@ export class Layout {
       document.body.classList.toggle('portal-light', !dark);
     });
     this.theme.portalActive.set(true);
+    // Este estilo es siempre negro, como el vídeo de referencia (no se guarda: solo esta sesión del portal).
+    this.theme.stored.set('dark');
+    // Pasa a oscuro los colores claros escritos a mano en las hojas de cada pantalla (ver noche-remap.ts).
+    startNocheRemap();
     this.destroyRef.onDestroy(() => {
       document.body.classList.remove('portal-light', 'portal-dark', 'logo-invert');
       // Clases puestas por index.html antes de arrancar: fuera del portal no aplican.

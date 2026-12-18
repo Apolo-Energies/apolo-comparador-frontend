@@ -113,6 +113,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'landings': return [{ label: 'Landings' }];
     case 'brands': return seg[1] ? [{ label: 'Marcas blancas', url: '/dashboard/brands' }, { label: 'Detalle' }] : [{ label: 'Marcas blancas' }];
     case 'energies': return [{ label: 'Facturación' }];
+    case 'autofacturas': return [{ label: 'Facturación' }];
     case 'forbidden': return [{ label: 'Sin acceso' }];
     default: return [];
   }

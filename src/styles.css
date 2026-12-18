@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
+@import "./noche.css";
 @source "../node_modules/@apolo-energies/auth";
 @source "../node_modules/@apolo-energies/ui";
 @source "../node_modules/@apolo-energies/icons";
