@@ -112,17 +112,6 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
           </div>
         </section>
 
-        <!-- Barras diarias -->
-        <section class="np-cell np-barsec">
-          <div class="np-head">
-            <div><p class="np-big">{{ f(altas().n) }}</p><p class="np-sub">Altas en los últimos {{ days() }} días</p></div>
-            <div class="np-peak">
-              <p>Máximo <b>{{ f(altas().max) }}</b> el <b>{{ altas().maxDay }}</b></p>
-              <p class="np-delta np-delta--r"><i [class.is-down]="altas().d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="altas().d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="altas().d < 0">{{ p1(altas().d) }}</b> frente a los {{ days() }} días anteriores</p>
-            </div>
-          </div>
-          <app-nc-bars [dates]="serie().dates" [values]="altas().series" name="Altas" [h]="250" />
-        </section>
       </div>
 
       <aside class="np-side">
@@ -169,31 +158,19 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
           <a class="np-btn" [routerLink]="med().url">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
         </section>
 
-        <!-- Clientes activos con barra de rayitas -->
-        <section class="np-cell np-active">
-          <p class="np-lbl">Clientes activos</p>
-          <p class="np-num">{{ f(clientes().act) }}</p>
-          <div class="np-ticks" [style.--p]="clientes().pct + '%'"><span>{{ clientes().pct }} %</span></div>
-          <ul class="np-legend"><li><i class="is-on"></i><u>Activos</u></li><li><i></i><u>Resto</u></li></ul>
-        </section>
-
-        <!-- Ficha del último contrato -->
-        <section class="np-cell np-detail">
-          <p class="np-lbl">Último contrato</p>
-          @if (ultimo(); as u) {
-            <dl>
-              <div><dt>Fecha:</dt><dd>{{ u.fecha }}</dd></div>
-              <div><dt>Cliente:</dt><dd>{{ u.cliente }}</dd></div>
-              <div><dt>CUPS:</dt><dd>•••• {{ u.cups }}</dd></div>
-              <div><dt>Estado:</dt><dd><span class="np-chip">{{ u.estado }}</span></dd></div>
-            </dl>
-            <a class="np-btn" routerLink="/dashboard/contratos/contratos">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
-          } @else {
-            <p class="np-empty">{{ loading() ? 'Cargando…' : 'Aún no hay contratos.' }}</p>
-          }
-        </section>
-
       </aside>
+
+      <!-- Barras diarias -->
+      <section class="np-cell np-barsec np-full">
+        <div class="np-head">
+          <div><p class="np-big">{{ f(altas().n) }}</p><p class="np-sub">Altas en los últimos {{ days() }} días</p></div>
+          <div class="np-peak">
+            <p>Máximo <b>{{ f(altas().max) }}</b> el <b>{{ altas().maxDay }}</b></p>
+            <p class="np-delta np-delta--r"><i [class.is-down]="altas().d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="altas().d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="altas().d < 0">{{ p1(altas().d) }}</b> frente a los {{ days() }} días anteriores</p>
+          </div>
+        </div>
+        <app-nc-bars [dates]="serie().dates" [values]="altas().series" name="Altas" [h]="250" />
+      </section>
     </div>
   `,
 })

@@ -216,6 +216,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .np-main { min-width: 0; border-right: 1px solid var(--n-line); }
 .np-side { min-width: 0; display: flex; flex-direction: column; }
+.np-full { grid-column: 1 / -1; border-top: 1px solid var(--n-line); }
 .np-cell { padding: 22px 28px; border-bottom: 1px solid var(--n-line); min-width: 0; }
 .np-side .np-cell { padding: 22px 24px; }
 .np-lbl { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--n-mute); }
