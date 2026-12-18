@@ -703,3 +703,16 @@ body[data-skin="noche"] .dd .dd-dates--svc > div { background: var(--n-bg); bord
 body[data-skin="noche"] .dd :is(.dd-wk > div, .dd-doc) { background: var(--n-bg); border: 1px solid var(--n-line); border-radius: 10px; }
 body[data-skin="noche"] .dd .dd-svc__ico { border-radius: 8px; background: var(--n-hover); color: #EAB308; }
 body[data-skin="noche"] .dd :is(.dd-x, .dd-arrow) { border-radius: 8px; width: 32px; height: 32px; background: var(--n-card); }
+/* Mismo redondeo que el Panel: controles 8 px, pestañas internas 6 px, etiquetas 6 px, menús 10 px */
+body[data-skin="noche"] .ct :is(.ct-search, .ct-seg, .fl3__btn, .ct-inc, .ap-colbtn, .ct-field, .ct-field select, .fl3__ok, .ct-clear, .fl-clear, .ap-selbar button, .cn-sub button, .fl3__chips button) { border-radius: 8px !important; }
+body[data-skin="noche"] .ct .ct-seg button { border-radius: 6px !important; }
+body[data-skin="noche"] .ct .ap-st { border-radius: 6px !important; }
+body[data-skin="noche"] .ct :is(.fl3__pop, .ap-pop) { border-radius: 10px !important; }
+body[data-skin="noche"] .ct :is(.fl3__pop, .ap-pop) :is(button, label, select, input:not([type="checkbox"])) { border-radius: 6px !important; }
+body[data-skin="noche"] .dd :is(.dd-est, .dd-p) { border-radius: 6px !important; }
+body[data-skin="noche"] .dd :is(.dd-x, .dd-arrow, .dd-btn) { border-radius: 8px !important; }
+body[data-skin="noche"] .dd .dd-wtabs { border-radius: 8px !important; } body[data-skin="noche"] .dd .dd-wtabs button { border-radius: 6px !important; }
+body[data-skin="noche"] .ct .fl3__ok { background: var(--n-raise) !important; color: var(--n-text) !important; border: 1px solid var(--n-line2) !important; height: 32px; font: 400 13px var(--n-ui); }
+body[data-skin="noche"] .ct .fl3__ok:hover { background: var(--n-hover) !important; }
+body[data-skin="noche"] .ct :is(.ct-clear, .fl-clear) { color: var(--n-mute) !important; background: transparent !important; }
+body[data-skin="noche"] .ct :is(.ct-clear, .fl-clear):hover { color: var(--n-strong) !important; }
