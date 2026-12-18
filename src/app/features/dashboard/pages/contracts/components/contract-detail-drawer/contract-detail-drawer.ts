@@ -56,7 +56,7 @@ export class ContractDetailDrawerComponent {
   // Javi se quedó con «Menú con datos» (18-12-2026): versión fija, sin selector.
   readonly pv = signal('l1');
   // Versiones del encabezado (Javi pidió varias, 18-12-2026)
-  readonly hvs = [{ id: 'h1', l: 'Actual' }, { id: 'h2', l: 'Con datos' }, { id: 'h3', l: 'Destacado' }, { id: 'h4', l: 'Con cifras' }];
+  readonly hvs = [{ id: 'h1', l: 'Actual' }, { id: 'h2', l: 'Con datos' }, { id: 'h3', l: 'Con etiquetas' }, { id: 'h4', l: 'Con cifras' }];
   readonly hv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-cabecera'); return v && /^h[1-4]$/.test(v) ? v : 'h1'; } catch { return 'h1'; } })());
   setHv(v: string): void { this.hv.set(v); try { localStorage.setItem('apolo-ficha-cabecera', v); } catch { /* sin almacenamiento */ } }
   iniciales(n: string | null | undefined): string {

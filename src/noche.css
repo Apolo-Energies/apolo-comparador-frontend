@@ -1027,3 +1027,13 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 .fp-hd4__r b { font: 500 16px/22px var(--n-num); color: var(--n-strong); white-space: nowrap; }
 .fp-hd4__r .fp-acts { padding-left: 20px; border-left: 1px solid var(--n-line); }
 @media (max-width: 1280px) { .fp-hd2__dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fp-hd2__dl > div:nth-child(4) { border-left: 0; } .fp-hd2__dl > div:nth-child(n+4) { border-top: 1px solid var(--n-line); } }
+/* Sin letra monoespaciada: CUPS, NIF y cuentas en la misma letra que el resto (18-12-2026) */
+.fp-mono, .fp-cell--2 .fp-dl dd.fp-mono, .fp-chip.fp-mono, .fp-hd2__dl dd.fp-mono { font-family: inherit !important; font-size: inherit !important; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.fp-cell--2 .fp-dl > .fp-prod.fp-mono { font-family: var(--n-num) !important; font-size: 22px !important; }
+body[data-skin="noche"] .font-mono { font-family: inherit !important; font-variant-numeric: tabular-nums; }
+/* Encabezado sin icono */
+.fp-head .fp-head__id { gap: 14px; }
+.fp-head .fp-sub { margin-top: 4px; }
+.fp-hd3__k { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.fp-chip.fp-mono { font-size: 12px !important; }
+.fp-hd2__dl { grid-template-columns: 1.5fr 1fr 1fr 1fr 1.3fr 1.2fr; }

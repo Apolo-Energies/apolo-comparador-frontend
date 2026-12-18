@@ -723,10 +723,7 @@
   <!-- 2 · Con datos: nombre y estado arriba, fila de datos con su etiqueta -->
   <header class="fp-head fp-hd2">
     <div class="fp-hd2__top">
-      <div class="fp-head__id"><span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
-        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
-        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
-      </span><div><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1></div><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
+      <div class="fp-head__id"><div><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1></div><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
       <div class="fp-acts">
       @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
       @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
@@ -747,7 +744,6 @@
   <!-- 3 · Destacado: iniciales grandes, estado bajo el nombre y datos en etiquetas -->
   <header class="fp-head fp-hd3">
     <div class="fp-head__id">
-      <span class="fp-av" aria-hidden="true">{{ iniciales(c.RazonSocialCliente || c.NombreCliente) }}</span>
       <div>
         <p class="fp-hd3__k">{{ c.TipoEnergia === 'gas' ? 'Contrato de gas' : 'Contrato de luz' }} · {{ esEmpresa(c.NIF) ? 'Empresa' : 'Particular' }}</p>
         <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
@@ -769,10 +765,7 @@
   @case ('h4') {
   <!-- 4 · Con cifras: identidad a la izquierda y tres cifras clave a la derecha -->
   <header class="fp-head fp-hd4">
-    <div class="fp-head__id"><span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
-        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
-        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
-      </span>
+    <div class="fp-head__id">
       <div>
         <div class="fp-hd4__n"><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
         <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }}</p>
@@ -793,10 +786,7 @@
   @default {
   <header class="fp-head" [class.fp-head--v]="v">
     <div class="fp-head__id">
-      <span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
-        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
-        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
-      </span>
+      
       <div>
         <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
         <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</p>

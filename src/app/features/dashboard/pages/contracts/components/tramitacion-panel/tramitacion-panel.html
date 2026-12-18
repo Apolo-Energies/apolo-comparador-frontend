@@ -40,7 +40,7 @@
         @for (item of pagina(); track item.idServicio ?? item.registro?.id ?? item.idContratoQuixotic) {
           @let reg = item.registro;
           <tr class="border-t border-border align-top">
-            <td class="px-4 py-3 font-mono text-xs text-muted-foreground">
+            <td class="px-4 py-3 text-xs text-muted-foreground">
               @if (item.idContratoQuixotic) {
                 <span class="badge bg-sky-500/10 text-primary font-sans">Gas</span>
               } @else {
@@ -54,7 +54,7 @@
                 <p class="text-[11px] text-muted-foreground mt-0.5">{{ item.nombreDelegacion }}</p>
               }
             </td>
-            <td class="px-4 py-3 font-mono text-xs text-muted-foreground">{{ item.cups || '—' }}</td>
+            <td class="px-4 py-3 text-xs text-muted-foreground">{{ item.cups || '—' }}</td>
             <td class="px-4 py-3">
               <div class="flex flex-col items-start gap-1">
                 @if (item.estadoContrato) {
@@ -204,7 +204,7 @@
       </p>
       <div class="rounded-md border border-border bg-muted px-3 py-2 text-xs space-y-0.5">
         <p class="font-medium text-foreground">{{ t.item.clienteNombre || '—' }}</p>
-        <p class="font-mono text-muted-foreground">#{{ t.item.idServicio ?? '—' }} · {{ t.item.cups || '—' }}</p>
+        <p class="text-muted-foreground">#{{ t.item.idServicio ?? '—' }} · {{ t.item.cups || '—' }}</p>
         @if (t.item.registro?.documentacionNecesaria || t.item.registro?.motivo) {
           <p class="text-muted-foreground pt-1">{{ t.item.registro?.documentacionNecesaria || t.item.registro?.motivo }}</p>
         }
