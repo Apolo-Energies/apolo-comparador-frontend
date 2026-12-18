@@ -922,3 +922,36 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 .fp-docs--w { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
 .fp-docs--w li:nth-child(2) { border-top: 0; }
 .fp-docs .fp-lnk { font-size: 12.5px; }
+/* Variantes de «Pestañas» (18-12-2026) */
+.fp-tabs__n { font-style: normal; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--n-hover); font: 500 11px var(--n-num); color: var(--n-text2); }
+/* B · Lateral */
+.fp-side { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 420px; }
+.fp-vtabs { display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; border-right: 1px solid var(--n-line); }
+.fp-vtabs button { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--n-text2); text-align: left; cursor: pointer; font-family: var(--n-ui); }
+.fp-vtabs button:hover { background: var(--n-raise); }
+.fp-vtabs button.is-on { background: var(--n-hover); color: var(--n-strong); }
+.fp-vtabs span { display: flex; flex-direction: column; min-width: 0; } .fp-vtabs b { font-weight: 500; font-size: 13px; }
+.fp-vtabs small { font-size: 12px; color: var(--n-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-side__c { min-width: 0; }
+/* C · Resumen fijo */
+.fp-fix { display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+.fp-fix__l { border-right: 1px solid var(--n-line); }
+.fp-fix__l .fp-next { flex-wrap: wrap; padding: 18px 24px; } .fp-fix__l .fp-vig { margin-left: 22px; width: 100%; } .fp-fix__l .fp-vig__t { flex: 1; width: auto; }
+.fp-fix__l .fp-kpis { grid-template-columns: 1fr 1fr; } .fp-fix__l .fp-kpis > div { padding: 18px 24px; }
+.fp-fix__l .fp-kpis > div:nth-child(3) { border-left: 0; } .fp-fix__l .fp-kpis > div:nth-child(n+3) { border-top: 1px solid var(--n-line); }
+.fp-fix__r { min-width: 0; }
+.fp-docbar { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 18px 24px; border: 0; border-bottom: 1px solid var(--n-line); background: transparent; text-align: left; cursor: pointer; font-family: var(--n-ui); color: inherit; }
+.fp-docbar:hover { background: var(--n-raise); }
+.fp-docbar span { display: flex; justify-content: space-between; align-items: baseline; } .fp-docbar b { font-weight: 500; font-size: 13px; color: var(--n-strong); } .fp-docbar small { font-size: 12px; color: var(--n-mute); }
+.fp-docbar__t { display: block; height: 6px; border-radius: 2px; background: var(--n-raise); } .fp-docbar__t i { display: block; height: 100%; border-radius: 2px; background: var(--n-seg1); }
+/* D · Por bloques */
+.fp-chipbar { padding: 14px 28px; border-bottom: 1px solid var(--n-line); }
+.fp-seg--lg { height: 36px; } .fp-seg--lg button { height: 30px; padding: 0 14px; }
+.fp-blocks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--n-line); }
+.fp-block { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px 24px; border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; font-family: var(--n-ui); min-width: 0; }
+.fp-block + .fp-block { border-left: 1px solid var(--n-line); }
+.fp-block:hover { background: var(--n-raise); }
+.fp-block > svg { width: 18px; height: 18px; color: var(--n-mute); margin-bottom: 4px; }
+.fp-block__v { margin: 0; font: 500 15px/20px var(--n-num); color: var(--n-strong); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-block__go { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--n-mute); } .fp-block:hover .fp-block__go { color: var(--n-strong); }
+@media (max-width: 1180px) { .fp-side, .fp-fix { grid-template-columns: 1fr; } .fp-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

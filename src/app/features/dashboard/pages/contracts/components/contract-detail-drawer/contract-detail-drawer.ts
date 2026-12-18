@@ -51,11 +51,31 @@ export class ContractDetailDrawerComponent {
   readonly wtab = signal('cliente');
 
   // ── Ficha como página: versiones para elegir (Javi, 18-12-2026) ──
-  readonly pvs = [{ id: '1', l: 'Resumen' }, { id: '2', l: 'Pestañas' }, { id: '3', l: 'Expediente' }];
-  readonly pv = signal((() => { try { return localStorage.getItem('apolo-ficha-pagina') ?? '1'; } catch { return '1'; } })());
-  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina', v); } catch { /* sin almacenamiento */ } }
+  // Javi eligió «Pestañas» (18-12-2026) y pidió variantes de esa versión.
+  readonly pvs = [{ id: 'a', l: 'Arriba' }, { id: 'b', l: 'Lateral' }, { id: 'c', l: 'Resumen fijo' }, { id: 'd', l: 'Por bloques' }];
+  readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina2'); return v && 'abcd'.includes(v) ? v : 'a'; } catch { return 'a'; } })());
+  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina2', v); } catch { /* sin almacenamiento */ } }
   readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }];
   readonly ptab = signal('resumen');
+  /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
+  tabMeta(k: string, s: ServicioListItem, c: ContratoClienteRow): string {
+    switch (k) {
+      case 'producto':   return s.NombreOfertaCTF || '—';
+      case 'suministro': return fmtKwh(this.consumoServicio(s));
+      case 'cliente':    return s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—';
+      case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
+      case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
+      default:           return this.siguiente(s, c).t;
+    }
+  }
+  readonly ptabIc: Record<string, string> = {
+    resumen: 'M4 13h6V4H4zM14 20h6v-9h-6zM14 4v3h6V4zM4 20h6v-3H4z',
+    producto: 'M20 7 12 3 4 7v10l8 4 8-4zM4 7l8 4 8-4M12 11v10',
+    suministro: 'M13 2 4 14h7l-1 8 9-12h-7z',
+    cliente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+    docs: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
+    facturas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  };
   readonly svc = computed(() => this.services()[0] ?? null);
 
   /** Potencia contratada por periodo junto al consumo y los precios. */

@@ -618,23 +618,77 @@
           </div>
         }
         <!-- 2 · Pestañas: cabecera y cifras fijas, el detalle en cuatro pestañas -->
-        @case ('2') {
+        <!-- Pestañas · A: pestañas arriba, bajo la cabecera y las cifras -->
+        @case ('a') {
           <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
           <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
           <nav class="fp-tabs" role="tablist">
-            @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}</button> }
+            @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}@if (t.k === 'docs') { <em class="fp-tabs__n">{{ docsOk(s, c) }}/{{ docs(s, c).length }}</em> }</button> }
           </nav>
-          @switch (ptab()) {
-            @case ('suministro') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section> }
-            @case ('producto') { <section class="fp-cell fp-cell--pad fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section> }
-            @case ('docs') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
-            @case ('cliente') { <section class="fp-cell fp-cell--pad fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
-            @case ('facturas') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
-            @default {
+          <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
+        }
+        <!-- Pestañas · B: menú lateral con un dato de cada pestaña -->
+        @case ('b') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-side">
+            <nav class="fp-vtabs" role="tablist">
+              @for (t of ptabs; track t.k) {
+                <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
+                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
+                </button>
+              }
+            </nav>
+            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
+          </div>
+        }
+        <!-- Pestañas · C: resumen fijo a la izquierda, pestañas a la derecha -->
+        @case ('c') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-fix">
+            <aside class="fp-fix__l">
               <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
-              <section class="fp-cell fp-cell--pad"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
-              <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
-            }
+              <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+              <button type="button" class="fp-docbar" (click)="ptab.set('docs')">
+                <span><b>Documentación</b><small>{{ docsOk(s, c) }} de {{ docs(s, c).length }} documentos</small></span>
+                <i class="fp-docbar__t"><i [style.width.%]="docsOk(s, c) / docs(s, c).length * 100"></i></i>
+              </button>
+            </aside>
+            <div class="fp-fix__r">
+              <nav class="fp-tabs" role="tablist">
+                @for (t of ptabs; track t.k) { @if (t.k !== 'resumen') { <button type="button" role="tab" [class.is-on]="ptab() === t.k || (t.k === 'producto' && ptab() === 'resumen')" (click)="ptab.set(t.k)">{{ t.l }}</button> } }
+              </nav>
+              <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: false }" />
+            </div>
+          </div>
+        }
+        <!-- Pestañas · D: resumen por bloques que llevan a cada pestaña -->
+        @case ('d') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-chipbar">
+            <div class="fp-seg fp-seg--lg" role="tablist">
+              @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}</button> }
+            </div>
+          </div>
+          @if (ptab() === 'resumen') {
+            <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+            <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+            <div class="fp-blocks">
+              @for (t of ptabs; track t.k) {
+                @if (t.k !== 'resumen') {
+                  <button type="button" class="fp-block" (click)="ptab.set(t.k)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
+                    <p class="fp-lbl">{{ t.l }}</p>
+                    <p class="fp-block__v">{{ tabMeta(t.k, s, c) }}</p>
+                    <span class="fp-block__go">Ver {{ t.l.toLowerCase() }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+                  </button>
+                }
+              }
+            </div>
+            <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
+          } @else {
+            <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
           }
         }
         <!-- 3 · Expediente: a la izquierda quién y en qué punto está; a la derecha todos los datos -->
@@ -1122,4 +1176,24 @@
       </li>
     }
   </ul>
+</ng-template>
+
+<!-- Contenido de cada pestaña, compartido por las variantes -->
+<ng-template #fpTab let-s let-c="c" let-nx="nx" let-f="f" let-full="full">
+  @switch (ptab()) {
+    @case ('suministro') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section> }
+    @case ('docs') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
+    @case ('cliente') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
+    @case ('facturas') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
+    @case ('producto') { <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section> }
+    @default {
+      @if (full) {
+        <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+        <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
+        <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+      } @else {
+        <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+      }
+    }
+  }
 </ng-template>
