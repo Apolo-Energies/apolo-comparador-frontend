@@ -33,7 +33,7 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
             <div class="np-kpi">
               <p class="np-lbl">{{ k.l }}</p>
               <p class="np-num">{{ k.v }}</p>
-              <p class="np-delta"><i [class.is-down]="k.d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="k.d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="k.d < 0">{{ p1(k.d) }}</b> frente a los {{ days() }} días anteriores</p>
+              <p class="np-delta"><i [class.is-down]="k.d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="k.d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="k.d < 0">{{ p1(k.d) }}</b> {{ k.vs }}</p>
             </div>
           }
         </section>
@@ -172,15 +172,26 @@ export class PanelNocheComponent {
   private readonly cur = computed(() => { const s = this.serie(); return this.win(s.from, Date.now() + DAY); });
   private readonly prev = computed(() => { const s = this.serie(); return this.win(s.prevFrom, s.from); });
 
+  /**
+   * Tres cifras de arriba (Javi, 18-12-2026): contratos activos este mes, su consumo y el consumo medio
+   * por contrato del periodo. «Activo este mes» = contrato en estado ACTIVO cuyo suministro empezó
+   * (FechaInicio) en el mes en curso; se compara con el mes anterior.
+   */
   readonly kpis = computed(() => {
-    const firma = (rs: ContratoClienteRow[]) => { const env = rs.filter(r => r.EstadoFirma); return env.length ? (env.filter(r => r.EstadoFirma === 'firmado').length / env.length) * 100 : 0; };
-    const media = (rs: ContratoClienteRow[]) => (rs.length ? rs.reduce((a, r) => a + (r.ConsumoTotal || 0), 0) / rs.length : 0);
-    const c = this.cur(), p = this.prev();
-    const fc = firma(c), fp = firma(p), mc = media(c), mp = media(p);
+    const rs = this.rows(), now = new Date();
+    const m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), m1 = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+    const p0 = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+    const ini = (r: ContratoClienteRow) => (r.FechaInicio ? new Date(r.FechaInicio).getTime() : NaN);
+    const act = (a: number, b: number) => rs.filter(r => est(r) === 'ACTIVO' && ini(r) >= a && ini(r) < b);
+    const ac = act(m0, m1), ap = act(p0, m0);
+    const kwh = (x: ContratoClienteRow[]) => x.reduce((a, r) => a + (r.ConsumoTotal || 0), 0);
+    const media = (x: ContratoClienteRow[]) => (x.length ? kwh(x) / x.length : 0);
+    const c = this.cur(), p = this.prev(), mc = media(c), mp = media(p);
+    const mwh = (v: number) => `${nf1.format(v / 1000)} MWh`;
     return [
-      { l: 'Tasa de firma', v: `${nf1.format(fc)} %`, d: fc - fp },
-      { l: 'Contratos', v: this.f(c.length), d: pct(c.length, p.length) },
-      { l: 'Consumo medio por contrato', v: `${this.f(mc)} kWh`, d: pct(mc, mp) },
+      { l: 'Contratos activos este mes', v: this.f(ac.length), d: pct(ac.length, ap.length), vs: 'frente al mes anterior' },
+      { l: 'Consumo activo este mes', v: mwh(kwh(ac)), d: pct(kwh(ac), kwh(ap)), vs: 'frente al mes anterior' },
+      { l: 'Consumo medio por contrato', v: `${this.f(mc)} kWh`, d: pct(mc, mp), vs: `frente a los ${this.days()} días anteriores` },
     ];
   });
 
