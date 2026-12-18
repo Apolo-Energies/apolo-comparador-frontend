@@ -1183,11 +1183,15 @@
   @switch (ptab()) {
     @case ('suministro') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section> }
     @case ('docs') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
-    @case ('punto') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpPunto" [ngTemplateOutletContext]="{ $implicit: s, c: c, f: f }" /></section> }
+    @case ('punto') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpPunto" [ngTemplateOutletContext]="{ $implicit: s, c: c, f: f }" /></section>
+      <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpConsumos" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section>
+    }
     @case ('cliente') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
     @case ('incid') { <div class="fp-panels fp-panels--tab"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
     @case ('facturas') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
-    @case ('producto') { <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section> }
+    @case ('producto') { <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+      <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPrecios" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section>
+    }
     @default {
       @if (full) {
         <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s, big: true }" />
@@ -1230,4 +1234,39 @@
       @else { <div><dt>Sin potencias informadas en este contrato</dt><dd>—</dd></div> }
     </dl>
   </div>
+</ng-template>
+
+<!-- Precios por periodo (pestaña Producto, precios y margen) -->
+<ng-template #fpPrecios let-s let-f="f">
+  <div class="fp-h"><p class="fp-lbl">Precios por periodo</p><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
+  @if (f.length) {
+    <table class="fp-t">
+      <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }} <small>c€/kWh</small></th><th>{{ esIndexado(s) ? 'Fee' : 'Energía' }} <small>€/MWh</small></th><th>Potencia <small>c€/kW·día</small></th></tr></thead>
+      <tbody>
+        @for (r of f; track r.p) {
+          <tr><td><span class="fp-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ r.energia ? fmtNum(r.energia * 10) : '—' }}</td><td>{{ fmtPrecio(r.potencia) }}</td></tr>
+        }
+      </tbody>
+    </table>
+  } @else { <p class="fp-empty">Sin precios informados.</p> }
+</ng-template>
+
+<!-- Consumos por periodo (pestaña Punto de suministro) -->
+<ng-template #fpConsumos let-s let-f="f">
+  <div class="fp-h"><p class="fp-lbl">Consumo anual por periodo</p><span>{{ fmtKwh(consumoServicio(s)) }} en total</span></div>
+  @if (f.length) {
+    <table class="fp-t">
+      <thead><tr><th>Periodo</th><th class="fp-t__bar">Consumo anual</th><th>Peso</th>@if (conKw(f)) { <th>Potencia contratada</th> }</tr></thead>
+      <tbody>
+        @for (r of f; track r.p) {
+          <tr>
+            <td><span class="fp-p">{{ r.p }}</span></td>
+            <td class="fp-t__bar"><div class="fp-bar"><div class="fp-bar__t"><i [style.width.%]="barPct(f, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div></td>
+            <td>{{ r.consumo && consumoServicio(s) ? fmtNum(r.consumo / consumoServicio(s) * 100, 0) + ' %' : '—' }}</td>
+            @if (conKw(f)) { <td>{{ fmtKw(r.kw) }}</td> }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else { <p class="fp-empty">Sin consumos por periodo.</p> }
 </ng-template>

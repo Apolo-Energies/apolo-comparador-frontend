@@ -55,7 +55,7 @@ export class ContractDetailDrawerComponent {
   readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
   readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina3'); return v && /^l[1-4]$/.test(v) ? v : 'l1'; } catch { return 'l1'; } })());
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
-  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto, precios y margen' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
   readonly ptab = signal('resumen');
   /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
   tabMeta(k: string, s: ServicioListItem, c: ContratoClienteRow): string {
@@ -63,14 +63,14 @@ export class ContractDetailDrawerComponent {
       case 'producto':   return s.NombreOfertaCTF || '—';
       case 'suministro': return fmtKwh(this.consumoServicio(s));
       case 'cliente':    return s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—';
-      case 'punto':      return s.CUPS || '—';
+      case 'punto':      return `${s.CUPS || '—'} · ${fmtKwh(this.consumoServicio(s))}`;
       case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
       case 'incid':      { const i = this.incidenciasCache()[s.Id]; return Array.isArray(i) ? (i.length ? `${i.length} registradas` : 'Ninguna') : (c.TieneIncidencia ? 'Hay una abierta' : 'Sin incidencias'); }
       case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
       default:           return this.siguiente(s, c).t;
     }
   }
-  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro', 'incid'] }, { l: 'Cliente', k: ['cliente', 'punto', 'docs', 'facturas'] }];
+  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'incid'] }, { l: 'Cliente', k: ['cliente', 'punto', 'docs', 'facturas'] }];
   tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
   /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
   tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
@@ -79,7 +79,7 @@ export class ContractDetailDrawerComponent {
       case 'incid':   return c.TieneIncidencia ? 'bad' : 'ok';
       case 'docs':    return this.docsOk(s, c) === this.docs(s, c).length ? 'ok' : 'warn';
       case 'cliente': return s.EmailFacturacion && s.CodigoCuentaDomiciliacion ? 'ok' : 'warn';
-      case 'producto': return s.NombreOfertaCTF ? 'ok' : 'warn';
+      case 'producto': return s.NombreOfertaCTF && this.periodos(s).length ? 'ok' : 'warn';
       case 'suministro': return this.periodos(s).length ? 'ok' : 'warn';
       case 'punto':      return s.CUPS && s.DireccionSuministro ? 'ok' : 'warn';
       default: return 'mute';
