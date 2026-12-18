@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input } from '@angular/core';
+import { environment } from '../../../../../environments/environment';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
@@ -31,9 +32,9 @@ const BASE = { luz: '/dashboard/fast-discharge', gas: '/dashboard/gas/quixotic-c
       <ol class="fd-steps">
         @for (s of steps(); track s.path; let i = $index) {
           <li [class.is-on]="i === current()" [class.is-done]="i < current()">
-            @if (i < current()) {
+            @if (i < current() || (preview && i !== current())) {
               <a [routerLink]="base[tipo()] + '/' + s.path">
-                <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i>
+                @if (i < current()) { <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i> } @else { <i aria-hidden="true">{{ i + 1 }}</i> }
                 <span><b>{{ s.l }}</b>@if (meta(i)) { <small>{{ meta(i) }}</small> }</span>
               </a>
             } @else {
@@ -45,6 +46,7 @@ const BASE = { luz: '/dashboard/fast-discharge', gas: '/dashboard/gas/quixotic-c
           </li>
         }
       </ol>
+      @if (preview) { <p class="fd-preview">Vista previa: Continuar avanza sin comprobar los datos, puedes abrir cualquier paso y el envío final está desactivado.</p> }
       <div class="fd-rail__f">
         <p class="fd-k">Tenga a mano</p>
         <ul>
@@ -61,6 +63,35 @@ export class AltaShellComponent {
   private readonly router = inject(Router);
   private readonly luz = inject(FastDischargeStore);
   private readonly gas = inject(AltaRapidaGasStore);
+
+  /** Solo en la copia local: Continuar avanza sin validar y cualquier paso se puede abrir, para ver todas las pantallas. */
+  readonly preview = !environment.production;
+
+  constructor() {
+    if (!this.preview) return;
+    // Se captura el clic en Continuar antes que el del paso: no se valida ni se guarda nada.
+    // En el último paso tampoco se envía: en vista previa el alta nunca sale de aquí.
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const skip = (e: Event) => {
+      const t = e.target as HTMLElement;
+      const btn = e.type === 'submit' ? t : t.closest?.('.fd-foot .fd-btn--pri');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const next = this.steps()[this.current() + 1];
+      if (next) this.router.navigateByUrl(this.base[this.tipo()] + '/' + next.path);
+    };
+    host.addEventListener('click', skip, true);
+    host.addEventListener('submit', skip, true);
+    // Algunos pasos de luz vuelven al inicio si no hay cliente: se pone uno de ejemplo.
+    if (this.tipo() === 'luz' && !this.luz.person()) this.seedLuz();
+  }
+
+  private seedLuz(): void {
+    const st: any = this.luz;
+    st.setPerson?.({ type: 'Individual', dni: '12345678Z', name: 'Ana', apellido1: 'Prueba', apellido2: '', surnames: 'Prueba', address_1: 'Calle de Prueba 1', address_2: '', cp: '46023', idProvincia: 46, idPoblacion: 1, townName: 'Valencia', email: 'prueba@example.com', bank_account: 'ES9121000418450200051332', bic: 'CAIXESBBXXX', nombreTitular: 'Ana Prueba', otroFirmante: false, phone: '+34612345678' });
+    st.setSupplyPoint?.({ cups: 'ES0021000000000000AA0F', address: 'Calle de Prueba 1', cnae: '9820', province: 'Valencia', city: 'Valencia', zipCode: '46023', tariffType: '2.0TD', idProvincia: 46, idPoblacion: 1, p1: 3.45, p2: 3.45, p3: 0, p4: 0, p5: 0, p6: 0 });
+  }
 
   private readonly url = toSignal(this.router.events.pipe(
     filter(e => e instanceof NavigationEnd), map(() => this.router.url), startWith(this.router.url)), { initialValue: this.router.url });
