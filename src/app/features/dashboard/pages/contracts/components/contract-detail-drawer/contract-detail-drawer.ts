@@ -53,7 +53,8 @@ export class ContractDetailDrawerComponent {
   // ── Ficha como página: versiones para elegir (Javi, 18-12-2026) ──
   // Javi eligió «Pestañas» y luego la variante «Lateral» (18-12-2026); pidió 4 versiones de esa.
   readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
-  readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina3'); return v && /^l[1-4]$/.test(v) ? v : 'l1'; } catch { return 'l1'; } })());
+  // Javi se quedó con «Menú con datos» (18-12-2026): versión fija, sin selector.
+  readonly pv = signal('l1');
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
   readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto, precios y margen' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
   readonly ptab = signal('resumen');

@@ -586,9 +586,6 @@
   <div class="fp" [attr.data-pv]="pv()">
     <div class="fp-top">
       <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
-      <div class="fp-seg" role="tablist" aria-label="Versión de la ficha">
-        @for (v of pvs; track v.id) { <button type="button" role="tab" [class.is-on]="pv() === v.id" [attr.aria-selected]="pv() === v.id" (click)="setPv(v.id)">{{ v.l }}</button> }
-      </div>
       <div class="fp-nav">
         @if (pos()) { <span>{{ pos() }}</span> }
         <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
