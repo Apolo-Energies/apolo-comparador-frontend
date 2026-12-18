@@ -1278,3 +1278,8 @@ body[data-skin="noche"] .font-mono { font-family: inherit !important; font-varia
 .fd-step .fd-form > :first-child:not(.fd-sec):not(section) { margin-top: 18px !important; }
 .fd-seg a { display: flex; align-items: center; justify-content: center; gap: 7px; }
 .fd-seg a svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Alinear líneas y márgenes del menú con el encabezado del paso */
+.fd-rail { padding-top: 0 !important; }
+.fd-rail__h { padding-top: 22px !important; padding-bottom: 22px !important; margin-top: 0 !important; }
+.fd-step .fd-form > h2.fd-sec:first-of-type { border-top: 0 !important; margin-top: 0 !important; }
+.fd-step .fd-form > section:first-of-type > h2.fd-sec { border-top: 0 !important; margin-top: 0 !important; }
