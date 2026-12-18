@@ -795,7 +795,9 @@
   <div class="fp-dl">
     <p class="fp-lbl">Dirección fiscal</p>
     <dl>
-      <div><dt>Dirección</dt><dd>{{ direccionFiscal(s) }}</dd></div>
+      <div><dt>Dirección</dt><dd [title]="s.DireccionCliente || ''">{{ s.DireccionCliente || '—' }}</dd></div>
+      <div><dt>Población</dt><dd>{{ junta(s.CPCliente, s.PoblacionCliente) }}</dd></div>
+      <div><dt>Provincia</dt><dd>{{ s.ProvinciaCliente || '—' }}</dd></div>
     </dl>
     <p class="fp-lbl">Equipo</p>
     <dl>
@@ -1155,6 +1157,7 @@
     <dl>
       <div><dt>Por MWh</dt><dd>{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh' : '—' }}</dd></div>
       <div><dt>Al mes</dt><dd>{{ s.ImporteBaseComisiones ? fmtEuros(s.ImporteBaseComisiones / 12) : '—' }}</dd></div>
+      <div><dt>Por kWh</dt><dd>{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)! / 10, 3) + ' c€/kWh' : '—' }}</dd></div>
       <div><dt>Sobre un consumo de</dt><dd>{{ fmtKwh(consumoServicio(s)) }}</dd></div>
     </dl>
   </div>
@@ -1209,26 +1212,21 @@
     <p class="fp-prod fp-mono">{{ s.CUPS || '—' }}</p>
     <dl>
       <div><dt>Tipo</dt><dd>{{ c.TipoEnergia === 'gas' ? 'Gas' : 'Luz' }}</dd></div>
-      @if (s.NombreSuministro) { <div><dt>Nombre del punto</dt><dd>{{ s.NombreSuministro }}</dd></div> }
-      <div><dt>Dirección</dt><dd>{{ s.DireccionSuministro || '—' }}</dd></div>
-      <div><dt>Código postal</dt><dd>{{ s.CPSuministro || '—' }}</dd></div>
-      <div><dt>Población</dt><dd>{{ s.PoblacionSuministro || '—' }}</dd></div>
+      <div><dt>Nombre del punto</dt><dd [title]="s.NombreSuministro || ''">{{ s.NombreSuministro || '—' }}</dd></div>
+      <div><dt>Dirección</dt><dd [title]="s.DireccionSuministro || ''">{{ s.DireccionSuministro || '—' }}</dd></div>
+      <div><dt>Población</dt><dd>{{ junta(s.CPSuministro, s.PoblacionSuministro) }}</dd></div>
       <div><dt>Provincia</dt><dd>{{ s.ProvinciaSuministro || '—' }}</dd></div>
     </dl>
   </div>
   <div class="fp-dl">
-    <p class="fp-lbl">Datos técnicos</p>
+    <p class="fp-lbl">Consumo anual</p>
+    <p class="fp-num">{{ fmtKwh(consumoServicio(s)) }}</p>
     <dl>
       <div><dt>Tarifa de acceso</dt><dd>{{ s.Tarifa || '—' }}</dd></div>
-      <div><dt>Consumo anual</dt><dd>{{ fmtKwh(consumoServicio(s)) }}</dd></div>
       <div><dt>Periodo con más consumo</dt><dd>{{ topPeriodo(periodos(s)) }}</dd></div>
-      <div><dt>Titular del punto</dt><dd>{{ s.RazonSocialTitularSuministro || '—' }}</dd></div>
+      <div><dt>Titular del punto</dt><dd [title]="s.RazonSocialTitularSuministro || ''">{{ s.RazonSocialTitularSuministro || '—' }}</dd></div>
       <div><dt>NIF del titular</dt><dd class="fp-mono">{{ s.NIFTitularSuministro || '—' }}</dd></div>
-    </dl>
-    <p class="fp-lbl">Potencia contratada</p>
-    <dl>
-      @if (conKw(f)) { @for (r of f; track r.p) { <div><dt>{{ r.p }}</dt><dd>{{ fmtKw(r.kw) }}</dd></div> } }
-      @else { <div><dt>Sin potencias informadas en este contrato</dt><dd>—</dd></div> }
+      <div><dt>Potencia contratada</dt><dd [title]="potLinea(f)">{{ potLinea(f) }}</dd></div>
     </dl>
   </div>
 </ng-template>

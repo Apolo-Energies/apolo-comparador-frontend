@@ -992,3 +992,12 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 .fp-panels--tab :is(p, span)[class*="uppercase"] { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; color: var(--n-mute) !important; }
 .fp-panels--tab button[class*="danger"] { height: 32px; padding: 0 12px !important; border-radius: 8px !important; border: 1px solid var(--n-line2) !important; background: var(--n-card) !important; color: var(--n-text) !important; font: 400 13px var(--n-ui) !important; }
 .fp-panels--tab button[class*="danger"]:hover { background: var(--n-raise) !important; }
+/* Filas alineadas entre columnas (18-12-2026): misma altura de cabecera y de fila */
+.fp-cell--2 .fp-dl > .fp-prod, .fp-cell--2 .fp-dl > .fp-num { height: 34px; margin: 6px 0 4px; display: flex; align-items: baseline; gap: 6px; font: 500 22px/34px var(--n-num); color: var(--n-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-cell--2 .fp-dl > .fp-num small { font: 400 12.5px var(--n-ui); color: var(--n-mute); }
+.fp-cell--2 .fp-dl > .fp-prod.fp-mono { font-family: var(--n-num); letter-spacing: 0; }
+.fp-cell--2 .fp-dl .fp-lbl { height: 18px; line-height: 18px; }
+.fp-cell--2 .fp-dl dl { margin: 8px 0 18px; }
+.fp-cell--2 .fp-dl dl > div { height: 40px; padding: 0; align-items: center; line-height: 18px; }
+.fp-cell--2 .fp-dl dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; }
+.fp-cell--2 .fp-dl dd.fp-mono { font-family: var(--n-mono, ui-monospace, monospace); font-size: 12.5px; }

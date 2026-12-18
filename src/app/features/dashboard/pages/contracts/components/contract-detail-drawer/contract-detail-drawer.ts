@@ -72,6 +72,12 @@ export class ContractDetailDrawerComponent {
     }
   }
   readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'incid'] }, { l: 'Cliente', k: ['cliente', 'punto', 'docs', 'facturas'] }];
+  /** Potencias en una línea: «P1 3,3 · P2 3,3 kW» o «Sin informar». */
+  potLinea(f: { p: string; kw: number | null }[]): string {
+    const r = f.filter(x => x.kw);
+    return r.length ? r.map(x => `${x.p} ${this.fmtNum(x.kw!)}`).join(' · ') + ' kW' : 'Sin informar';
+  }
+  junta(...v: (string | null | undefined)[]): string { return v.filter(Boolean).join(' ') || '—'; }
   tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
   /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
   tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
