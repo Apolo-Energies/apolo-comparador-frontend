@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Crumb } from './breadcrumbs';
 import { DashStatsService } from '../core/services/dash-stats.service';
@@ -18,6 +18,9 @@ const PERIODOS = [{ d: 7, l: 'Últimos 7 días' }, { d: 30, l: 'Últimos 30 día
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="nt">
+      <button type="button" class="nt-menubtn" (click)="menu.emit()" [attr.aria-label]="menuHidden() ? 'Mostrar el menú' : 'Ocultar el menú'" [attr.title]="menuHidden() ? 'Mostrar el menú' : 'Ocultar el menú'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+      </button>
       <div class="nt-l">
         @if (trail().length > 1) {
           <nav class="nt-crumbs" aria-label="Ruta de navegación">
@@ -82,6 +85,9 @@ export class NocheTopComponent {
   readonly url = input<string | null>('');
   readonly crumbs = input<Crumb[]>([]);
   readonly quickUrl = input<string | null>(null);
+  readonly menuHidden = input(false);
+  /** Forma 1: el botón para ocultar el menú vive en la barra superior. */
+  readonly menu = output<void>();
 
   readonly stats = inject(DashStatsService);
   readonly scope = inject(CollaboratorScopeService);

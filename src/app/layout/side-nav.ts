@@ -32,7 +32,7 @@ const IC: Record<string, string> = {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="nv">
+    <aside class="nv" [class.is-peek]="peek()" (mouseenter)="peek.set(compact())" (mouseleave)="peek.set(false)">
       <div class="nv-top">
         <a routerLink="/dashboard/inicio" class="nv-brand" aria-label="Ir al Panel de control">
           @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
@@ -161,6 +161,8 @@ export class SideNavComponent {
   readonly open = signal<string | null>(null);
   readonly userOpen = signal(false);
   readonly orgOpen = signal(false);
+  /** Forma 3: plegado en iconos, se abre por encima del contenido al pasar el ratón. */
+  readonly peek = signal(false);
   /** El menú de cartera sale a la derecha del botón, por encima del contenido (como en el vídeo). */
   readonly orgPos = signal({ top: 0, left: 0 });
   openOrg(e: MouseEvent): void {

@@ -60,7 +60,7 @@ export class Layout {
   private router = inject(Router);
   private http = inject(HttpClient);
   private refreshTokenService = inject(RefreshTokenService);
-  private readonly nocheTone = inject(NocheToneService);
+  readonly nocheTone = inject(NocheToneService);
   private countsStore = inject(OpportunityCountsStore);
   private brandModules = inject(BrandModulesService);
   private platformId = inject(PLATFORM_ID);
@@ -178,6 +178,7 @@ export class Layout {
       const t = this.nocheTone.tone();
       this.theme.stored.set(t);
       document.body.dataset['tone'] = t;
+      document.body.dataset['fold'] = this.nocheTone.fold();
       setNocheRemap(t === 'dark');
     });
     this.destroyRef.onDestroy(() => {
@@ -303,6 +304,15 @@ export class Layout {
   toggleMenu(): void {
     this.mobileOpen.update(v => !v);
   }
+
+  /** Plegar / desplegar el menú según la forma elegida: 1 y 4 lo ocultan del todo; 2 y 3 lo dejan en iconos. */
+  foldMenu(): void {
+    const f = this.nocheTone.fold();
+    if (f === '1' || f === '4') this.setMenuMode(this.menuMode() === 'hidden' ? 'expanded' : 'hidden');
+    else this.setMenuMode(this.menuMode() === 'compact' ? 'expanded' : 'compact');
+  }
+  /** Al cambiar de forma, el menú vuelve a mostrarse entero. */
+  pickFold(v: string): void { this.nocheTone.setFold(v); this.setMenuMode('expanded'); }
 
   setMenuMode(mode: MenuMode): void {
     if (this.tour.active()) return;
