@@ -5,7 +5,6 @@ import { AuthService } from '@apolo-energies/auth';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
 import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
 import { getUserRoles } from '../core/helpers/auth.utils';
-import { NocheToneService } from './noche-tone.service';
 
 interface NavItem { key: string; label: string; icon: string; url?: string; match: string[]; children?: { label: string; url: string; badge?: boolean }[]; badge?: boolean }
 
@@ -34,14 +33,9 @@ const IC: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="nv">
-      <div class="nv-top" [attr.data-logo]="tone.logo()">
+      <div class="nv-top">
         <a routerLink="/dashboard/inicio" class="nv-brand" aria-label="Ir al Panel de control">
-          @if (tone.logo() === '3') {
-            <img src="/apolo/isotipo_blanco.svg" alt="" class="nv-brand__sym" />
-            <span class="nv-brand__name">Apolo <b>Energies</b></span>
-          } @else if (logoSrc()) {
-            <img [src]="logoSrc()" alt="Apolo Energies" />
-          }
+          @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
         </a>
       </div>
 
@@ -144,7 +138,6 @@ export class SideNavComponent {
   private readonly tokens = inject(RefreshTokenService);
   private readonly auth = inject(AuthService);
   readonly scope = inject(CollaboratorScopeService);
-  readonly tone = inject(NocheToneService);
   private readonly svgCache = new Map<string, SafeHtml>();
 
   readonly items: NavItem[] = [

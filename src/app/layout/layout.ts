@@ -60,7 +60,7 @@ export class Layout {
   private router = inject(Router);
   private http = inject(HttpClient);
   private refreshTokenService = inject(RefreshTokenService);
-  readonly nocheTone = inject(NocheToneService);
+  private readonly nocheTone = inject(NocheToneService);
   private countsStore = inject(OpportunityCountsStore);
   private brandModules = inject(BrandModulesService);
   private platformId = inject(PLATFORM_ID);
@@ -179,7 +179,6 @@ export class Layout {
       const t = this.nocheTone.tone();
       this.theme.stored.set(t);
       document.body.dataset['tone'] = t;
-      document.body.dataset['logo'] = this.nocheTone.logo();
       setNocheRemap(t === 'dark');
     });
     this.destroyRef.onDestroy(() => {

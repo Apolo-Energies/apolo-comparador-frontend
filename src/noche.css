@@ -421,32 +421,9 @@ html body[data-skin="noche"][data-tone="light"] #app-menu .app-menu__inner { bor
 html body[data-skin="noche"][data-tone="light"] #app-menu .nv-brand img { filter: brightness(0) invert(1); }
 
 
-/* ═════ Formas de poner el logo (body[data-logo], selector «Logo» abajo) ═════ */
-.lt-picker { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111113; color: #fff; font: 500 12px var(--n-ui); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); border: 1px solid #2A2A2E; }
-.lt-picker > span { padding: 0 8px 0 10px; opacity: .6; }
-.lt-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; border: 0; background: transparent; color: #D4D4D8; cursor: pointer; font: inherit; }
-.lt-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
-.lt-picker button.is-on { background: #fff; color: #111; } .lt-picker button.is-on b { background: #111; color: #fff; }
-
-
+/* ═════ Logo del menú (Javi, 18-12-2026): grande, del borde donde empieza el texto de las opciones al borde donde acaba ═════ */
 html body[data-skin="noche"] #app-menu { overflow: visible; }
-.nv-top { margin-bottom: 18px; padding: 0 8px; }
-.nv-brand { width: 100%; text-decoration: none; }
-/* 1 · Grande: el logo entero a la izquierda, ocupando el ancho del menú */
-.nv-top[data-logo="1"] { height: 52px; }
-.nv-top[data-logo="1"] .nv-brand img { height: 34px; max-width: 190px; }
-/* 2 · Centrado: logo en el centro con una línea fina debajo */
-.nv-top[data-logo="2"] { height: auto; padding: 10px 0 20px; margin: 0 -12px 18px; border-bottom: 1px solid var(--n-line); }
-.nv-top[data-logo="2"] .nv-brand { justify-content: center; }
-.nv-top[data-logo="2"] .nv-brand img { height: 32px; max-width: 180px; object-position: center; }
-/* 3 · Símbolo y nombre: el símbolo de Apolo y el nombre escrito en la letra de marca */
-.nv-top[data-logo="3"] { height: 48px; }
-.nv-top[data-logo="3"] .nv-brand { gap: 11px; }
-.nv-top[data-logo="3"] .nv-brand__sym { height: 30px; width: 30px; object-fit: contain; }
-.nv-brand__name { font: 500 18px/1 var(--n-num); letter-spacing: -0.01em; color: var(--n-strong); white-space: nowrap; }
-.nv-brand__name b { font-weight: 400; color: var(--n-mute); }
-/* 4 · En tarjeta: el logo dentro de una tarjeta gris del mismo estilo que el selector de cartera */
-.nv-top[data-logo="4"] { height: auto; padding: 0; }
-.nv-top[data-logo="4"] .nv-brand { justify-content: center; height: 64px; border-radius: 12px; background: var(--n-raise); border: 1px solid var(--n-line2); }
-.nv-top[data-logo="4"] .nv-brand img { height: 30px; max-width: 170px; object-position: center; }
+.nv-top { height: auto; margin-bottom: 20px; padding: 6px 10px 0; }
+.nv-brand { display: block; width: 100%; text-decoration: none; }
+.nv-brand img { display: block; width: 100%; height: auto; max-width: none; max-height: 56px; object-fit: contain; object-position: left center; }
 .nv-fold, .nf-handle, .nf-tab, .nt-menubtn { display: none !important; }
