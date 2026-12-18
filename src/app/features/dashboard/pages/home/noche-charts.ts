@@ -8,10 +8,10 @@ import { NocheToneService } from '../../../../layout/noche-tone.service';
 const UI = "'Geist', 'Inter', system-ui, sans-serif";
 /** Colores de las gráficas en modo negro y blanco. */
 const PAL = {
-  dark: { mute: '#6E6E73', guide: 'rgba(255,255,255,.22)', dot: '#EDEDED', tipBg: 'rgba(24,24,27,.96)', tipLine: 'rgba(255,255,255,.08)', tipT: '#EDEDED', tipM: '#8E8E93',
+  dark: { mute: '#6E6E73', guide: 'rgba(255,255,255,.22)', dot: '#EDEDED', tipBg: 'rgba(24,24,27,.96)', tipLine: 'rgba(255,255,255,.08)', tipT: '#EDEDED', tipM: '#8E8E93', down: '#F2555A', line2: '#B4B4BA',
     pill: '#F2F2F2', pillT: '#0A0A0A', line: '#8E8E93', fillA: 'rgba(255,255,255,.10)', fillB: 'rgba(255,255,255,0)',
     barHi: ['#9A9AA0', '#5E5E63'], bar: ['#3A3A3E', '#161618'], label: '#EDEDED', gOff: 'rgba(255,255,255,.07)', gOn: '235,235,240', gGap: '#0A0A0B' },
-  light: { mute: '#A1A1AA', guide: 'rgba(0,0,0,.18)', dot: '#0A0A0B', tipBg: 'rgba(255,255,255,.98)', tipLine: 'rgba(0,0,0,.10)', tipT: '#0A0A0B', tipM: '#71717A',
+  light: { mute: '#A1A1AA', guide: 'rgba(0,0,0,.18)', dot: '#0A0A0B', tipBg: 'rgba(255,255,255,.98)', tipLine: 'rgba(0,0,0,.10)', tipT: '#0A0A0B', tipM: '#71717A', down: '#DC2626', line2: '#A1A1AA',
     pill: '#111113', pillT: '#FFFFFF', line: '#52525B', fillA: 'rgba(0,0,0,.07)', fillB: 'rgba(0,0,0,0)',
     barHi: ['#3F3F46', '#18181B'], bar: ['#E4E4E7', '#F4F4F5'], label: '#0A0A0B', gOff: 'rgba(0,0,0,.08)', gOn: '30,30,34', gGap: '#FFFFFF' },
 };
@@ -58,13 +58,21 @@ export class NcAreaComponent extends NcBase {
   readonly values = input.required<number[]>();
   readonly name = input('Valor');
   readonly h = input(220);
+  /** Segunda serie opcional (línea sin relleno): «down» = roja discontinua (bajas), «soft» = gris. */
+  readonly values2 = input<number[] | null>(null);
+  readonly name2 = input('');
+  readonly kind2 = input<'down' | 'soft'>('soft');
+  /** Texto tras la cifra del cuadro, p. ej. « MWh». */
+  readonly unit = input('');
 
   constructor() {
     super();
-    effect(() => { const d = this.dates(), v = this.values(), n = this.name(); this.tone(); if (this.ready()) this.draw(d, v, n); });
+    effect(() => { const d = this.dates(), v = this.values(), n = this.name(); this.values2(); this.name2(); this.kind2(); this.unit(); this.tone(); if (this.ready()) this.draw(d, v, n); });
   }
 
   private draw(dates: Date[], values: number[], name: string): void {
+    const v2 = this.values2(), n2 = this.name2(), k2 = this.kind2(), unit = this.unit();
+    const fmtV = (v: number) => (Math.abs(v) < 100 && v % 1 ? nf.format(Math.round(v * 10) / 10) : nf.format(Math.round(v))) + unit;
     const el = this.cv()?.nativeElement; if (!el || !this.m) return;
     this.chart?.destroy();
     const ctx = el.getContext('2d')!;
@@ -78,10 +86,11 @@ export class NcAreaComponent extends NcBase {
         g.strokeStyle = P.guide; g.lineWidth = 1; g.beginPath(); g.moveTo(x, ca.top); g.lineTo(x, ca.bottom); g.stroke();
         g.fillStyle = P.dot; g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
         // Cuadro: fecha arriba, punto + serie + cifra abajo.
-        const t1 = dLong(dates[a.index]), t2 = name, t3 = nf.format(values[a.index]);
+        const t1 = dLong(dates[a.index]), t2 = name, t3 = fmtV(values[a.index]);
+        const u2 = v2 ? n2 : '', u3 = v2 ? fmtV(v2[a.index] ?? 0) : '';
         g.font = `500 12px ${UI}`; const w1 = g.measureText(t1).width;
-        g.font = `400 12px ${UI}`; const w2 = g.measureText(t2).width; g.font = `500 12px ${UI}`; const w3 = g.measureText(t3).width;
-        const w = Math.max(w1, 16 + w2 + 24 + w3) + 22, hh = 52;
+        g.font = `400 12px ${UI}`; const w2 = Math.max(g.measureText(t2).width, g.measureText(u2).width); g.font = `500 12px ${UI}`; const w3 = Math.max(g.measureText(t3).width, g.measureText(u3).width);
+        const w = Math.max(w1, 16 + w2 + 24 + w3) + 22, hh = v2 ? 72 : 52;
         const bx = Math.min(Math.max(x + 8, ca.left), ca.right - w), by = Math.max(ca.top, y - hh - 14);
         g.fillStyle = P.tipBg; g.strokeStyle = P.tipLine;
         g.beginPath(); g.roundRect(bx, by, w, hh, 8); g.fill(); g.stroke();
@@ -89,6 +98,11 @@ export class NcAreaComponent extends NcBase {
         g.fillStyle = P.tipM; g.beginPath(); g.arc(bx + 14, by + 36, 2.5, 0, Math.PI * 2); g.fill();
         g.font = `400 12px ${UI}`; g.fillText(t2, bx + 23, by + 40);
         g.fillStyle = P.tipT; g.font = `500 12px ${UI}`; g.textAlign = 'right'; g.fillText(t3, bx + w - 11, by + 40);
+        if (v2) {
+          g.textAlign = 'left'; g.fillStyle = k2 === 'down' ? P.down : P.line2; g.beginPath(); g.arc(bx + 14, by + 56, 2.5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = P.tipM; g.font = `400 12px ${UI}`; g.fillText(u2, bx + 23, by + 60);
+          g.fillStyle = P.tipT; g.font = `500 12px ${UI}`; g.textAlign = 'right'; g.fillText(u3, bx + w - 11, by + 60);
+        }
         // Píldora blanca con la fecha sobre el eje X.
         g.textAlign = 'center'; g.font = `500 11.5px ${UI}`;
         const pl = dShort(dates[a.index]), pw = g.measureText(pl).width + 22, py = ca.bottom + 6;
@@ -101,7 +115,10 @@ export class NcAreaComponent extends NcBase {
     grad.addColorStop(0, P.fillA); grad.addColorStop(1, P.fillB);
     this.chart = new this.m.Chart(ctx, {
       type: 'line',
-      data: { labels: dates.map(dShort), datasets: [{ data: values, borderColor: P.line, borderWidth: 1.6, backgroundColor: grad, fill: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 0 }] },
+      data: { labels: dates.map(dShort), datasets: [
+        { data: values, borderColor: P.line, borderWidth: 1.6, backgroundColor: grad, fill: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 0 },
+        ...(v2 ? [{ data: v2, borderColor: k2 === 'down' ? P.down : P.line2, borderWidth: 1.4, borderDash: k2 === 'down' ? [5, 4] : [], fill: false, tension: 0.35, pointRadius: 0, pointHoverRadius: 0 }] : []),
+      ] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
         interaction: { mode: 'index', intersect: false },

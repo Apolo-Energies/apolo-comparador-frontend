@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DashStatsService } from '../../../../core/services/dash-stats.service';
 import { ContratoClienteRow } from '../../../../core/models/contrato.model';
@@ -12,6 +12,16 @@ const created = (r: ContratoClienteRow) => (r.FechaCreacion ? new Date(r.FechaCr
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : a ? 100 : 0);
+const isBaja = (r: ContratoClienteRow) => est(r).includes('BAJA');
+/** Fecha de la baja: fin del contrato o, si no la tiene, su último movimiento. */
+const bajaAt = (r: ContratoClienteRow) => { const v = r.FechaFin ?? r.UltimoMovimiento; return v ? new Date(v).getTime() : NaN; };
+const kwhOf = (r: ContratoClienteRow) => r.ConsumoTotal || 0;
+type GrafId = 'consumo' | 'mwh' | 'energia' | 'neto' | 'cups';
+const GRAF_KEY = 'apolo-panel-grafica';
+const GRAFS: { id: GrafId; l: string }[] = [
+  { id: 'consumo', l: 'Altas y bajas' }, { id: 'mwh', l: 'Cartera en MWh' }, { id: 'energia', l: 'Luz y gas' },
+  { id: 'neto', l: 'Crecimiento neto' }, { id: 'cups', l: 'CUPS' },
+];
 const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 /**
@@ -41,10 +51,23 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
         <!-- Gran gráfica de área -->
         <section class="np-cell np-area">
           <div class="np-head">
-            <div><p class="np-big">{{ f(cartera().total) }}</p><p class="np-sub">CUPS en cartera</p></div>
-            <p class="np-delta np-delta--r"><i [class.is-down]="cartera().d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="cartera().d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="cartera().d < 0">{{ p1(cartera().d) }}</b> en los últimos {{ days() }} días</p>
+            <div>
+              <p class="np-big">{{ graf().big }}</p>
+              <p class="np-sub">{{ graf().sub }}</p>
+              <p class="np-delta np-delta--l"><i [class.is-down]="graf().d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="graf().d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="graf().d < 0">{{ p1(graf().d) }}</b> {{ graf().vs }}</p>
+            </div>
+            <div class="np-gright">
+              <div class="np-seg" role="tablist" aria-label="Versión de la gráfica">
+                @for (o of grafs; track o.id) {
+                  <button type="button" role="tab" [attr.aria-selected]="grafId() === o.id" [class.is-on]="grafId() === o.id" (click)="setGraf(o.id)">{{ o.l }}</button>
+                }
+              </div>
+              @if (graf().v2) {
+                <p class="np-legend"><span><i class="np-lg1"></i>{{ graf().n1 }}</span><span><i class="np-lg2" [class.is-down]="graf().k2 === 'down'"></i>{{ graf().n2 }}</span></p>
+              }
+            </div>
           </div>
-          <app-nc-area [dates]="serie().dates" [values]="cartera().series" name="CUPS" [h]="250" />
+          <app-nc-area [dates]="serie().dates" [values]="graf().v1" [name]="graf().n1" [values2]="graf().v2" [name2]="graf().n2" [kind2]="graf().k2" [unit]="graf().unit" [h]="250" />
         </section>
 
         <!-- Resumen en una frase + estado de la cartera -->
@@ -204,6 +227,70 @@ export class PanelNocheComponent {
     const series = dates.map(d => { const end = d.getTime() + DAY; while (i < times.length && times[i][0] < end) acc += times[i++][1]; return acc; });
     const start = series[0] ?? 0;
     return { total, series, d: pct(series[series.length - 1] ?? 0, start) };
+  });
+
+  /* ── Gráfica grande: varias versiones (Javi, 18-12-2026) ── */
+  readonly grafs = GRAFS;
+  readonly grafId = signal<GrafId>(((): GrafId => { try { const v = localStorage.getItem(GRAF_KEY) as GrafId; return GRAFS.some(g => g.id === v) ? v : 'consumo'; } catch { return 'consumo'; } })());
+  setGraf(id: GrafId): void { this.grafId.set(id); try { localStorage.setItem(GRAF_KEY, id); } catch { /* sin almacenamiento */ } }
+
+  /** Suma acumulada al cierre de cada día del periodo de los sucesos [fecha, valor], partiendo de base. */
+  private acc(ev: (readonly [number, number])[], base = 0): number[] {
+    const { dates } = this.serie();
+    const e = ev.filter(([t]) => !isNaN(t)).sort((a, b) => a[0] - b[0]);
+    let i = 0, a = base;
+    return dates.map(d => { const end = d.getTime() + DAY; while (i < e.length && e[i][0] < end) a += e[i++][1]; return a; });
+  }
+  /** Lo mismo pero contando solo lo que pasa dentro del periodo (empieza en 0). */
+  private accIn(ev: (readonly [number, number])[]): number[] {
+    const { from } = this.serie();
+    return this.acc(ev.filter(([t]) => t >= from));
+  }
+  /** Cartera neta en kWh al cierre de cada día: consumo de lo dado de alta menos lo dado de baja. */
+  private netKwh(rs: ContratoClienteRow[]): number[] {
+    const sinFecha = rs.filter(r => isNaN(created(r)) && !isBaja(r)).reduce((a, r) => a + kwhOf(r), 0);
+    const ev = [...rs.map(r => [created(r), kwhOf(r)] as const), ...rs.filter(isBaja).map(r => [bajaAt(r), -kwhOf(r)] as const)];
+    return this.acc(ev, sinFecha);
+  }
+
+  readonly graf = computed(() => {
+    const rs = this.rows(), id = this.grafId(), P = this.days();
+    const { from, prevFrom } = this.serie();
+    const mwh = (v: number[]) => v.map(x => x / 1000);
+    const last = (v: number[]) => v[v.length - 1] ?? 0;
+    const inWin = (t: number, a: number, b: number) => t >= a && t < b;
+    const altasK = (a: number, b: number) => rs.filter(r => inWin(created(r), a, b)).reduce((x, r) => x + kwhOf(r), 0);
+    const bajasR = (a: number, b: number) => rs.filter(r => isBaja(r) && inWin(bajaAt(r), a, b));
+    const vsP = `frente a los ${P} días anteriores`, enP = `en los últimos ${P} días`;
+    const base = { v2: null as number[] | null, n2: '', k2: 'soft' as 'down' | 'soft', unit: ' MWh' };
+    switch (id) {
+      case 'consumo': {
+        const v1 = mwh(this.accIn(rs.map(r => [created(r), kwhOf(r)] as const)));
+        const v2 = mwh(this.accIn(rs.filter(isBaja).map(r => [bajaAt(r), kwhOf(r)] as const)));
+        const net = last(v1) - last(v2), prevNet = (altasK(prevFrom, from) - bajasR(prevFrom, from).reduce((x, r) => x + kwhOf(r), 0)) / 1000;
+        return { ...base, v1, n1: 'Altas', v2, n2: 'Bajas', k2: 'down' as const, big: `${this.f(net)} MWh`, sub: `Aumento neto de la cartera por consumo: ${this.f(last(v1))} MWh de altas y ${this.f(last(v2))} MWh de bajas`, d: pct(net, prevNet), vs: vsP };
+      }
+      case 'mwh': {
+        const v1 = mwh(this.netKwh(rs));
+        return { ...base, v1, n1: 'Cartera', big: `${this.f(last(v1))} MWh`, sub: 'Consumo anual de la cartera, sin las bajas', d: pct(last(v1), v1[0] ?? 0), vs: enP };
+      }
+      case 'energia': {
+        const gas = (r: ContratoClienteRow) => (r.TipoEnergia ?? 'luz') === 'gas';
+        const v1 = mwh(this.netKwh(rs.filter(r => !gas(r)))), v2 = mwh(this.netKwh(rs.filter(gas)));
+        const t = last(v1) + last(v2), t0 = (v1[0] ?? 0) + (v2[0] ?? 0);
+        return { ...base, v1, n1: 'Luz', v2, n2: 'Gas', big: `${this.f(t)} MWh`, sub: `Cartera por energía: ${this.f(last(v1))} MWh de luz y ${this.f(last(v2))} MWh de gas`, d: pct(t, t0), vs: enP };
+      }
+      case 'neto': {
+        const v1 = this.accIn(rs.map(r => [created(r), 1] as const));
+        const v2 = this.accIn(rs.filter(isBaja).map(r => [bajaAt(r), 1] as const));
+        const net = last(v1) - last(v2), prevNet = rs.filter(r => inWin(created(r), prevFrom, from)).length - bajasR(prevFrom, from).length;
+        return { ...base, unit: '', v1, n1: 'Altas', v2, n2: 'Bajas', k2: 'down' as const, big: `${net >= 0 ? '+' : ''}${this.f(net)}`, sub: `Contratos netos: ${this.f(last(v1))} altas y ${this.f(last(v2))} bajas`, d: pct(net, prevNet), vs: vsP };
+      }
+      default: {
+        const c = this.cartera();
+        return { ...base, unit: '', v1: c.series, n1: 'CUPS', big: this.f(c.total), sub: 'CUPS en cartera', d: c.d, vs: enP };
+      }
+    }
   });
 
   /** Altas (contratos) por día del periodo. */
