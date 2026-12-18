@@ -1001,3 +1001,5 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 .fp-cell--2 .fp-dl dl > div { height: 40px; padding: 0; align-items: center; line-height: 18px; }
 .fp-cell--2 .fp-dl dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; }
 .fp-cell--2 .fp-dl dd.fp-mono { font-family: var(--n-mono, ui-monospace, monospace); font-size: 12.5px; }
+/* Títulos de bloque de la ficha en color principal (18-12-2026) */
+.fp .fp-dl .fp-lbl, .fp .fp-h .fp-lbl { color: var(--n-strong); font-weight: 600; font-size: 13px; }
