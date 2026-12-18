@@ -57,7 +57,8 @@ export class ContractDetailDrawerComponent {
   readonly pv = signal('l1');
   // Versiones del encabezado (Javi pidió varias, 18-12-2026)
   readonly hvs = [{ id: 'h1', l: 'Actual' }, { id: 'h2', l: 'Con datos' }, { id: 'h3', l: 'Con etiquetas' }, { id: 'h4', l: 'Con cifras' }];
-  readonly hv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-cabecera'); return v && /^h[1-4]$/.test(v) ? v : 'h1'; } catch { return 'h1'; } })());
+  // Javi se quedó con «Con cifras» (18-12-2026): fijo, sin selector.
+  readonly hv = signal('h4');
   setHv(v: string): void { this.hv.set(v); try { localStorage.setItem('apolo-ficha-cabecera', v); } catch { /* sin almacenamiento */ } }
   iniciales(n: string | null | undefined): string {
     const w = (n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(x => x && !/^(de|la|el|y|del|cdad|cp|sl|sa)$/i.test(x));
@@ -134,7 +135,7 @@ export class ContractDetailDrawerComponent {
   fpPanel(kind: 'edit' | 'inc', s: ServicioListItem): void {
     if (kind === 'inc') { this.goTab('incid', s); return; }
     this.toggleEdit(s);
-    setTimeout(() => document.querySelector('.fp-panels > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    setTimeout(() => (document.querySelector('.fp-dialog input') as HTMLInputElement | null)?.focus(), 30);
   }
   /** Fee (indexado) o precio de energía medio, en €/MWh, de los periodos con valor. */
   feeMwh(s: ServicioListItem): number | null {

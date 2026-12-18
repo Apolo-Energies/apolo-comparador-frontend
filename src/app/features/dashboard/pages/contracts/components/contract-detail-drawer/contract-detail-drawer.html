@@ -586,10 +586,6 @@
   <div class="fp" [attr.data-pv]="pv()">
     <div class="fp-top">
       <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
-      <div class="fp-seg" role="tablist" aria-label="Versión del encabezado">
-        <span class="fp-seg__l">Encabezado</span>
-        @for (v of hvs; track v.id) { <button type="button" role="tab" [class.is-on]="hv() === v.id" [attr.aria-selected]="hv() === v.id" (click)="setHv(v.id)">{{ v.l }}</button> }
-      </div>
       <div class="fp-nav">
         @if (pos()) { <span>{{ pos() }}</span> }
         <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -708,6 +704,32 @@
             </div>
           </div>
         }
+      }
+      @if (editingServicioId() === s.Id) {
+        <div class="fp-modal" (click)="submittingEdit() ? null : cancelEdit()">
+          <div class="fp-dialog" role="dialog" aria-modal="true" aria-labelledby="fp-dlg-t" (click)="$event.stopPropagation()" (keydown.escape)="cancelEdit()">
+            <header class="fp-dialog__h">
+              <div>
+                <h2 id="fp-dlg-t">Editar datos del contrato</h2>
+                <p>{{ c.RazonSocialCliente || c.NombreCliente }} · {{ s.CUPS || '—' }}</p>
+              </div>
+              <button type="button" class="fp-ic" aria-label="Cerrar" (click)="cancelEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </header>
+            <div class="fp-dialog__b">
+              <label class="fp-field"><span>Email de facturación</span>
+                <input type="email" placeholder="cliente@correo.com" autofocus [ngModel]="editEmailFacturacion()" (ngModelChange)="editEmailFacturacion.set($event)" />
+              </label>
+              <label class="fp-field"><span>Cuenta de domiciliación (IBAN)</span>
+                <input type="text" placeholder="ES91 2100 0418 4502 0005 1332" [ngModel]="editIban()" (ngModelChange)="editIban.set($event)" />
+              </label>
+              <p class="fp-dialog__note">Se pueden cambiar mientras el contrato esté pendiente de firma. Las potencias, los precios y la dirección se cambian en el sistema de la comercializadora.</p>
+            </div>
+            <footer class="fp-dialog__f">
+              <button type="button" class="fp-btn" [disabled]="submittingEdit()" (click)="cancelEdit()">Cancelar</button>
+              <button type="button" class="fp-btn fp-btn--pri" [disabled]="submittingEdit()" (click)="submitEdit(s)">{{ submittingEdit() ? 'Guardando…' : 'Guardar cambios' }}</button>
+            </footer>
+          </div>
+        </div>
       }
       @if (ptab() !== 'incid') { <div class="fp-panels"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
     } @else {
@@ -912,7 +934,7 @@
 <!-- Edición antes de firma e incidencias de un servicio: compartido por la ficha clásica y la ficha como página -->
 <ng-template #svcPanels let-s>
               <!-- Sección expandida: EDICIÓN ANTES DE FIRMA -->
-              @if (editingServicioId() === s.Id) {
+              @if (editingServicioId() === s.Id && mode() !== 'pagina') {
                 <div class="px-4 py-3 border-t border-border bg-amber-500/5">
                   <div class="flex items-center justify-between mb-3">
                     <p class="text-[11px] font-semibold text-warning uppercase tracking-wider">
