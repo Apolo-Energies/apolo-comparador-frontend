@@ -29,7 +29,7 @@
           <div><span>Fecha de baja</span><b>{{ c.FechaFin ? fmtDate(c.FechaFin) : 'Sin fecha' }}</b></div>
         </div>
         <dl class="dd-facts2">
-          <div><dt>Servicios</dt><dd>{{ c.NumServicios }}</dd></div>
+          @if (mode() !== 'pagina') { <div><dt>Servicios</dt><dd>{{ c.NumServicios }}</dd></div> }
           <div><dt>Próximo vencimiento</dt><dd>{{ fmtDate(c.ProximoVencimiento) }}</dd></div>
           <div><dt>Último movimiento</dt><dd>{{ fmtDate(c.UltimoMovimiento) }}</dd></div>
           <div><dt>Comercial</dt><dd>{{ c.NombreComercialCliente || '—' }}</dd></div>
@@ -93,10 +93,12 @@
         }
       </div>
     }
+    @if (mode() !== 'pagina') {
     <div class="dd-sec">
       <h3>{{ c.Origen === 'quixotic' ? 'Contrato de gas' : 'Servicios' }}</h3>
       @if (c.Origen !== 'quixotic') { <span>{{ services().length }}</span> }
     </div>
+    }
 
     <section class="px-6 pb-8">
       @if (c.Origen === 'quixotic') {
@@ -277,12 +279,12 @@
       } @else {
         <ol class="flex flex-col gap-4">
           @for (s of services(); track trackByServicioId($index, s)) {
-            <li class="dd-svc" [class.is-open]="isServicioOpen(s.Id)">
+            <li class="dd-svc" [class.is-open]="mode() === 'pagina' || isServicioOpen(s.Id)">
               @let precios = periodos(s);
-              @let open = isServicioOpen(s.Id);
+              @let open = mode() === 'pagina' || isServicioOpen(s.Id);
 
               <!-- Cabecera plegable del servicio -->
-              <button type="button" class="dd-svc__h" [attr.aria-expanded]="open" (click)="toggleServicio(s.Id)">
+              <button type="button" class="dd-svc__h" [attr.aria-expanded]="open" (click)="mode() !== 'pagina' && toggleServicio(s.Id)">
                 <span class="dd-svc__ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
                   @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
                   @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
@@ -292,7 +294,7 @@
                   <small>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</small>
                 </span>
                 <span class="dd-est" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
-                <svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                @if (mode() !== 'pagina') { <svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg> }
               </button>
 
               @if (open) {

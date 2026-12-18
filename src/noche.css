@@ -799,3 +799,9 @@ body[data-skin="noche"] .dd-page .dd-fx0 .dd-btn { margin-top: 12px; }
 body[data-skin="noche"] .dd-page .dd-svc__b { gap: 18px; }
 body[data-skin="noche"] .dd-page .dd-svc__b > .dd-dates--svc { margin-bottom: -18px !important; }
 body[data-skin="noche"] .dd-page .dd-svc__b > :is(.dd-wk, .dd-facts, .dd-com, .dd-fx0) { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* Ficha como página: un contrato es un servicio, siempre abierto y sin desplegable (18-12-2026) */
+body[data-skin="noche"] .dd-page .dd-svc__h { cursor: default; }
+body[data-skin="noche"] .dd-page .dd-svc__h:hover { background: transparent; }
+body[data-skin="noche"] .dd-page .dd-svc { border-top: 0 !important; }
+body[data-skin="noche"] .dd-page .dd-wtabs { margin-bottom: 0; }
+body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
