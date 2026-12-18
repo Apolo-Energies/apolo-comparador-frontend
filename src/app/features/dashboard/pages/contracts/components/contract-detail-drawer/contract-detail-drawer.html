@@ -624,7 +624,7 @@
           <div class="fp-side">
             <nav class="fp-vtabs" role="tablist">
               @for (t of ptabs; track t.k) {
-                <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
                   <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
                 </button>
@@ -640,7 +640,7 @@
               <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c, v: true }" />
               <div class="fp-vtabs__list">
                 @for (t of ptabs; track t.k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
                   <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
                 </button>
@@ -660,7 +660,7 @@
               @for (g of pgrupos; track g.l) {
                 <p class="fp-vtabs__g">{{ g.l }}</p>
                 @for (k of g.k; track k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === k" [attr.aria-selected]="ptab() === k" (click)="ptab.set(k)">
+                  <button type="button" role="tab" [class.is-on]="ptab() === k" [attr.aria-selected]="ptab() === k" (click)="goTab(k, s)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[k]"/></svg>
                     <span><b>{{ tabL(k) }}</b></span>
                     @if (k === 'docs') { <em class="fp-tabs__n">{{ docsOk(s, c) }}/{{ docs(s, c).length }}</em> }
@@ -680,7 +680,7 @@
             <aside class="fp-rcol">
               <nav class="fp-vtabs" role="tablist">
                 @for (t of ptabs; track t.k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
                   <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
                 </button>
@@ -708,7 +708,7 @@
           </div>
         }
       }
-      <div class="fp-panels"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div>
+      @if (ptab() !== 'incid') { <div class="fp-panels"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
     } @else {
       <p class="fp-empty">{{ loading() ? 'Cargando el contrato…' : 'No hay datos de este contrato.' }}</p>
     }
@@ -733,16 +733,15 @@
       @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
       @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
       @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
-      <button type="button" class="fp-btn" [class.is-on]="expandedIncidencias() === s.Id" (click)="fpPanel('inc', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Incidencias</button>
     </div>
   </header>
 </ng-template>
 
 <!-- Qué toca hacer ahora -->
-<ng-template #fpNext let-nx let-s="s">
-  <div class="fp-next" [attr.data-tone]="nx.tone">
+<ng-template #fpNext let-nx let-s="s" let-big="big">
+  <div class="fp-next" [class.fp-next--big]="big" [attr.data-tone]="nx.tone">
     <i aria-hidden="true"></i>
-    <div><b>{{ nx.t }}</b>@if (nx.d) { <span>{{ nx.d }}</span> }</div>
+    <div>@if (big) { <small class="fp-lbl">Estado del contrato · {{ estadoLabel(s.Estado) }}</small> }<b>{{ nx.t }}</b>@if (nx.d) { <span>{{ nx.d }}</span> }</div>
     @if (diasBaja(s) !== null && s.FechaInicio) {
       <div class="fp-vig" [attr.title]="'Vigencia ' + fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin)">
         <span>{{ fmtDate(s.FechaInicio) }}</span><div class="fp-vig__t"><i [style.width.%]="vigPct(s)"></i></div><span>{{ fmtDate(s.FechaFin) }}</span>
@@ -1182,12 +1181,13 @@
     @case ('suministro') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section> }
     @case ('docs') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
     @case ('cliente') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
+    @case ('incid') { <div class="fp-panels fp-panels--tab"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
     @case ('facturas') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
     @case ('producto') { <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section> }
     @default {
       @if (full) {
+        <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s, big: true }" />
         <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-        <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
         <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
         <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
       } @else {

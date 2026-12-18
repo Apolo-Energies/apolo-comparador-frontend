@@ -55,7 +55,7 @@ export class ContractDetailDrawerComponent {
   readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
   readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina3'); return v && /^l[1-4]$/.test(v) ? v : 'l1'; } catch { return 'l1'; } })());
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
-  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }];
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
   readonly ptab = signal('resumen');
   /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
   tabMeta(k: string, s: ServicioListItem, c: ContratoClienteRow): string {
@@ -64,16 +64,18 @@ export class ContractDetailDrawerComponent {
       case 'suministro': return fmtKwh(this.consumoServicio(s));
       case 'cliente':    return s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—';
       case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
+      case 'incid':      { const i = this.incidenciasCache()[s.Id]; return Array.isArray(i) ? (i.length ? `${i.length} registradas` : 'Ninguna') : (c.TieneIncidencia ? 'Hay una abierta' : 'Sin incidencias'); }
       case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
       default:           return this.siguiente(s, c).t;
     }
   }
-  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro'] }, { l: 'Cliente', k: ['cliente', 'docs', 'facturas'] }];
+  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro', 'incid'] }, { l: 'Cliente', k: ['cliente', 'docs', 'facturas'] }];
   tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
   /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
   tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
     switch (k) {
       case 'resumen': return this.siguiente(s, c).tone;
+      case 'incid':   return c.TieneIncidencia ? 'bad' : 'ok';
       case 'docs':    return this.docsOk(s, c) === this.docs(s, c).length ? 'ok' : 'warn';
       case 'cliente': return s.EmailFacturacion && s.CodigoCuentaDomiciliacion ? 'ok' : 'warn';
       case 'producto': return s.NombreOfertaCTF ? 'ok' : 'warn';
@@ -87,6 +89,7 @@ export class ContractDetailDrawerComponent {
     suministro: 'M13 2 4 14h7l-1 8 9-12h-7z',
     cliente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
     docs: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
+    incid: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
     facturas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   };
   readonly svc = computed(() => this.services()[0] ?? null);
@@ -102,8 +105,16 @@ export class ContractDetailDrawerComponent {
     return rows.filter(r => r.consumo || r.kw || r.energia || r.potencia);
   }
   /** Abre edición o incidencias y baja hasta ellas. */
+  /** Cambia de apartado; Incidencias carga la lista al entrar y la cierra al salir. */
+  goTab(k: string, s: ServicioListItem): void {
+    const abierta = this.expandedIncidencias() === s.Id;
+    if (k === 'incid' && !abierta) this.toggleIncidencias(s.Id);
+    if (k !== 'incid' && abierta) this.toggleIncidencias(s.Id);
+    this.ptab.set(k);
+  }
   fpPanel(kind: 'edit' | 'inc', s: ServicioListItem): void {
-    if (kind === 'edit') this.toggleEdit(s); else this.toggleIncidencias(s.Id);
+    if (kind === 'inc') { this.goTab('incid', s); return; }
+    this.toggleEdit(s);
     setTimeout(() => document.querySelector('.fp-panels > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
   /** Fee (indexado) o precio de energía medio, en €/MWh, de los periodos con valor. */

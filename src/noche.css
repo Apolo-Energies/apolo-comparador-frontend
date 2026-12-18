@@ -982,3 +982,13 @@ body[data-skin="noche"] .dd-page .dd--wide > section { margin-top: 18px; }
 .fp-vtabs--head .fp-head { border-bottom: 1px solid var(--n-line); }
 .fp-vtabs--head .fp-pill { margin-top: 0; }
 .fp-side__c > .fp-kpis:first-child > div { padding-top: 22px; }
+/* Estado primero en Resumen e Incidencias como apartado (18-12-2026) */
+.fp-next--big { padding: 22px 28px; gap: 16px; }
+.fp-next--big > i { width: 10px; height: 10px; }
+.fp-next--big b { font: 500 20px/26px var(--n-num); letter-spacing: -0.01em; }
+.fp-next--big .fp-lbl { margin-bottom: 4px; }
+.fp-next--big span { font-size: 13px; }
+.fp-panels--tab > * { margin: 0; border-top: 0 !important; padding: 22px 28px !important; background: transparent !important; }
+.fp-panels--tab :is(p, span)[class*="uppercase"] { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; color: var(--n-mute) !important; }
+.fp-panels--tab button[class*="danger"] { height: 32px; padding: 0 12px !important; border-radius: 8px !important; border: 1px solid var(--n-line2) !important; background: var(--n-card) !important; color: var(--n-text) !important; font: 400 13px var(--n-ui) !important; }
+.fp-panels--tab button[class*="danger"]:hover { background: var(--n-raise) !important; }
