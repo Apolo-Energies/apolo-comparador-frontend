@@ -314,7 +314,7 @@ export class PanelNocheComponent {
       { i: 'pend', d: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l2.5 2', l: 'Pendientes de firma', n: rs.filter(r => r.EstadoFirma === 'pendiente').length, url: C, qp: { estado: 'para_firma' } },
       { i: 'tram', d: 'M6 20V4m0 1h11l-2.5 3.5L17 12H6', l: 'Para tramitar', n: rs.filter(r => est(r) === 'PARA_TRAMITAR').length, url: C, qp: { estado: 'para_tramitar' } },
       { i: 'inc', d: 'M12 4 2.8 19.5h18.4zM12 10v4M12 17h.01', l: 'Incidencias abiertas', n: this.stats.inc()?.length ?? 0, url: C, qp: { tramitacion: '1' } },
-      { i: 'venc', d: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', l: 'Vencen en 60 días', n: rs.filter(r => { const t = r.ProximoVencimiento ? new Date(r.ProximoVencimiento).getTime() : NaN; return t >= now && t <= now + 60 * DAY; }).length, url: C, qp: null },
+      { i: 'venc', d: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', l: 'Próximas renovaciones', n: rs.filter(r => { const t = r.ProximoVencimiento ? new Date(r.ProximoVencimiento).getTime() : NaN; return t >= now && t <= now + 60 * DAY; }).length, url: C, qp: null },
     ];
   });
 }
