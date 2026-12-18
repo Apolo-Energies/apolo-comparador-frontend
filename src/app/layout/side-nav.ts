@@ -35,9 +35,7 @@ const IC: Record<string, string> = {
     <aside class="nv">
       <div class="nv-top">
         <a routerLink="/dashboard/inicio" class="nv-brand" aria-label="Ir al Panel de control">
-          @if (logoSrc()) { <img class="nv-brand__word" [src]="logoSrc()" alt="Apolo Energies" /> }
-          <img class="nv-brand__sym" src="/apolo/isotipo_blanco.svg" alt="" />
-          <span class="nv-brand__name">Apolo Energies</span>
+          @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
         </a>
       </div>
 
