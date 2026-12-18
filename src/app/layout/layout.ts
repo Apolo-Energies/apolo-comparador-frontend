@@ -101,7 +101,8 @@ export class Layout {
   readonly menuV = signal('30'); // Menú propio «lista con separadores» (side-nav.ts), fijado por Javi el 16-12-2026.
   private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
   setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
-  readonly menuMode = signal<MenuMode>(readMenuMode());
+  // Estilo del vídeo: el menú no se puede cerrar (Javi, 18-12-2026); siempre completo en escritorio.
+  readonly menuMode = signal<MenuMode>('expanded');
   readonly menuOpen = computed(() => this.menuMode() !== 'hidden');
   readonly menuModes: { mode: MenuMode; label: string }[] = [
     { mode: 'expanded', label: 'Menú completo' },
@@ -178,7 +179,7 @@ export class Layout {
       const t = this.nocheTone.tone();
       this.theme.stored.set(t);
       document.body.dataset['tone'] = t;
-      document.body.dataset['fold'] = this.nocheTone.fold();
+      document.body.dataset['logo'] = this.nocheTone.logo();
       setNocheRemap(t === 'dark');
     });
     this.destroyRef.onDestroy(() => {
@@ -304,15 +305,6 @@ export class Layout {
   toggleMenu(): void {
     this.mobileOpen.update(v => !v);
   }
-
-  /** Plegar / desplegar el menú según la forma elegida: 1 y 4 lo ocultan del todo; 2 y 3 lo dejan en iconos. */
-  foldMenu(): void {
-    const f = this.nocheTone.fold();
-    if (f === '1' || f === '4') this.setMenuMode(this.menuMode() === 'hidden' ? 'expanded' : 'hidden');
-    else this.setMenuMode(this.menuMode() === 'compact' ? 'expanded' : 'compact');
-  }
-  /** Al cambiar de forma, el menú vuelve a mostrarse entero. */
-  pickFold(v: string): void { this.nocheTone.setFold(v); this.setMenuMode('expanded'); }
 
   setMenuMode(mode: MenuMode): void {
     if (this.tour.active()) return;

@@ -421,42 +421,32 @@ html body[data-skin="noche"][data-tone="light"] #app-menu .app-menu__inner { bor
 html body[data-skin="noche"][data-tone="light"] #app-menu .nv-brand img { filter: brightness(0) invert(1); }
 
 
-/* ═════ Formas de ocultar el menú (body[data-fold], selector «Ocultar menú» abajo) ═════ */
+/* ═════ Formas de poner el logo (body[data-logo], selector «Logo» abajo) ═════ */
 .lt-picker { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111113; color: #fff; font: 500 12px var(--n-ui); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); border: 1px solid #2A2A2E; }
 .lt-picker > span { padding: 0 8px 0 10px; opacity: .6; }
 .lt-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; border: 0; background: transparent; color: #D4D4D8; cursor: pointer; font: inherit; }
 .lt-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
 .lt-picker button.is-on { background: #fff; color: #111; } .lt-picker button.is-on b { background: #111; color: #fff; }
 
-/* Logo más grande; plegado se ve el símbolo */
-.app-menu[data-mode="compact"] .nv:not(.is-peek) .nv-top { flex-direction: column; height: auto; gap: 10px; }
-.app-menu[data-mode="compact"] .nv:not(.is-peek) .nv-brand { display: flex !important; }
-.app-menu[data-mode="compact"] .nv:not(.is-peek) .nv-brand img { height: 28px; max-width: 40px; }
 
-.nt-menubtn { display: none; width: 32px; height: 32px; margin-right: 4px; place-items: center; border-radius: 8px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-mute); cursor: pointer; flex: none; }
-.nt-menubtn:hover { color: var(--n-text); background: var(--n-raise); } .nt-menubtn svg { width: 16px; height: 16px; }
-.nt:has(.nt-menubtn) { justify-content: flex-start; } .nt .nt-r { margin-left: auto; }
-.nf-handle, .nf-tab { display: none; }
-.nf-handle svg, .nf-tab svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (min-width: 768px) {
-  html body[data-skin="noche"] #app-menu[data-open="true"] { overflow: visible; }
-
-  /* 1 · Botón arriba: el menú se oculta del todo y el botón vive junto al título */
-  html body[data-skin="noche"][data-fold="1"] .nt-menubtn { display: grid; }
-  html body[data-skin="noche"][data-fold="1"] .nv-fold { display: none; }
-
-  /* 2 · Asa en el borde: botón redondo pegado al borde del menú; plegado queda en iconos */
-  html body[data-skin="noche"][data-fold="2"] .nv-fold { display: none; }
-  html body[data-skin="noche"][data-fold="2"] .nf-handle { display: grid; place-items: center; position: absolute; top: 76px; right: -12px; z-index: 30; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-mute); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); opacity: 0; transition: opacity .15s; }
-  html body[data-skin="noche"][data-fold="2"] #app-menu:hover .nf-handle, html body[data-skin="noche"][data-fold="2"] .nf-handle:focus-visible { opacity: 1; }
-  html body[data-skin="noche"][data-fold="2"] #app-menu[data-mode="compact"] .nf-handle { opacity: 1; }
-  html body[data-skin="noche"][data-fold="2"] .nf-handle:hover { color: var(--n-text); }
-  html body[data-skin="noche"][data-tone="light"][data-fold="2"] .nf-handle { background: #18181B; border-color: #2A2A2E; color: #C7C7CC; }
-
-  /* 3 · Se abre al pasar: plegado en iconos y, al pasar el ratón, se abre por encima del contenido */
-  html body[data-skin="noche"][data-fold="3"] #app-menu[data-mode="compact"] .app-menu__inner:has(.nv.is-peek) { position: absolute; top: 0; left: 0; z-index: 50; width: 248px !important; box-shadow: 12px 0 32px -12px rgba(0,0,0,.5); }
-
-  /* 4 · Pestaña lateral: el botón del menú lo oculta del todo; una pestaña en el borde izquierdo lo vuelve a abrir */
-  html body[data-skin="noche"][data-fold="4"] .nf-tab { display: grid; place-items: center; position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 40; width: 18px; height: 56px; border-radius: 0 10px 10px 0; border: 1px solid var(--n-line2); border-left: 0; background: var(--n-raise); color: var(--n-mute); cursor: pointer; transition: width .15s; }
-  html body[data-skin="noche"][data-fold="4"] .nf-tab:hover { width: 26px; color: var(--n-text); }
-}
+html body[data-skin="noche"] #app-menu { overflow: visible; }
+.nv-top { margin-bottom: 18px; padding: 0 8px; }
+.nv-brand { width: 100%; text-decoration: none; }
+/* 1 · Grande: el logo entero a la izquierda, ocupando el ancho del menú */
+.nv-top[data-logo="1"] { height: 52px; }
+.nv-top[data-logo="1"] .nv-brand img { height: 34px; max-width: 190px; }
+/* 2 · Centrado: logo en el centro con una línea fina debajo */
+.nv-top[data-logo="2"] { height: auto; padding: 10px 0 20px; margin: 0 -12px 18px; border-bottom: 1px solid var(--n-line); }
+.nv-top[data-logo="2"] .nv-brand { justify-content: center; }
+.nv-top[data-logo="2"] .nv-brand img { height: 32px; max-width: 180px; object-position: center; }
+/* 3 · Símbolo y nombre: el símbolo de Apolo y el nombre escrito en la letra de marca */
+.nv-top[data-logo="3"] { height: 48px; }
+.nv-top[data-logo="3"] .nv-brand { gap: 11px; }
+.nv-top[data-logo="3"] .nv-brand__sym { height: 30px; width: 30px; object-fit: contain; }
+.nv-brand__name { font: 500 18px/1 var(--n-num); letter-spacing: -0.01em; color: var(--n-strong); white-space: nowrap; }
+.nv-brand__name b { font-weight: 400; color: var(--n-mute); }
+/* 4 · En tarjeta: el logo dentro de una tarjeta gris del mismo estilo que el selector de cartera */
+.nv-top[data-logo="4"] { height: auto; padding: 0; }
+.nv-top[data-logo="4"] .nv-brand { justify-content: center; height: 64px; border-radius: 12px; background: var(--n-raise); border: 1px solid var(--n-line2); }
+.nv-top[data-logo="4"] .nv-brand img { height: 30px; max-width: 170px; object-position: center; }
+.nv-fold, .nf-handle, .nf-tab, .nt-menubtn { display: none !important; }

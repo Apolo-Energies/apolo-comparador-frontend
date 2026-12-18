@@ -5,6 +5,7 @@ import { AuthService } from '@apolo-energies/auth';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
 import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
 import { getUserRoles } from '../core/helpers/auth.utils';
+import { NocheToneService } from './noche-tone.service';
 
 interface NavItem { key: string; label: string; icon: string; url?: string; match: string[]; children?: { label: string; url: string; badge?: boolean }[]; badge?: boolean }
 
@@ -32,14 +33,16 @@ const IC: Record<string, string> = {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside class="nv" [class.is-peek]="peek()" (mouseenter)="peek.set(compact())" (mouseleave)="peek.set(false)">
-      <div class="nv-top">
+    <aside class="nv">
+      <div class="nv-top" [attr.data-logo]="tone.logo()">
         <a routerLink="/dashboard/inicio" class="nv-brand" aria-label="Ir al Panel de control">
-          @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
+          @if (tone.logo() === '3') {
+            <img src="/apolo/isotipo_blanco.svg" alt="" class="nv-brand__sym" />
+            <span class="nv-brand__name">Apolo <b>Energies</b></span>
+          } @else if (logoSrc()) {
+            <img [src]="logoSrc()" alt="Apolo Energies" />
+          }
         </a>
-        <button type="button" class="nv-fold" (click)="fold.emit()" [attr.aria-label]="compact() ? 'Desplegar el menú' : 'Plegar el menú'" [attr.title]="compact() ? 'Desplegar el menú' : 'Plegar el menú'">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
-        </button>
       </div>
 
       <div class="nv-org-wrap">
@@ -136,13 +139,12 @@ export class SideNavComponent {
   readonly logoSrc = input<string | null>(null);
   readonly compact = input(false);
   readonly logout = output<void>();
-  /** Plegar o desplegar el menú (lo decide Layout). */
-  readonly fold = output<void>();
 
   private readonly san = inject(DomSanitizer);
   private readonly tokens = inject(RefreshTokenService);
   private readonly auth = inject(AuthService);
   readonly scope = inject(CollaboratorScopeService);
+  readonly tone = inject(NocheToneService);
   private readonly svgCache = new Map<string, SafeHtml>();
 
   readonly items: NavItem[] = [
@@ -161,8 +163,6 @@ export class SideNavComponent {
   readonly open = signal<string | null>(null);
   readonly userOpen = signal(false);
   readonly orgOpen = signal(false);
-  /** Forma 3: plegado en iconos, se abre por encima del contenido al pasar el ratón. */
-  readonly peek = signal(false);
   /** El menú de cartera sale a la derecha del botón, por encima del contenido (como en el vídeo). */
   readonly orgPos = signal({ top: 0, left: 0 });
   openOrg(e: MouseEvent): void {
@@ -209,5 +209,5 @@ export class SideNavComponent {
   svg(k: string): SafeHtml { let s = this.svgCache.get(k); if (!s) { s = this.san.bypassSecurityTrustHtml(IC[k] ?? ''); this.svgCache.set(k, s); } return s; }
   here(url: string): boolean { const u = this.currentUrl() ?? ''; return u === url || u.startsWith(url + '/') || u.startsWith(url + '?'); }
   on(it: NavItem): boolean { const u = this.currentUrl() ?? ''; return it.match.some(m => u.startsWith(m)); }
-  toggle(k: string): void { if (this.compact()) this.fold.emit(); this.open.set(this.open() === k ? null : k); }
+  toggle(k: string): void { this.open.set(this.open() === k ? null : k); }
 }
