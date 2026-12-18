@@ -17,8 +17,8 @@ const bajaAt = (r: ContratoClienteRow) => { const v = r.FechaFin ?? r.UltimoMovi
 const kwhOf = (r: ContratoClienteRow) => r.ConsumoTotal || 0;
 type GrafId = 'consumo' | 'neto';
 const GRAF_KEY = 'apolo-panel-grafica';
-type MedId = 'energia' | 'estados' | 'tarifas' | 'firma' | 'colab' | 'renov';
-const MED_KEY = 'apolo-panel-medidor';
+type MedId = 'energia' | 'estados' | 'tarifas' | 'firma' | 'renov';
+const MED_KEY = 'apolo-panel-medidor2';
 /** Colores del medidor: con significado donde lo hay (verde bien, ámbar pendiente, rojo mal) y distintos por categoría en el resto. */
 const COL = { verde: '#22C55E', ambar: '#F59E0B', naranja: '#F97316', rojo: '#EF4444', azul: '#3B82F6', violeta: '#8B5CF6', turquesa: '#14B8A6', gris: '#71717A', luz: '#FACC15' };
 const COL_POR: Record<string, string> = {
@@ -30,8 +30,8 @@ const COL_POR: Record<string, string> = {
 };
 const COL_SERIE = [COL.azul, COL.violeta, COL.turquesa, COL.ambar];
 const MEDS: { id: MedId; l: string }[] = [
-  { id: 'energia', l: 'Luz y gas' }, { id: 'estados', l: 'Estados' }, { id: 'tarifas', l: 'Tarifas' },
-  { id: 'firma', l: 'Firma' }, { id: 'colab', l: 'Colaboradores' }, { id: 'renov', l: 'Renovaciones' },
+  { id: 'estados', l: 'Estados' }, { id: 'firma', l: 'Firma' }, { id: 'energia', l: 'Luz y gas' },
+  { id: 'tarifas', l: 'Tarifas' }, { id: 'renov', l: 'Renovaciones' },
 ];
 const GRAFS: { id: GrafId; l: string }[] = [
   { id: 'consumo', l: 'Altas y bajas' }, { id: 'neto', l: 'Crecimiento neto' },
@@ -312,7 +312,7 @@ export class PanelNocheComponent {
 
   /* ── Medidor: varias versiones (Javi, 18-12-2026) ── */
   readonly meds = MEDS;
-  readonly medId = signal<MedId>(((): MedId => { try { const v = localStorage.getItem(MED_KEY) as MedId; return MEDS.some(g => g.id === v) ? v : 'energia'; } catch { return 'energia'; } })());
+  readonly medId = signal<MedId>(((): MedId => { try { const v = localStorage.getItem(MED_KEY) as MedId; return MEDS.some(g => g.id === v) ? v : 'estados'; } catch { return 'estados'; } })());
   readonly medColors = computed(() => this.med().parts.map(p => p.c));
   readonly medName = computed(() => MEDS.find(m => m.id === this.medId())?.l ?? '');
   stepMed(d: number): void { const i = MEDS.findIndex(m => m.id === this.medId()); this.setMed(MEDS[(i + d + MEDS.length) % MEDS.length].id); }
@@ -352,11 +352,6 @@ export class PanelNocheComponent {
         const m = count(env, r => lab[r.EstadoFirma!] ?? 'Otros'); const o = new Map(['Firmados', 'Pendientes', 'Caducados', 'Cancelados'].map(l => [l, m.get(l) ?? 0] as const));
         const { parts, shares } = split(o);
         return { icon: 'M4 20h16M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19H6z', label: 'Enviados a firma', value: this.f(env.length), parts, shares, url: C };
-      }
-      case 'colab': {
-        const { parts, shares } = split(count(rs, r => r.NombreDelegacion?.trim() || 'Sin colaborador', kwhOf), 3, 'Resto');
-        const t = rs.reduce((a, r) => a + kwhOf(r), 0);
-        return { icon: 'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20v-1a5 5 0 0 1 10 0v1m0 0v-1a5 5 0 0 1 10 0v1', label: 'Consumo por colaborador', value: `${this.f(t / 1000)} MWh`, parts, shares, url: '/dashboard/resumen' };
       }
       case 'renov': {
         const now = Date.now();
