@@ -1,5 +1,8 @@
 <ng-template #body>
   @if (client(); as c) {
+    @if (mode() === 'pagina' && c.Origen !== 'quixotic') {
+      <ng-container [ngTemplateOutlet]="fichaPage" [ngTemplateOutletContext]="{ $implicit: c }" />
+    } @else {
     <!-- ===================== CABECERA (3 versiones) ===================== -->
     <div class="dd" [attr.data-v]="dv()" [class.dd--wide]="wide()" [attr.data-mode]="mode()">
     @if (wide()) {
@@ -567,6 +570,219 @@
                   </button>
                 </div>
 
+              <ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" />
+              }
+            </li>
+          }
+        </ol>
+      }
+    </section>
+    </div>
+    }
+  }
+</ng-template>
+<!-- ═══════════ Ficha del contrato como página: 3 versiones (18-12-2026) ═══════════ -->
+<ng-template #fichaPage let-c>
+  <div class="fp" [attr.data-pv]="pv()">
+    <div class="fp-top">
+      <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
+      <div class="fp-seg" role="tablist" aria-label="Versión de la ficha">
+        @for (v of pvs; track v.id) { <button type="button" role="tab" [class.is-on]="pv() === v.id" [attr.aria-selected]="pv() === v.id" (click)="setPv(v.id)">{{ v.l }}</button> }
+      </div>
+      <div class="fp-nav">
+        @if (pos()) { <span>{{ pos() }}</span> }
+        <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="fp-ic" [disabled]="!hasNext()" (click)="next.emit()" aria-label="Contrato siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    @if (svc(); as s) {
+      @let nx = siguiente(s, c);
+      @let filas = filasP(s);
+      @switch (pv()) {
+        <!-- 1 · Resumen: todo en una sola vista, sin pestañas -->
+        @case ('1') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-grid">
+            <div class="fp-col">
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
+            </div>
+            <aside class="fp-col fp-col--side">
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
+            </aside>
+          </div>
+        }
+        <!-- 2 · Pestañas: cabecera y cifras fijas, el detalle en cuatro pestañas -->
+        @case ('2') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <nav class="fp-tabs" role="tablist">
+            @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}</button> }
+          </nav>
+          @switch (ptab()) {
+            @case ('suministro') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section> }
+            @case ('cliente') { <section class="fp-cell fp-cell--pad fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
+            @case ('facturas') { <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
+            @default {
+              <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+              <section class="fp-cell fp-cell--pad"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
+              <section class="fp-cell fp-cell--pad"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
+            }
+          }
+        }
+        <!-- 3 · Expediente: a la izquierda quién y en qué punto está; a la derecha todos los datos -->
+        @default {
+          <div class="fp-exp">
+            <aside class="fp-exp__l">
+              <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c, v: true }" />
+              <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+              <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: false }" /></section>
+            </aside>
+            <div class="fp-exp__r">
+              <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
+              <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
+              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
+            </div>
+          </div>
+        }
+      }
+      <div class="fp-panels"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div>
+    } @else {
+      <p class="fp-empty">{{ loading() ? 'Cargando el contrato…' : 'No hay datos de este contrato.' }}</p>
+    }
+  </div>
+</ng-template>
+
+<!-- Cabecera: cliente, CUPS, estado y acciones -->
+<ng-template #fpHead let-s let-c="c" let-v="v">
+  <header class="fp-head" [class.fp-head--v]="v">
+    <div class="fp-head__id">
+      <span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
+        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
+        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
+      </span>
+      <div>
+        <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
+        <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</p>
+      </div>
+      <span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
+    </div>
+    <div class="fp-acts">
+      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
+      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
+      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
+      <button type="button" class="fp-btn" [class.is-on]="expandedIncidencias() === s.Id" (click)="fpPanel('inc', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Incidencias</button>
+    </div>
+  </header>
+</ng-template>
+
+<!-- Qué toca hacer ahora -->
+<ng-template #fpNext let-nx let-s="s">
+  <div class="fp-next" [attr.data-tone]="nx.tone">
+    <i aria-hidden="true"></i>
+    <div><b>{{ nx.t }}</b>@if (nx.d) { <span>{{ nx.d }}</span> }</div>
+    @if (diasBaja(s) !== null && s.FechaInicio) {
+      <div class="fp-vig" [attr.title]="'Vigencia ' + fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin)">
+        <span>{{ fmtDate(s.FechaInicio) }}</span><div class="fp-vig__t"><i [style.width.%]="vigPct(s)"></i></div><span>{{ fmtDate(s.FechaFin) }}</span>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<!-- Cuatro cifras -->
+<ng-template #fpKpis let-s let-c="c">
+  <section class="fp-kpis">
+    <div><p class="fp-lbl">Consumo anual</p><p class="fp-num">{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></p><p class="fp-note">Más consumo en {{ topPeriodo(periodos(s)) }}</p></div>
+    <div><p class="fp-lbl">Comisión estimada</p><p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}</p><p class="fp-note">Margen sin IVA</p></div>
+    <div><p class="fp-lbl">{{ diasBaja(s) !== null && diasBaja(s)! < 0 ? 'De baja hace' : 'Quedan' }}</p><p class="fp-num">{{ diasBaja(s) !== null ? abs(diasBaja(s)!) : '—' }}<small>{{ diasBaja(s) !== null ? 'días' : '' }}</small></p><p class="fp-note">Fin {{ s.FechaFin ? fmtDate(s.FechaFin) : 'sin fecha' }}{{ s.Renovacion ? ' · se renueva' : '' }}</p></div>
+    <div><p class="fp-lbl">Firma</p><p class="fp-num fp-num--t">{{ firmaLabel(c.EstadoFirma) }}</p><p class="fp-note">Estado desde {{ fmtDate(s.FechaEstado) }}</p></div>
+  </section>
+</ng-template>
+
+<!-- Periodos: consumo, potencia contratada y precios en una tabla -->
+<ng-template #fpPer let-s let-f="f">
+  <div class="fp-h"><p class="fp-lbl">Consumo y precios por periodo</p><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
+  @if (f.length) {
+    <table class="fp-t">
+      <thead><tr><th>Periodo</th><th class="fp-t__bar">Consumo anual</th>@if (conKw(f)) { <th>Potencia contratada</th> }<th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }} <small>c€/kWh</small></th><th>Potencia <small>c€/kW·día</small></th></tr></thead>
+      <tbody>
+        @for (r of f; track r.p) {
+          <tr>
+            <td><span class="fp-p">{{ r.p }}</span></td>
+            <td class="fp-t__bar"><div class="fp-bar"><div class="fp-bar__t"><i [style.width.%]="barPct(f, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div></td>
+            @if (conKw(f)) { <td>{{ fmtKw(r.kw) }}</td> }<td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else { <p class="fp-empty">Sin consumos ni precios por periodo.</p> }
+</ng-template>
+
+<!-- Cliente, facturación y equipo -->
+<ng-template #fpCli let-s let-c="c">
+  <div class="fp-dl">
+    <p class="fp-lbl">Titular y facturación</p>
+    <dl>
+      <div><dt>Titular del suministro</dt><dd>{{ s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—' }}</dd></div>
+      <div><dt>NIF del titular</dt><dd class="fp-mono">{{ s.NIFTitularSuministro || c.NIF || '—' }}</dd></div>
+      <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
+      <div><dt>Forma de pago</dt><dd>{{ pagoLabel(s.TipoPagoFacturas) }}</dd></div>
+      <div><dt>Cuenta</dt><dd class="fp-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
+    </dl>
+  </div>
+  <div class="fp-dl">
+    <p class="fp-lbl">Direcciones</p>
+    <dl>
+      <div><dt>Fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
+      <div><dt>Suministro</dt><dd>{{ s.DireccionSuministro || '—' }}@if (localizacion(s) !== s.DireccionSuministro) {<br><small>{{ s.CPSuministro ? s.CPSuministro + ' ' : '' }}{{ localizacion(s) }}</small>}</dd></div>
+    </dl>
+    <p class="fp-lbl">Equipo</p>
+    <dl>
+      <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
+      <div><dt>Colaborador</dt><dd>{{ s.NombreDelegacion || c.NombreDelegacion || '—' }}</dd></div>
+      <div><dt>Contrato firmado</dt><dd>@if (s.IdContratoFirmado) { <button type="button" class="fp-lnk" (click)="downloadContratoFirmado(s)">Descargar PDF</button> } @else { No disponible }</dd></div>
+    </dl>
+  </div>
+</ng-template>
+
+<!-- Facturas -->
+<ng-template #fpFact let-s>
+  @let fx = facturasCache()[s.Id];
+  <div class="fp-h"><p class="fp-lbl">Facturas</p>@if (fx === undefined) { <button type="button" class="fp-btn" (click)="loadFacturas(s)">Ver facturas</button> }</div>
+  @if (fx === 'loading') { <p class="fp-empty">Cargando facturas…</p> }
+  @else if (fx === 'error') { <p class="fp-empty">No se pudieron cargar las facturas.</p> }
+  @else if (fx === undefined) { <p class="fp-empty">Se consultan al momento a la comercializadora.</p> }
+  @else if (fx.length === 0) { <p class="fp-empty">Sin facturas para este contrato.</p> }
+  @else {
+    <table class="fp-t">
+      <thead><tr><th>Nº</th><th>Emisión</th><th>Periodo</th><th>Consumo</th><th>Importe</th><th></th></tr></thead>
+      <tbody>
+        @for (x of fx; track x.id) {
+          <tr><td class="fp-mono">{{ x.numero || '—' }}</td><td>{{ fmtDate(x.fechaEmision) }}</td><td>{{ fmtDate(x.fechaInicio) }} – {{ fmtDate(x.fechaFin) }}</td>
+            <td>{{ x.consumoKwh !== null ? fmtKwh(x.consumoKwh) : '—' }}</td><td>{{ x.importe !== null ? fmtEuros(x.importe) : '—' }}</td>
+            <td>@if (x.idArchivo) { <button type="button" class="fp-lnk" (click)="downloadFactura(x.idArchivo)">PDF</button> }</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</ng-template>
+
+<!-- Recorrido: de la creación a la baja -->
+<ng-template #fpPasos let-s let-c="c" let-h="h">
+  <ol class="fp-pasos" [class.fp-pasos--h]="h">
+    @for (p of pasos(s, c); track p.l) {
+      <li [class.is-on]="p.on" [class.is-now]="p.now"><i aria-hidden="true"></i><b>{{ p.l }}</b>@if (p.f) { <span>{{ p.f }}</span> }</li>
+    }
+  </ol>
+</ng-template>
+
+
+<!-- Edición antes de firma e incidencias de un servicio: compartido por la ficha clásica y la ficha como página -->
+<ng-template #svcPanels let-s>
               <!-- Sección expandida: EDICIÓN ANTES DE FIRMA -->
               @if (editingServicioId() === s.Id) {
                 <div class="px-4 py-3 border-t border-border bg-amber-500/5">
@@ -804,15 +1020,7 @@
                     </ul>
                   }
                 </div>
-              }
-              }
-            </li>
-          }
-        </ol>
-      }
-    </section>
-    </div>
-  }
+}
 </ng-template>
 
 @if (mode() === 'fila' || mode() === 'pagina') {

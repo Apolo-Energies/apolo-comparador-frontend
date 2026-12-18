@@ -49,6 +49,75 @@ export class ContractDetailDrawerComponent {
   readonly bodyV = computed(() => (this.wide() ? 'w' : this.dv()));
   readonly wTabs = [{ k: 'cliente', l: 'Datos del cliente' }, { k: 'consumos', l: 'Consumos' }, { k: 'precios', l: 'Precios' }, { k: 'comisiones', l: 'Comisiones' }, { k: 'facturas', l: 'Facturas' }];
   readonly wtab = signal('cliente');
+
+  // ── Ficha como página: versiones para elegir (Javi, 18-12-2026) ──
+  readonly pvs = [{ id: '1', l: 'Resumen' }, { id: '2', l: 'Pestañas' }, { id: '3', l: 'Expediente' }];
+  readonly pv = signal((() => { try { return localStorage.getItem('apolo-ficha-pagina') ?? '1'; } catch { return '1'; } })());
+  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina', v); } catch { /* sin almacenamiento */ } }
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'suministro', l: 'Suministro y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'facturas', l: 'Facturas' }];
+  readonly ptab = signal('resumen');
+  readonly svc = computed(() => this.services()[0] ?? null);
+
+  /** Potencia contratada por periodo junto al consumo y los precios. */
+  filasP(s: ServicioListItem): { p: string; consumo: number | null; kw: number | null; energia: number | null; potencia: number | null }[] {
+    const kw = [s.PotenciaP1, s.PotenciaP2, s.PotenciaP3, s.PotenciaP4, s.PotenciaP5, s.PotenciaP6];
+    const base = this.periodos(s);
+    const rows = [1, 2, 3, 4, 5, 6].map(i => {
+      const r = base.find(x => x.p === `P${i}`);
+      return { p: `P${i}`, consumo: r?.consumo ?? null, kw: kw[i - 1] ?? null, energia: r?.energia ?? null, potencia: r?.potencia ?? null };
+    });
+    return rows.filter(r => r.consumo || r.kw || r.energia || r.potencia);
+  }
+  /** Abre edición o incidencias y baja hasta ellas. */
+  fpPanel(kind: 'edit' | 'inc', s: ServicioListItem): void {
+    if (kind === 'edit') this.toggleEdit(s); else this.toggleIncidencias(s.Id);
+    setTimeout(() => document.querySelector('.fp-panels > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  conKw(f: { kw: number | null }[]): boolean { return f.some(r => !!r.kw); }
+  fmtKw(v: number | null): string { return v ? `${v.toLocaleString('es-ES', { maximumFractionDigits: 3 })} kW` : '—'; }
+  pagoLabel(t: string | null | undefined): string {
+    const m: Record<string, string> = { D: 'Domiciliación', T: 'Transferencia', R: 'Recibo' };
+    return t ? (m[t.toUpperCase()] ?? t) : '—';
+  }
+  firmaLabel(f: string | null | undefined): string {
+    return ({ firmado: 'Firmado', pendiente: 'Pendiente de firma', expirado: 'Firma caducada', cancelado: 'Firma cancelada' } as Record<string, string>)[f ?? ''] ?? 'Sin firma';
+  }
+
+  /** Qué toca hacer con el contrato ahora, en una frase. */
+  siguiente(s: ServicioListItem, c: ContratoClienteRow): { t: string; d: string; tone: 'ok' | 'warn' | 'bad' | 'mute' } {
+    const e = (s.Estado ?? '').toUpperCase();
+    const dias = this.diasBaja(s);
+    if (c.TieneIncidencia) return { t: 'Tiene una incidencia abierta', d: 'Revísala en Incidencias para que el contrato pueda seguir.', tone: 'bad' };
+    if (c.EstadoFirma === 'expirado') return { t: 'La firma ha caducado', d: 'Hay que volver a enviar el contrato al cliente para que lo firme.', tone: 'bad' };
+    if (e === 'PARA_FIRMA' || c.EstadoFirma === 'pendiente') return { t: 'Esperando la firma del cliente', d: 'Cuando firme, el contrato pasará a tramitarse.', tone: 'warn' };
+    if (e === 'PARA_TRAMITAR') return { t: 'Listo para tramitar', d: 'Firmado. Falta enviarlo a la distribuidora.', tone: 'warn' };
+    if (e === 'PREVIO' || e === 'PARA_ESTUDIO') return { t: 'En estudio', d: 'Aún no se ha enviado a firma.', tone: 'warn' };
+    if (e === 'VALIDO' || e === 'CONFIRMADO') return { t: 'Validado, pendiente de activar', d: 'La distribuidora lo ha aceptado. Se activará en la fecha de inicio.', tone: 'ok' };
+    if (e === 'ACTIVO' || e === 'F' || e === 'A' || e === 'RENOVADO' || e === 'R') {
+      if (dias !== null && dias >= 0 && dias <= 60) return { t: `Vence en ${dias} días`, d: 'Buen momento para ofrecer la renovación.', tone: 'warn' };
+      return { t: 'Activo', d: s.FechaFin ? `En vigor hasta el ${fmtDate(s.FechaFin)}${s.Renovacion ? ', con renovación automática' : ''}.` : 'Contrato en vigor.', tone: 'ok' };
+    }
+    if (e === 'KO' || e === 'DESESTIMADO' || e === 'ANULADO' || e === 'RECHAZADO' || e === 'C') return { t: 'Rechazado', d: 'No llegó a activarse. Revisa las incidencias para saber el motivo.', tone: 'bad' };
+    if (e === 'BAJA' || e === 'FINALIZADO' || e === 'B') return { t: 'De baja', d: s.FechaFin ? `Terminó el ${fmtDate(s.FechaFin)}.` : 'El contrato ya no está en vigor.', tone: 'mute' };
+    return { t: estadoLabel(s.Estado), d: '', tone: 'mute' };
+  }
+
+  /** Pasos del contrato, de la creación a la baja. */
+  pasos(s: ServicioListItem, c: ContratoClienteRow): { l: string; f: string; on: boolean; now: boolean }[] {
+    const e = (s.Estado ?? '').toUpperCase();
+    const firmado = c.EstadoFirma === 'firmado' || ['PARA_TRAMITAR', 'VALIDO', 'CONFIRMADO', 'ACTIVO', 'RENOVADO', 'BAJA', 'FINALIZADO', 'F', 'A', 'R', 'B'].includes(e);
+    const activo = ['ACTIVO', 'RENOVADO', 'BAJA', 'FINALIZADO', 'F', 'A', 'R', 'B'].includes(e);
+    const fin = ['BAJA', 'FINALIZADO', 'B'].includes(e);
+    const out = [
+      { l: 'Creado', f: c.FechaCreacion ? fmtDate(c.FechaCreacion.slice(0, 10)) : '—', on: true, now: false },
+      { l: firmado ? 'Firmado' : this.firmaLabel(c.EstadoFirma), f: firmado ? '' : 'Pendiente', on: firmado, now: !firmado },
+      { l: 'Validado por la distribuidora', f: '', on: activo || ['VALIDO', 'CONFIRMADO'].includes(e), now: firmado && !activo && !['VALIDO', 'CONFIRMADO'].includes(e) },
+      { l: 'Inicio del suministro', f: s.FechaInicio ? fmtDate(s.FechaInicio) : 'Sin fecha', on: activo, now: ['VALIDO', 'CONFIRMADO'].includes(e) },
+      { l: fin ? 'Baja' : 'Fin de contrato', f: s.FechaFin ? fmtDate(s.FechaFin) : 'Sin fecha', on: fin, now: activo && !fin },
+    ];
+    if (['KO', 'DESESTIMADO', 'ANULADO', 'RECHAZADO', 'C'].includes(e)) return [out[0], { l: estadoLabel(s.Estado), f: s.FechaEstado ? fmtDate(s.FechaEstado) : '', on: true, now: true }];
+    return out;
+  }
   diasBaja(s: ServicioListItem): number | null { return s.FechaFin ? calcDias(s.FechaFin) : null; }
   readonly abs = Math.abs;
   topPeriodo(rows: { p: string; consumo: number | null }[]): string {
