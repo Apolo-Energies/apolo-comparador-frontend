@@ -409,62 +409,13 @@ html body[data-skin="noche"][data-tone="light"] .p-dialog-mask, html body[data-s
 .nt-tone button[aria-pressed="true"] { background: var(--n-hover); color: var(--n-text); }
 .nt-tone svg { width: 15px; height: 15px; }
 
-/* ═════ Cuatro versiones del modo blanco (body[data-light], selector «Blanco» abajo) ═════ */
-html body[data-skin="noche"]:not([data-tone="light"]) .lt-picker { display: none !important; }
-.lt-picker { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111113; color: #fff; font: 500 12px var(--n-ui); box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); }
-.lt-picker > span { padding: 0 8px 0 10px; opacity: .6; }
-.lt-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; border: 0; background: transparent; color: #D4D4D8; cursor: pointer; font: inherit; }
-.lt-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
-.lt-picker button.is-on { background: #fff; color: #111; } .lt-picker button.is-on b { background: #111; color: #fff; }
-
-/* 1 · Panel blanco: marco gris claro y el contenido en una hoja blanca con esquinas redondeadas */
-html body[data-skin="noche"][data-tone="light"][data-light="1"] {
-  --n-bg: #FFFFFF; --n-side: #F2F2F4; --n-raise: #F4F4F5; --n-hover: #E9E9EC; --n-line: #ECECEF; --n-line2: #DEDEE3;
-}
-@media (min-width: 768px) {
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] .relative.flex.h-screen,
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] .relative.flex.h-screen > div:last-child { background: #F2F2F4 !important; }
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] #app-menu,
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] #app-menu .app-menu__inner { border-right: 0; }
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] main { margin: 10px 10px 10px 0 !important; border-radius: 16px !important; border: 1px solid #E4E4E8 !important; box-shadow: 0 1px 2px rgba(0,0,0,.04) !important; background: #fff !important; }
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] .nt { border-radius: 16px 16px 0 0; }
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] .nv-item.is-on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px #E4E4E8; }
-  html body[data-skin="noche"][data-tone="light"][data-light="1"] :is(.nv-org, .nv-news) { background: #fff; }
-}
-
-/* 2 · Papel: blancos cálidos, líneas color arena y texto casi negro tostado */
-html body[data-skin="noche"][data-tone="light"][data-light="2"] {
-  --n-bg: #FBFAF7; --n-side: #F5F3EE; --n-card: #FFFFFF; --n-raise: #F2EFE9; --n-hover: #EAE6DE; --n-line: #ECE8E0; --n-line2: #DFDACF;
-  --n-text: #1C1917; --n-text2: #44403C; --n-mute: #78716C; --n-soft: #A8A29E; --n-strong: #1C1917;
-  --n-btn: #1C1917; --n-btn-h: #000;
-  --n-tick-on: rgba(28,25,23,.8); --n-dot-on: #44403C; --n-dot-off: #D6D3D1;
-  --n-seg1: linear-gradient(180deg,#44403C,#292524); --n-seg2: linear-gradient(180deg,#A8A29E,#8F8984); --n-seg3: linear-gradient(180deg,#E7E5E4,#D6D3D1);
-}
-html:has(body[data-skin="noche"][data-tone="light"][data-light="2"]) { background: #FBFAF7 !important; }
-
-/* 3 · Menú negro: el menú lateral se queda como en el vídeo y el contenido va en blanco */
-html body[data-skin="noche"][data-tone="light"][data-light="3"] #app-menu {
+/* Modo blanco elegido por Javi (18-12-2026, versión 3 «Menú negro»): el menú lateral se queda negro como en el vídeo y el contenido va en blanco */
+html body[data-skin="noche"][data-tone="light"] #app-menu {
   --n-side: #0E0E10; --n-card: #111113; --n-raise: #18181B; --n-hover: #232327; --n-line: #1E1E21; --n-line2: #2A2A2E;
   --n-text: #EDEDED; --n-text2: #C7C7CC; --n-mute: #8E8E93; --n-soft: #6E6E73; --n-strong: #FFFFFF;
   --n-ava: linear-gradient(135deg, #3A3A3E, #1C1C1F);
 }
-html body[data-skin="noche"][data-tone="light"][data-light="3"] #app-menu .nv-ava { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
-html body[data-skin="noche"][data-tone="light"][data-light="3"] #app-menu,
-html body[data-skin="noche"][data-tone="light"][data-light="3"] #app-menu .app-menu__inner { border-right: 0; }
-html body[data-skin="noche"][data-tone="light"][data-light="3"] #app-menu .nv-brand img { filter: brightness(0) invert(1); }
-
-/* 4 · Azul Apolo: blanco y negro con el azul de la marca solo en lo activo y el botón principal */
-html body[data-skin="noche"][data-tone="light"][data-light="4"] {
-  --n-bg: #FFFFFF; --n-side: #F7F9FB; --n-raise: #F2F5F8; --n-hover: #E8EEF4; --n-line: #E8ECF0; --n-line2: #DCE2E8;
-  --n-mute: #6B7280; --n-soft: #9CA3AF;
-  --n-btn: #0872AD; --n-btn-h: #06639A; --n-btn-t: #FFFFFF;
-  --n-tick-on: rgba(8,114,173,.85); --n-dot-on: #0872AD;
-  --n-seg1: linear-gradient(180deg,#0A86CC,#0872AD); --n-seg2: linear-gradient(180deg,#7DB6D9,#5FA2CB); --n-seg3: linear-gradient(180deg,#E3EDF4,#D3E2EC);
-}
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .nv-item.is-on { background: #EAF3F9; color: #0872AD; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .nv-item.is-on > svg { color: #0872AD; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .nv-sub a.is-on { background: #EAF3F9; color: #0872AD; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .nt-tone button[aria-pressed="true"] { background: #EAF3F9; color: #0872AD; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .np-btn { background: #0872AD; border-color: #0872AD; color: #fff; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .np-btn:hover { background: #06639A; }
-html body[data-skin="noche"][data-tone="light"][data-light="4"] .np-count { background: #EAF3F9; color: #0872AD; }
+html body[data-skin="noche"][data-tone="light"] #app-menu .nv-ava { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html body[data-skin="noche"][data-tone="light"] #app-menu,
+html body[data-skin="noche"][data-tone="light"] #app-menu .app-menu__inner { border-right: 0; }
+html body[data-skin="noche"][data-tone="light"] #app-menu .nv-brand img { filter: brightness(0) invert(1); }

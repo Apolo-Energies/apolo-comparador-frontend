@@ -167,12 +167,6 @@
 
 
 <app-menu-extras class="mx-host" />
-<div class="lt-picker" role="group" aria-label="Versión del modo blanco">
-  <span>Blanco</span>
-  @for (o of nocheTone.lights; track o.id) {
-    <button type="button" [class.is-on]="nocheTone.light() === o.id" (click)="nocheTone.setLight(o.id)"><b>{{ $index + 1 }}</b>{{ o.l }}</button>
-  }
-</div>
 <div class="mv-picker" role="group" aria-label="Versión del menú lateral">
   <span class="mv-picker__t">Menú</span>
   @for (o of menuVs; track o.id) {
