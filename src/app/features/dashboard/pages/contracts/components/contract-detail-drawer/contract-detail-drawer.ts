@@ -51,10 +51,10 @@ export class ContractDetailDrawerComponent {
   readonly wtab = signal('cliente');
 
   // ── Ficha como página: versiones para elegir (Javi, 18-12-2026) ──
-  // Javi eligió «Pestañas» (18-12-2026) y pidió variantes de esa versión.
-  readonly pvs = [{ id: 'a', l: 'Arriba' }, { id: 'b', l: 'Lateral' }, { id: 'c', l: 'Resumen fijo' }, { id: 'd', l: 'Por bloques' }];
-  readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina2'); return v && 'abcd'.includes(v) ? v : 'a'; } catch { return 'a'; } })());
-  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina2', v); } catch { /* sin almacenamiento */ } }
+  // Javi eligió «Pestañas» y luego la variante «Lateral» (18-12-2026); pidió 4 versiones de esa.
+  readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
+  readonly pv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-pagina3'); return v && /^l[1-4]$/.test(v) ? v : 'l1'; } catch { return 'l1'; } })());
+  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
   readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto y margen' }, { k: 'suministro', l: 'Consumo y precios' }, { k: 'cliente', l: 'Cliente' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }];
   readonly ptab = signal('resumen');
   /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
@@ -66,6 +66,19 @@ export class ContractDetailDrawerComponent {
       case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
       case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
       default:           return this.siguiente(s, c).t;
+    }
+  }
+  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'suministro'] }, { l: 'Cliente', k: ['cliente', 'docs', 'facturas'] }];
+  tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
+  /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
+  tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
+    switch (k) {
+      case 'resumen': return this.siguiente(s, c).tone;
+      case 'docs':    return this.docsOk(s, c) === this.docs(s, c).length ? 'ok' : 'warn';
+      case 'cliente': return s.EmailFacturacion && s.CodigoCuentaDomiciliacion ? 'ok' : 'warn';
+      case 'producto': return s.NombreOfertaCTF ? 'ok' : 'warn';
+      case 'suministro': return this.periodos(s).length ? 'ok' : 'warn';
+      default: return 'mute';
     }
   }
   readonly ptabIc: Record<string, string> = {

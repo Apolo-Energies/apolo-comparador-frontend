@@ -618,17 +618,8 @@
           </div>
         }
         <!-- 2 · Pestañas: cabecera y cifras fijas, el detalle en cuatro pestañas -->
-        <!-- Pestañas · A: pestañas arriba, bajo la cabecera y las cifras -->
-        @case ('a') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <nav class="fp-tabs" role="tablist">
-            @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}@if (t.k === 'docs') { <em class="fp-tabs__n">{{ docsOk(s, c) }}/{{ docs(s, c).length }}</em> }</button> }
-          </nav>
-          <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
-        }
-        <!-- Pestañas · B: menú lateral con un dato de cada pestaña -->
-        @case ('b') {
+        <!-- Lateral · 1: menú a la izquierda con un dato en cada apartado -->
+        @case ('l1') {
           <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
           <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
           <div class="fp-side">
@@ -643,53 +634,64 @@
             <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
           </div>
         }
-        <!-- Pestañas · C: resumen fijo a la izquierda, pestañas a la derecha -->
-        @case ('c') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-fix">
-            <aside class="fp-fix__l">
-              <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
+        <!-- Lateral · 2: el cliente y las acciones viven en el menú; a la derecha, cifras y contenido -->
+        @case ('l2') {
+          <div class="fp-side fp-side--tall">
+            <nav class="fp-vtabs fp-vtabs--head" role="tablist">
+              <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c, v: true }" />
+              <div class="fp-vtabs__list">
+                @for (t of ptabs; track t.k) {
+                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
+                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
+                </button>
+                }
+              </div>
+            </nav>
+            <div class="fp-side__c">
               <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-              <button type="button" class="fp-docbar" (click)="ptab.set('docs')">
-                <span><b>Documentación</b><small>{{ docsOk(s, c) }} de {{ docs(s, c).length }} documentos</small></span>
-                <i class="fp-docbar__t"><i [style.width.%]="docsOk(s, c) / docs(s, c).length * 100"></i></i>
-              </button>
-            </aside>
-            <div class="fp-fix__r">
-              <nav class="fp-tabs" role="tablist">
-                @for (t of ptabs; track t.k) { @if (t.k !== 'resumen') { <button type="button" role="tab" [class.is-on]="ptab() === t.k || (t.k === 'producto' && ptab() === 'resumen')" (click)="ptab.set(t.k)">{{ t.l }}</button> } }
-              </nav>
-              <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: false }" />
+              <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
             </div>
           </div>
         }
-        <!-- Pestañas · D: resumen por bloques que llevan a cada pestaña -->
-        @case ('d') {
+        <!-- Lateral · 3: menú por grupos, con semáforo de lo que está completo -->
+        @case ('l3') {
           <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-chipbar">
-            <div class="fp-seg fp-seg--lg" role="tablist">
-              @for (t of ptabs; track t.k) { <button type="button" role="tab" [class.is-on]="ptab() === t.k" (click)="ptab.set(t.k)">{{ t.l }}</button> }
-            </div>
-          </div>
-          @if (ptab() === 'resumen') {
-            <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
-            <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-            <div class="fp-blocks">
-              @for (t of ptabs; track t.k) {
-                @if (t.k !== 'resumen') {
-                  <button type="button" class="fp-block" (click)="ptab.set(t.k)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
-                    <p class="fp-lbl">{{ t.l }}</p>
-                    <p class="fp-block__v">{{ tabMeta(t.k, s, c) }}</p>
-                    <span class="fp-block__go">Ver {{ t.l.toLowerCase() }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-side">
+            <nav class="fp-vtabs fp-vtabs--grp" role="tablist">
+              @for (g of pgrupos; track g.l) {
+                <p class="fp-vtabs__g">{{ g.l }}</p>
+                @for (k of g.k; track k) {
+                  <button type="button" role="tab" [class.is-on]="ptab() === k" [attr.aria-selected]="ptab() === k" (click)="ptab.set(k)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[k]"/></svg>
+                    <span><b>{{ tabL(k) }}</b></span>
+                    @if (k === 'docs') { <em class="fp-tabs__n">{{ docsOk(s, c) }}/{{ docs(s, c).length }}</em> }
+                    <i class="fp-dot" [attr.data-tone]="tabTone(k, s, c)" aria-hidden="true"></i>
                   </button>
                 }
               }
-            </div>
-            <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
-          } @else {
-            <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
-          }
+            </nav>
+            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
+          </div>
+        }
+        <!-- Lateral · 4: contenido a la izquierda; cifras y menú en la columna derecha -->
+        @case ('l4') {
+          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+          <div class="fp-side fp-side--r">
+            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
+            <aside class="fp-rcol">
+              <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
+              <nav class="fp-vtabs" role="tablist">
+                @for (t of ptabs; track t.k) {
+                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="ptab.set(t.k)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
+                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
+                </button>
+                }
+              </nav>
+            </aside>
+          </div>
         }
         <!-- 3 · Expediente: a la izquierda quién y en qué punto está; a la derecha todos los datos -->
         @default {
