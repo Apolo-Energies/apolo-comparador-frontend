@@ -191,7 +191,7 @@ export class NcBarsComponent extends NcBase {
     };
     this.chart = new this.m.Chart(ctx, {
       type: 'bar',
-      data: { labels: dates.map(dShort), datasets: [{ data: values, backgroundColor: colors as never, borderRadius: { topLeft: 3, topRight: 3 }, borderSkipped: 'bottom', categoryPercentage: 0.82, barPercentage: 0.86 }] },
+      data: { labels: dates.map(dShort), datasets: [{ data: values, backgroundColor: colors as never, borderRadius: { topLeft: 3, topRight: 3 }, borderSkipped: 'bottom', minBarLength: 3, categoryPercentage: 0.82, barPercentage: 0.86 }] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
         interaction: { mode: 'index', intersect: false },
