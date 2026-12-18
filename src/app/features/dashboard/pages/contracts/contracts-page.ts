@@ -22,7 +22,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { AuthService } from '@apolo-energies/auth';
@@ -215,6 +215,7 @@ export class ContractsPageComponent implements AfterViewInit {
   readonly estadoEntries  = estadoEntries;
 
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   // ── Rediseño (16-12-2026): resumen por estados como en el Panel y tres versiones de la página ──
   /** Versión fijada por Javi: 1 «Pestañas» (16-12-2026). Las otras dos siguen en el código. */
@@ -442,6 +443,15 @@ export class ContractsPageComponent implements AfterViewInit {
     const estado = qp.get('estado');
     if (estado && this.estadoOptions.some(o => o.value === estado)) this.list.filterEstado.set(estado);
     const abrirTramitacion = qp.get('tramitacion') === '1';
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(m => {
+      if (this.fichaFmt() !== 'pagina') return;
+      const k = m.get('ficha');
+      if (!k) { if (this.selectedClient()) this.selectedClient.set(null); return; }
+      if (this.selectedClient()?.RowKey !== k) {
+        const r = this.visibleData().find(x => x.RowKey === k);
+        if (r) this.selectedClient.set(r);
+      }
+    });
 
     if (isPlatformBrowser(this.platformId)) {
       this.delegationId.set(this.refreshToken.getDelegationIdFromToken());
@@ -512,18 +522,28 @@ export class ContractsPageComponent implements AfterViewInit {
   openDetail(c: ContratoClienteRow): void {
     // En «Fila», pulsar la fila abierta la vuelve a plegar.
     if (this.fichaFmt() === 'fila' && this.selectedClient()?.RowKey === c.RowKey) { this.selectedClient.set(null); return; }
-    this.selectedClient.set(c);
+    this.showFicha(c);
   }
 
-  // Ficha del servicio fijada en «Ventana» por Javi (16-12-2026).
-  readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>('modal');
+  // Ficha del servicio como página propia (Javi, 18-12-2026): ocupa el sitio de la lista,
+  // lleva ?ficha= en la dirección y «Atrás» del navegador vuelve a la lista con sus filtros.
+  readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>('pagina');
+  readonly pageOpen = computed(() => this.fichaFmt() === 'pagina' && !!this.selectedClient());
+  private showFicha(c: ContratoClienteRow, replace = false): void {
+    this.selectedClient.set(c);
+    if (this.fichaFmt() !== 'pagina') return;
+    if (isPlatformBrowser(this.platformId)) window.scrollTo({ top: 0 });
+    this.router.navigate([], { relativeTo: this.route, queryParams: { ficha: c.RowKey }, queryParamsHandling: 'merge', replaceUrl: replace });
+  }
   readonly selIdx = computed(() => { const k = this.selectedClient()?.RowKey; return k ? this.visibleData().findIndex(r => r.RowKey === k) : -1; });
   readonly selPos = computed(() => this.selIdx() < 0 ? '' : `${this.selIdx() + 1} de ${this.visibleData().length}`);
-  stepDetail(d: number): void { const r = this.visibleData()[this.selIdx() + d]; if (r) this.selectedClient.set(r); }
+  stepDetail(d: number): void { const r = this.visibleData()[this.selIdx() + d]; if (r) this.showFicha(r, true); }
   readonly nApCols = computed(() => 3 + this.cols().length);
 
   closeDetail(): void {
     this.selectedClient.set(null);
+    if (this.fichaFmt() === 'pagina' && this.route.snapshot.queryParamMap.get('ficha'))
+      this.router.navigate([], { relativeTo: this.route, queryParams: { ficha: null }, queryParamsHandling: 'merge' });
   }
 
   // lib-data-table no emite click de fila: se resuelve por la posición del <tr> en el tbody,

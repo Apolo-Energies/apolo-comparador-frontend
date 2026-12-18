@@ -341,7 +341,7 @@
 </ng-template>
 
 <!-- ═══ Página ═══ -->
-<div class="ct" [attr.data-v]="v()" [attr.data-tb]="tb()" [attr.data-tp]="tp()">
+<div class="ct" [hidden]="pageOpen()" [attr.data-v]="v()" [attr.data-tb]="tb()" [attr.data-tp]="tp()">
   @if (!hasDelegation()) {
     <section class="ct-card ct-empty">
       <p>No tiene una delegación asignada</p>

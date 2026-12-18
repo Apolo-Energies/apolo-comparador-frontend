@@ -813,8 +813,8 @@
   }
 </ng-template>
 
-@if (mode() === 'fila') {
-  <div class="dd-inline"><ng-container [ngTemplateOutlet]="body" /></div>
+@if (mode() === 'fila' || mode() === 'pagina') {
+  <div class="dd-inline" [class.dd-page]="mode() === 'pagina'"><ng-container [ngTemplateOutlet]="body" /></div>
 } @else {
   <p-drawer
     [position]="mode() === 'lateral' ? 'right' : 'full'"
