@@ -19,6 +19,15 @@ html body[data-skin="noche"] {
   --n-soft: #6E6E73;
   --n-green: #3DD68C;
   --n-red: #F2555A;
+  --n-strong: #FFFFFF;
+  --n-btn: #EDEDED; --n-btn-t: #0A0A0B; --n-btn-h: #FFFFFF;
+  --n-focus: #5A5A60; --n-ring: #3A3A3E; --n-focus-ring: rgba(255,255,255,.06);
+  --n-sel: rgba(255,255,255,.18);
+  --n-on-green: #06140C; --n-on-red: #1A0607;
+  --n-tick-on: rgba(220,220,225,.75); --n-tick-off: rgba(255,255,255,.10);
+  --n-dot-on: #C7C7CC; --n-dot-off: #3A3A3E;
+  --n-ava: linear-gradient(135deg, #3A3A3E, #1C1C1F);
+  --n-seg1: linear-gradient(180deg,#8E8E93,#6B6B70); --n-seg2: linear-gradient(180deg,#4A4A4F,#3A3A3E); --n-seg3: linear-gradient(180deg,#2E2E32,#242427);
   --n-num: 'Space Grotesk', 'Geist', system-ui, sans-serif;
   --n-ui: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
@@ -30,17 +39,17 @@ html body[data-skin="noche"] {
   --color-card-foreground: var(--n-text);
   --color-popover: var(--n-raise);
   --color-popover-foreground: var(--n-text);
-  --color-primary: #EDEDED;
-  --color-primary-foreground: #0A0A0B;
-  --color-primary-button: #EDEDED;
-  --color-primary-button-foreground: #0A0A0B;
+  --color-primary: var(--n-btn);
+  --color-primary-foreground: var(--n-btn-t);
+  --color-primary-button: var(--n-btn);
+  --color-primary-button-foreground: var(--n-btn-t);
   --color-secondary: var(--n-raise);
   --color-secondary-foreground: var(--n-text);
   --color-accent: var(--n-hover);
   --color-accent-foreground: var(--n-text);
   --color-border: var(--n-line);
   --color-input: var(--n-line2);
-  --color-ring: #3A3A3E;
+  --color-ring: var(--n-ring);
   --color-muted: var(--n-raise);
   --color-muted-foreground: var(--n-mute);
   --color-success: var(--n-green);
@@ -57,28 +66,28 @@ html body[data-skin="noche"] {
   --p-form-field-background: var(--n-card);
   --p-form-field-filled-background: var(--n-raise);
   --p-form-field-border-color: var(--n-line2);
-  --p-form-field-hover-border-color: #3A3A3E;
-  --p-form-field-focus-border-color: #5A5A60;
+  --p-form-field-hover-border-color: var(--n-ring);
+  --p-form-field-focus-border-color: var(--n-focus);
   --p-overlay-modal-background: var(--n-card);
   --p-overlay-modal-border-color: var(--n-line);
   --p-overlay-popover-background: var(--n-raise);
   --p-overlay-popover-border-color: var(--n-line2);
-  --p-primary-color: #EDEDED;
-  --p-primary-contrast-color: #0A0A0B;
-  --p-primary-hover-color: #FFFFFF;
-  --p-button-primary-background: #EDEDED;
-  --p-button-primary-hover-background: #FFFFFF;
-  --p-button-primary-border-color: #EDEDED;
-  --p-button-primary-color: #0A0A0B;
-  --p-focus-ring-color: #5A5A60;
+  --p-primary-color: var(--n-btn);
+  --p-primary-contrast-color: var(--n-btn-t);
+  --p-primary-hover-color: var(--n-btn-h);
+  --p-button-primary-background: var(--n-btn);
+  --p-button-primary-hover-background: var(--n-btn-h);
+  --p-button-primary-border-color: var(--n-btn);
+  --p-button-primary-color: var(--n-btn-t);
+  --p-focus-ring-color: var(--n-focus);
 
   background: var(--n-bg) !important;
   color: var(--n-text);
   font-family: var(--n-ui);
   -webkit-font-smoothing: antialiased;
 }
-html:has(body[data-skin="noche"]) { background: #0A0A0B !important; color-scheme: dark; }
-html body[data-skin="noche"] ::selection { background: rgba(255,255,255,.18); }
+html:has(body[data-skin="noche"]:not([data-tone="light"])) { background: #0A0A0B !important; color-scheme: dark; }
+html body[data-skin="noche"] ::selection { background: var(--n-sel); }
 html body[data-skin="noche"] :is(h1, h2, h3) { font-family: var(--n-num); letter-spacing: -0.01em; }
 
 /* ── Marco ─────────────────────────────────────────────────────────────── */
@@ -130,7 +139,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .nv-opt:hover { background: var(--n-hover); }
 .nv-opt > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .nv-opt b { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nv-opt small { font-size: 11.5px; color: var(--n-soft); }
-.nv-ini { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: normal 600 10.5px var(--n-ui); background: linear-gradient(135deg, #7A5CFF, #3B2B99); color: #fff; }
+.nv-ini { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: normal 600 10.5px var(--n-ui); background: linear-gradient(135deg, #7A5CFF, #3B2B99); color: var(--n-strong); }
 .nv-check { width: 15px; height: 15px; color: var(--n-text); }
 .nv-add { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px; border-top: 1px solid var(--n-line2); border-radius: 0 0 7px 7px; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; color: var(--n-mute); font: 400 13px var(--n-ui); cursor: pointer; text-align: left; }
 .nv-add:hover { color: var(--n-text); } .nv-add svg { width: 14px; height: 14px; }
@@ -142,33 +151,33 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .nv-item > svg { width: 17px; height: 17px; flex: none; color: var(--n-mute); }
 .nv-item > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nv-item:hover { background: var(--n-raise); color: var(--n-text); }
-.nv-item.is-on { background: var(--n-hover); color: #fff; font-weight: 500; }
-.nv-item.is-on > svg { color: #fff; }
+.nv-item.is-on { background: var(--n-hover); color: var(--n-strong); font-weight: 500; }
+.nv-item.is-on > svg { color: var(--n-strong); }
 .nv-chev { width: 14px !important; height: 14px !important; color: var(--n-soft) !important; transition: transform .15s; }
 .nv-chev.is-open { transform: rotate(180deg); }
 .nv-badge { flex: none; font-style: normal; font-size: 11px; line-height: 18px; font-weight: 500; padding: 0 7px; border-radius: 999px; background: var(--n-hover); color: var(--n-text2); }
 .nv-sub { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 4px 18px; padding-left: 10px; border-left: 1px solid var(--n-line2); }
 .nv-sub a { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; color: var(--n-mute); text-decoration: none; }
 .nv-sub a:hover { color: var(--n-text); background: var(--n-raise); }
-.nv-sub a.is-on { color: #fff; background: var(--n-hover); }
+.nv-sub a.is-on { color: var(--n-strong); background: var(--n-hover); }
 
 .nv-news { margin-top: auto; padding: 12px; border-radius: 10px; background: var(--n-raise); border: 1px solid var(--n-line); }
 .nv-news__k { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--n-soft); }
 .nv-news__t { margin: 0; font-size: 13px; font-weight: 500; color: var(--n-text); }
 .nv-news__d { margin: 2px 0 10px; font-size: 12px; line-height: 16px; color: var(--n-mute); }
-.nv-news a { font-size: 12.5px; color: var(--n-text2); text-decoration: none; } .nv-news a:hover { color: #fff; text-decoration: underline; }
+.nv-news a { font-size: 12.5px; color: var(--n-text2); text-decoration: none; } .nv-news a:hover { color: var(--n-strong); text-decoration: underline; }
 .nv-foot { display: flex; flex-direction: column; gap: 2px; margin: 14px 0 10px; }
 .nv-link { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; color: var(--n-mute); text-decoration: none; }
 .nv-link svg { width: 16px; height: 16px; flex: none; } .nv-link:hover, .nv-link.is-on { color: var(--n-text); background: var(--n-raise); }
 .nv-user-wrap { position: relative; padding-top: 10px; border-top: 1px solid var(--n-line); }
 .nv-user { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 6px; border-radius: 9px; border: 0; background: transparent; cursor: pointer; text-align: left; color: inherit; font: inherit; }
 .nv-user:hover { background: var(--n-raise); }
-.nv-ava { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #3A3A3E, #1C1C1F); color: #fff; font: 600 12.5px var(--n-num); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.nv-ava { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--n-ava); color: var(--n-strong); font: 600 12.5px var(--n-num); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .nv-user__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .nv-user__t b { font-size: 13px; line-height: 17px; font-weight: 500; color: var(--n-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nv-user__t small { font-size: 11.5px; line-height: 15px; color: var(--n-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nv-menu--user a, .nv-menu--user button { display: block; text-align: left; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--n-text2); text-decoration: none; background: transparent; border: 0; cursor: pointer; }
-.nv-menu--user a:hover, .nv-menu--user button:hover { background: var(--n-hover); color: #fff; }
+.nv-menu--user a:hover, .nv-menu--user button:hover { background: var(--n-hover); color: var(--n-strong); }
 .nv-menu--user hr { border: 0; border-top: 1px solid var(--n-line2); margin: 4px 0; } .nv-menu--user .is-out { color: var(--n-red); }
 
 /* Plegado: columna de iconos */
@@ -199,7 +208,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .nt-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 180px; display: flex; flex-direction: column; padding: 5px; border-radius: 10px; background: var(--n-raise); border: 1px solid var(--n-line2); box-shadow: 0 18px 40px -12px rgba(0,0,0,.7); }
 .nt-menu--r { left: auto; right: 0; }
 .nt-menu :is(a, button) { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 7px; border: 0; background: transparent; color: var(--n-text2); font: 400 13px var(--n-ui); text-decoration: none; cursor: pointer; text-align: left; }
-.nt-menu :is(a, button):hover { background: var(--n-hover); color: #fff; }
+.nt-menu :is(a, button):hover { background: var(--n-hover); color: var(--n-strong); }
 .nt-menu svg { width: 14px; height: 14px; }
 
 /* ── Panel de control ──────────────────────────────────────────────────── */
@@ -210,13 +219,13 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np-cell { padding: 22px 28px; border-bottom: 1px solid var(--n-line); min-width: 0; }
 .np-side .np-cell { padding: 22px 24px; }
 .np-lbl { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--n-mute); }
-.np-num { margin: 6px 0 0; font: 500 24px/30px var(--n-num); letter-spacing: -0.01em; color: #fff; font-variant-numeric: tabular-nums; }
+.np-num { margin: 6px 0 0; font: 500 24px/30px var(--n-num); letter-spacing: -0.01em; color: var(--n-strong); font-variant-numeric: tabular-nums; }
 .np-num small { font: 400 13px var(--n-ui); color: var(--n-mute); }
-.np-big { margin: 0; font: 500 28px/34px var(--n-num); letter-spacing: -0.01em; color: #fff; font-variant-numeric: tabular-nums; }
+.np-big { margin: 0; font: 500 28px/34px var(--n-num); letter-spacing: -0.01em; color: var(--n-strong); font-variant-numeric: tabular-nums; }
 .np-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--n-mute); }
 .np-delta { display: flex; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 12px; color: var(--n-mute); white-space: nowrap; }
-.np-delta i { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; background: var(--n-green); color: #06140C; }
-.np-delta i.is-down { background: var(--n-red); color: #1A0607; }
+.np-delta i { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; background: var(--n-green); color: var(--n-on-green); }
+.np-delta i.is-down { background: var(--n-red); color: var(--n-on-red); }
 .np-delta i svg { width: 10px; height: 10px; stroke-width: 2.6; }
 .np-delta b { font-weight: 500; color: var(--n-green); } .np-delta b.is-down { color: var(--n-red); }
 .np-delta--r { margin: 0; justify-content: flex-end; }
@@ -237,7 +246,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--n-mute); text-decoration: none; white-space: nowrap; }
 .np-link:hover { color: var(--n-text); } .np-link svg { width: 14px; height: 14px; }
 .np-sentence { margin: 28px 0 4px; max-width: 30ch; font: 400 20px/28px var(--n-num); color: var(--n-mute); letter-spacing: -0.01em; }
-.np-sentence b { font-weight: 500; color: #fff; }
+.np-sentence b { font-weight: 500; color: var(--n-strong); }
 .np-seg { display: flex; gap: 4px; margin-top: 20px; }
 .np-seg__p { flex-basis: 0; min-width: 18px; display: flex; flex-direction: column; gap: 8px; }
 .np-seg__pct { font-size: 12px; color: var(--n-mute); padding-left: 2px; border-left: 1px solid var(--n-line2); line-height: 14px; padding-bottom: 6px; padding-left: 0; border-left: 0; position: relative; }
@@ -245,7 +254,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np-seg__bar { display: block; height: 12px; border-radius: 4px; margin-top: 4px; }
 .np-legend { list-style: none; display: flex; gap: 18px; margin: 16px 0 0; padding: 0; font-size: 12px; color: var(--n-mute); }
 .np-legend li { display: inline-flex; align-items: center; gap: 7px; }
-.np-legend i { width: 7px; height: 7px; border-radius: 50%; background: #3A3A3E; } .np-legend i.is-on { background: #C7C7CC; }
+.np-legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--n-dot-off); } .np-legend i.is-on { background: var(--n-dot-on); }
 .np-legend li:nth-child(1) i:not(.is-on)[style] { box-shadow: none; }
 .np-legend u { text-decoration: underline dotted var(--n-soft); text-underline-offset: 3px; }
 .np-legend--c { justify-content: center; margin-top: 0; }
@@ -254,14 +263,14 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np-gauge__c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 6px; }
 .np-gauge__ic { width: 30px; height: 30px; margin-bottom: 8px; border-radius: 8px; display: grid; place-items: center; background: var(--n-hover); color: var(--n-mute); }
 .np-gauge__ic svg { width: 15px; height: 15px; }
-.np-gauge__v { margin: 2px 0 0; font: 500 15px var(--n-num); color: #fff; font-variant-numeric: tabular-nums; }
+.np-gauge__v { margin: 2px 0 0; font: 500 15px var(--n-num); color: var(--n-strong); font-variant-numeric: tabular-nums; }
 .np-btn { display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; margin-top: 14px; border-radius: 8px; background: var(--n-raise); border: 1px solid var(--n-line2); color: var(--n-text); font-size: 13px; text-decoration: none; }
 .np-btn:hover { background: var(--n-hover); } .np-btn svg { width: 14px; height: 14px; }
 
 .np-ticks { position: relative; height: 30px; margin-top: 14px; border-left: 1px solid var(--n-text2);
   background:
-    repeating-linear-gradient(90deg, rgba(220,220,225,.75) 0 1.5px, transparent 1.5px 4px) 0 0 / var(--p) 100% no-repeat,
-    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1.5px, transparent 1.5px 4px); }
+    repeating-linear-gradient(90deg, var(--n-tick-on) 0 1.5px, transparent 1.5px 4px) 0 0 / var(--p) 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--n-tick-off) 0 1.5px, transparent 1.5px 4px); }
 .np-ticks span { position: absolute; top: -18px; left: var(--p); transform: translateX(-100%); font-size: 11.5px; color: var(--n-mute); }
 
 .np-detail dl { margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
@@ -273,7 +282,7 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .np-attn { border-bottom: 0 !important; }
 .np-attn ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
 .np-attn a { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 6px; margin: 0 -6px; border-radius: 8px; color: var(--n-text2); text-decoration: none; font-size: 13.5px; }
-.np-attn a:hover { background: var(--n-raise); color: #fff; }
+.np-attn a:hover { background: var(--n-raise); color: var(--n-strong); }
 .np-attn__ic { width: 17px; height: 17px; color: var(--n-mute); flex: none; }
 .np-attn__t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--n-hover); font: 500 11.5px var(--n-num); color: var(--n-text); font-variant-numeric: tabular-nums; }
@@ -297,7 +306,7 @@ html body[data-skin="noche"] main :is(.bg-card, .bg-background, .bg-body) { back
 html body[data-skin="noche"] main .bg-body { background-color: var(--n-bg); }
 html body[data-skin="noche"] main :is(.rounded-xl, .rounded-2xl).border { border-color: var(--n-line) !important; }
 html body[data-skin="noche"] :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg) { box-shadow: none !important; }
-html body[data-skin="noche"] main :is(h1, h2) { color: #fff; }
+html body[data-skin="noche"] main :is(h1, h2) { color: var(--n-strong); }
 
 /* Tablas */
 html body[data-skin="noche"] table { border-color: var(--n-line); }
@@ -313,16 +322,16 @@ html body[data-skin="noche"] :is(main, .p-dialog, [role="dialog"]) :is(input:not
   background-color: var(--n-card) !important; border-color: var(--n-line2) !important; color: var(--n-text) !important; border-radius: 8px; font-family: var(--n-ui);
 }
 html body[data-skin="noche"] :is(input, select, textarea)::placeholder { color: var(--n-soft) !important; }
-html body[data-skin="noche"] :is(input, select, textarea):focus { border-color: #5A5A60 !important; box-shadow: 0 0 0 3px rgba(255,255,255,.06) !important; outline: none !important; }
-html body[data-skin="noche"] input[type="checkbox"], html body[data-skin="noche"] input[type="radio"] { accent-color: #EDEDED; }
+html body[data-skin="noche"] :is(input, select, textarea):focus { border-color: var(--n-focus) !important; box-shadow: 0 0 0 3px var(--n-focus-ring) !important; outline: none !important; }
+html body[data-skin="noche"] input[type="checkbox"], html body[data-skin="noche"] input[type="radio"] { accent-color: var(--n-btn); }
 html body[data-skin="noche"] label { color: var(--n-text2); }
 
 /* Botones: principal blanco con texto negro; secundarios grises con borde fino */
-html body[data-skin="noche"] :is(.bg-primary, .bg-primary-button) { background-color: #EDEDED !important; color: #0A0A0B !important; }
-html body[data-skin="noche"] :is(.bg-primary, .bg-primary-button):hover { background-color: #FFFFFF !important; }
+html body[data-skin="noche"] :is(.bg-primary, .bg-primary-button) { background-color: var(--n-btn) !important; color: var(--n-btn-t) !important; }
+html body[data-skin="noche"] :is(.bg-primary, .bg-primary-button):hover { background-color: var(--n-btn-h) !important; }
 html body[data-skin="noche"] :is(.text-primary) { color: var(--n-text) !important; }
-html body[data-skin="noche"] :is(.border-primary) { border-color: #5A5A60 !important; }
-html body[data-skin="noche"] .p-button:not(.p-button-text):not(.p-button-outlined) { background: #EDEDED; border-color: #EDEDED; color: #0A0A0B; }
+html body[data-skin="noche"] :is(.border-primary) { border-color: var(--n-focus) !important; }
+html body[data-skin="noche"] .p-button:not(.p-button-text):not(.p-button-outlined) { background: var(--n-btn); border-color: var(--n-btn); color: var(--n-btn-t); }
 html body[data-skin="noche"] .p-button.p-button-outlined, html body[data-skin="noche"] .p-button.p-button-secondary { background: var(--n-card); border-color: var(--n-line2); color: var(--n-text2); }
 
 /* Ventanas y menús flotantes */
@@ -331,8 +340,8 @@ html body[data-skin="noche"] .p-dialog-mask, html body[data-skin="noche"] .cdk-o
 
 /* Colores de herramientas: todos a gris, como el vídeo */
 html body[data-skin="noche"] {
-  --tool-inicio: #C7C7CC; --tool-mercado: #C7C7CC; --tool-resumen: #C7C7CC; --tool-contratos: #C7C7CC; --tool-autofacturas: #C7C7CC;
-  --tool-oportunidades: #C7C7CC; --tool-comparador: #C7C7CC; --tool-sips: #C7C7CC; --tool-alta: #C7C7CC; --tool-colaboradores: #C7C7CC; --tool-soporte: #C7C7CC; --tool-cuenta: #C7C7CC;
+  --tool-inicio: var(--n-text2); --tool-mercado: var(--n-text2); --tool-resumen: var(--n-text2); --tool-contratos: var(--n-text2); --tool-autofacturas: var(--n-text2);
+  --tool-oportunidades: var(--n-text2); --tool-comparador: var(--n-text2); --tool-sips: var(--n-text2); --tool-alta: var(--n-text2); --tool-colaboradores: var(--n-text2); --tool-soporte: var(--n-text2); --tool-cuenta: var(--n-text2);
 }
 
 /* Utilidades de Tailwind que apuntan a variables (no las cambia noche-remap.ts) */
@@ -357,6 +366,45 @@ html body[data-skin="noche"] {
 }
 
 /* Botón principal (azul en el resto de estilos): blanco con texto negro, como «View details» del vídeo */
-html body[data-skin="noche"] :is(button.bg-\[\#12AFF0\], .bg-primary-button, .bg-primary.text-white):not(:disabled) { background-color: #EDEDED !important; background-image: none !important; color: #0A0A0B !important; }
-html body[data-skin="noche"] :is(button.bg-\[\#12AFF0\], .bg-primary-button, .bg-primary.text-white):not(:disabled):hover { background-color: #FFFFFF !important; }
+html body[data-skin="noche"] :is(button.bg-\[\#12AFF0\], .bg-primary-button, .bg-primary.text-white):not(:disabled) { background-color: var(--n-btn) !important; background-image: none !important; color: var(--n-btn-t) !important; }
+html body[data-skin="noche"] :is(button.bg-\[\#12AFF0\], .bg-primary-button, .bg-primary.text-white):not(:disabled):hover { background-color: var(--n-btn-h) !important; }
 html body[data-skin="noche"] :is(button.bg-\[\#12AFF0\], .bg-primary-button, .bg-primary.text-white):disabled { background-color: var(--n-raise) !important; color: var(--n-soft) !important; }
+
+
+/* ═════ Modo blanco (selector sol / luna de la barra superior; body[data-tone="light"]) ═════
+   Misma estructura y mismos grises, en claro. noche-remap.ts deja las hojas de cada pantalla como eran. */
+html body[data-skin="noche"][data-tone="light"] {
+  --n-bg: #FFFFFF;
+  --n-side: #FAFAFA;
+  --n-card: #FFFFFF;
+  --n-raise: #F4F4F5;
+  --n-hover: #EDEDEF;
+  --n-line: #ECECEE;
+  --n-line2: #E0E0E4;
+  --n-text: #0A0A0B;
+  --n-text2: #3F3F46;
+  --n-mute: #71717A;
+  --n-soft: #A1A1AA;
+  --n-green: #16A34A;
+  --n-red: #DC2626;
+  --n-strong: #0A0A0B;
+  --n-btn: #111113; --n-btn-t: #FFFFFF; --n-btn-h: #000000;
+  --n-focus: #A1A1AA; --n-ring: #D4D4D8; --n-focus-ring: rgba(0,0,0,.05);
+  --n-sel: rgba(0,0,0,.12);
+  --n-on-green: #FFFFFF; --n-on-red: #FFFFFF;
+  --n-tick-on: rgba(40,40,45,.8); --n-tick-off: rgba(0,0,0,.08);
+  --n-dot-on: #3F3F46; --n-dot-off: #D4D4D8;
+  --n-ava: linear-gradient(135deg, #E4E4E7, #F4F4F5);
+  --n-seg1: linear-gradient(180deg,#3F3F46,#27272A); --n-seg2: linear-gradient(180deg,#A1A1AA,#8E8E93); --n-seg3: linear-gradient(180deg,#E4E4E7,#D4D4D8);
+}
+html:has(body[data-skin="noche"][data-tone="light"]) { background: #FFFFFF !important; color-scheme: light; }
+html body[data-skin="noche"][data-tone="light"] .nv-ava { color: #0A0A0B; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+html body[data-skin="noche"][data-tone="light"] :is(.nv-menu, .nt-menu) { box-shadow: 0 14px 34px -14px rgba(0,0,0,.25); }
+html body[data-skin="noche"][data-tone="light"] .p-dialog-mask, html body[data-skin="noche"][data-tone="light"] .cdk-overlay-backdrop.cdk-overlay-dark-backdrop { background-color: rgba(0,0,0,.3) !important; }
+
+/* Selector blanco / negro */
+.nt-tone { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 2px; border-radius: 8px; border: 1px solid var(--n-line2); background: var(--n-card); }
+.nt-tone button { width: 28px; height: 26px; display: grid; place-items: center; border-radius: 6px; border: 0; background: transparent; color: var(--n-mute); cursor: pointer; }
+.nt-tone button:hover { color: var(--n-text); }
+.nt-tone button[aria-pressed="true"] { background: var(--n-hover); color: var(--n-text); }
+.nt-tone svg { width: 15px; height: 15px; }

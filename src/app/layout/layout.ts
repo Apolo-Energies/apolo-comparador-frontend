@@ -1,6 +1,7 @@
 import { SideNavComponent } from './side-nav';
 import { NocheTopComponent } from './noche-top';
-import { startNocheRemap } from './noche-remap';
+import { setNocheRemap } from './noche-remap';
+import { NocheToneService } from './noche-tone.service';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
@@ -59,6 +60,7 @@ export class Layout {
   private router = inject(Router);
   private http = inject(HttpClient);
   private refreshTokenService = inject(RefreshTokenService);
+  private readonly nocheTone = inject(NocheToneService);
   private countsStore = inject(OpportunityCountsStore);
   private brandModules = inject(BrandModulesService);
   private platformId = inject(PLATFORM_ID);
@@ -170,10 +172,14 @@ export class Layout {
       document.body.classList.toggle('portal-light', !dark);
     });
     this.theme.portalActive.set(true);
-    // Este estilo es siempre negro, como el vídeo de referencia (no se guarda: solo esta sesión del portal).
-    this.theme.stored.set('dark');
-    // Pasa a oscuro los colores claros escritos a mano en las hojas de cada pantalla (ver noche-remap.ts).
-    startNocheRemap();
+    // Estilo del vídeo: negro por defecto, blanco con el selector de la barra superior (NocheToneService).
+    // En negro se pasan a oscuro los colores claros escritos a mano en las hojas de cada pantalla (noche-remap.ts).
+    effect(() => {
+      const t = this.nocheTone.tone();
+      this.theme.stored.set(t);
+      document.body.dataset['tone'] = t;
+      setNocheRemap(t === 'dark');
+    });
     this.destroyRef.onDestroy(() => {
       document.body.classList.remove('portal-light', 'portal-dark', 'logo-invert');
       // Clases puestas por index.html antes de arrancar: fuera del portal no aplican.

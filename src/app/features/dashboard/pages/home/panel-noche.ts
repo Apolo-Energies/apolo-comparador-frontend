@@ -210,9 +210,9 @@ export class PanelNocheComponent {
     const act = rs.filter(r => est(r) === 'ACTIVO').length, curso = rs.filter(r => CURSO.has(est(r))).length, otro = total - act - curso;
     const pc = (n: number) => (total ? Math.round((n / total) * 100) : 0);
     return { total, parts: [
-      { l: 'Activos', n: act, pct: pc(act), c: 'linear-gradient(180deg,#8E8E93,#6B6B70)' },
-      { l: 'En curso', n: curso, pct: pc(curso), c: 'linear-gradient(180deg,#4A4A4F,#3A3A3E)' },
-      { l: 'Otros', n: otro, pct: pc(otro), c: 'linear-gradient(180deg,#2E2E32,#242427)' },
+      { l: 'Activos', n: act, pct: pc(act), c: 'var(--n-seg1)' },
+      { l: 'En curso', n: curso, pct: pc(curso), c: 'var(--n-seg2)' },
+      { l: 'Otros', n: otro, pct: pc(otro), c: 'var(--n-seg3)' },
     ] };
   });
 

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Crumb } from './breadcrumbs';
 import { DashStatsService } from '../core/services/dash-stats.service';
 import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
+import { NocheToneService } from './noche-tone.service';
 
 const PERIODOS = [{ d: 7, l: 'Últimos 7 días' }, { d: 30, l: 'Últimos 30 días' }, { d: 90, l: 'Últimos 90 días' }];
 
@@ -53,6 +54,14 @@ const PERIODOS = [{ d: 7, l: 'Últimos 7 días' }, { d: 30, l: 'Últimos 30 día
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>Alta rápida
           </a>
         }
+        <div class="nt-tone" role="group" aria-label="Modo de color">
+          <button type="button" [attr.aria-pressed]="tone.tone() === 'light'" (click)="tone.set('light')" aria-label="Modo blanco" title="Modo blanco">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          </button>
+          <button type="button" [attr.aria-pressed]="tone.tone() === 'dark'" (click)="tone.set('dark')" aria-label="Modo negro" title="Modo negro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          </button>
+        </div>
         <div class="nt-pop">
           <button type="button" class="nt-btn nt-btn--icon" (click)="moreOpen.set(!moreOpen())" [attr.aria-expanded]="moreOpen()" aria-haspopup="menu" aria-label="Más opciones">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>
@@ -76,6 +85,7 @@ export class NocheTopComponent {
 
   readonly stats = inject(DashStatsService);
   readonly scope = inject(CollaboratorScopeService);
+  readonly tone = inject(NocheToneService);
   readonly periodos = PERIODOS;
   readonly perOpen = signal(false);
   readonly moreOpen = signal(false);

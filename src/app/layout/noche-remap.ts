@@ -17,8 +17,14 @@ const BG = ['background-color', 'background', 'background-image'];
 const BORDER = ['border-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'outline', 'column-rule-color'];
 const TEXT = ['color', 'fill', 'stroke', 'caret-color', 'text-decoration-color', 'accent-color', '-webkit-text-fill-color'];
 const SHADOW = ['box-shadow'];
-const done = new WeakSet<CSSStyleSheet>();
-const doneRules = new WeakSet<CSSRule>();
+let done = new WeakSet<CSSStyleSheet>();
+let doneRules = new WeakSet<CSSRule>();
+/** Valores originales, para volver al modo blanco sin recargar. */
+const saved: { st: CSSStyleDeclaration; p: string; v: string; pr: string }[] = [];
+function setP(st: CSSStyleDeclaration, p: string, v: string, pr: string): void {
+  saved.push({ st, p, v: st.getPropertyValue(p), pr: st.getPropertyPriority(p) });
+  st.setProperty(p, v, pr);
+}
 
 function parse(c: string): RGBA | null {
   const s = c.trim().toLowerCase();
@@ -91,8 +97,9 @@ function fixStyle(st: CSSStyleDeclaration): void {
   if (bg && tx && bg[3] === 1) {
     const [, , lb] = hsl(bg), [, , lt] = hsl(tx), [hb, sb] = hsl(bg);
     if (lt > 0.85 && (lb < 0.2 || isBrandBlue(hb, sb))) {
-      st.setProperty(st.getPropertyValue('background-color') ? 'background-color' : 'background', '#EDEDED', st.getPropertyPriority('background-color') || st.getPropertyPriority('background'));
-      st.setProperty('color', '#0A0A0B', st.getPropertyPriority('color'));
+      const bp = st.getPropertyValue('background-color') ? 'background-color' : 'background';
+      setP(st, bp, '#EDEDED', st.getPropertyPriority(bp));
+      setP(st, 'color', '#0A0A0B', st.getPropertyPriority('color'));
       return;
     }
   }
@@ -112,7 +119,7 @@ function fixStyle(st: CSSStyleDeclaration): void {
     if (!role) continue;
     const v = st.getPropertyValue(p); if (!v) continue;
     const nv = swapAll(v, role);
-    if (nv !== v) st.setProperty(p, nv, st.getPropertyPriority(p));
+    if (nv !== v) setP(st, p, nv, st.getPropertyPriority(p));
   }
 }
 
@@ -153,6 +160,9 @@ function chartColor(c: unknown, fillish: boolean): unknown {
   if (s < 0.12 && !fillish && l < 0.45) return gray(0.62, a);
   return c;
 }
+const LINE_KEYS = ['borderColor', 'pointBorderColor', 'pointHoverBorderColor'];
+const FILL_KEYS = ['backgroundColor', 'pointBackgroundColor', 'hoverBackgroundColor', 'pointHoverBackgroundColor'];
+const origDs = new WeakMap<object, Record<string, unknown>>();
 async function grayCharts(): Promise<void> {
   const m = await import('chart.js');
   m.Chart.register({
@@ -160,9 +170,11 @@ async function grayCharts(): Promise<void> {
     beforeUpdate(chart) {
       if (chart.canvas?.closest('app-nc-area, app-nc-bars, app-nc-gauge')) return;
       for (const ds of chart.data.datasets as unknown as Record<string, unknown>[]) {
-        for (const k of ['borderColor', 'pointBorderColor', 'pointHoverBorderColor']) if (k in ds) ds[k] = chartColor(ds[k], false);
-        for (const k of ['backgroundColor', 'pointBackgroundColor', 'hoverBackgroundColor', 'pointHoverBackgroundColor']) if (k in ds) ds[k] = chartColor(ds[k], true);
+        let o = origDs.get(ds);
+        if (!o) { o = {}; for (const k of [...LINE_KEYS, ...FILL_KEYS]) if (k in ds) o[k] = ds[k]; origDs.set(ds, o); }
+        for (const k of Object.keys(o)) ds[k] = active ? chartColor(o[k], FILL_KEYS.includes(k)) : o[k];
       }
+      if (!active) return;
       const sc = chart.options.scales as Record<string, { ticks?: { color?: unknown }; grid?: { color?: unknown } }> | undefined;
       for (const ax of Object.values(sc ?? {})) {
         if (ax?.ticks && typeof ax.ticks.color === 'string') ax.ticks.color = chartColor(ax.ticks.color, false);
@@ -173,13 +185,23 @@ async function grayCharts(): Promise<void> {
 }
 
 let started = false;
-/** Arranca la conversión y la repite cuando Angular añade hojas nuevas (al abrir otra pantalla). */
-export function startNocheRemap(): void {
-  if (started || typeof document === 'undefined') return;
-  started = true;
-  pass();
-  void grayCharts();
-  let t: ReturnType<typeof setTimeout> | null = null;
-  new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; pass(); }, 0); })
-    .observe(document.head, { childList: true, subtree: true, characterData: true });
+let active = false;
+/**
+ * Modo negro: convierte las hojas y lo repite cuando Angular añade hojas nuevas (al abrir otra pantalla).
+ * Modo blanco: devuelve cada valor a como era.
+ */
+export function setNocheRemap(on: boolean): void {
+  if (typeof document === 'undefined' || on === active) return;
+  active = on;
+  if (!started) {
+    started = true;
+    void grayCharts();
+    let t: ReturnType<typeof setTimeout> | null = null;
+    new MutationObserver(() => { if (t || !active) return; t = setTimeout(() => { t = null; if (active) pass(); }, 0); })
+      .observe(document.head, { childList: true, subtree: true, characterData: true });
+  }
+  if (on) { pass(); return; }
+  for (let i = saved.length - 1; i >= 0; i--) { const x = saved[i]; if (x.v) x.st.setProperty(x.p, x.v, x.pr); else x.st.removeProperty(x.p); }
+  saved.length = 0;
+  done = new WeakSet(); doneRules = new WeakSet();
 }
