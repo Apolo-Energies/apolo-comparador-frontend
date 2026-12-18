@@ -764,3 +764,38 @@ body[data-skin="noche"] .dd-page .dd-facts { display: grid; grid-template-column
 body[data-skin="noche"] .dd-page .dd-facts > div { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 16px 20px !important; }
 body[data-skin="noche"] .dd-page .dd-facts > div + div { border-left: 1px solid var(--n-line) !important; }
 body[data-skin="noche"] .dd-page .dd-facts b, body[data-skin="noche"] .dd-page .dd-dates--svc b { font: 500 15px var(--n-num); color: var(--n-strong); }
+/* Ficha como página: pestañas Consumos, Precios, Comisiones y Facturas con la rejilla del Panel (18-12-2026) */
+body[data-skin="noche"] .dd-page .dd-svc { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; margin: 0 -28px; }
+body[data-skin="noche"] .dd-page .dd-svc__h { padding: 16px 28px; }
+body[data-skin="noche"] .dd-page .dd-svc__b { padding: 0 28px 22px; }
+body[data-skin="noche"] .dd-page .dd-dates--svc { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 -28px 0; }
+body[data-skin="noche"] .dd-page .dd-dates--svc > div { padding: 16px 28px; }
+body[data-skin="noche"] .dd-page .dd-facts { margin: 0 -28px 18px; }
+body[data-skin="noche"] .dd-page .dd-facts > div { padding: 16px 28px !important; }
+body[data-skin="noche"] .dd-page .dd-svc__ico { border-radius: 8px !important; }
+/* Consumos: cifras en celdas de líneas y barras grises finas */
+body[data-skin="noche"] .dd-page .dd-wk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 !important; margin: 0 -28px 18px; border-bottom: 1px solid var(--n-line); }
+body[data-skin="noche"] .dd-page .dd-wk > div { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 18px 28px !important; }
+body[data-skin="noche"] .dd-page .dd-wk > div + div { border-left: 1px solid var(--n-line) !important; }
+body[data-skin="noche"] .dd-page .dd-wk span { font-size: 12.5px; color: var(--n-mute); }
+body[data-skin="noche"] .dd-page .dd-wk b { display: block; margin-top: 6px; font: 500 24px/30px var(--n-num); color: var(--n-strong); letter-spacing: -0.01em; }
+body[data-skin="noche"] .dd-page .dd-wk b small { font: 400 12.5px var(--n-ui); color: var(--n-mute); margin-left: 3px; }
+body[data-skin="noche"] .dd-page .dd-bar { gap: 14px; }
+body[data-skin="noche"] .dd-page .dd-p { border-radius: 6px !important; background: var(--n-hover) !important; color: var(--n-text2) !important; font: 500 11.5px var(--n-num); }
+body[data-skin="noche"] .dd-page .dd-bar__t { height: 8px; border-radius: 2px !important; background: var(--n-raise) !important; }
+body[data-skin="noche"] .dd-page .dd-bar__t i { border-radius: 2px !important; background: var(--n-seg1) !important; }
+body[data-skin="noche"] .dd-page .dd-bar b { font: 500 13px var(--n-num); color: var(--n-text); }
+/* Precios */
+body[data-skin="noche"] .dd-page .dd-blk__h { padding: 18px 0 10px; }
+body[data-skin="noche"] .dd-page .dd-blk__h h4 { font: 500 15px var(--n-num); color: var(--n-strong); }
+body[data-skin="noche"] .dd-page .dd-pt th { font: 500 12.5px var(--n-ui); color: var(--n-mute); text-transform: none; letter-spacing: 0; }
+body[data-skin="noche"] .dd-page .dd-pt td { border-color: var(--n-line) !important; font: 400 13.5px var(--n-num); color: var(--n-text); }
+/* Comisiones y Facturas: sin cajas redondeadas */
+body[data-skin="noche"] .dd-page :is(.dd-com, .dd-fx0) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--n-line) !important; border-radius: 0 !important; margin: 0 -28px 16px; padding: 18px 28px !important; }
+body[data-skin="noche"] .dd-page .dd-com span { font-size: 12.5px; color: var(--n-mute); }
+body[data-skin="noche"] .dd-page .dd-com b { display: block; margin-top: 6px; font: 500 24px/30px var(--n-num); color: var(--n-strong); }
+body[data-skin="noche"] .dd-page .dd-com p, body[data-skin="noche"] .dd-page .dd-fx0 p { color: var(--n-mute); font-size: 13px; }
+body[data-skin="noche"] .dd-page .dd-fx0 .dd-btn { margin-top: 12px; }
+body[data-skin="noche"] .dd-page .dd-svc__b { gap: 18px; }
+body[data-skin="noche"] .dd-page .dd-svc__b > .dd-dates--svc { margin-bottom: -18px !important; }
+body[data-skin="noche"] .dd-page .dd-svc__b > :is(.dd-wk, .dd-facts, .dd-com, .dd-fx0) { margin-top: 0 !important; margin-bottom: 0 !important; }
