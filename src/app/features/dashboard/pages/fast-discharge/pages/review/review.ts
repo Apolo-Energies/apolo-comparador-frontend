@@ -231,6 +231,14 @@ export class ReviewPage {
     });
   }
 
+  /** Documentos subidos en el paso anterior. */
+  docsCount(): number { return Object.values(this.store.documents()).filter(Boolean).length; }
+  /** Potencias en una línea: «P1 3,45 · P2 3,45 kW». */
+  potLinea(): string {
+    const r = this.potencias().filter(x => x.value > 0);
+    return r.length ? r.map(x => `${x.label} ${x.value.toLocaleString('es-ES')}`).join(' · ') + ' kW' : '—';
+  }
+
   private annualKwhByPeriod(consumos: SipsConsumo[]): number[] {
     const last12 = consumos.slice(0, 12);
     return [1, 2, 3, 4, 5, 6].map(p => {
