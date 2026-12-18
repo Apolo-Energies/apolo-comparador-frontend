@@ -156,7 +156,7 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
           </div>
           <app-nc-gauge [value]="1" [parts]="med().shares" [colors]="medColors()" [size]="230">
             <div class="np-gauge__c">
-              <span class="np-gauge__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="med().icon"/></svg></span>
+              <span class="np-gauge__ic" aria-hidden="true"><img class="np-iso np-iso--w" src="/apolo/isotipo_blanco.svg" alt="" /><img class="np-iso np-iso--d" src="/apolo/Isotipo_Oscuro.svg" alt="" /></span>
               <p class="np-sub">{{ med().label }}</p>
               <p class="np-gauge__v">{{ med().value }}</p>
             </div>
