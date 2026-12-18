@@ -1283,3 +1283,9 @@ body[data-skin="noche"] .font-mono { font-family: inherit !important; font-varia
 .fd-rail__h { padding-top: 22px !important; padding-bottom: 22px !important; margin-top: 0 !important; }
 .fd-step .fd-form > h2.fd-sec:first-of-type { border-top: 0 !important; margin-top: 0 !important; }
 .fd-step .fd-form > section:first-of-type > h2.fd-sec { border-top: 0 !important; margin-top: 0 !important; }
+/* Marco del alta a la altura de la ventana: el menú llega abajo y solo se desplaza el paso,
+   con la barra de botones fija al pie, opaca y con línea superior. */
+.fd { height: calc(100vh - 59px); min-height: 0 !important; margin-bottom: -32px !important; overflow: hidden; }
+.fd-rail { position: static !important; height: 100% !important; overflow-y: auto; }
+.fd-main { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.fd-foot { position: sticky; bottom: 0; z-index: 5; background: var(--n-bg) !important; border-top: 1px solid var(--n-line); }
