@@ -586,6 +586,10 @@
   <div class="fp" [attr.data-pv]="pv()">
     <div class="fp-top">
       <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
+      <div class="fp-seg" role="tablist" aria-label="Versión del encabezado">
+        <span class="fp-seg__l">Encabezado</span>
+        @for (v of hvs; track v.id) { <button type="button" role="tab" [class.is-on]="hv() === v.id" [attr.aria-selected]="hv() === v.id" (click)="setHv(v.id)">{{ v.l }}</button> }
+      </div>
       <div class="fp-nav">
         @if (pos()) { <span>{{ pos() }}</span> }
         <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -714,6 +718,79 @@
 
 <!-- Cabecera: cliente, CUPS, estado y acciones -->
 <ng-template #fpHead let-s let-c="c" let-v="v">
+@switch (v ? 'h1' : hv()) {
+  @case ('h2') {
+  <!-- 2 · Con datos: nombre y estado arriba, fila de datos con su etiqueta -->
+  <header class="fp-head fp-hd2">
+    <div class="fp-hd2__top">
+      <div class="fp-head__id"><span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
+        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
+        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
+      </span><div><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1></div><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
+      <div class="fp-acts">
+      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
+      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
+      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
+    </div>
+    </div>
+    <dl class="fp-hd2__dl">
+      <div><dt>CUPS</dt><dd class="fp-mono">{{ s.CUPS || '—' }}</dd></div>
+      <div><dt>NIF / CIF</dt><dd class="fp-mono">{{ c.NIF || '—' }}</dd></div>
+      <div><dt>Producto</dt><dd>{{ s.NombreOfertaCTF || '—' }}</dd></div>
+      <div><dt>Tarifa</dt><dd>{{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</dd></div>
+      <div><dt>Vigencia</dt><dd>{{ fdate(s.FechaInicio) }} – {{ fdate(s.FechaFin) }}</dd></div>
+      <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
+    </dl>
+  </header>
+  }
+  @case ('h3') {
+  <!-- 3 · Destacado: iniciales grandes, estado bajo el nombre y datos en etiquetas -->
+  <header class="fp-head fp-hd3">
+    <div class="fp-head__id">
+      <span class="fp-av" aria-hidden="true">{{ iniciales(c.RazonSocialCliente || c.NombreCliente) }}</span>
+      <div>
+        <p class="fp-hd3__k">{{ c.TipoEnergia === 'gas' ? 'Contrato de gas' : 'Contrato de luz' }} · {{ esEmpresa(c.NIF) ? 'Empresa' : 'Particular' }}</p>
+        <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
+        <div class="fp-chips">
+          <span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
+          <span class="fp-chip fp-mono">{{ s.CUPS || '—' }}</span>
+          <span class="fp-chip fp-mono">{{ c.NIF || '—' }}</span>
+          <span class="fp-chip">{{ s.NombreOfertaCTF || 'Sin producto' }} · {{ s.Tarifa || '—' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="fp-acts">
+      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
+      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
+      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
+    </div>
+  </header>
+  }
+  @case ('h4') {
+  <!-- 4 · Con cifras: identidad a la izquierda y tres cifras clave a la derecha -->
+  <header class="fp-head fp-hd4">
+    <div class="fp-head__id"><span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
+        @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
+        @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
+      </span>
+      <div>
+        <div class="fp-hd4__n"><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
+        <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }}</p>
+      </div>
+    </div>
+    <div class="fp-hd4__r">
+      <div><small>Consumo anual</small><b>{{ fmtKwh(consumoServicio(s)) }}</b></div>
+      <div><small>Margen anual</small><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
+      <div><small>Fin del contrato</small><b>{{ fdate(s.FechaFin) }}</b></div>
+      <div class="fp-acts">
+      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
+      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
+      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
+    </div>
+    </div>
+  </header>
+  }
+  @default {
   <header class="fp-head" [class.fp-head--v]="v">
     <div class="fp-head__id">
       <span class="fp-ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
@@ -732,6 +809,8 @@
       @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
     </div>
   </header>
+  }
+}
 </ng-template>
 
 <!-- Qué toca hacer ahora -->

@@ -55,6 +55,15 @@ export class ContractDetailDrawerComponent {
   readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
   // Javi se quedó con «Menú con datos» (18-12-2026): versión fija, sin selector.
   readonly pv = signal('l1');
+  // Versiones del encabezado (Javi pidió varias, 18-12-2026)
+  readonly hvs = [{ id: 'h1', l: 'Actual' }, { id: 'h2', l: 'Con datos' }, { id: 'h3', l: 'Destacado' }, { id: 'h4', l: 'Con cifras' }];
+  readonly hv = signal((() => { try { const v = localStorage.getItem('apolo-ficha-cabecera'); return v && /^h[1-4]$/.test(v) ? v : 'h1'; } catch { return 'h1'; } })());
+  setHv(v: string): void { this.hv.set(v); try { localStorage.setItem('apolo-ficha-cabecera', v); } catch { /* sin almacenamiento */ } }
+  iniciales(n: string | null | undefined): string {
+    const w = (n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(x => x && !/^(de|la|el|y|del|cdad|cp|sl|sa)$/i.test(x));
+    return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
+  }
+  fdate(v: string | null | undefined): string { return v ? fmtDate(v) : '—'; }
   setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
   readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto, precios y margen' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
   readonly ptab = signal('resumen');
