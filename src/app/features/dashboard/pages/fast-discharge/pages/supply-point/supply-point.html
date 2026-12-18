@@ -54,8 +54,8 @@
 
           <h2 class="fd-sec">Dirección del suministro</h2>
           <!-- Dirección + CNAE -->
-          <div class="flex gap-4">
-            <div class="flex-1">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
               <ui-input
                 label="Dirección del punto de suministro"
                 placeholder="Calle Mayor 1"
@@ -66,7 +66,7 @@
                 <span class="text-danger text-xs mt-1 block">Este campo es obligatorio</span>
               }
             </div>
-            <div class="w-36">
+            <div>
               <ui-input
                 label="CNAE"
                 placeholder="4711"
@@ -175,7 +175,7 @@
           <!-- Potencias -->
           <div class="space-y-3">
             <h2 class="fd-sec">Potencia contratada <small>kW por periodo</small></h2>
-            <div class="grid grid-cols-3 gap-4">
+            <div class="grid grid-cols-6 gap-4">
               @for (p of periods; track p) {
                 <div class="flex flex-col gap-1">
                   <label class="text-sm font-medium text-muted-foreground">{{ p }}</label>
@@ -194,7 +194,7 @@
           </div>
 
           <!-- Tipo de tarifa ATR -->
-          <div class="w-40">
+          <div class="grid grid-cols-2 gap-4"><div>
             <ui-input
               label="Tarifa ATR"
               placeholder="2.0TD"
@@ -202,7 +202,7 @@
               (valueChange)="tariffType.set($event || null)"
             />
             <p class="text-xs text-muted-foreground mt-1">Ej: 2.0TD, 3.0TD, 6.1TD</p>
-          </div>
+          </div></div>
 
           <!-- Footer -->
           <div class="fd-foot">

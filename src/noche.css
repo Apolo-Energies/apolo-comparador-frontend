@@ -1291,3 +1291,16 @@ body[data-skin="noche"] .font-mono { font-family: inherit !important; font-varia
 .fd-foot { position: sticky; bottom: 0; z-index: 5; background: var(--n-bg) !important; border-top: 1px solid var(--n-line); }
 .fd-preview { margin: auto 16px 12px; padding: 10px 12px; border: 1px dashed var(--n-line2); border-radius: 8px; font-size: 12px; line-height: 17px; color: var(--n-text2); }
 .fd-preview + .fd-rail__f { margin-top: 0; }
+/* Campos del alta: etiquetas ligeras (pesan menos que el título del bloque), teléfono en una sola caja,
+   tipo de persona compacto y la misma rejilla de dos columnas en todos los pasos. */
+.fd-step label.text-sm, .fd-step ui-input label, .fd-step ui-select label, .fd-step .fd-lbl { font-weight: 400 !important; color: var(--n-text2) !important; }
+.fd-step .flex:has(> select + input) { border: 1px solid var(--n-line2); border-radius: 8px; background: var(--n-card); }
+.fd-step .flex:has(> select + input):focus-within { border-color: var(--n-text2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--n-text2) 16%, transparent); }
+.fd-step .flex:has(> select + input) > select, .fd-step .flex:has(> select + input) > input { border: 0 !important; height: 36px; background: transparent !important; box-shadow: none !important; }
+.fd-step .flex:has(> select + input) > select { width: 92px; flex: none; border-right: 1px solid var(--n-line) !important; border-radius: 8px 0 0 8px !important; padding-left: 10px !important; }
+.fd-step .flex:has(> select + input) > input { border-radius: 0 8px 8px 0 !important; }
+.fd-form .fd-seg { align-self: flex-start; }
+.fd-form .fd-seg button { height: 30px; padding: 0 14px; }
+.fd-step .grid.gap-4, .fd-step .grid.gap-3 { column-gap: 16px; row-gap: 14px; }
+.fd-step .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fd-step .flex:has(> select + input) > input:not([type=file]):not([type=checkbox]):not([type=range]) { border: 0 !important; height: 36px; background: transparent !important; }
