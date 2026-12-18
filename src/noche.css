@@ -292,7 +292,7 @@ body[data-tone="light"] .np-legend i.np-lg2.is-down { border-top-color: #DC2626;
 .np-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--n-hover); border: 1px solid var(--n-line2); font-size: 12px; color: var(--n-text); }
 .np-empty { margin: 14px 0 0; font-size: 13px; color: var(--n-mute); }
 
-.np-attn { border-bottom: 0 !important; }
+.np-side > .np-cell:last-child { border-bottom: 0 !important; }
 .np-attn ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
 .np-attn a { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 6px; margin: 0 -6px; border-radius: 8px; color: var(--n-text2); text-decoration: none; font-size: 13.5px; }
 .np-attn a:hover { background: var(--n-raise); color: var(--n-strong); }

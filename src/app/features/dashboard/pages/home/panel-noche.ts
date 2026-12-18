@@ -110,6 +110,22 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
       </div>
 
       <aside class="np-side">
+        <!-- Requiere atención -->
+        <section class="np-cell np-attn">
+          <p class="np-lbl">Requiere atención</p>
+          <ul>
+            @for (a of attn(); track a.l) {
+              <li>
+                <a [routerLink]="a.url" [queryParams]="a.qp">
+                  <svg class="np-attn__ic" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.d"/></svg>
+                  <span class="np-attn__t">{{ a.l }}</span>
+                  <b class="np-count">{{ f(a.n) }}</b>
+                  <svg class="np-attn__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
         <!-- Medidor -->
         <section class="np-cell np-gauge">
           <app-nc-gauge [value]="consumo().luzShare" [size]="230">
@@ -147,22 +163,6 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
           }
         </section>
 
-        <!-- Requiere atención -->
-        <section class="np-cell np-attn">
-          <p class="np-lbl">Requiere atención</p>
-          <ul>
-            @for (a of attn(); track a.l) {
-              <li>
-                <a [routerLink]="a.url" [queryParams]="a.qp">
-                  <svg class="np-attn__ic" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.d"/></svg>
-                  <span class="np-attn__t">{{ a.l }}</span>
-                  <b class="np-count">{{ f(a.n) }}</b>
-                  <svg class="np-attn__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                </a>
-              </li>
-            }
-          </ul>
-        </section>
       </aside>
     </div>
   `,
