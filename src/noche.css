@@ -1276,3 +1276,5 @@ body[data-skin="noche"] .font-mono { font-family: inherit !important; font-varia
 .fd-step .font-mono { font-family: inherit !important; }
 .fd-step .text-xl.font-bold { font: 500 20px/26px var(--n-num) !important; }
 .fd-step .fd-form > :first-child:not(.fd-sec):not(section) { margin-top: 18px !important; }
+.fd-seg a { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.fd-seg a svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

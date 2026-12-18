@@ -24,8 +24,8 @@ const BASE = { luz: '/dashboard/fast-discharge', gas: '/dashboard/gas/quixotic-c
       <div class="fd-rail__h">
         <p class="fd-rail__t">Alta rápida</p>
         <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
-          <a role="radio" [attr.aria-checked]="tipo() === 'luz'" [class.is-on]="tipo() === 'luz'" [routerLink]="base.luz + '/data'">Luz</a>
-          <a role="radio" [attr.aria-checked]="tipo() === 'gas'" [class.is-on]="tipo() === 'gas'" [routerLink]="base.gas + '/cliente'">Gas</a>
+          <a role="radio" [attr.aria-checked]="tipo() === 'luz'" [class.is-on]="tipo() === 'luz'" [routerLink]="base.luz + '/data'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+          <a role="radio" [attr.aria-checked]="tipo() === 'gas'" [class.is-on]="tipo() === 'gas'" [routerLink]="base.gas + '/cliente'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-2.9 0-2 1.6-3.1 3-4.6 1.4 1.5 3 2.6 3 4.6 0 1.7-1.3 2.9-3 2.9z"/></svg>Gas</a>
         </div>
       </div>
       <ol class="fd-steps">
