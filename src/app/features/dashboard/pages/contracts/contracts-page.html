@@ -256,7 +256,7 @@
         @if (has('firma')) { <th class="c-firma">Firma</th> }
         @if (has('col')) { <th class="c-col">Colaborador</th> }
         @if (has('cups')) { <th class="c-cups">CUPS</th> }
-        @if (has('tipo')) { <th class="c-tipo">Suministro</th> }
+        @if (has('tipo')) { <th class="c-tipo">Tipo</th> }
         @if (has('fecha')) { <th class="r c-fecha">Creación</th> }
         <th class="ap-eye-h"><span class="sr-only">Ver</span></th>
       </tr></thead>
@@ -265,7 +265,7 @@
           @let est = estadoDe(r);
           <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)" [class.is-exp]="fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey">
             <td class="ap-ck" (click)="toggleSel(r, $event)"><input type="checkbox" [checked]="isSel(r)" [attr.aria-label]="'Seleccionar ' + (r.RazonSocialCliente || r.NombreCliente)" (click)="$event.stopPropagation()" (change)="toggleSel(r)" /></td>
-            <td><span class="ap-cli"><i class="cn-ava" aria-hidden="true">{{ ini(r) }}</i><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
+            <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
             @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
             @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
             @if (has('firma')) { @let fi = firmaInfo(r.EstadoFirma); <td><span class="ap-firma" [attr.data-t]="fi.t">
@@ -284,7 +284,7 @@
               </span></td>
             }
             @if (has('fecha')) { <td class="ap-date r">{{ fmtDate(r.FechaCreacion) }}</td> }
-            <td class="ap-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></td>
+            <td class="ap-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></td>
           </tr>
           @if (fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey) {
             <tr class="ap-exp"><td [attr.colspan]="nApCols()">
@@ -349,28 +349,15 @@
     </section>
   } @else {
 
-  <!-- Resumen por estados con el estilo del vídeo (18-12-2026): cifras en celdas con líneas finas; se pulsa para filtrar -->
-  <section class="cn-sum" aria-label="Contratos por estado">
-    <button type="button" class="cn-k" data-g="todos" [class.is-on]="!grupoSel()" (click)="pickGrupo('')">
-      <span class="cn-k__l">Todos</span>
-      <b class="cn-k__n">{{ conteoListo() ? nf.format(conteo().total) : '—' }}</b>
-      <span class="cn-k__s">{{ conteoListo() ? nf.format(conteo().cups) + ' CUPS' : '' }}</span>
-      <span class="cn-k__bar"><i style="width: 100%"></i></span>
-    </button>
-    @for (g of conteo().grupos; track g.key) {
-      <button type="button" class="cn-k" [attr.data-g]="g.key" [class.is-on]="grupoSel() === g.key" (click)="pickGrupo(g.key)">
-        <span class="cn-k__l"><i class="cn-dot"></i>{{ g.label }}</span>
-        <b class="cn-k__n">{{ conteoListo() ? nf.format(g.n) : '—' }}</b>
-        <span class="cn-k__s">{{ conteoListo() ? pctR(g.n) + ' % del total' : '' }}</span>
-        <span class="cn-k__bar"><i [style.width.%]="pctOf(g.n)"></i></span>
-      </button>
-    }
-    @if (conteoListo() && conteo().firmaPend) {
-      <button type="button" class="cn-k cn-k--att" [class.is-on]="colFilters().firma === 'pendiente'"
-              (click)="setColFilter({ firma: colFilters().firma === 'pendiente' ? '' : 'pendiente' })">
-        <span class="cn-k__l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Pendientes de firma</span>
-        <b class="cn-k__n">{{ nf.format(conteo().firmaPend) }}</b>
-        <span class="cn-k__s">Pulsa para verlos</span>
+  <!-- Contratos con la rejilla del vídeo (18-12-2026): cifras arriba, tabla, y a la derecha lo que requiere atención -->
+  <div class="np cx">
+  <div class="np-main">
+  <section class="np-kpis cx-kpis" aria-label="Contratos por estado">
+    @for (k of cxKpis(); track k.l) {
+      <button type="button" class="np-kpi cx-kpi" [class.is-on]="grupoSel() === k.k && (k.k || !filterEstado())" (click)="pickGrupo(k.k)">
+        <p class="np-lbl">{{ k.l }}</p>
+        <p class="np-num">{{ conteoListo() ? k.v : '—' }}</p>
+        <p class="np-delta"><i [class.is-down]="!k.up" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="k.up ? 'M12 18V6m-5 5 5-5 5 5' : 'M12 6v12m-5-5 5 5 5-5'"/></svg></i><b [class.is-down]="!k.up">{{ k.d }}</b> {{ k.vs }}</p>
       </button>
     }
   </section>
@@ -568,6 +555,48 @@
         <ng-container [ngTemplateOutlet]="pagerTpl" />
       }
     </section>
+  </div>
+  </div>
+
+  <aside class="np-side cx-side">
+    <section class="np-cell np-attn">
+      <p class="np-lbl">Requiere atención</p>
+      <ul>
+        @for (a of cxAttn(); track a.id) {
+          <li>
+            <button type="button" [class.is-on]="cxAttnOn(a.id)" (click)="cxAttnGo(a.id)">
+              <svg class="np-attn__ic" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.ic"/></svg>
+              <span class="np-attn__t">{{ a.l }}</span>
+              <b class="np-count">{{ conteoListo() ? nf.format(a.n) : '—' }}</b>
+              <svg class="np-attn__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+    <section class="np-cell np-budget cx-bud">
+      <p class="np-lbl">Estado de la cartera</p>
+      <p class="np-num">{{ conteoListo() ? nf.format(conteo().total) : '—' }} <small>contratos</small></p>
+      <div class="np-seg">
+        @for (s of cxSeg(); track s.k) {
+          <div class="np-seg__p" [style.flex-grow]="s.n || 0.0001" [attr.title]="s.l + ': ' + nf.format(s.n)">
+            <span class="np-seg__pct">{{ s.pct }} %</span>
+            <i class="np-seg__bar" [style.background]="s.c"></i>
+          </div>
+        }
+      </div>
+      <ul class="np-legend cx-legend">
+        @for (s of cxSeg(); track s.k) { <li><i [style.background]="s.c"></i><u>{{ s.l }}</u></li> }
+      </ul>
+    </section>
+    <section class="np-cell np-active cx-luz">
+      <p class="np-lbl">Suministro</p>
+      <p class="np-num">{{ conteoListo() ? nf.format(cxLuz().luz) : '—' }} <small>de luz</small></p>
+      <div class="np-ticks" [style.--p]="cxLuz().pct + '%'"><span>{{ cxLuz().pct }} %</span></div>
+      <ul class="np-legend"><li><i class="is-on"></i><u>Luz</u></li><li><i></i><u>Gas · {{ nf.format(cxLuz().gas) }}</u></li></ul>
+      <button type="button" class="np-btn cx-btn" (click)="onTipoChange(filterTipo() === 'gas' ? '' : 'gas')">{{ filterTipo() === 'gas' ? 'Ver todos' : 'Ver solo gas' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+    </section>
+  </aside>
   </div>
   }
 </div>

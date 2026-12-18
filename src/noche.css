@@ -27,7 +27,7 @@ html body[data-skin="noche"] {
   --n-tick-on: rgba(220,220,225,.75); --n-tick-off: rgba(255,255,255,.10);
   --n-dot-on: #C7C7CC; --n-dot-off: #3A3A3E;
   --n-ava: linear-gradient(135deg, #3A3A3E, #1C1C1F);
-  --n-seg1: linear-gradient(180deg,#8E8E93,#6B6B70); --n-seg2: linear-gradient(180deg,#4A4A4F,#3A3A3E); --n-seg3: linear-gradient(180deg,#2E2E32,#242427);
+  --n-seg1: linear-gradient(180deg,#8E8E93,#6B6B70); --n-seg2: linear-gradient(180deg,#4A4A4F,#3A3A3E); --n-seg3: linear-gradient(180deg,#2E2E32,#242427); --n-seg4: #1C1C1F;
   --n-num: 'Space Grotesk', 'Geist', system-ui, sans-serif;
   --n-ui: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
@@ -427,7 +427,7 @@ html body[data-skin="noche"][data-tone="light"] {
   --n-tick-on: rgba(40,40,45,.8); --n-tick-off: rgba(0,0,0,.08);
   --n-dot-on: #3F3F46; --n-dot-off: #D4D4D8;
   --n-ava: linear-gradient(135deg, #E4E4E7, #F4F4F5);
-  --n-seg1: linear-gradient(180deg,#3F3F46,#27272A); --n-seg2: linear-gradient(180deg,#A1A1AA,#8E8E93); --n-seg3: linear-gradient(180deg,#E4E4E7,#D4D4D8);
+  --n-seg1: linear-gradient(180deg,#3F3F46,#27272A); --n-seg2: linear-gradient(180deg,#A1A1AA,#8E8E93); --n-seg3: linear-gradient(180deg,#E4E4E7,#D4D4D8); --n-seg4: #F1F1F3;
 }
 html:has(body[data-skin="noche"][data-tone="light"]) { background: #FFFFFF !important; color-scheme: light; }
 html body[data-skin="noche"][data-tone="light"] .nv-ava { color: #0A0A0B; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
@@ -465,7 +465,7 @@ html body[data-skin="noche"] #app-menu { overflow: visible; }
    Página a sangre como el Panel: resumen por estados en celdas con líneas finas, barra de filtros
    plana y tabla sin tarjeta. Colores con significado: verde activos, ámbar en curso, rojo bajas. */
 body[data-skin="noche"] .ct { --cn-g-activo: #22C55E; --cn-g-curso: #F59E0B; --cn-g-fin: #EF4444; --cn-g-rech: #71717A; --cn-g-todos: var(--n-strong);
-  max-width: none; gap: 0; margin: -8px -28px -32px; padding: 0; min-height: calc(100vh - 64px); font-family: var(--n-ui); color: var(--n-text); background: var(--n-bg); }
+  max-width: none; gap: 0; margin: 0; padding: 0; font-family: var(--n-ui); color: var(--n-text); }
 body[data-skin="noche"] .ct-body { gap: 0; }
 body[data-skin="noche"] .ct .ct-card { background: transparent; border: 0; border-radius: 0; }
 body[data-skin="noche"] .ct-main { overflow: visible; }
@@ -499,18 +499,18 @@ body[data-skin="noche"] .ct-main { overflow: visible; }
 .cn-sub button:disabled { opacity: .4; cursor: default; }
 
 /* Barra de filtros plana */
-body[data-skin="noche"] .ct .ct-tools { padding: 14px 24px; gap: 8px; border-bottom: 1px solid var(--n-line); background: var(--n-bg); }
-body[data-skin="noche"] .ct .ct-search { height: 36px; border-radius: 9px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-text); }
+body[data-skin="noche"] .ct .ct-tools { padding: 16px 28px; gap: 8px; border-bottom: 1px solid var(--n-line); background: var(--n-bg); }
+body[data-skin="noche"] .ct .ct-search { height: 32px; border-radius: 8px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-text); }
 body[data-skin="noche"] .ct .ct-search input { background: transparent; color: var(--n-text); font: 13px var(--n-ui); }
 body[data-skin="noche"] .ct .ct-search input::placeholder { color: var(--n-soft); }
 body[data-skin="noche"] .ct .ct-search svg { stroke: var(--n-mute); }
-body[data-skin="noche"] .ct .ct-seg { height: 36px; padding: 3px; border-radius: 9px; border: 1px solid var(--n-line2); background: var(--n-card); }
-body[data-skin="noche"] .ct .ct-seg button { border-radius: 6px; color: var(--n-mute); font: 500 12.5px var(--n-ui); background: transparent; }
-body[data-skin="noche"] .ct .ct-seg button.is-on { background: var(--n-strong); color: var(--n-bg); }
-body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc, .ap-colbtn) { height: 36px; border-radius: 9px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-text2); font: 500 12.5px var(--n-ui); box-shadow: none; }
+body[data-skin="noche"] .ct .ct-seg { height: 32px; padding: 2px; border-radius: 8px; border: 1px solid var(--n-line2); background: var(--n-card); }
+body[data-skin="noche"] .ct .ct-seg button { border-radius: 6px; color: var(--n-mute); font: 400 13px var(--n-ui); background: transparent; height: 26px; padding: 0 10px; }
+body[data-skin="noche"] .ct .ct-seg button.is-on { background: var(--n-hover); color: var(--n-text); }
+body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc, .ap-colbtn) { height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-text2); font: 400 13px var(--n-ui); box-shadow: none; }
 body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc, .ap-colbtn):hover:not(:disabled) { background: var(--n-hover); color: var(--n-strong); }
-body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc, .ap-colbtn).is-on { border-color: var(--n-strong); color: var(--n-strong); }
-body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc) em { background: var(--n-strong); color: var(--n-bg); }
+body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc, .ap-colbtn).is-on { background: var(--n-raise); color: var(--n-text); }
+body[data-skin="noche"] .ct :is(.fl3__btn, .ct-inc) em { background: var(--n-hover); color: var(--n-text); font: 500 11px var(--n-num); }
 body[data-skin="noche"] .ct .flB__n { color: var(--n-mute); font-size: 12.5px; }
 body[data-skin="noche"] .ct .flB__n b { font: 500 13px var(--n-num); color: var(--n-strong); }
 body[data-skin="noche"] .ct :is(.fl3__pop, .ap-pop) { background: var(--n-card); border: 1px solid var(--n-line2); border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.45); color: var(--n-text); }
@@ -621,3 +621,85 @@ body[data-skin="noche"] .dd .dd-fx0 { border-color: var(--n-line2); }
 body[data-skin="noche"] .dd .dd-bar__t, body[data-skin="noche"] .dd .dd-bar span { color: var(--n-mute); }
 body[data-skin="noche"] .dd .dd-h3__card .dd-eyebrow { color: var(--n-soft) !important; }
 body[data-skin="noche"] .dd .dd-h3__big b small { color: var(--n-mute) !important; }
+
+/* ── Contratos, segunda vuelta (18-12-2026): mismos componentes que el Panel ── */
+body[data-skin="noche"] .ct .cx { margin: -8px -28px -32px; }
+.cx-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cx-kpi { position: relative; display: block; text-align: left; background: transparent; border: 0; cursor: pointer; font-family: var(--n-ui); color: inherit; transition: background .15s; }
+.cx-kpi:hover { background: var(--n-raise); }
+.cx-kpi.is-on { background: var(--n-raise); }
+.cx-kpi.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--n-strong); }
+.np-attn button { width: 100%; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 6px; margin: 0 -6px; width: calc(100% + 12px); border: 0; border-radius: 8px; background: transparent; color: var(--n-text2); font: 400 13.5px var(--n-ui); text-align: left; cursor: pointer; }
+.np-attn button:hover, .np-attn button.is-on { background: var(--n-raise); color: var(--n-strong); }
+.np-attn button.is-on .np-count { background: var(--n-strong); color: var(--n-bg); }
+.cx-side .np-attn { border-bottom: 1px solid var(--n-line) !important; }
+.cx-side .np-num { margin-top: 6px; }
+.cx-legend { flex-wrap: wrap; gap: 8px 16px; }
+.cx-luz .np-legend { margin-top: 14px; }
+.cx-btn { width: 100%; cursor: pointer; font-family: var(--n-ui); }
+/* Sub-estados de un grupo, como píldoras del vídeo */
+body[data-skin="noche"] .cn-sub { padding: 12px 28px; }
+body[data-skin="noche"] .cn-sub button { height: 28px; border-radius: 999px; border: 1px solid var(--n-line2); background: var(--n-card); color: var(--n-text2); font: 400 12.5px var(--n-ui); }
+body[data-skin="noche"] .cn-sub button.is-on { background: var(--n-hover); border-color: var(--n-line2); color: var(--n-strong); }
+body[data-skin="noche"] .cn-sub button.is-on em { color: var(--n-text); opacity: 1; }
+/* Tabla con la tipografía del vídeo: cabeceras como las etiquetas de las cifras, filas como «Requiere atención» */
+body[data-skin="noche"] .ct .ap-t th { padding: 12px 14px; font: 500 12.5px var(--n-ui); color: var(--n-mute); }
+body[data-skin="noche"] .ct .ap-t th:first-child, body[data-skin="noche"] .ct .ap-t td:first-child { padding-left: 28px; }
+body[data-skin="noche"] .ct .ap-t td { padding-top: 14px; padding-bottom: 14px; font-size: 13.5px; }
+body[data-skin="noche"] .ct .ap-t tbody tr:hover { background: var(--n-raise); }
+body[data-skin="noche"] .ct .ap-cli b { font-weight: 400; }
+body[data-skin="noche"] .ct .ap-st { padding: 2px 9px 2px 8px; border-radius: 999px; background: var(--n-hover); border: 1px solid var(--n-line2); font-size: 12px; gap: 6px; }
+body[data-skin="noche"] .ct .ap-st::before { width: 6px; height: 6px; border-radius: 50%; }
+body[data-skin="noche"] .ct .ap-firma svg { width: 15px; height: 15px; }
+body[data-skin="noche"] .ct .ap-eye svg { opacity: 1; stroke: var(--n-soft); width: 14px; height: 14px; }
+body[data-skin="noche"] .ct .ap-t tbody tr:hover .ap-eye svg { stroke: var(--n-text); }
+body[data-skin="noche"] .ct .ap-eye, body[data-skin="noche"] .ct .ap-eye-h { padding-right: 28px !important; }
+body[data-skin="noche"] .ct .pager { padding: 16px 28px; }
+body[data-skin="noche"] .ct .pager__btn[aria-current] { background: var(--n-hover); color: var(--n-strong); border: 1px solid var(--n-line2); }
+body[data-skin="noche"] .ct .ct-main { border-bottom: 0; }
+body[data-skin="noche"] .ct .ct-main { overflow-x: auto; }
+body[data-skin="noche"] .ct .ap-cli { min-width: 220px !important; }
+body[data-skin="noche"] .ct .ap-g { max-width: 11rem; }
+body[data-skin="noche"] .ct .ct-tools { flex-wrap: wrap; }
+body[data-skin="noche"] .ct .ct-tools .ct-search { flex: 1 1 180px; min-width: 160px; }
+body[data-skin="noche"] .ct .flB__n { display: none; }
+.cx-bud .np-seg__p { min-width: 30px; }
+.cx-bud .np-seg__pct { white-space: nowrap; }
+body[data-skin="noche"] .ct .ap-t input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin: 0; border-radius: 4px; border: 1px solid var(--n-line2); background: var(--n-card); display: inline-grid; place-items: center; cursor: pointer; vertical-align: middle; }
+body[data-skin="noche"] .ct .ap-t input[type="checkbox"]:checked, body[data-skin="noche"] .ct .ap-t input[type="checkbox"]:indeterminate { background: var(--n-strong); border-color: var(--n-strong); }
+body[data-skin="noche"] .ct .ap-t input[type="checkbox"]:checked::after { content: ''; width: 8px; height: 4px; border-left: 1.6px solid var(--n-bg); border-bottom: 1.6px solid var(--n-bg); transform: translateY(-1px) rotate(-45deg); }
+body[data-skin="noche"] .ct .ap-t input[type="checkbox"]:indeterminate::after { content: ''; width: 7px; height: 1.6px; background: var(--n-bg); }
+body[data-skin="noche"] .ct .ap-t { table-layout: auto !important; }
+body[data-skin="noche"] .ct .ap-t :is(th, td) { width: auto !important; padding-left: 10px; padding-right: 10px; }
+body[data-skin="noche"] .ct .ap-t .ap-ck { width: 40px !important; padding-right: 4px; }
+body[data-skin="noche"] .ct .ap-t td.ap-g { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+body[data-skin="noche"] .ct .ap-t .ap-mono { font-size: 11.5px; }
+body[data-skin="noche"] .ct .ap-cli b { max-width: 260px; }
+body[data-skin="noche"] .ct .ap-cli { min-width: 170px !important; }
+body[data-skin="noche"] .ct .ap-cli b { max-width: 210px; }
+body[data-skin="noche"] .ct .ap-t td.ap-g { max-width: 8rem; }
+body[data-skin="noche"] .ct .ap-cli { min-width: 150px !important; }
+body[data-skin="noche"] .ct .ap-cli b { max-width: 190px; }
+body[data-skin="noche"] .ct .ap-t .ap-eye, body[data-skin="noche"] .ct .ap-t .ap-eye-h { padding-right: 20px !important; padding-left: 0; }
+body[data-skin="noche"] .ct .ap-t :is(th, td) { padding-left: 8px; padding-right: 8px; }
+body[data-skin="noche"] .ct .ap-t td.ap-g { max-width: 7rem; }
+body[data-skin="noche"] .ct .ap-t th:first-child, body[data-skin="noche"] .ct .ap-t td:first-child { padding-left: 24px; }
+/* Ficha, segunda vuelta: piezas iguales a las del vídeo (tarjeta de detalle con filas etiqueta/valor, píldora gris, botón «Ver detalle») */
+body[data-skin="noche"] .dd .dd-h3__card { background: var(--n-card); border: 1px solid var(--n-line); border-radius: 12px; }
+body[data-skin="noche"] .dd .dd-h3__card .dd-est { padding: 2px 9px; border-radius: 999px; background: var(--n-hover); border: 1px solid var(--n-line2); font-size: 12px; font-weight: 400; }
+body[data-skin="noche"] .dd .dd-dates > div { background: var(--n-card); border-radius: 12px; }
+body[data-skin="noche"] .dd .dd-dates b { font-size: 15px; }
+body[data-skin="noche"] .dd .dd-facts2 { background: var(--n-card); padding: 4px 16px; }
+body[data-skin="noche"] .dd .dd-facts2 > div { padding: 11px 0; }
+body[data-skin="noche"] .dd .dd-facts2 dt { font-size: 13px; } body[data-skin="noche"] .dd .dd-facts2 dd { font-size: 13px; font-weight: 400; }
+body[data-skin="noche"] .dd .dd-wtabs { padding: 2px; border-radius: 8px; gap: 2px; }
+body[data-skin="noche"] .dd .dd-wtabs button { height: 28px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 400; }
+body[data-skin="noche"] .dd .dd-wtabs button.on { background: var(--n-hover); color: var(--n-text); }
+body[data-skin="noche"] .dd .dd-btn { background: var(--n-raise); color: var(--n-text); border: 1px solid var(--n-line2); border-radius: 8px; height: 32px; font-weight: 400; }
+body[data-skin="noche"] .dd .dd-btn:hover { background: var(--n-hover); }
+body[data-skin="noche"] .dd .dd-svc { background: var(--n-card); border-radius: 12px; }
+body[data-skin="noche"] .dd .dd-svc__h .dd-est { padding: 2px 9px; border-radius: 999px; background: var(--n-hover); border: 1px solid var(--n-line2); font-size: 12px; font-weight: 400; }
+body[data-skin="noche"] .dd .dd-dates--svc > div { background: var(--n-bg); border: 1px solid var(--n-line); }
+body[data-skin="noche"] .dd :is(.dd-wk > div, .dd-doc) { background: var(--n-bg); border: 1px solid var(--n-line); border-radius: 10px; }
+body[data-skin="noche"] .dd .dd-svc__ico { border-radius: 8px; background: var(--n-hover); color: #EAB308; }
+body[data-skin="noche"] .dd :is(.dd-x, .dd-arrow) { border-radius: 8px; width: 32px; height: 32px; background: var(--n-card); }

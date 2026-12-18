@@ -344,6 +344,70 @@ export class ContractsPageComponent implements AfterViewInit {
     return { total: d.length, cups: d.reduce((a, r) => a + (r.CUPS?.length || 1), 0), grupos, firmaPend: d.filter(r => r.EstadoFirma === 'pendiente').length };
   });
   readonly conteoListo = computed(() => this.allRows() !== null);
+
+  // ── Contratos con la estructura del vídeo (18-12-2026): cifras arriba, columna derecha con
+  //    «Requiere atención», estado de la cartera y suministro, igual que el Panel ──
+  private readonly DAY = 86400000;
+  /** Cuatro cifras de arriba; se pulsan para filtrar por su grupo. */
+  readonly cxKpis = computed(() => {
+    const d = this.allRows() ?? [], c = this.conteo(), now = Date.now(), D = this.DAY;
+    const t = (r: ContratoClienteRow) => (r.FechaCreacion ? new Date(r.FechaCreacion).getTime() : NaN);
+    const a30 = d.filter(r => t(r) >= now - 30 * D).length, p30 = d.filter(r => t(r) >= now - 60 * D && t(r) < now - 30 * D).length;
+    const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : a ? 100 : 0);
+    const g = (k: string) => c.grupos.find(x => x.key === k)?.n ?? 0;
+    const f1 = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(Math.abs(n));
+    return [
+      { k: '', l: 'Contratos', v: this.nf.format(c.total), up: a30 >= p30, d: `${f1(pct(a30, p30))} %`, vs: 'en altas este mes' },
+      { k: 'activo', l: 'Activos', v: this.nf.format(g('activo')), up: true, d: `${this.pctR(g('activo'))} %`, vs: 'del total' },
+      { k: 'curso', l: 'En curso', v: this.nf.format(g('curso')), up: true, d: `${this.pctR(g('curso'))} %`, vs: 'del total' },
+      { k: 'fin', l: 'Bajas y finalizados', v: this.nf.format(g('fin')), up: false, d: `${this.pctR(g('fin'))} %`, vs: 'del total' },
+    ];
+  });
+  /** Barra por estados (como «Estado de la cartera» del Panel). */
+  readonly cxSeg = computed(() => {
+    const c = this.conteo(), cols: Record<string, string> = { activo: 'var(--n-seg1)', curso: 'var(--n-seg2)', fin: 'var(--n-seg3)', rech: 'var(--n-seg4, var(--n-seg3))' };
+    let used = 0;
+    return c.grupos.map((g, i) => { const p = i === c.grupos.length - 1 ? Math.max(0, 100 - used) : Math.round(this.pctOf(g.n)); used += p; return { k: g.key, l: g.label, n: g.n, pct: p, c: cols[g.key] }; });
+  });
+  /** Luz frente a gas, en número de contratos. */
+  readonly cxLuz = computed(() => {
+    const d = this.allRows() ?? []; const gas = d.filter(r => r.TipoEnergia === 'gas').length;
+    return { luz: d.length - gas, gas, pct: d.length ? Math.round(((d.length - gas) / d.length) * 100) : 0 };
+  });
+  /** «Requiere atención»: cada línea aplica su filtro. */
+  readonly cxAttn = computed(() => {
+    const d = this.allRows() ?? [];
+    const n = (f: (r: ContratoClienteRow) => boolean) => d.filter(f).length;
+    const e = (r: ContratoClienteRow) => (r.EstadoResumen ?? '').toLowerCase();
+    return [
+      { id: 'pend', ic: 'M12 7.5V12l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z', l: 'Pendientes de firma', n: n(r => r.EstadoFirma === 'pendiente') },
+      { id: 'exp', ic: 'M4 20h16M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19H6z', l: 'Firmas caducadas', n: n(r => r.EstadoFirma === 'expirado') },
+      { id: 'tram', ic: 'M6 20V4m0 1h11l-2.5 3.5L17 12H6', l: 'Para tramitar', n: n(r => e(r) === 'para_tramitar') },
+      { id: 'inc', ic: 'M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0ZM12 9.5v4M12 17h.01', l: 'Incidencias', n: this.tramitacionItems().length },
+      { id: 'rech', ic: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM6 6l12 12', l: 'Rechazados', n: n(r => ['ko', 'desestimado', 'anulado'].includes(e(r))) },
+    ];
+  });
+  cxAttnOn(id: string): boolean {
+    switch (id) {
+      case 'pend': return this.colFilters().firma === 'pendiente';
+      case 'exp': return this.colFilters().firma === 'expirado';
+      case 'tram': return this.filterEstado() === 'para_tramitar';
+      case 'inc': return this.showTramitacion();
+      case 'rech': return this.grupoSel() === 'rech';
+      default: return false;
+    }
+  }
+  cxAttnGo(id: string): void {
+    const on = this.cxAttnOn(id);
+    if (id !== 'inc' && this.showTramitacion()) this.toggleTramitacion();
+    switch (id) {
+      case 'pend': this.setColFilter({ firma: on ? '' : 'pendiente' }); break;
+      case 'exp': this.setColFilter({ firma: on ? '' : 'expirado' }); break;
+      case 'tram': this.onEstadoChange(on ? '' : 'para_tramitar'); break;
+      case 'inc': this.toggleTramitacion(); break;
+      case 'rech': this.pickGrupo(on ? '' : 'rech'); break;
+    }
+  }
   /** Grupo abierto en el resumen: el del estado filtrado o el que se ha pulsado. */
   private readonly grupoPulsado = signal<string>('');
   readonly grupoSel = computed(() => {
