@@ -272,7 +272,21 @@ body[data-tone="light"] .np-legend i.np-lg2.is-down { border-top-color: #DC2626;
 .np-legend u { text-decoration: underline dotted var(--n-soft); text-underline-offset: 3px; }
 .np-legend--c { justify-content: center; margin-top: 0; }
 
-.np-gauge { padding-top: 18px !important; }
+.np-gauge { padding-top: 14px !important; }
+.np-gnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.np-gnav__b { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--n-line); border-radius: 8px; background: transparent; color: var(--n-mute); cursor: pointer; }
+.np-gnav__b:hover { color: var(--n-strong); background: var(--n-hover); }
+.np-gnav__b svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.np-gnav__m { text-align: center; min-width: 0; }
+.np-gnav__t { margin: 0; font: 500 13px var(--n-ui); color: var(--n-strong); }
+.np-gnav__dots { display: flex; justify-content: center; gap: 5px; margin: 6px 0 0; }
+.np-gnav__dots button { width: 5px; height: 5px; padding: 0; border: 0; border-radius: 50%; background: var(--n-line2); cursor: pointer; }
+.np-gnav__dots button.is-on { width: 14px; border-radius: 3px; background: var(--n-strong); }
+.np-gleg { list-style: none; margin: 6px 0 14px; padding: 0; display: grid; grid-template-columns: 1fr; gap: 7px; font-size: 12px; color: var(--n-mute); }
+.np-gleg li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.np-gleg i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--n-strong); }
+.np-gleg u { text-decoration: none; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-gleg b { font-weight: 500; color: var(--n-text2, var(--n-strong)); font-variant-numeric: tabular-nums; }
 .np-gauge__c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 6px; }
 .np-gauge__ic { width: 30px; height: 30px; margin-bottom: 8px; border-radius: 8px; display: grid; place-items: center; background: var(--n-hover); color: var(--n-mute); }
 .np-gauge__ic svg { width: 15px; height: 15px; }

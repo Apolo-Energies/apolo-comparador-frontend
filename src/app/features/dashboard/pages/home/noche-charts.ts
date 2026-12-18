@@ -209,6 +209,9 @@ export class NcBarsComponent extends NcBase {
 }
 
 /* ── Medidor: arco de 270° hecho de rayitas (anillo de Chart.js partido en 64 trozos) ── */
+/** Tonos de los tramos del medidor (también los usa la leyenda). */
+export const GAUGE_ALPHA = [0.95, 0.6, 0.36, 0.2];
+
 @Component({
   selector: 'app-nc-gauge',
   standalone: true,
@@ -220,22 +223,36 @@ export class NcGaugeComponent extends NcBase {
   /** Parte llena, de 0 a 1. */
   readonly value = input.required<number>();
   readonly size = input(220);
+  /** Reparto opcional en tramos (cuotas de 0 a 1, en orden); cada tramo va en un tono, del más fuerte al más suave. */
+  readonly parts = input<number[] | null>(null);
 
   constructor() {
     super();
-    effect(() => { const v = this.value(); this.tone(); if (this.ready()) this.draw(v); });
+    effect(() => { const v = this.value(), pa = this.parts(); this.tone(); if (this.ready()) this.draw(v, pa); });
   }
 
-  private draw(v: number): void {
+  private draw(v: number, parts: number[] | null): void {
     const el = this.cv()?.nativeElement; if (!el || !this.m) return;
     this.chart?.destroy();
     const P = this.P;
-    const N = 64, on = Math.round(Math.max(0, Math.min(1, v)) * N);
-    const col = Array.from({ length: N }, (_, i) => {
-      if (i >= on) return P.gOff;
-      const t = on > 1 ? i / (on - 1) : 1; const a = 0.35 + 0.6 * t;
-      return `rgba(${P.gOn},${a.toFixed(2)})`;
-    });
+    const N = 64;
+    let col: string[];
+    if (parts && parts.length) {
+      // Rayitas por tramo, redondeando de forma que cada tramo con algo tenga al menos una.
+      const ends: number[] = []; let acc = 0;
+      for (const sh of parts) { acc += Math.max(0, sh); ends.push(Math.round(Math.min(1, acc) * N)); }
+      col = Array.from({ length: N }, (_, i) => {
+        const k = ends.findIndex(e => i < e);
+        return k < 0 ? P.gOff : `rgba(${P.gOn},${GAUGE_ALPHA[Math.min(k, GAUGE_ALPHA.length - 1)]})`;
+      });
+    } else {
+      const on = Math.round(Math.max(0, Math.min(1, v)) * N);
+      col = Array.from({ length: N }, (_, i) => {
+        if (i >= on) return P.gOff;
+        const t = on > 1 ? i / (on - 1) : 1; const a = 0.35 + 0.6 * t;
+        return `rgba(${P.gOn},${a.toFixed(2)})`;
+      });
+    }
     this.chart = new this.m.Chart(el.getContext('2d')!, {
       type: 'doughnut',
       data: { datasets: [{ data: Array(N).fill(1), backgroundColor: col, borderColor: P.gGap, borderWidth: 2.2, hoverOffset: 0 }] },

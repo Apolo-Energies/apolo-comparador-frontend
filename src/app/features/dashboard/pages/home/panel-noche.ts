@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { DashStatsService } from '../../../../core/services/dash-stats.service';
 import { ContratoClienteRow } from '../../../../core/models/contrato.model';
-import { NcAreaComponent, NcBarsComponent, NcGaugeComponent } from './noche-charts';
+import { GAUGE_ALPHA, NcAreaComponent, NcBarsComponent, NcGaugeComponent } from './noche-charts';
 
 const DAY = 86400000;
 const CURSO = new Set(['PREVIO', 'PARA_ESTUDIO', 'PARA_FIRMA', 'PARA_TRAMITAR', 'CONFIRMADO', 'VALIDO']);
@@ -17,6 +17,12 @@ const bajaAt = (r: ContratoClienteRow) => { const v = r.FechaFin ?? r.UltimoMovi
 const kwhOf = (r: ContratoClienteRow) => r.ConsumoTotal || 0;
 type GrafId = 'consumo' | 'neto';
 const GRAF_KEY = 'apolo-panel-grafica';
+type MedId = 'energia' | 'estados' | 'tarifas' | 'firma' | 'colab' | 'renov';
+const MED_KEY = 'apolo-panel-medidor';
+const MEDS: { id: MedId; l: string }[] = [
+  { id: 'energia', l: 'Luz y gas' }, { id: 'estados', l: 'Estados' }, { id: 'tarifas', l: 'Tarifas' },
+  { id: 'firma', l: 'Firma' }, { id: 'colab', l: 'Colaboradores' }, { id: 'renov', l: 'Renovaciones' },
+];
 const GRAFS: { id: GrafId; l: string }[] = [
   { id: 'consumo', l: 'Altas y bajas' }, { id: 'neto', l: 'Crecimiento neto' },
 ];
@@ -126,17 +132,31 @@ const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0
             }
           </ul>
         </section>
-        <!-- Medidor -->
+        <!-- Medidor con varias versiones -->
         <section class="np-cell np-gauge">
-          <app-nc-gauge [value]="consumo().luzShare" [size]="230">
+          <div class="np-gnav">
+            <button type="button" class="np-gnav__b" aria-label="Versión anterior" (click)="stepMed(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <div class="np-gnav__m">
+              <p class="np-gnav__t" aria-live="polite">{{ medName() }}</p>
+              <p class="np-gnav__dots" role="tablist" aria-label="Qué muestra el medidor">
+                @for (o of meds; track o.id) { <button type="button" role="tab" [attr.aria-label]="o.l" [attr.aria-selected]="medId() === o.id" [class.is-on]="medId() === o.id" (click)="setMed(o.id)"></button> }
+              </p>
+            </div>
+            <button type="button" class="np-gnav__b" aria-label="Versión siguiente" (click)="stepMed(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+          <app-nc-gauge [value]="1" [parts]="med().shares" [size]="230">
             <div class="np-gauge__c">
-              <span class="np-gauge__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span>
-              <p class="np-sub">Consumo anual</p>
-              <p class="np-gauge__v">{{ f(consumo().mwh) }} MWh</p>
+              <span class="np-gauge__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="med().icon"/></svg></span>
+              <p class="np-sub">{{ med().label }}</p>
+              <p class="np-gauge__v">{{ med().value }}</p>
             </div>
           </app-nc-gauge>
-          <ul class="np-legend np-legend--c"><li><i class="is-on"></i><u>Luz {{ consumo().luzPct }} %</u></li><li><i></i><u>Gas {{ 100 - consumo().luzPct }} %</u></li></ul>
-          <a class="np-btn" routerLink="/dashboard/resumen">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+          <ul class="np-gleg">
+            @for (p of med().parts; track p.l; let i = $index) {
+              <li><i [style.opacity]="alpha[i]"></i><u>{{ p.l }}</u><b>{{ p.pct }} %</b></li>
+            }
+          </ul>
+          <a class="np-btn" [routerLink]="med().url">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
         </section>
 
         <!-- Clientes activos con barra de rayitas -->
@@ -280,11 +300,73 @@ export class PanelNocheComponent {
     ] };
   });
 
+  /* ── Medidor: varias versiones (Javi, 18-12-2026) ── */
+  readonly meds = MEDS;
+  readonly alpha = GAUGE_ALPHA;
+  readonly medId = signal<MedId>(((): MedId => { try { const v = localStorage.getItem(MED_KEY) as MedId; return MEDS.some(g => g.id === v) ? v : 'energia'; } catch { return 'energia'; } })());
+  readonly medName = computed(() => MEDS.find(m => m.id === this.medId())?.l ?? '');
+  stepMed(d: number): void { const i = MEDS.findIndex(m => m.id === this.medId()); this.setMed(MEDS[(i + d + MEDS.length) % MEDS.length].id); }
+  setMed(id: MedId): void { this.medId.set(id); try { localStorage.setItem(MED_KEY, id); } catch { /* sin almacenamiento */ } }
+
+  readonly med = computed(() => {
+    const rs = this.rows(), id = this.medId();
+    /** Reparte en tramos; con top > 0 deja los top mayores y junta el resto en «Otros». */
+    const split = (m: Map<string, number>, top = 0, otros = 'Otros', keep = false) => {
+      let e = [...m.entries()].filter(([, n]) => n > 0);
+      if (!keep) e.sort((a, b) => b[1] - a[1]);
+      if (top && e.length > top + 1) e = [...e.slice(0, top), [otros, e.slice(top).reduce((a, [, n]) => a + n, 0)]];
+      const t = e.reduce((a, [, n]) => a + n, 0) || 1;
+      let used = 0;
+      const parts = e.map(([l, n], i) => { const pct = i === e.length - 1 ? Math.max(0, 100 - used) : Math.round((n / t) * 100); used += pct; return { l, n, pct }; });
+      return { parts, shares: e.map(([, n]) => n / t) };
+    };
+    const count = <T,>(xs: T[], key: (x: T) => string, w: (x: T) => number = () => 1) => { const m = new Map<string, number>(); for (const x of xs) m.set(key(x), (m.get(key(x)) ?? 0) + w(x)); return m; };
+    const C = '/dashboard/contratos';
+    switch (id) {
+      case 'estados': {
+        const k = (r: ContratoClienteRow) => (est(r) === 'ACTIVO' ? 'Activos' : CURSO.has(est(r)) ? 'En curso' : isBaja(r) ? 'Bajas' : 'Otros');
+        const m = count(rs, k); const o = new Map(['Activos', 'En curso', 'Bajas', 'Otros'].map(l => [l, m.get(l) ?? 0] as const));
+        const { parts, shares } = split(o);
+        return { icon: 'M4 6h16M4 12h16M4 18h10', label: 'Contratos', value: this.f(rs.length), parts, shares, url: C };
+      }
+      case 'tarifas': {
+        const porCliente = new Map<number, string>();
+        for (const r of rs) if (!porCliente.has(r.IdCliente) || r.Tarifa) porCliente.set(r.IdCliente, r.Tarifa?.trim() || 'Sin tarifa');
+        const { parts, shares } = split(count([...porCliente.values()], t => t), 3, 'Otras');
+        return { icon: 'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1', label: 'Clientes', value: this.f(porCliente.size), parts, shares, url: C };
+      }
+      case 'firma': {
+        const env = rs.filter(r => r.EstadoFirma);
+        const lab: Record<string, string> = { firmado: 'Firmados', pendiente: 'Pendientes', expirado: 'Caducados', cancelado: 'Cancelados' };
+        const m = count(env, r => lab[r.EstadoFirma!] ?? 'Otros'); const o = new Map(['Firmados', 'Pendientes', 'Caducados', 'Cancelados'].map(l => [l, m.get(l) ?? 0] as const));
+        const { parts, shares } = split(o);
+        return { icon: 'M4 20h16M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19H6z', label: 'Enviados a firma', value: this.f(env.length), parts, shares, url: C };
+      }
+      case 'colab': {
+        const { parts, shares } = split(count(rs, r => r.NombreDelegacion?.trim() || 'Sin colaborador', kwhOf), 3, 'Resto');
+        const t = rs.reduce((a, r) => a + kwhOf(r), 0);
+        return { icon: 'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20v-1a5 5 0 0 1 10 0v1m0 0v-1a5 5 0 0 1 10 0v1', label: 'Consumo por colaborador', value: `${this.f(t / 1000)} MWh`, parts, shares, url: '/dashboard/resumen' };
+      }
+      case 'renov': {
+        const now = Date.now();
+        const k = (r: ContratoClienteRow) => { const t = r.ProximoVencimiento ? new Date(r.ProximoVencimiento).getTime() : NaN; if (isNaN(t) || t < now) return ''; const d = (t - now) / DAY; return d <= 30 ? 'En 30 días' : d <= 60 ? 'De 31 a 60 días' : d <= 90 ? 'De 61 a 90 días' : 'Más adelante'; };
+        const m = count(rs.filter(r => k(r)), k); const o = new Map(['En 30 días', 'De 31 a 60 días', 'De 61 a 90 días', 'Más adelante'].map(l => [l, m.get(l) ?? 0] as const));
+        const { parts, shares } = split(o, 0, '', true); const n = (m.get('En 30 días') ?? 0) + (m.get('De 31 a 60 días') ?? 0) + (m.get('De 61 a 90 días') ?? 0);
+        return { icon: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', label: 'Renuevan en 90 días', value: this.f(n), parts, shares, url: C };
+      }
+      default: {
+        const c = this.consumo();
+        const { parts, shares } = split(new Map([['Luz', c.luz], ['Gas', c.gas]]));
+        return { icon: 'M13 3 5 13.5h6L10 21l8-10.5h-6z', label: 'Consumo anual', value: `${this.f(c.mwh)} MWh`, parts, shares, url: '/dashboard/resumen' };
+      }
+    }
+  });
+
   readonly consumo = computed(() => {
     let luz = 0, gas = 0;
     for (const r of this.rows()) { if ((r.TipoEnergia ?? 'luz') === 'gas') gas += r.ConsumoTotal || 0; else luz += r.ConsumoTotal || 0; }
     const t = luz + gas;
-    return { mwh: t / 1000, luzShare: t ? luz / t : 0, luzPct: t ? Math.round((luz / t) * 100) : 0 };
+    return { luz, gas, mwh: t / 1000, luzShare: t ? luz / t : 0, luzPct: t ? Math.round((luz / t) * 100) : 0 };
   });
 
   readonly clientes = computed(() => {
