@@ -27,7 +27,7 @@ export class AltaSimplePage {
   readonly step = signal(0);
 
   // Cómo empieza
-  readonly source = signal<'' | 'factura' | 'cups' | 'manual'>('');
+  readonly source = signal<'' | 'factura' | 'cups'>('');
   readonly reading = signal(false);
 
   // Cliente
@@ -89,7 +89,6 @@ export class AltaSimplePage {
     this.known.set(isKnown);
     if (isKnown) { this.email.set(DEMO.email); this.phone.set(DEMO.phone); if (!this.name()) { this.name.set(DEMO.name); this.surnames.set(DEMO.surnames); } }
   }
-  manual(): void { this.source.set('manual'); }
 
   next(): void { if (this.step() < 2) { this.step.update(s => s + 1); document.querySelector('.fd-main')?.scrollTo({ top: 0 }); } }
   back(): void { if (this.step() > 0) this.step.update(s => s - 1); }

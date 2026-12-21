@@ -530,8 +530,9 @@ export class ContractsPageComponent implements AfterViewInit {
   readonly fichaFmt = signal<'pagina' | 'modal' | 'fila'>('pagina');
   readonly pageOpen = computed(() => this.fichaFmt() === 'pagina' && !!this.selectedClient());
   private showFicha(c: ContratoClienteRow, replace = false): void {
-    this.selectedClient.set(c);
-    if (this.fichaFmt() !== 'pagina') return;
+    // En «página» la ficha la abre el cambio de ?ficha= (suscripción de arriba), dentro de la
+    // transición del router: así la lista se desvanece y la ficha entra animada.
+    if (this.fichaFmt() !== 'pagina') { this.selectedClient.set(c); return; }
     if (isPlatformBrowser(this.platformId)) window.scrollTo({ top: 0 });
     this.router.navigate([], { relativeTo: this.route, queryParams: { ficha: c.RowKey }, queryParamsHandling: 'merge', replaceUrl: replace });
   }
@@ -541,9 +542,8 @@ export class ContractsPageComponent implements AfterViewInit {
   readonly nApCols = computed(() => 3 + this.cols().length);
 
   closeDetail(): void {
-    this.selectedClient.set(null);
-    if (this.fichaFmt() === 'pagina' && this.route.snapshot.queryParamMap.get('ficha'))
-      this.router.navigate([], { relativeTo: this.route, queryParams: { ficha: null }, queryParamsHandling: 'merge' });
+    if (this.fichaFmt() !== 'pagina' || !this.route.snapshot.queryParamMap.get('ficha')) { this.selectedClient.set(null); return; }
+    this.router.navigate([], { relativeTo: this.route, queryParams: { ficha: null }, queryParamsHandling: 'merge' });
   }
 
   // lib-data-table no emite click de fila: se resuelve por la posición del <tr> en el tbody,

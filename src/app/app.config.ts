@@ -1,5 +1,11 @@
 import { APP_INITIALIZER, ApplicationConfig, LOCALE_ID, PLATFORM_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { ActivatedRouteSnapshot, provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+
+/** Ruta (sin query) de la página final de un snapshot, para saber si de verdad cambia de página. */
+function pagePath(s: ActivatedRouteSnapshot): string {
+  while (s.firstChild) s = s.firstChild;
+  return s.pathFromRoot.flatMap(r => r.url.map(u => u.path)).join('/');
+}
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { HttpBackend, HttpClient, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { isPlatformBrowser, registerLocaleData } from '@angular/common';
@@ -87,7 +93,14 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'es-ES' },
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(routes, withComponentInputBinding(), withViewTransitions({
+      skipInitialTransition: true,
+      // Se anima al cambiar de página y al abrir/cerrar la ficha de un contrato (?ficha=);
+      // los filtros (misma página, otra query) no.
+      onViewTransitionCreated: ({ transition, from, to }) => {
+        if (pagePath(from) === pagePath(to) && from.queryParamMap.get('ficha') === to.queryParamMap.get('ficha')) transition.skipTransition();
+      },
+    })),
     providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: '.dark' } } }),
     MessageService,
     provideClientHydration(withEventReplay()),

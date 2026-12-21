@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '@apolo-energies/auth';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
@@ -18,6 +19,11 @@ const IC: Record<string, string> = {
   facturacion: '<path d="M6 4h12v16l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
   ayuda: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8c.9 0 1.6.7 1.7 1.6l.1.8c.6.2 1.1.5 1.6.9l.7-.4c.8-.4 1.8-.2 2.3.6.5.8.2 1.8-.5 2.3l-.7.4c.1.6.1 1.2 0 1.8l.7.4c.7.5 1 1.5.5 2.3-.5.8-1.5 1-2.3.6l-.7-.4c-.5.4-1 .7-1.6.9l-.1.8c-.1.9-.8 1.6-1.7 1.6s-1.6-.7-1.7-1.6l-.1-.8a6 6 0 0 1-1.6-.9l-.7.4c-.8.4-1.8.2-2.3-.6-.5-.8-.2-1.8.5-2.3l.7-.4a6 6 0 0 1 0-1.8l-.7-.4c-.7-.5-1-1.5-.5-2.3.5-.8 1.5-1 2.3-.6l.7.4c.5-.4 1-.7 1.6-.9l.1-.8c.1-.9.8-1.6 1.7-1.6z"/>',
+  mercado: '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
+  soporte: '<path d="M4.5 13a7.5 7.5 0 0 1 15 0"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/>',
+  tarifas: '<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5l7.5 7.5-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
+  altas: '<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3.5 19.5c.5-3.3 3-5 6-5s5.5 1.7 6 5M18.5 8v6M15.5 11h6"/>',
+  marcas: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',
   docs: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
 };
 
@@ -29,7 +35,7 @@ const IC: Record<string, string> = {
 @Component({
   selector: 'app-side-nav',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="nv">
@@ -70,6 +76,10 @@ const IC: Record<string, string> = {
 
       <nav class="nv-nav" aria-label="Menú principal">
         <p class="nv-label">General</p>
+        <ng-container *ngTemplateOutlet="list; context: { $implicit: items }" />
+      </nav>
+
+      <ng-template #list let-items>
         <ul>
           @for (it of items; track it.key) {
             <li>
@@ -94,7 +104,7 @@ const IC: Record<string, string> = {
             </li>
           }
         </ul>
-      </nav>
+      </ng-template>
 
       <div class="nv-news">
         <p class="nv-news__k">Novedades</p>
@@ -103,10 +113,6 @@ const IC: Record<string, string> = {
         <a routerLink="/dashboard/support">Ver más</a>
       </div>
 
-      <div class="nv-foot">
-        <a routerLink="/dashboard/support" class="nv-link" [class.is-on]="here('/dashboard/support')" title="Centro de ayuda"><svg viewBox="0 0 24 24" [innerHTML]="svg('ayuda')" aria-hidden="true"></svg><span>Centro de ayuda</span></a>
-        <a routerLink="/dashboard/settings/users" class="nv-link" [class.is-on]="here('/dashboard/settings')" title="Ajustes"><svg viewBox="0 0 24 24" [innerHTML]="svg('ajustes')" aria-hidden="true"></svg><span>Ajustes</span></a>
-      </div>
 
       <div class="nv-user-wrap">
         <button type="button" class="nv-user" (click)="userOpen.set(!userOpen())" [attr.aria-expanded]="userOpen()" aria-haspopup="menu" aria-label="Opciones de la cuenta">
@@ -116,11 +122,20 @@ const IC: Record<string, string> = {
         </button>
         @if (userOpen()) {
           <div class="nv-menu nv-menu--user" role="menu">
-            @if (profileUrl) { <a role="menuitem" [routerLink]="profileUrl" (click)="userOpen.set(false)">Mi perfil</a> }
-            <a role="menuitem" routerLink="/dashboard/settings/users" (click)="userOpen.set(false)">Usuarios</a>
-            <a role="menuitem" routerLink="/dashboard/settings/my-collaborators" (click)="userOpen.set(false)">Mis colaboradores</a>
-            <a role="menuitem" routerLink="/dashboard/settings/commission" (click)="userOpen.set(false)">Comisiones</a>
-            <hr />
+            @if (isMaster()) {
+              <p class="nv-menu__h">Administrador</p>
+              @for (it of adminItems; track it.key) {
+                @if (it.children) {
+                  <p class="nv-menu__g">{{ it.label }}</p>
+                  @for (c of it.children; track c.url) {
+                    <a role="menuitem" class="is-sub" [routerLink]="c.url" [class.is-on]="here(c.url)" (click)="userOpen.set(false)">{{ c.label }}</a>
+                  }
+                } @else {
+                  <a role="menuitem" class="is-g" [routerLink]="it.url" [class.is-on]="on(it)" (click)="userOpen.set(false)">{{ it.label }}</a>
+                }
+              }
+              <hr />
+            }
             <button type="button" role="menuitem" class="is-out" (click)="userOpen.set(false); logout.emit()">Cerrar sesión</button>
           </div>
         }
@@ -143,14 +158,31 @@ export class SideNavComponent {
   readonly items: NavItem[] = [
     { key: 'panel', label: 'Panel de control', icon: 'panel', url: '/dashboard/inicio', match: ['/dashboard/inicio'] },
     { key: 'contratos', label: 'Contratos', icon: 'contratos', url: '/dashboard/contratos/contratos', match: ['/dashboard/contratos'] },
-    { key: 'analitica', label: 'Analítica', icon: 'analitica', match: ['/dashboard/resumen', '/dashboard/markets', '/dashboard/analytics'], badge: true, children: [
-      { label: 'Resumen', url: '/dashboard/resumen' },
-      { label: 'Mercado', url: '/dashboard/markets' },
-      { label: 'Oportunidades', url: '/dashboard/analytics/opportunities/luz', badge: true },
-    ] },
     { key: 'comparador', label: 'Comparador', icon: 'comparador', url: '/dashboard/comparador', match: ['/dashboard/comparador', '/dashboard/comparator'] },
     { key: 'sips', label: 'Consulta SIPS', icon: 'sips', url: '/dashboard/consulta-sips', match: ['/dashboard/consulta-sips', '/dashboard/sips'] },
+    { key: 'soporte', label: 'Soporte', icon: 'soporte', url: '/dashboard/support', match: ['/dashboard/support'] },
+    { key: 'analitica', label: 'Analítica', icon: 'analitica', match: ['/dashboard/resumen', '/dashboard/analytics'], badge: true, children: [
+      { label: 'Resumen', url: '/dashboard/resumen' },
+      { label: 'Oportunidades', url: '/dashboard/analytics/opportunities/luz', badge: true },
+    ] },
+    { key: 'mercado', label: 'Mercado', icon: 'mercado', url: '/dashboard/markets', match: ['/dashboard/markets'] },
     { key: 'facturacion', label: 'Facturación', icon: 'facturacion', url: '/dashboard/autofacturas', match: ['/dashboard/autofacturas'] },
+  ];
+
+  /** «Administrador»: va dentro del menú del usuario (abajo). Solo Master. */
+  readonly adminItems: NavItem[] = [
+    { key: 'ajustes', label: 'Ajustes', icon: 'ajustes', match: ['/dashboard/settings/users', '/dashboard/tariffs', '/dashboard/settings/commission', '/dashboard/landings'], children: [
+      { label: 'Usuarios', url: '/dashboard/settings/users' },
+      { label: 'Producto y tarifas', url: '/dashboard/tariffs' },
+      { label: 'Comisiones', url: '/dashboard/settings/commission' },
+      { label: 'Landings y leads web', url: '/dashboard/landings' },
+    ] },
+    { key: 'altas', label: 'Alta colaboradores', icon: 'altas', match: ['/dashboard/collaborator-reviews', '/dashboard/collaborator-contracts', '/dashboard/templates'], children: [
+      { label: 'Revisión de altas', url: '/dashboard/collaborator-reviews' },
+      { label: 'Contratos colaboradores', url: '/dashboard/collaborator-contracts' },
+      { label: 'Editar contrato', url: '/dashboard/templates' },
+    ] },
+    { key: 'marcas', label: 'Marcas blancas', icon: 'marcas', url: '/dashboard/brands', match: ['/dashboard/brands'] },
   ];
 
   readonly open = signal<string | null>(null);

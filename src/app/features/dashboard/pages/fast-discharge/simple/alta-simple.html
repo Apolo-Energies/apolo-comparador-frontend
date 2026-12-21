@@ -45,16 +45,19 @@
         <p>Sube una factura o escribe el CUPS y rellenamos casi todo por ti.</p>
       </header>
       <form class="fd-form" (submit)="$event.preventDefault(); next()">
-        <h2 class="fd-sec">Empieza por lo que tengas</h2>
+        <h2 class="fd-sec">¿Cómo quieres cargar los datos?</h2>
         <div class="fs-start">
-          <button type="button" class="fs-start__o" [class.is-on]="source() === 'factura'" (click)="readFactura()">
-            <b>Subir una factura</b><span>Rellena CUPS, titular, dirección, potencias y consumo.</span>
+          <button type="button" class="fs-start__o" [class.is-on]="source() === 'factura'" [attr.aria-pressed]="source() === 'factura'" (click)="readFactura()">
+            <span class="fs-start__im"><img src="images/alta/carga-automatizada.webp" alt="" draggable="false" /></span>
+            <span class="fs-start__t"><b>Carga automatizada</b><em>Recomendada</em></span>
+            <span class="fs-start__d">Sube una factura del cliente y rellenamos el CUPS, el titular, la dirección, las potencias y el consumo.</span>
+            <span class="fs-start__m">Unos 30 segundos · PDF o foto</span>
           </button>
-          <button type="button" class="fs-start__o" [class.is-on]="source() === 'cups'" (click)="source.set('cups')">
-            <b>Escribir el CUPS</b><span>Trae dirección, tarifa, potencias y consumo.</span>
-          </button>
-          <button type="button" class="fs-start__o" [class.is-on]="source() === 'manual'" (click)="manual()">
-            <b>Rellenar a mano</b><span>Si no tienes ni factura ni CUPS a mano.</span>
+          <button type="button" class="fs-start__o" [class.is-on]="source() === 'cups'" [attr.aria-pressed]="source() === 'cups'" (click)="source.set('cups')">
+            <span class="fs-start__im"><img src="images/alta/carga-manual.webp" alt="" draggable="false" /></span>
+            <span class="fs-start__t"><b>Carga manual</b></span>
+            <span class="fs-start__d">Escribe el CUPS y traemos la dirección, la tarifa, las potencias y el consumo. El resto lo rellenas tú.</span>
+            <span class="fs-start__m">Unos 2 minutos · solo el CUPS</span>
           </button>
         </div>
         @if (reading()) { <p class="fd-hint">Leyendo los datos…</p> }
