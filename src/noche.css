@@ -1386,3 +1386,44 @@ html body .fd-step .fs-start .fs-start__o .fs-start__im { background: #EEF3FD !i
 html body .fd-step .fs-start .fs-start__o .fs-start__im { background: linear-gradient(#EEF3FD, #EEF3FD) !important; }
 /* data-skin en el selector: el paso a oscuro se salta esta regla y el fondo claro de la ilustración se mantiene */
 body[data-skin] .fd-step .fs-start .fs-start__o .fs-start__im { background: #EEF3FD !important; }
+/* Ilustraciones propias de Apolo: línea fina en la escala de grises del portal, un solo acento */
+body[data-skin] .fd-step .fs-start .fs-start__o .fs-start__im { background: var(--n-raise) !important; }
+.fs-ill { width: 240px; height: 150px; }
+.fs-ill__p { fill: var(--n-card); stroke: var(--n-line2); stroke-width: 1.5; }
+.fs-ill__l { fill: none; stroke: var(--n-line2); stroke-width: 1.5; }
+.fs-ill__t { fill: none; stroke: var(--n-line2); stroke-width: 5; stroke-linecap: round; }
+.fs-ill__b { fill: var(--n-line2); }
+.fs-ill__a { fill: var(--n-strong); }
+.fs-ill__c { fill: var(--n-strong); }
+.fs-ill__w { fill: none; stroke: var(--n-bg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fs-ill__d { fill: none; stroke: var(--n-line2); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 6; }
+.fs-ill__f { fill: var(--n-bg); stroke: var(--n-strong); stroke-width: 1.5; }
+.fs-ill__x { font: 500 12px var(--n-ui); fill: var(--n-strong); letter-spacing: .3px; }
+.fs-ill__k { stroke: var(--n-strong); stroke-width: 1.5; animation: fs-blink 1s steps(2) infinite; }
+@keyframes fs-blink { 50% { opacity: 0; } }
+.fs-start__o.is-on .fs-ill__a, .fs-start__o.is-on .fs-ill__c { fill: #16A34A; }
+/* Zona para subir la factura */
+.fs-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 20px; border: 1.5px dashed var(--n-line2); border-radius: 12px; text-align: center; cursor: pointer; max-width: 880px; transition: background .15s, border-color .15s; }
+.fs-drop:hover, .fs-drop.is-over { background: var(--n-raise); border-color: var(--n-text2); }
+.fs-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fs-drop svg { width: 26px; height: 26px; fill: none; stroke: var(--n-text2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+.fs-drop b { font: 500 14px var(--n-ui); color: var(--n-strong); } .fs-drop u { text-underline-offset: 3px; }
+.fs-drop span { font-size: 12.5px; color: var(--n-mute); }
+.fs-file { max-width: 880px; border: 1px solid var(--n-line2); border-radius: 12px; padding: 14px 16px; }
+.fs-file__h { display: flex; align-items: center; gap: 12px; }
+.fs-file__ic { width: 36px; height: 36px; border-radius: 8px; background: var(--n-raise); display: grid; place-items: center; flex: none; }
+.fs-file__ic svg { width: 18px; height: 18px; fill: none; stroke: var(--n-text); stroke-width: 1.6; stroke-linejoin: round; }
+.fs-file__n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fs-file__n b { font: 500 13.5px var(--n-ui); color: var(--n-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-file__n small { font-size: 12px; color: var(--n-mute); }
+.fs-file__bar { height: 4px; border-radius: 4px; background: var(--n-raise); margin: 12px 0 0; overflow: hidden; }
+.fs-file__bar i { display: block; height: 100%; background: var(--n-strong); border-radius: 4px; transition: width .12s linear; }
+.fs-file__bar i.is-read { background: #16A34A; }
+.fs-file__s { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.fs-file__s li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--n-mute); }
+.fs-file__s li.is-ok { color: var(--n-strong); } .fs-file__s li.is-now { color: var(--n-text); }
+.fs-file__s i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--n-line2); display: grid; place-items: center; flex: none; }
+.fs-file__s li.is-ok i { background: #16A34A; border-color: #16A34A; }
+.fs-file__s li.is-now i { border-color: var(--n-text2); border-top-color: transparent; animation: fs-spin .8s linear infinite; }
+.fs-file__s i svg { width: 10px; height: 10px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes fs-spin { to { transform: rotate(360deg); } }

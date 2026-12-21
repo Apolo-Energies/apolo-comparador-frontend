@@ -64,15 +64,55 @@ export class AltaSimplePage {
   });
   readonly prod = computed(() => this.products().find(p => p.id === this.prodId()) ?? null);
 
-  /** Simula la lectura de la factura: en local no se llama a ningún servicio. */
-  readFactura(): void {
-    this.source.set('factura'); this.reading.set(true);
-    setTimeout(() => {
-      this.fillSupply();
-      this.nif.set(DEMO.nif); this.name.set(DEMO.name); this.surnames.set(DEMO.surnames);
-      this.reading.set(false);
-    }, 900);
+  // Carga automatizada: el archivo se elige o se arrastra y se ve cómo se lee.
+  // En esta propuesta el archivo no sale del navegador: la lectura usa datos de ejemplo.
+  readonly stage = signal<'idle' | 'subiendo' | 'leyendo' | 'done'>('idle');
+  readonly file = signal<{ name: string; size: string } | null>(null);
+  readonly progress = signal(0);
+  readonly found = signal(0);
+  readonly dragOver = signal(false);
+  readonly fileError = signal('');
+  readonly readSteps = ['Buscando el CUPS', 'Titular y dirección', 'Tarifa y potencias', 'Consumo del último año'];
+  private timers: ReturnType<typeof setTimeout>[] = [];
+
+  chooseFactura(): void { this.source.set('factura'); }
+
+  onDrop(e: DragEvent): void {
+    e.preventDefault(); this.dragOver.set(false);
+    const f = e.dataTransfer?.files?.[0]; if (f) this.onFile(f);
   }
+  onPick(e: Event): void {
+    const input = e.target as HTMLInputElement; const f = input.files?.[0];
+    if (f) this.onFile(f); input.value = '';
+  }
+  onFile(f: File): void {
+    const okType = /pdf|jpe?g|png|webp/i.test(f.type) || /\.(pdf|jpe?g|png|webp)$/i.test(f.name);
+    if (!okType) { this.fileError.set('Ese archivo no vale. Sube un PDF o una foto (JPG, PNG o WEBP).'); return; }
+    if (f.size > 10 * 1024 * 1024) { this.fileError.set('El archivo pesa más de 10 MB.'); return; }
+    this.fileError.set('');
+    this.clearTimers();
+    const kb = f.size / 1024;
+    this.file.set({ name: f.name, size: kb > 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(kb)) + ' KB' });
+    this.stage.set('subiendo'); this.progress.set(0); this.found.set(0);
+    for (let i = 1; i <= 10; i++) this.timers.push(setTimeout(() => this.progress.set(i * 10), i * 110));
+    this.timers.push(setTimeout(() => {
+      this.stage.set('leyendo');
+      this.readSteps.forEach((_, i) => this.timers.push(setTimeout(() => this.found.set(i + 1), (i + 1) * 650)));
+      this.timers.push(setTimeout(() => {
+        this.fillSupply();
+        this.nif.set(DEMO.nif); this.name.set(DEMO.name); this.surnames.set(DEMO.surnames);
+        this.stage.set('done');
+      }, this.readSteps.length * 650 + 400));
+    }, 1250));
+  }
+  removeFile(): void {
+    this.clearTimers();
+    this.file.set(null); this.stage.set('idle'); this.progress.set(0); this.found.set(0);
+    this.cups.set(''); this.address.set(''); this.cp.set(''); this.tariff.set(''); this.p1.set(null); this.p2.set(null); this.kwh.set(null);
+    this.nif.set(''); this.name.set(''); this.surnames.set('');
+  }
+  private clearTimers(): void { this.timers.forEach(clearTimeout); this.timers = []; }
+
   /** Simula la consulta SIPS del CUPS. */
   readCups(): void {
     this.reading.set(true);

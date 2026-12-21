@@ -47,30 +47,78 @@
       <form class="fd-form" (submit)="$event.preventDefault(); next()">
         <h2 class="fd-sec">¿Cómo quieres cargar los datos?</h2>
         <div class="fs-start">
-          <button type="button" class="fs-start__o" [class.is-on]="source() === 'factura'" [attr.aria-pressed]="source() === 'factura'" (click)="readFactura()">
-            <span class="fs-start__im"><img src="images/alta/carga-automatizada.webp" alt="" draggable="false" /></span>
+          <button type="button" class="fs-start__o" [class.is-on]="source() === 'factura'" [attr.aria-pressed]="source() === 'factura'" (click)="chooseFactura()">
+            <span class="fs-start__im"><svg class="fs-ill" viewBox="0 0 240 150" aria-hidden="true">
+                <rect x="70" y="14" width="84" height="112" rx="8" class="fs-ill__p"/>
+                <path d="M134 14v18a6 6 0 0 0 6 6h14" class="fs-ill__l"/>
+                <path d="M84 50h40M84 62h54M84 74h30" class="fs-ill__t"/>
+                <rect x="84" y="90" width="8" height="18" rx="2" class="fs-ill__b"/><rect x="97" y="82" width="8" height="26" rx="2" class="fs-ill__b"/><rect x="110" y="94" width="8" height="14" rx="2" class="fs-ill__b"/><rect x="123" y="86" width="8" height="22" rx="2" class="fs-ill__a"/>
+                <circle cx="164" cy="112" r="20" class="fs-ill__c"/>
+                <path d="M164 121v-17M157 110l7-7 7 7" class="fs-ill__w"/>
+                <path d="M30 120h28M182 40h26M190 52h18" class="fs-ill__d"/>
+              </svg></span>
             <span class="fs-start__t"><b>Carga automatizada</b><em>Recomendada</em></span>
             <span class="fs-start__d">Sube una factura del cliente y rellenamos el CUPS, el titular, la dirección, las potencias y el consumo.</span>
             <span class="fs-start__m">Unos 30 segundos · PDF o foto</span>
           </button>
           <button type="button" class="fs-start__o" [class.is-on]="source() === 'cups'" [attr.aria-pressed]="source() === 'cups'" (click)="source.set('cups')">
-            <span class="fs-start__im"><img src="images/alta/carga-manual.webp" alt="" draggable="false" /></span>
+            <span class="fs-start__im"><svg class="fs-ill" viewBox="0 0 240 150" aria-hidden="true">
+                <rect x="40" y="30" width="160" height="90" rx="10" class="fs-ill__p"/>
+                <path d="M56 50h46" class="fs-ill__t"/>
+                <rect x="56" y="60" width="128" height="26" rx="6" class="fs-ill__f"/>
+                <text x="66" y="78" class="fs-ill__x">ES0021 0000</text>
+                <path d="M152 66v14" class="fs-ill__k"/>
+                <rect x="56" y="96" width="44" height="12" rx="6" class="fs-ill__a"/>
+                <path d="M110 102h30" class="fs-ill__t"/>
+                <path d="M18 60h14M18 72h8M208 98h16M214 110h10" class="fs-ill__d"/>
+              </svg></span>
             <span class="fs-start__t"><b>Carga manual</b></span>
             <span class="fs-start__d">Escribe el CUPS y traemos la dirección, la tarifa, las potencias y el consumo. El resto lo rellenas tú.</span>
             <span class="fs-start__m">Unos 2 minutos · solo el CUPS</span>
           </button>
         </div>
-        @if (reading()) { <p class="fd-hint">Leyendo los datos…</p> }
-        @if (source() === 'factura' && filled() && !reading()) { <p class="fs-ok">Datos sacados de la factura. Revísalos antes de seguir.</p> }
 
-        @if (source()) {
+        @if (source() === 'factura') {
+          <h2 class="fd-sec">Factura del cliente</h2>
+          @if (!file()) {
+            <label class="fs-drop" [class.is-over]="dragOver()"
+                   (dragover)="$event.preventDefault(); dragOver.set(true)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" (change)="onPick($event)" />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Arrastra aquí la factura o <u>elige un archivo</u></b>
+              <span>PDF o foto (JPG, PNG o WEBP), hasta 10 MB. Mejor la factura completa, con todas sus páginas.</span>
+            </label>
+            @if (fileError()) { <p class="text-danger text-xs">{{ fileError() }}</p> }
+          } @else {
+            <div class="fs-file">
+              <div class="fs-file__h">
+                <span class="fs-file__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+                <span class="fs-file__n"><b>{{ file()!.name }}</b><small>{{ file()!.size }} · @switch (stage()) { @case ('subiendo') { Subiendo… {{ progress() }} % } @case ('leyendo') { Leyendo la factura… } @default { Leída } }</small></span>
+                <button type="button" class="fd-lnk" (click)="removeFile()">{{ stage() === 'done' ? 'Cambiar' : 'Cancelar' }}</button>
+              </div>
+              <div class="fs-file__bar"><i [style.width.%]="stage() === 'subiendo' ? progress() : 100" [class.is-read]="stage() !== 'subiendo'"></i></div>
+              @if (stage() !== 'subiendo') {
+                <ul class="fs-file__s">
+                  @for (r of readSteps; track r; let i = $index) {
+                    <li [class.is-ok]="found() > i" [class.is-now]="found() === i && stage() === 'leyendo'">
+                      <i aria-hidden="true">@if (found() > i) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>{{ r }}
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (stage() === 'done') { <p class="fs-ok">Datos sacados de la factura. Revísalos antes de seguir.</p> }
+          }
+        }
+
+        @if (source() === 'cups' || stage() === 'done') {
         <h2 class="fd-sec">Punto de suministro</h2>
         <div class="grid grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
             <label class="fd-lbl" for="fs-cups">CUPS</label>
             <div class="fs-row">
               <input id="fs-cups" [value]="cups()" (input)="cups.set($any($event.target).value)" placeholder="ES0021000000000000AA0F" />
-              @if (source() === 'cups') { <button type="button" class="fd-btn" (click)="readCups()">Buscar</button> }
+              @if (source() === 'cups') { <button type="button" class="fd-btn" [disabled]="reading()" (click)="readCups()">{{ reading() ? 'Buscando…' : 'Buscar' }}</button> }
             </div>
           </div>
           <div class="flex flex-col gap-1">
