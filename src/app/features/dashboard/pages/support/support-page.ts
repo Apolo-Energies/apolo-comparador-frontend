@@ -1,10 +1,8 @@
 import { ActivatedRoute } from '@angular/router';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
-import { TabsComponent, TabOption } from '../../../../shared/ui/tabs/tabs';
+import { TabOption } from '../../../../shared/ui/tabs/tabs';
 import { SupportTicketFormComponent } from './components/support-ticket-form/support-ticket-form';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { InputFieldComponent } from '@apolo-energies/ui';
 import { ApoloIcons, chevronDownIcon, InfoIcon, SearchIcon, XIcon, UiIconSource } from '@apolo-energies/icons';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LucideAngularModule, X } from 'lucide-angular';
 import { environment } from '../../../../../environments/environment';
@@ -19,7 +17,7 @@ import { TariffPreviewController } from './tariff-preview.controller';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './support-page.html',
   styleUrl: './support-page.scss',
-  imports: [SupportTicketFormComponent, PageHeaderComponent, TabsComponent, ApoloIcons, InputFieldComponent, BrandLoaderComponent, LucideAngularModule],
+  imports: [SupportTicketFormComponent, ApoloIcons, BrandLoaderComponent, LucideAngularModule],
 })
 export class SupportPageComponent {
   private sanitizer       = inject(DomSanitizer);
@@ -71,9 +69,9 @@ export class SupportPageComponent {
 
   /** Pestañas de Soporte. Admite ?seccion=ticket|chatbot|videos para enlazar directo. */
   readonly sectionTabs: TabOption[] = [
-    { value: 'videos',  label: 'Vídeos de soporte' },
+    { value: 'videos',  label: 'Ayuda' },
     { value: 'ticket',  label: 'Abrir ticket' },
-    { value: 'chatbot', label: 'Chatbot' },
+    { value: 'chatbot', label: 'Asistente' },
   ];
   readonly section = signal<string>(
     ['videos', 'ticket', 'chatbot'].includes(this.route.snapshot.queryParamMap.get('seccion') ?? '')
@@ -106,6 +104,16 @@ export class SupportPageComponent {
 
   safeUrl(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  hasVideo(url: string): boolean { return !!(url.split('/').pop()?.split('?')[0]); }
+  topicIcon(key: string): string {
+    return ({
+      crm: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      luz: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
+      gas: 'M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z',
+      comparador: 'M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4',
+    } as Record<string, string>)[key] ?? 'M12 3v18M3 12h18';
   }
 
   thumbnail(url: string): string {

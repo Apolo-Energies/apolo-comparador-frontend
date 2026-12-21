@@ -1,113 +1,87 @@
 @if (isApolo) {
+  <!-- Soporte rehecho con el estilo del portal (21-12-2026) -->
+  <div class="sup">
+    <nav class="cx-tabs" aria-label="Secciones de soporte">
+      @for (t of sectionTabs; track t.value) {
+        <a href="#" [class.is-on]="section() === t.value" [attr.aria-current]="section() === t.value ? 'page' : null" (click)="$event.preventDefault(); section.set(t.value)">{{ t.label }}</a>
+      }
+    </nav>
 
-  <!-- Soporte en pestañas: Vídeos de soporte · Abrir ticket · Chatbot -->
-  <app-page-header icon="soporte" title="Soporte" subtitle="Vídeos, tickets y asistente." />
-  <app-tabs [tabs]="sectionTabs" [(value)]="section" ariaLabel="Secciones de soporte" />
+    <!-- ═══ Ayuda: temas, vídeos y preguntas frecuentes ═══ -->
+    @if (section() === 'videos') {
+      @if (activeTab() === 'home') {
+        <header class="sup-hero">
+          <h1>¿En qué podemos ayudarte?</h1>
+          <label class="chx-s sup-q">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" placeholder="Busca un tema o una pregunta" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
+          </label>
+        </header>
 
-  <!-- Pestaña: Vídeos de soporte (guías, temas, preguntas frecuentes y tarifas) -->
-  <div role="tabpanel" aria-label="Vídeos de soporte" [hidden]="section() !== 'videos'">
-  <div class="mb-6 bg-card rounded-lg border border-border p-6">
+        <div class="np sup-np">
+          <div class="np-main">
+            <section class="sup-topics">
+              @for (topic of filteredCardTopics(); track topic.key) {
+                <button type="button" class="sup-topic" (click)="selectTopic(topic)">
+                  <span class="sup-topic__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="topicIcon(topic.key)"/></svg></span>
+                  <b>{{ topic.title }}</b>
+                  <small>{{ topic.tag }}</small>
+                  <em>{{ topic.excelPreview ? 'Tarifario en PDF y Excel' : (topic.videos?.length ?? 0) + ' vídeo' + ((topic.videos?.length ?? 0) === 1 ? '' : 's') }}</em>
+                </button>
+              } @empty {
+                <p class="np-empty">No hay temas para «{{ searchQuery() }}».</p>
+              }
+            </section>
 
-    @if (activeTab() === 'home') {
-      <p class="mb-6 text-sm text-muted-foreground">
-        Recursos y guías para sacarle el máximo partido a la plataforma.
-      </p>
-    }
-
-    <!-- Switch fijo (Estado B): Inicio · CRM · Tarifas Luz · Tarifas Gas · Comparador -->
-    @if (activeTab() !== 'home') {
-      <div class="mb-6 inline-flex gap-1 bg-card border border-border rounded-lg p-1">
-        <button
-          type="button"
-          class="px-4 py-2 text-sm font-medium rounded-md transition-all text-muted-foreground"
-          (click)="goHome()"
-        >
-          Inicio
-        </button>
-        @for (topic of topics; track topic.key) {
-          <button
-            type="button"
-            class="px-4 py-2 text-sm font-medium rounded-md transition-all"
-            [class.bg-accent]="isActiveTab(topic.key)"
-            [class.text-foreground]="isActiveTab(topic.key)"
-            [class.text-muted-foreground]="!isActiveTab(topic.key)"
-            (click)="selectTopic(topic)"
-          >
-            {{ topic.switchLabel }}
-          </button>
-        }
-      </div>
-    }
-
-    @if (activeTab() === 'home') {
-
-      <!-- Buscador -->
-      <div class="mb-6">
-        <ui-input
-          placeholder="¿En qué podemos ayudarte?"
-          [leadingIcon]="searchIcon"
-          [value]="searchQuery()"
-          (valueChange)="searchQuery.set($event)"
-        />
-      </div>
-
-      <!-- Tarjetas de temas -->
-      <div class="mb-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-        @for (topic of filteredCardTopics(); track topic.key) {
-          <button
-            type="button"
-            class="flex flex-col items-center text-center gap-2 p-5 rounded-lg border border-border hover:bg-muted/20 transition-colors"
-            (click)="selectTopic(topic)"
-          >
-            <lucide-icon [img]="topic.icon" [size]="24" class="text-foreground" />
-            <span class="font-semibold text-sm text-foreground">{{ topic.title }}</span>
-            <span class="text-xs text-muted-foreground">{{ topic.tag }}</span>
-          </button>
-        } @empty {
-          <p class="col-span-full text-sm text-muted-foreground text-center py-4">
-            No hay resultados para "{{ searchQuery() }}".
-          </p>
-        }
-      </div>
-
-      <!-- Preguntas frecuentes -->
-      <div>
-        <h2 class="text-lg font-bold text-foreground mb-3">Preguntas frecuentes</h2>
-        <div class="flex flex-col gap-2">
-          @for (faq of filteredFaqs(); track faq.question; let i = $index) {
-            <div class="rounded-lg border border-border overflow-hidden">
-              <button
-                type="button"
-                class="w-full flex items-center justify-between gap-4 px-4 py-3.5 text-left hover:bg-muted/20 transition-colors"
-                [attr.aria-expanded]="isFaqOpen(i)"
-                (click)="toggleFaq(i)"
-              >
-                <span class="text-sm font-semibold text-foreground">{{ faq.question }}</span>
-                <lib-apolo-icons
-                  [icon]="chevronIcon"
-                  class="flex items-center shrink-0 text-muted-foreground transition-transform"
-                  [class.rotate-180]="isFaqOpen(i)"
-                />
-              </button>
-              @if (isFaqOpen(i)) {
-                <div class="px-4 pb-4 text-sm text-muted-foreground">
-                  {{ faq.answer }}
+            <section class="np-cell sup-faq">
+              <div class="np-cellhead"><p class="np-lbl">Preguntas frecuentes</p><span class="np-sub">{{ filteredFaqs().length }}</span></div>
+              @for (faq of filteredFaqs(); track faq.question; let i = $index) {
+                <div class="sup-faq__i" [class.is-open]="isFaqOpen(i)">
+                  <button type="button" [attr.aria-expanded]="isFaqOpen(i)" (click)="toggleFaq(i)">
+                    <span>{{ faq.question }}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  @if (isFaqOpen(i)) { <p>{{ faq.answer }}</p> }
                 </div>
+              } @empty {
+                <p class="np-empty">No hay preguntas para «{{ searchQuery() }}».</p>
+              }
+            </section>
+          </div>
+
+          <aside class="np-side">
+            <section class="np-cell sup-help">
+              <p class="np-lbl">¿No lo encuentras?</p>
+              <p class="np-sentence">Escríbenos y el equipo de soporte te responde por email.</p>
+              <button type="button" class="np-btn sup-pri" (click)="section.set('ticket')">Abrir ticket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+            </section>
+            <section class="np-cell sup-help">
+              <p class="np-lbl">Asistente Apolo <span class="np-chip">Próximamente</span></p>
+              <p class="np-sub">Responderá al momento tus dudas sobre el portal, las tarifas y las comisiones.</p>
+            </section>
+          </aside>
+        </div>
+
+      } @else {
+        <!-- Tema abierto -->
+        <header class="sup-th">
+          <button type="button" class="fd-lnk sup-back" (click)="goHome()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Ayuda</button>
+          <div class="sup-th__r">
+            <div>
+              <h1>{{ selected()?.title }}</h1>
+              <p>{{ selected()?.tag }}</p>
+            </div>
+            <div class="fd-seg" role="tablist" aria-label="Temas">
+              @for (topic of topics; track topic.key) {
+                <button type="button" role="tab" [attr.aria-selected]="isActiveTab(topic.key)" [class.is-on]="isActiveTab(topic.key)" (click)="selectTopic(topic)">{{ topic.switchLabel }}</button>
               }
             </div>
-          } @empty {
-            <p class="text-sm text-muted-foreground text-center py-4">
-              No hay resultados para "{{ searchQuery() }}".
-            </p>
-          }
-        </div>
-      </div>
-
-    } @else {
+          </div>
+        </header>
 
       <!-- Excel preview (Tarifas De Luz → vista tipo PDF del exportador) -->
       @if (selected()?.excelPreview) {
-        <div class="rounded-lg border border-border overflow-hidden"
+        <div class="rounded-lg border border-border overflow-hidden sup-doc"
              [class.fixed]="expanded()"
              [class.inset-4]="expanded()"
              [class.z-50]="expanded()"
@@ -191,67 +165,25 @@
         </div>
       }
 
-      <!-- Content viewer: solo carrusel de vídeos (sin player arriba) -->
-      @if (selected()?.videos) {
-        <div>
-          <p class="text-sm text-muted-foreground mb-3">
-            {{ totalVideos() }} {{ totalVideos() === 1 ? 'vídeo' : 'vídeos' }} · pulsa play para
-            {{ totalVideos() === 1 ? 'verlo' : 'verlos' }} en pantalla completa
-          </p>
-
-          <div class="relative">
-            <ul #videoScroller class="flex gap-5 overflow-x-auto scroll-smooth scrollbar-hide">
-              @for (video of selected()!.videos!; track video.url; let i = $index) {
-                <li class="shrink-0 w-64">
-                  <button
-                    type="button"
-                    class="w-full rounded-2xl overflow-hidden bg-card border border-border/60 hover:border-border transition-colors cursor-pointer"
-                    (click)="openReel(i)">
-                    <div class="relative aspect-9/16 bg-black">
-                      <img
-                        [src]="thumbnail(video.url)"
-                        [alt]="video.title"
-                        class="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                      <span class="absolute top-3 left-3 text-xs font-medium text-white/80 bg-black/40 px-2 py-1 rounded-md">
-                        {{ i + 1 }}/{{ totalVideos() }}
-                      </span>
-                      <div class="absolute inset-0 flex items-center justify-center">
-                        <span class="w-14 h-14 rounded-full bg-white/95 flex items-center justify-center shadow-lg">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-neutral-800" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M8 5v14l11-7z"/>
-                          </svg>
-                        </span>
-                      </div>
-                    </div>
-                    <p class="px-3 py-2.5 text-left text-sm font-semibold text-foreground line-clamp-1">
-                      {{ video.title }}
-                    </p>
-                  </button>
-                </li>
-              }
-            </ul>
-
-            @if (totalVideos() > 1) {
-              <button
-                type="button"
-                class="absolute left-0 top-[calc(50%-1.25rem)] -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-md hover:bg-muted/30 transition-colors flex items-center justify-center text-foreground cursor-pointer"
-                title="Anterior"
-                (click)="scrollVideos(-1)">
-                <lucide-icon [img]="chevronLeftIcon" [size]="18" />
-              </button>
-              <button
-                type="button"
-                class="absolute right-0 top-[calc(50%-1.25rem)] translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-md hover:bg-muted/30 transition-colors flex items-center justify-center text-foreground cursor-pointer"
-                title="Siguiente"
-                (click)="scrollVideos(1)">
-                <lucide-icon [img]="chevronRightIcon" [size]="18" />
+        @if (selected()?.videos) {
+          <div class="sup-vids">
+            @for (video of selected()!.videos!; track video.url; let i = $index) {
+              <button type="button" class="sup-vid" [class.is-soon]="!hasVideo(video.url)" [disabled]="!hasVideo(video.url)" (click)="openReel(i)">
+                <span class="sup-vid__img">
+                  @if (hasVideo(video.url)) {
+                    <img [src]="thumbnail(video.url)" [alt]="" loading="lazy" />
+                    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i>
+                  } @else {
+                    <small>Vídeo en preparación</small>
+                  }
+                  <em>{{ i + 1 }}/{{ totalVideos() }}</em>
+                </span>
+                <b>{{ video.title }}</b>
+                <small>{{ video.description }}</small>
               </button>
             }
           </div>
-        </div>
-      }
+        }
 
       <!-- Reel viewer: overlay fullscreen tipo YouTube Shorts/Reels -->
       @if (reelOpen() && currentVideo(); as reel) {
@@ -316,45 +248,27 @@
           }
         </div>
       }
-
+      }
     }
 
-  </div>
+    <!-- ═══ Abrir ticket ═══ -->
+    @if (section() === 'ticket') {
+      <app-support-ticket-form (help)="section.set('videos')" />
+    }
 
-  </div>
-
-  <!-- Pestaña: Abrir ticket — se envía por email al buzón de soporte -->
-  <div role="tabpanel" aria-label="Abrir ticket" [hidden]="section() !== 'ticket'">
-    <app-support-ticket-form />
-  </div>
-
-  <!-- Pestaña: Chatbot — el asistente aún no está disponible: se dice tal cual -->
-  <div role="tabpanel" aria-label="Chatbot" [hidden]="section() !== 'chatbot'">
-    <section class="mx-auto w-full max-w-[720px] rounded-xl border border-border bg-card p-6 sm:p-8">
-      <div class="flex flex-col items-start gap-4">
-        <span class="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </span>
-        <div>
-          <h2 class="text-lg font-semibold text-foreground">Asistente Apolo</h2>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Estamos preparando un asistente que responderá al momento sus dudas sobre el portal, tarifas y comisiones.
-            Mientras tanto, consulte los vídeos de soporte o abra un ticket y le responderemos por email.
-          </p>
+    <!-- ═══ Asistente ═══ -->
+    @if (section() === 'chatbot') {
+      <section class="sup-bot">
+        <span class="sup-bot__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="np-chip">Próximamente</span>
+        <h1>Asistente Apolo</h1>
+        <p>Estamos preparando un asistente que responderá al momento tus dudas sobre el portal, las tarifas y las comisiones. Mientras tanto, mira la ayuda o abre un ticket y te responderemos por email.</p>
+        <div class="sup-bot__a">
+          <button type="button" class="fd-btn fd-btn--pri" (click)="section.set('ticket')">Abrir ticket</button>
+          <button type="button" class="fd-btn" (click)="section.set('videos')">Ver la ayuda</button>
         </div>
-        <span class="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Próximamente</span>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" (click)="section.set('ticket')"
-                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary/90">
-            Abrir ticket
-          </button>
-          <button type="button" (click)="section.set('videos')"
-                  class="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent">
-            Ver vídeos de soporte
-          </button>
-        </div>
-      </div>
-    </section>
+      </section>
+    }
   </div>
 
 } @else {
