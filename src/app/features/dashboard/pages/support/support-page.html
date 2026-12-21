@@ -89,13 +89,6 @@
           } @else {
             <div class="np sup-tf">
               <div class="np-main">
-                <div class="np-kpis sup-tf__k">
-                  <div class="np-kpi"><p class="np-lbl">Productos activos</p><p class="np-num">{{ productNames() }}</p></div>
-                                    <div class="np-kpi"><p class="np-lbl">Fijos en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Fixed') }}</p></div>
-                  <div class="np-kpi"><p class="np-lbl">Indexados en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Indexed') }}</p></div>
-                  <div class="np-kpi"><p class="np-lbl">Mixtos en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Mixed') }}</p></div>
-                </div>
-
                 <div class="sup-tf__bar">
                   @if (tariffGroups().length > 1) {
                     <div class="fd-seg" role="tablist" aria-label="Tarifa de acceso">
