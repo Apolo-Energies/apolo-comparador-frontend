@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '@apolo-energies/auth';
@@ -9,7 +8,7 @@ import { CommissionService } from '../../../../../core/services/commission.servi
 import { Product as ApoloProduct, Provider } from '../../../../../core/models/provider.model';
 import { getProductFeeFlags } from '../../../../../core/helpers/product-fee-flags.utils';
 import { FLAT_COMMISSION_PRODUCTS } from '../../../../../shared/constants/flat-commission-products';
-import { buildPriceTable, computeCalcFull, computeCommissionBase, computeCommissionEnergy, computeCommissionPotencia, findProductCommissionPercentage } from '../pages/select-product/select-product.helpers';
+import { computeCalcFull, computeCommissionBase, computeCommissionEnergy, computeCommissionPotencia, findProductCommissionPercentage } from '../pages/select-product/select-product.helpers';
 
 /**
  * Propuesta de alta simplificada (18-12-2026), para compararla con la actual.
@@ -33,7 +32,7 @@ const BANKS: Record<string, string> = { '2100': 'CaixaBank · CAIXESBBXXX', '004
 
 @Component({
   selector: 'app-alta-simple',
-  imports: [RouterLink, NgTemplateOutlet, DecimalPipe],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './alta-simple.html',
 })
@@ -116,26 +115,6 @@ export class AltaSimplePage {
     return { bill: full?.result?.totalOferta ?? 0, comm };
   }
   readonly sel = computed(() => { const p = this.prod(); this.feeEnergia(); this.feePotencia(); return p ? this.calc(p) : null; });
-  /** Variantes de diseño del paso Producto, para comparar (21-12-2026). */
-  readonly pvs = [
-    { id: 'lista', label: 'Lista' }, { id: 'tarjetas', label: 'Tarjetas' },
-    { id: 'tabla', label: 'Comparativa' }, { id: 'detalle', label: 'Detalle' },
-  ] as const;
-  readonly pv = signal<'lista' | 'tarjetas' | 'tabla' | 'detalle'>('lista');
-  readonly priceRows = computed(() => {
-    const p = this.prod(); if (!p) return [];
-    const code = this.tariff() || '2.0TD', f = this.fees();
-    return buildPriceTable(computeCalcFull({ tariffs: this.tariffs(), code, name: p.name, omiePrice: this.omie(),
-      feeEnergia: f.supportsFeeEnergia ? this.feeEnergia() : 0, feePotencia: f.supportsFeePotencia ? this.feePotencia() : 0,
-      commBase: this.commBase(p.name), annualKwhByPeriod: this.kwhByPeriod(), contractedKwByPeriod: this.kwByPeriod() }));
-  });
-  /** Para la comparativa: el más barato y el de más comisión del tipo elegido. */
-  readonly best = computed(() => {
-    const rows = this.products().map(p => ({ id: String(p.id), ...this.calc(p) }));
-    if (!rows.length) return { cheap: '', comm: '' };
-    return { cheap: rows.reduce((a, b) => (b.bill < a.bill ? b : a)).id, comm: rows.reduce((a, b) => (b.comm > a.comm ? b : a)).id };
-  });
-  feeOk(p: ApoloProduct): boolean { return p.supportsFeeEnergia !== false || p.supportsFeePotencia !== false; }
   eur0(n: number): string { return Math.round(n).toLocaleString('es-ES') + ' €'; }
   pickTipo(t: TipoProducto): void { this.tipo.set(t); if (this.prod() && tipoDe(this.prod()!) !== t) this.prodId.set(''); }
 
