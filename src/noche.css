@@ -1608,3 +1608,18 @@ body[data-skin="noche"] .fixed.inset-0.z-50:has(.cm) { padding-left: calc(var(--
 .cm-pp__r.is-mod .cm-pp__p, .cm-pp__r.is-mod .cm-val { color: var(--n-strong); font-weight: 600; }
 /* Botones de abajo siempre a la vista */
 .cm-foot { position: sticky; bottom: 0; z-index: 2; background: var(--n-card); }
+
+/* ── Carga con el logo (app-brand-loader) con el estilo del portal (21-12-2026) ── */
+body[data-skin="noche"] .bl-overlay { left: var(--n-menu-w, 248px) !important; background: color-mix(in srgb, var(--n-bg) 86%, transparent) !important; backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; }
+body[data-skin="noche"] .bl-overlay svg.bl-spin { filter: none !important; }
+body[data-skin="noche"] .bl-overlay svg.bl-spin circle:first-child { stroke: var(--n-line) !important; }
+body[data-skin="noche"] .bl-overlay .bl-arc { stroke: var(--n-strong) !important; }
+body[data-skin="noche"] .bl-overlay h2 { font: 600 18px/24px var(--n-num) !important; letter-spacing: -.01em; color: var(--n-strong) !important; }
+body[data-skin="noche"] .bl-overlay p { margin-top: 6px !important; font-size: 13px !important; color: var(--n-mute) !important; }
+body[data-skin="noche"] .bl-overlay .bl-content > .w-full { max-width: 240px; margin-top: 22px !important; }
+body[data-skin="noche"] .bl-overlay .bl-content > .w-full > .relative { height: 3px; background: var(--n-line) !important; overflow: hidden !important; }
+body[data-skin="noche"] .bl-overlay .bl-bar-fill { background: var(--n-strong) !important; box-shadow: none !important; }
+body[data-skin="noche"] .bl-overlay .bl-bar-icon { display: none !important; }
+body[data-skin="noche"] .bl-overlay .bl-content > .w-full > .mt-4 { margin-top: 10px !important; font-size: 12px !important; font-weight: 400 !important; color: var(--n-mute) !important; }
+
+body[data-skin="noche"] .bl-overlay p { max-width: 300px !important; }
