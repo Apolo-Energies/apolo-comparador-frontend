@@ -1,14 +1,96 @@
 <ui-dialog
   [open]="open()"
   [closeable]="true"
-  maxWidth="max-w-3xl"
+  [maxWidth]="mv() === 'B' || mv() === 'D' ? 'max-w-6xl' : 'max-w-3xl'"
   (openChange)="openChange.emit($event)"
 >
 
   <!-- ── Body ───────────────────────────────────────────────────────────── -->
-  <div class="cm">
+  <div class="cm" [attr.data-mv]="mv()">
 
-    <!-- Cabecera con los datos leídos de la factura (21-12-2026: rejilla de líneas del Panel) -->
+    <!-- Versiones de la ventana de resultado para elegir (21-12-2026) -->
+    <div class="cm-vpick" role="tablist" aria-label="Versión de la ventana">
+      <span>Versión</span>
+      @for (o of mvs; track o.id) {
+        <button type="button" role="tab" [attr.aria-selected]="mv() === o.id" [class.is-on]="mv() === o.id" (click)="setMv(o.id)">{{ o.id }} · {{ o.label }}</button>
+      }
+    </div>
+
+    @switch (mv()) {
+      @case ('B') {
+        <!-- B · Dos columnas: configuración a la izquierda, resultado siempre a la vista a la derecha -->
+        <div class="cmb">
+          <div class="cmb-l">
+            <ng-container *ngTemplateOutlet="hdrTpl" />
+            <ng-container *ngTemplateOutlet="cfgTpl" />
+          </div>
+          <div class="cmb-r">
+            @if (result(); as r) {
+              <p class="cm-lbl">Resultado</p>
+              <div class="cmb-k">
+                @if (showComisionCard()) { <div class="cmb-k__c"><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div> }
+                <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">{{ truncate(r.ahorroEstudio) }} € al mes</p></div>
+                <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ pct(r.ahorro_porcent) }} %</p><p class="cm-sub">frente a su factura</p></div>
+              </div>
+              <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
+            } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
+          </div>
+        </div>
+      }
+      @case ('C') {
+        <!-- C · Resultado primero: una frase grande con el ahorro y la comisión, y debajo los ajustes -->
+        <ng-container *ngTemplateOutlet="hdrTpl" />
+        @if (result(); as r) {
+          <section class="cmc-hero">
+            <p class="cmc-hero__s">El cliente ahorra <b [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} € al año</b>, un {{ pct(r.ahorro_porcent) }} % menos que ahora.@if (showComisionCard()) { Tú ganas <b class="is-c">{{ truncate(r.comision) }} €</b>. }</p>
+            <p class="cm-sub">{{ truncate(r.ahorroEstudio) }} € al mes · con {{ producto() || 'el producto elegido' }} y los fees de abajo</p>
+          </section>
+        } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
+        <ng-container *ngTemplateOutlet="cfgTpl" />
+        @if (result(); as r) { <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" /> }
+      }
+      @case ('D') {
+        <!-- D · Factura frente a factura: lo que paga hoy y lo que pagaría con Apolo -->
+        <div class="cmb">
+          <div class="cmb-l">
+            <ng-container *ngTemplateOutlet="hdrTpl" />
+            <ng-container *ngTemplateOutlet="cfgTpl" />
+          </div>
+          <div class="cmb-r">
+            @if (result(); as r) {
+              @let hoy = ocrResult()?.total ?? 0;
+              @let apolo = hoy - r.ahorroEstudio;
+              <p class="cm-lbl">Su factura, antes y después</p>
+              <div class="cmd-vs">
+                <div><span>Hoy</span><i><u [style.height.%]="100"></u></i><b>{{ eur(hoy) }}</b></div>
+                <div class="is-apolo"><span>Con Apolo</span><i><u [style.height.%]="hoy > 0 ? (apolo / hoy) * 100 : 0"></u></i><b>{{ eur(apolo) }}</b></div>
+              </div>
+              <p class="cmd-save" [class.is-down]="r.ahorroEstudio <= 0"><b>{{ truncate(r.ahorroEstudio) }} € menos al mes</b> · {{ truncate(r.ahorroXAnio) }} € al año ({{ pct(r.ahorro_porcent) }} %)</p>
+              @if (showComisionCard()) { <div class="cmd-com"><span>Tu comisión</span><b>{{ truncate(r.comision) }} €</b><small>+ 10 % extra</small></div> }
+              <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
+            } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
+          </div>
+        </div>
+      }
+      @default {
+        <ng-container *ngTemplateOutlet="hdrTpl" />
+        <ng-container *ngTemplateOutlet="cfgTpl" />
+        @if (result(); as r) {
+          <div class="cm-kpis" [class.is-3]="!showComisionCard()">
+            @if (showComisionCard()) {
+              <div><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div>
+            }
+            <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
+            <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
+            <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ pct(r.ahorro_porcent) }} %</p><p class="cm-sub">frente a su factura</p></div>
+          </div>
+          <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
+        } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
+      }
+    }
+  </div>
+
+  <ng-template #hdrTpl>
     <header class="cm-h">
       <p class="cm-k">Comparativa @if (ocrResult()?.contrato?.tarifa) { · {{ ocrResult()!.contrato!.tarifa }} }</p>
       <h2>{{ showProductoSelector() ? 'Configura el producto' : 'Tu comparativa' }}</h2>
@@ -21,7 +103,9 @@
         </dl>
       }
     </header>
+  </ng-template>
 
+  <ng-template #cfgTpl>
     <div class="cm-cfg">
 
         @if (showProductoSelector() || showPrecioMedio()) {
@@ -238,42 +322,29 @@
         </div>
       } -->
     </div>
+  </ng-template>
 
-
-
-      @if (result(); as r) {
-        <!-- Cifras como el Panel: celdas con líneas finas -->
-        <div class="cm-kpis" [class.is-3]="!showComisionCard()">
-          @if (showComisionCard()) {
-            <div><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div>
+  <ng-template #prTpl let-r>
+    <section class="cm-pr">
+      <p class="cm-lbl">Precios ofertados</p>
+      <table>
+        <thead><tr><th>Periodo</th><th>Energía</th><th>Potencia</th></tr></thead>
+        <tbody>
+          @for (p of (energiaPeriods().length >= potenciaPeriods().length ? energiaPeriods() : potenciaPeriods()); track p) {
+            <tr>
+              <td>P{{ p }}</td>
+              <td>{{ energiaPeriods().includes(p) ? getPrecioEnergia(r.periodos, p) : '—' }}</td>
+              <td>{{ potenciaPeriods().includes(p) ? getPrecioPotencia(r.periodos, p) : '—' }}</td>
+            </tr>
           }
-          <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
-          <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
-          <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ r.ahorro_porcent > 0 ? '' : '−' }}{{ r.ahorro_porcent < 0 ? r.ahorro_porcent * -1 : r.ahorro_porcent }} %</p><p class="cm-sub">frente a su factura</p></div>
-        </div>
+        </tbody>
+      </table>
+    </section>
+  </ng-template>
 
-        <!-- Precios ofertados -->
-        <section class="cm-pr">
-          <p class="cm-lbl">Precios ofertados</p>
-          <table>
-            <thead><tr><th>Periodo</th><th>Energía</th><th>Potencia</th></tr></thead>
-            <tbody>
-              @for (p of (energiaPeriods().length >= potenciaPeriods().length ? energiaPeriods() : potenciaPeriods()); track p) {
-                <tr>
-                  <td>P{{ p }}</td>
-                  <td>{{ energiaPeriods().includes(p) ? getPrecioEnergia(r.periodos, p) : '—' }}</td>
-                  <td>{{ potenciaPeriods().includes(p) ? getPrecioPotencia(r.periodos, p) : '—' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </section>
-
-      } @else {
-        <p class="cm-empty">Elige el producto para ver el ahorro del cliente, tu comisión y los precios.</p>
-      }
-
-  </div>
+  <ng-template #emptyTpl>
+    <p class="cm-empty">Elige el producto para ver el ahorro del cliente, tu comisión y los precios.</p>
+  </ng-template>
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
   <div class="comparator-modal__footer cm-foot">

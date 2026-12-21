@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   effect,
+  inject,
   input,
   output,
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, LightningIcon, UiIconSource } from '@apolo-energies/icons';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
@@ -28,11 +31,32 @@ import {
 @Component({
   selector: 'app-comparator-modal',
   standalone: true,
-  imports: [DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
+  imports: [NgTemplateOutlet, DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
   templateUrl: './comparator-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComparatorModalComponent {
+  // ── Versiones de la ventana para elegir (21-12-2026). Se recuerda la última vista. ──
+  readonly mvs = [
+    { id: 'A', label: 'Actual' },
+    { id: 'B', label: 'Dos columnas' },
+    { id: 'C', label: 'Resultado primero' },
+    { id: 'D', label: 'Antes y después' },
+  ];
+  readonly mv = signal(typeof localStorage !== 'undefined' ? localStorage.getItem('apolo-cm-v') ?? 'A' : 'A');
+  private readonly host = inject(ElementRef<HTMLElement>);
+  setMv(id: string): void {
+    this.mv.set(id);
+    try { localStorage.setItem('apolo-cm-v', id); } catch { /* sin almacenamiento */ }
+    // El desplegable nativo se vuelve a crear y pierde el producto elegido: se lo devolvemos.
+    setTimeout(() => {
+      const sel = (this.host.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('ui-select select');
+      if (sel && this.producto()) sel.value = this.producto();
+    });
+  }
+  pct(v: number): string { return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
+  eur(v: number): string { return v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+
   // ── inputs ─────────────────────────────────────────────────────────────────
   readonly open               = input(false);
   readonly ocrResult          = input<OcrResult | null>(null);
