@@ -49,10 +49,10 @@ export class ComparatorEntryComponent {
   readonly internalUser = signal('');
   readonly usersAsOptions = computed<ComboboxOption[]>(() => this.users().map(u => ({ id: u.id, name: u.name })));
   readonly userId = computed(() => this.selectedUserId() || this.internalUser());
-  readonly needsUser = computed(() => this.showUserSelector() && !this.userId() && !this.demo());
+  readonly needsUser = computed(() => this.showUserSelector() && !this.userId() && !(this.demo() && this.picked()?.name === 'factura-luz-ejemplo.pdf'));
   readonly canCompare = computed(() => !!this.file() && !this.loading() && !this.needsUser());
   readonly step = computed(() => !this.file() ? 2 : this.needsUser() ? 2 : 3);
-  /** Solo en local con ?demo=1: ofrece una factura de ejemplo para ver el proceso sin subir nada. */
+  /** Solo en la copia local (isDevMode): ofrece una factura de ejemplo para ver el proceso sin subir nada. */
   readonly demo = input(false);
   loadDemo(): void {
     const head = new TextEncoder().encode('%PDF-1.4\n% Factura de ejemplo (rediseño local)\n');

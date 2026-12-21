@@ -133,11 +133,11 @@ export class Comparator {
 
   // ── handlers ───────────────────────────────────────────────────────────────
 
-  /** Solo en local con ?demo=1 (21-12-2026): factura de ejemplo, sin llamar a la lectura de facturas. */
-  readonly demo = isDevMode() && typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
+  /** En esta copia local (21-12-2026) se ofrece una factura de ejemplo; solo esa no llama a la lectura de facturas. */
+  readonly demo = isDevMode();
 
   onCompare(event: ComparadorCompareEvent): void {
-    if (this.demo) { this.demoCompare(); return; }
+    if (this.demo && event.file.name === 'factura-luz-ejemplo.pdf') { this.demoCompare(); return; }
     this.comparison.onCompare(event);
   }
 
