@@ -52,6 +52,15 @@ export class ComparatorEntryComponent {
   readonly needsUser = computed(() => this.showUserSelector() && !this.userId());
   readonly canCompare = computed(() => !!this.file() && !this.loading() && !this.needsUser());
   readonly step = computed(() => !this.file() ? 2 : this.needsUser() ? 2 : 3);
+  // Versiones de la entrada para elegir (21-12-2026). Se recuerda la última vista.
+  readonly pvs = [
+    { id: 'A', label: 'Actual' },
+    { id: 'B', label: 'Directa' },
+    { id: 'C', label: 'Con vista previa' },
+    { id: 'D', label: 'Panel' },
+  ];
+  readonly pv = signal(typeof localStorage !== 'undefined' ? localStorage.getItem('apolo-cmp-v') ?? 'A' : 'A');
+  setPv(id: string): void { this.pv.set(id); try { localStorage.setItem('apolo-cmp-v', id); } catch { /* sin almacenamiento */ } }
   readonly gasRoute = '/dashboard/comparator/gas';
   readonly luzRoute = '/dashboard/comparator';
 
