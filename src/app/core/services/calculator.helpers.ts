@@ -4,6 +4,7 @@ import { PERIOD_NUMBERS } from '../../shared/constants/period';
 import { environment } from '../../../environments/environment';
 import { round6, round3 } from './calculator-rounding.helpers';
 import { calculateComision, resolveAnnualKwh } from './calculator-commission.helpers';
+import { flatCommissionEur } from '../utils/product-commission';
 import { calcularPrecios, calcularPotencia, getProductType } from './calculator-tariff.helpers';
 
 // Spanish electricity tax rates (legal/regulatory — update here if they ever change)
@@ -132,7 +133,7 @@ export const calcularFactura = (
   const ahorroAnio = (deltaEnergia + deltaPotencia + deltaOtros) * (1 + IE_RATE + IVA_RATE);
 
   return {
-    comision:       calculateComision(form, ocr, annualKwhOverride),
+    comision:       calculateComision(form, ocr, annualKwhOverride, flatCommissionEur(tariffs, form.producto) !== undefined),
     ahorroEstudio,
     ahorro_porcent,
     ahorroXAnio:    Number(ahorroAnio.toFixed(2)),

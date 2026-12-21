@@ -1,12 +1,26 @@
 <!-- Cell templates (referenced via ViewChild) -->
 <ng-template #commTpl let-row>
-  @if (row.commissionPercentage !== null) {
+  @if (row.commissionAmountEur !== null) {
+    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
+      {{ row.commissionAmountEur | number:'1.0-2' }} €
+    </span>
+  } @else if (row.commissionPercentage !== null) {
     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
       <lucide-icon [img]="PercentIcon" [size]="11" />
       {{ row.commissionPercentage }}%
     </span>
   } @else {
     <span class="text-xs text-muted-foreground">—</span>
+  }
+</ng-template>
+
+<ng-template #ownerTpl let-row>
+  @if (row.ownerBrandId) {
+    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 text-xs font-medium">
+      Solo {{ brandName(row.ownerBrandId) }}
+    </span>
+  } @else {
+    <span class="text-xs text-muted-foreground">Todas</span>
   }
 </ng-template>
 
@@ -269,15 +283,7 @@
       </div>
     }
 
-    <div>
-      <ui-input
-        label="Comisión (%)"
-        placeholder="Sin override — dejar vacío si no aplica"
-        type="number"
-        [value]="createComm()"
-        (valueChange)="createComm.set($event)"
-      />
-    </div>
+    <app-product-commercial-fields [(draft)]="createCommercial" [brandOptions]="brandOptions()" />
 
     <div class="flex items-center gap-3 pt-2">
       @if (creating()) {
@@ -431,15 +437,7 @@
         </div>
       </section>
 
-      <div>
-        <ui-input
-          label="Comisión (%)"
-          placeholder="Sin override — dejar vacío para quitarla"
-          type="number"
-          [value]="editComm()"
-          (valueChange)="editComm.set($event)"
-        />
-      </div>
+      <app-product-commercial-fields [(draft)]="editCommercial" [brandOptions]="brandOptions()" />
 
       <div class="flex items-center gap-3 pt-2">
         @if (savingIds().has(row.id)) {
@@ -530,7 +528,9 @@
         <div>
           <p class="text-xs text-muted-foreground">Comisión</p>
           <p class="text-sm font-medium text-foreground mt-0.5">
-            @if (row.commissionPercentage !== null) {
+            @if (row.commissionAmountEur !== null) {
+              {{ row.commissionAmountEur | number:'1.0-2' }} €
+            } @else if (row.commissionPercentage !== null) {
               {{ row.commissionPercentage }}%
             } @else {
               <span class="text-muted-foreground">—</span>

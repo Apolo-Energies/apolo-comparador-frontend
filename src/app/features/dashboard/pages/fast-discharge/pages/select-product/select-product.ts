@@ -14,7 +14,7 @@ import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { TramiteType } from '../../models/person.model';
 import { SipsConsumo } from '../../../../../../core/models/sips.model';
 import { LoadingOverlayComponent } from '../../../../../../shared/components/loading-overlay/loading-overlay.component';
-import { FLAT_COMMISSION_PRODUCTS } from '../../../../../../shared/constants/flat-commission-products';
+import { flatCommissionEur } from '../../../../../../core/utils/product-commission';
 import {
   CalcFull,
   PriceRow,
@@ -143,14 +143,15 @@ export class SelectProductPage {
   // ── commission base ────────────────────────────────────────────────────────
 
   private hasFlatCommissionOverride(): boolean {
-    return FLAT_COMMISSION_PRODUCTS[this.selectedProductName()] !== undefined;
+    return flatCommissionEur(this.provider()?.tariffs ?? [], this.selectedProductName()) !== undefined;
   }
 
   private commissionBase(): number {
     const name = this.selectedProductName();
     const code = this.localTariffCode();
-    const productPct = findProductCommissionPercentage(this.provider()?.tariffs ?? [], code, name);
-    return computeCommissionBase(productPct, FLAT_COMMISSION_PRODUCTS[name], this.commissionService.commission() || 0);
+    const tariffs = this.provider()?.tariffs ?? [];
+    const productPct = findProductCommissionPercentage(tariffs, code, name);
+    return computeCommissionBase(productPct, flatCommissionEur(tariffs, name), this.commissionService.commission() || 0);
   }
 
   // ── calculation ────────────────────────────────────────────────────────────
