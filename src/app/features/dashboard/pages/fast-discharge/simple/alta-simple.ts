@@ -1,12 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { AuthService } from '@apolo-energies/auth';
+import { ProviderService } from '../../../../../core/services/provider.service';
+import { CommissionService } from '../../../../../core/services/commission.service';
+import { Product as ApoloProduct, Provider } from '../../../../../core/models/provider.model';
+import { getProductFeeFlags } from '../../../../../core/helpers/product-fee-flags.utils';
+import { FLAT_COMMISSION_PRODUCTS } from '../../../../../shared/constants/flat-commission-products';
+import { computeCalcFull, computeCommissionBase, computeCommissionEnergy, computeCommissionPotencia, findProductCommissionPercentage } from '../pages/select-product/select-product.helpers';
 
 /**
  * Propuesta de alta simplificada (18-12-2026), para compararla con la actual.
- * Solo maqueta: la lectura de la factura, la consulta del CUPS y el envío usan datos de ejemplo
- * y no llaman a ningún servicio. Nada sale de aquí.
+ * La lectura de la factura y la consulta del CUPS usan datos de ejemplo y el envío está desactivado.
+ * Los productos sí son los de Apolo, del backend local (misma llamada que el alta actual).
  */
-interface Prod { id: string; name: string; kind: string; energy: string; fee: string; bill: number; save: number; }
+export type TipoProducto = 'Indexado' | 'Fijo' | 'Mixto';
+/** El backend solo distingue Fixed/Indexed; los mixtos se reconocen por el nombre. */
+export function tipoDe(p: ApoloProduct): TipoProducto {
+  if (/mixt|h[ií]brid/i.test(p.name)) return 'Mixto';
+  return p.type === 'Indexed' ? 'Indexado' : 'Fijo';
+}
 
 const DEMO = {
   cups: 'ES0021000000000000AA0F', address: 'Calle de Prueba 1, 2.º B', cp: '46023', city: 'Valencia', province: 'Valencia',
@@ -23,7 +37,14 @@ const BANKS: Record<string, string> = { '2100': 'CaixaBank · CAIXESBBXXX', '004
   templateUrl: './alta-simple.html',
 })
 export class AltaSimplePage {
-  readonly steps = ['Cliente y suministro', 'Producto', 'Revisar y enviar'];
+  readonly steps = ['Suministro', 'Cliente', 'Producto', 'Documentación', 'Revisar y enviar'];
+  readonly last = this.steps.length - 1;
+  private readonly providerService = inject(ProviderService);
+  private readonly commissionService = inject(CommissionService);
+  constructor() {
+    const id = inject(AuthService).currentUser()?.id;
+    if (id) this.commissionService.load(String(id));
+  }
   readonly step = signal(0);
 
   // Cómo empieza
@@ -36,6 +57,7 @@ export class AltaSimplePage {
   readonly known = signal(false);
   readonly company = signal(false);
   readonly otherSigner = signal(false);
+  readonly repDni = signal(''); readonly repName = signal('');
   // Suministro
   readonly cups = signal(''); readonly address = signal(''); readonly cp = signal('');
   readonly tariff = signal(''); readonly p1 = signal<number | null>(null); readonly p2 = signal<number | null>(null);
@@ -45,7 +67,7 @@ export class AltaSimplePage {
   readonly sameAddress = signal(true);
   // Producto
   readonly prodId = signal('');
-  readonly docsLater = signal(true);
+  readonly docsLater = signal(false);
 
   readonly place = computed(() => CPS[this.cp().trim()] ?? null);
   readonly bank = computed(() => {
@@ -54,15 +76,59 @@ export class AltaSimplePage {
   });
   readonly filled = computed(() => !!this.cups());
 
-  readonly products = computed<Prod[]>(() => {
-    const k = this.kwh() ?? 3000;
-    return [
-      { id: 'fijo', name: 'Precio fijo 24 h', kind: 'Fijo', energy: '0,129 €/kWh', fee: 'Comisión 95 €', bill: Math.round(k * 0.129 / 12 + 18), save: 140 },
-      { id: 'tramos', name: 'Tres periodos', kind: 'Fijo por horas', energy: '0,162 · 0,121 · 0,089 €/kWh', fee: 'Comisión 110 €', bill: Math.round(k * 0.118 / 12 + 18), save: 185 },
-      { id: 'index', name: 'Indexado', kind: 'Mercado', energy: 'OMIE + 0,015 €/kWh', fee: 'Comisión 120 €', bill: Math.round(k * 0.112 / 12 + 18), save: 210 },
-    ];
+  // ── Productos de Apolo (backend local) ───────────────────────────────────
+  readonly provider = toSignal<Provider | null | 'error'>(this.providerService.getByUser().pipe(catchError(() => of('error' as const))), { initialValue: null });
+  readonly tariffs = computed(() => { const p = this.provider(); return p && p !== 'error' ? p.tariffs : []; });
+  readonly tariffCodes = computed(() => this.tariffs().map(t => t.code));
+  readonly tipo = signal<TipoProducto>('Indexado');
+  readonly tipos: TipoProducto[] = ['Indexado', 'Fijo', 'Mixto'];
+  readonly feeEnergia = signal(5);
+  readonly feePotencia = signal(1);
+  readonly omie = computed(() => { const p = this.provider(); return p && p !== 'error' && p.priceMedioOmie ? Math.round(p.priceMedioOmie.avgEurMwh) : 60; });
+
+  private readonly tariffProducts = computed(() =>
+    (this.tariffs().find(t => t.code === (this.tariff() || '2.0TD'))?.products ?? []).filter(p => p.isAvailable !== false));
+  readonly countByTipo = computed(() => {
+    const c: Record<TipoProducto, number> = { Indexado: 0, Fijo: 0, Mixto: 0 };
+    this.tariffProducts().forEach(p => c[tipoDe(p)]++);
+    return c;
   });
-  readonly prod = computed(() => this.products().find(p => p.id === this.prodId()) ?? null);
+  readonly products = computed(() => this.tariffProducts().filter(p => tipoDe(p) === this.tipo()));
+  readonly prod = computed(() => this.tariffProducts().find(p => String(p.id) === this.prodId()) ?? null);
+  readonly fees = computed(() => this.prod() ? getProductFeeFlags(this.tariffs(), this.tariff() || '2.0TD', this.prod()!.name) : { supportsFeeEnergia: false, supportsFeePotencia: false });
+
+  private readonly kwhByPeriod = computed(() => { const k = this.kwh() ?? 3000; return [k * 0.29, k * 0.25, k * 0.46, 0, 0, 0]; });
+  private readonly kwByPeriod = computed(() => [this.p1() ?? 3.45, this.p2() ?? 3.45, 0, 0, 0, 0]);
+  private commBase(name: string): number {
+    const pct = findProductCommissionPercentage(this.tariffs(), this.tariff() || '2.0TD', name);
+    return computeCommissionBase(pct, FLAT_COMMISSION_PRODUCTS[name], this.commissionService.commission() || 0);
+  }
+  /** Factura anual y comisión de un producto con los fees elegidos (o los que admite). */
+  calc(p: ApoloProduct): { bill: number; comm: number } {
+    const code = this.tariff() || '2.0TD';
+    const f = getProductFeeFlags(this.tariffs(), code, p.name);
+    const fe = f.supportsFeeEnergia ? this.feeEnergia() : 0, fp = f.supportsFeePotencia ? this.feePotencia() : 0;
+    const base = this.commBase(p.name), flat = FLAT_COMMISSION_PRODUCTS[p.name] !== undefined;
+    const full = computeCalcFull({ tariffs: this.tariffs(), code, name: p.name, omiePrice: this.omie(), feeEnergia: fe, feePotencia: fp, commBase: base, annualKwhByPeriod: this.kwhByPeriod(), contractedKwByPeriod: this.kwByPeriod() });
+    const kwh = this.kwhByPeriod().reduce((a, b) => a + b, 0), kw = this.kwByPeriod().reduce((a, b) => a + b, 0);
+    const comm = computeCommissionEnergy(flat, base, fe, kwh) + (flat ? 0 : computeCommissionPotencia(flat, base, fp, kw));
+    return { bill: full?.result?.totalOferta ?? 0, comm };
+  }
+  readonly sel = computed(() => { const p = this.prod(); this.feeEnergia(); this.feePotencia(); return p ? this.calc(p) : null; });
+  eur0(n: number): string { return Math.round(n).toLocaleString('es-ES') + ' €'; }
+  pickTipo(t: TipoProducto): void { this.tipo.set(t); if (this.prod() && tipoDe(this.prod()!) !== t) this.prodId.set(''); }
+
+  // ── Documentación ───────────────────────────────────────────────────────
+  readonly docs = computed(() => this.company()
+    ? ['DNI del representante (anverso)', 'DNI del representante (reverso)', 'CIF de la empresa', 'Escrituras o poderes', 'Factura reciente']
+    : ['DNI (anverso)', 'DNI (reverso)', 'Factura reciente']);
+  readonly docFiles = signal<Record<string, string>>({});
+  docName(d: string): string { return d === 'Factura reciente' && this.file() ? this.file()!.name : (this.docFiles()[d] ?? ''); }
+  onDoc(d: string, e: Event): void {
+    const input = e.target as HTMLInputElement; const f = input.files?.[0]; if (!f) return;
+    this.docFiles.update(m => ({ ...m, [d]: f.name })); input.value = '';
+  }
+  readonly docsDone = computed(() => this.docs().filter(d => this.docName(d)).length);
 
   // Carga automatizada: el archivo se elige o se arrastra y se ve cómo se lee.
   // En esta propuesta el archivo no sale del navegador: la lectura usa datos de ejemplo.
@@ -130,8 +196,20 @@ export class AltaSimplePage {
     if (isKnown) { this.email.set(DEMO.email); this.phone.set(DEMO.phone); if (!this.name()) { this.name.set(DEMO.name); this.surnames.set(DEMO.surnames); } }
   }
 
-  next(): void { if (this.step() < 2) { this.step.update(s => s + 1); document.querySelector('.fd-main')?.scrollTo({ top: 0 }); } }
+  next(): void { if (this.step() < this.last) { this.step.update(s => s + 1); document.querySelector('.fd-main')?.scrollTo({ top: 0 }); } }
   back(): void { if (this.step() > 0) this.step.update(s => s - 1); }
+  /** Al pasar a empresa, la persona que ya había (p. ej. el titular de la factura) pasa a ser el representante legal. */
+  setCompany(on: boolean): void {
+    if (on === this.company()) return;
+    if (on) {
+      if (this.nif() || this.name()) { this.repDni.set(this.nif()); this.repName.set(this.fullName() === '—' ? '' : this.fullName()); }
+      this.nif.set(''); this.name.set(''); this.surnames.set(''); this.known.set(false);
+    } else {
+      if (this.repDni() || this.repName()) { this.nif.set(this.repDni()); const [n, ...r] = this.repName().split(' '); this.name.set(n ?? ''); this.surnames.set(r.join(' ')); }
+      this.repDni.set(''); this.repName.set('');
+    }
+    this.company.set(on);
+  }
   go(i: number): void { this.step.set(i); }
 
   fullName(): string { return `${this.name()} ${this.surnames()}`.trim() || '—'; }

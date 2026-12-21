@@ -1427,3 +1427,13 @@ body[data-skin] .fd-step .fs-start .fs-start__o .fs-start__im { background: var(
 .fs-file__s li.is-now i { border-color: var(--n-text2); border-top-color: transparent; animation: fs-spin .8s linear infinite; }
 .fs-file__s i svg { width: 10px; height: 10px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes fs-spin { to { transform: rotate(360deg); } }
+/* Alta simplificada: tipo de producto, fees y resumen */
+.fs-n { margin-left: 6px; font-size: 11.5px; color: var(--n-mute); }
+.fs-fee { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--n-line2); border-radius: 10px; }
+.fs-fee__h { display: flex; justify-content: space-between; align-items: baseline; }
+.fs-fee__h b { font: 500 15px var(--n-num); color: var(--n-strong); }
+.fs-fee input[type=range] { width: 100%; height: 4px; accent-color: var(--n-strong); }
+.fs-fee__s { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--n-mute); }
+.fs-sum { margin: 0; font-size: 13px; color: var(--n-text2); } .fs-sum b { font-family: var(--n-num); color: var(--n-strong); font-weight: 500; }
+.fd-main .fd-form input:not([type=checkbox]):not([type=range]):not([type=file]) { padding-left: 12px !important; padding-right: 12px !important; }
+.fd-step .fd-form > .fs-prods { max-width: none; }
