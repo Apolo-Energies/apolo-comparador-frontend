@@ -1,62 +1,63 @@
 <!-- Consulta SIPS de gas (21-12-2026): buscador con el marco del alta y resultado con la rejilla del Panel -->
 @if (!mappedPs()) {
-  <div class="fd ce-fd">
-    <aside class="fd-rail" aria-label="Consulta SIPS">
-      <div class="fd-rail__h">
-        <p class="fd-rail__t">Consulta SIPS</p>
-        <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+  <div class="cvc">
+    <section class="cvc-form">
+      <header class="cvc-h">
+        <p class="fd-k">Consulta SIPS</p>
+        <h1>¿Qué punto de suministro consultamos?</h1>
+      </header>
+      <div class="cvc-row">
+        <span class="fd-lbl">Suministro</span>
+        <div class="fd-seg" role="radiogroup" aria-label="Suministro">
           <a role="radio" aria-checked="false" routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
           <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/sips/gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
         </div>
       </div>
-      <div class="sp-what">
-        <p class="fd-k">Qué obtienes</p>
-        <ul>
-          <li><b>Distribuidora y peaje</b><small>Tarifa de peaje, presión y ubicación</small></li>
-          <li><b>Caudal</b><small>Contratado y máximo diario</small></li>
-          <li><b>Consumo</b><small>Histórico por mes y facturas registradas</small></li>
-        </ul>
+      <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || notFound() || (invalidCount() > 0 && validCount() === 0)">
+        <label class="fd-lbl" for="cups-textarea">CUPS de gas</label>
+        <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
+                  (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
+                  placeholder="ES0203000000000001WH" class="cups-field"></textarea>
+        <span class="fd-hint sp-meta2">
+          @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
+          @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
+          @if (validCount() === 0 && invalidCount() === 0) { Pega varios separados por comas o saltos de línea para exportarlos. }
+        </span>
       </div>
-      <div class="fd-rail__f ce-fd__more">
-        <p class="fd-k">Otras herramientas</p>
-        <a routerLink="/dashboard/comparator/gas"><b>Comparador de gas</b><small>Compara la factura del cliente</small></a>
+      @if (notFound()) { <p class="sp-err2">No hemos encontrado ese CUPS en la base SIPS.</p> }
+      @if (error()) { <p class="sp-err2">{{ error() }}</p> }
+      <div class="cvc-foot">
+        <button type="button" class="fd-btn" [disabled]="validCount() === 0 || loading() || exporting()" (click)="onExportClick()">{{ exporting() ? 'Generando…' : 'Exportar' }}</button>
+        <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
+          {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
-    </aside>
-    <section class="fd-main">
-      <div class="fd-step">
-        <header class="fd-h">
-          <p class="fd-k">Consulta SIPS de gas</p>
-          <h1>¿Qué punto de suministro consultamos?</h1>
-          <p>Escribe el CUPS de gas y traemos la distribuidora, el peaje, el caudal y el consumo registrado.</p>
-        </header>
-        <div class="fd-form">
-          <h2 class="fd-sec">CUPS</h2>
-          <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || notFound() || (invalidCount() > 0 && validCount() === 0)">
-            <label class="fd-lbl" for="cups-textarea">Uno o varios CUPS de gas</label>
-            <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
-                      (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
-                      placeholder="ES0203000000000001WH" class="cups-field"></textarea>
-            <span class="fd-hint sp-meta2">
-              @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
-              @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
-              @if (validCount() === 0 && invalidCount() === 0) { Pega varios CUPS separados por comas o saltos de línea para exportarlos. }
-            </span>
-          </div>
-          @if (notFound()) { <p class="sp-err2">No hemos encontrado ese CUPS en la base SIPS.</p> }
-          @if (error()) { <p class="sp-err2">{{ error() }}</p> }
+      <nav class="cvc-tools" aria-label="Otras herramientas"><a routerLink="/dashboard/comparator/gas">Comparador de gas</a></nav>
+    </section>
 
-          <div class="fd-foot">
-            <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
-            <span class="ce-fd__end">
-              <button type="button" class="fd-btn" [disabled]="validCount() === 0 || loading() || exporting()" (click)="onExportClick()">{{ exporting() ? 'Generando…' : 'Exportar' }}</button>
-              <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
-                {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </span>
-          </div>
+    <aside class="cvc-prev" aria-label="Vista previa del resultado">
+      <p class="cvc-prev__k">{{ loading() ? 'Consultando SIPS…' : isSingle() ? 'CUPS listo: pulsa «Consultar» para ver sus datos' : 'Así verás el resultado' }}</p>
+      <div class="cvc-prev__card" [class.is-ready]="isSingle()" [class.is-reading]="loading()">
+        <div class="cvc-prev__h">
+          <div><small>Punto de suministro</small><b>{{ isSingle() ? cups().trim().toUpperCase() : 'ES0000000000000000XX' }}</b></div>
+          <div><small>Peaje</small><b>—</b></div>
+        </div>
+        <div class="cvc-prev__k4">
+          <div><small>Consumo anual</small><b>— kWh</b></div>
+          <div><small>Media mensual</small><b>— kWh</b></div>
+          <div><small>Caudal</small><b>— Nm³/h</b></div>
+          <div><small>Presión</small><b>—</b></div>
+        </div>
+        <div class="sp-prev-bars" aria-hidden="true">
+          @for (h of [70, 62, 50, 38, 30, 26, 24, 25, 30, 44, 58, 68]; track $index) { <i [style.height.%]="h"></i> }
+        </div>
+        <div class="cvc-prev__t">
+          <p><span>Datos del suministro</span><span></span><span></span></p>
+          @for (k of ['Distribuidora', 'Municipio', 'Perfil de consumo']; track k) { <p><span>{{ k }}</span><span></span><i></i></p> }
         </div>
       </div>
-    </section>
+      <p class="cvc-prev__n">Después puedes compararlo con la tarifa de Apolo o exportar sus datos.</p>
+    </aside>
   </div>
 } @else {
   @let p = mappedPs()!;

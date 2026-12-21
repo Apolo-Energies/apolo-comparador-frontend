@@ -123,29 +123,33 @@ export class SipsPageComponent {
   readonly powRows = computed(() => { const d = this.powerData(); const m = Math.max(...d.map(x => x.value), 0) || 1; return d.map(x => ({ ...x, pct: Math.round(x.value / m * 100) })); });
   readonly potMax = computed(() => { const w = this.rawPs()?.potenciaMaximaBIEW; return w ? `${this.nf2.format(w / 1000)} kW` : '—'; });
 
-  /** Solo en local (ng serve): ?demo=1 carga datos de ejemplo para el rediseño, sin llamar a SIPS. */
+  /** En esta copia local (21-12-2026): un CUPS de ejemplo que no llama a SIPS. ?demo=1 lo abre ya consultado. */
+  static readonly DEMO_CUPS = 'ES0021000007824612DD';
+  readonly demoOn = isDevMode();
   private readonly _demo = (() => {
     if (!isDevMode() || typeof location === 'undefined' || !new URLSearchParams(location.search).has('demo')) return;
-    const cups = 'ES0021000007824612DD';
-    queueMicrotask(() => {
-      this.cups.set(cups);
-      this.rawPs.set({
-        cups, codigoPostalPS: '46100', municipioPS: 'Burjassot', codigoProvinciaPS: '46',
-        nombreEmpresaDistribuidora: 'I-DE REDES ELÉCTRICAS INTELIGENTES', codigoTarifaATREnVigor: '2.0TD',
-        codigoTensionV: '230', potenciaMaximaBIEW: 6928,
-        potenciaContratadaP1: 5.75, potenciaContratadaP2: 5.75, potenciaContratadaP3: 0,
-        potenciaContratadaP4: 0, potenciaContratadaP5: 0, potenciaContratadaP6: 0,
-      });
-      const base = [310, 280, 295, 260, 240, 300, 380, 410, 330, 270, 285, 350, 320, 290];
-      this.rawConsumos.set(base.map((k, i) => {
-        const d = new Date(2025, i, 1); const f = new Date(2025, i + 1, 0);
-        const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-        return { cups, fechaInicio: iso(d), fechaFin: iso(f),
-          energiaP1: k * 260, energiaP2: k * 250, energiaP3: k * 490, energiaP4: 0, energiaP5: 0, energiaP6: 0,
-          potenciaP1: 0, potenciaP2: 0, potenciaP3: 0, potenciaP4: 0, potenciaP5: 0, potenciaP6: 0 };
-      }));
-    });
+    queueMicrotask(() => { this.cups.set(SipsPageComponent.DEMO_CUPS); this.loadDemo(); });
   })();
+  useDemoCups(): void { this.cups.set(SipsPageComponent.DEMO_CUPS); this.error.set(null); }
+  private loadDemo(): void {
+    const cups = SipsPageComponent.DEMO_CUPS;
+    this.cups.set(cups);
+    this.rawPs.set({
+      cups, codigoPostalPS: '46100', municipioPS: 'Burjassot', codigoProvinciaPS: '46',
+      nombreEmpresaDistribuidora: 'I-DE REDES ELÉCTRICAS INTELIGENTES', codigoTarifaATREnVigor: '2.0TD',
+      codigoTensionV: '230', potenciaMaximaBIEW: 6928,
+      potenciaContratadaP1: 5.75, potenciaContratadaP2: 5.75, potenciaContratadaP3: 0,
+      potenciaContratadaP4: 0, potenciaContratadaP5: 0, potenciaContratadaP6: 0,
+    });
+    const base = [310, 280, 295, 260, 240, 300, 380, 410, 330, 270, 285, 350, 320, 290];
+    this.rawConsumos.set(base.map((k, i) => {
+      const d = new Date(2025, i, 1); const f = new Date(2025, i + 1, 0);
+      const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+      return { cups, fechaInicio: iso(d), fechaFin: iso(f),
+        energiaP1: k * 260, energiaP2: k * 250, energiaP3: k * 490, energiaP4: 0, energiaP5: 0, energiaP6: 0,
+        potenciaP1: 0, potenciaP2: 0, potenciaP3: 0, potenciaP4: 0, potenciaP5: 0, potenciaP6: 0 };
+    }));
+  }
   readonly hasData = computed(() => !!this.rawPs());
 
   onCupsInput(el: HTMLTextAreaElement): void {
@@ -169,6 +173,11 @@ export class SipsPageComponent {
     this.loading.set(true);
     this.globalLoading.start();
     this.error.set(null);
+
+    if (this.demoOn && cups === SipsPageComponent.DEMO_CUPS) {
+      setTimeout(() => { this.loadDemo(); this.loading.set(false); this.globalLoading.stop(); }, 1400);
+      return;
+    }
 
     this.sipsService.getByCups(cups).subscribe({
       next: ({ ps, consumos }) => {

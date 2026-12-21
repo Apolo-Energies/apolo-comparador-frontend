@@ -1,78 +1,79 @@
 <!-- Consulta SIPS (21-12-2026): buscador con el marco del alta y resultado con la rejilla del Panel -->
 @if (!ps()) {
   <!-- ═══ Buscador con el marco del alta (21-12-2026) ═══ -->
-  <div class="fd ce-fd">
-    <aside class="fd-rail" aria-label="Consulta SIPS">
-      <div class="fd-rail__h">
-        <p class="fd-rail__t">Consulta SIPS</p>
-        @if (isApolo) {
-          <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+  <!-- Buscador como el Comparador «Con vista previa» (21-12-2026) -->
+  <div class="cvc">
+    <section class="cvc-form">
+      <header class="cvc-h">
+        <p class="fd-k">Consulta SIPS</p>
+        <h1>¿Qué punto de suministro consultamos?</h1>
+      </header>
+      @if (isApolo) {
+        <div class="cvc-row">
+          <span class="fd-lbl">Suministro</span>
+          <div class="fd-seg" role="radiogroup" aria-label="Suministro">
             <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
             <a role="radio" aria-checked="false" routerLink="/dashboard/sips/gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
           </div>
+        </div>
+      }
+      <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || (invalidCount() > 0 && validCount() === 0)">
+        <label class="fd-lbl" for="cups-textarea">CUPS</label>
+        <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
+                  (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
+                  placeholder="ES0000000000000000XX" class="cups-field"></textarea>
+        <span class="fd-hint sp-meta2">
+          @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
+          @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
+          @if (validCount() === 0 && invalidCount() === 0) { Pega varios separados por comas o saltos de línea para descargarlos en Excel. }
+        </span>
+      </div>
+      @if (demoOn && !cups()) { <button type="button" class="cv-demo" (click)="useDemoCups()">Probar con un CUPS de ejemplo</button> }
+      @if (error()) { <p class="sp-err2">{{ error() }}</p> }
+
+      @if (isMaster() && isOverEmailThreshold()) {
+        <div class="flex flex-col gap-1">
+          <span class="fd-lbl">Son más de 30 CUPS: el Excel llega por correo</span>
+          @if (usersLoading()) { <div class="sp-skel"></div> }
+          @else { <ui-combobox placeholder="Buscar usuario" [options]="usersAsOptions()" [value]="recipientUserId()" (valueChange)="onRecipientChange($event)" /> }
+        </div>
+      }
+
+      <div class="cvc-foot">
+        @if (isMulti()) {
+          <button type="button" class="fd-btn" [disabled]="loading() || exporting() || needsRecipientEmail()" (click)="onExportClick()">
+            {{ exporting() ? 'Generando Excel…' : 'Descargar Excel de los ' + validCount() }}</button>
         }
+        <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
+          {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
-      <div class="sp-what">
-        <p class="fd-k">Qué obtienes</p>
-        <ul>
-          <li><b>Distribuidora y tarifa</b><small>Tarifa de acceso, tensión y ubicación</small></li>
-          <li><b>Potencias</b><small>Contratadas por periodo y máxima del boletín</small></li>
-          <li><b>Consumo</b><small>Últimos 12 meses, por mes y por periodo</small></li>
-        </ul>
-      </div>
-      <div class="fd-rail__f ce-fd__more">
-        <p class="fd-k">Otras herramientas</p>
-        <a routerLink="/dashboard/comparator"><b>Comparador</b><small>Compara la factura del cliente</small></a>
-      </div>
-    </aside>
-    <section class="fd-main">
-      <div class="fd-step">
-        <header class="fd-h">
-          <p class="fd-k">Consulta SIPS de luz</p>
-          <h1>¿Qué punto de suministro consultamos?</h1>
-          <p>Escribe el CUPS y traemos la distribuidora, la tarifa, las potencias y el consumo de los últimos 12 meses.</p>
-        </header>
-        <div class="fd-form">
-          <h2 class="fd-sec">CUPS</h2>
-          <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || (invalidCount() > 0 && validCount() === 0)">
-            <label class="fd-lbl" for="cups-textarea">Uno o varios CUPS</label>
-            <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
-                      (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
-                      placeholder="ES0000000000000000XX" class="cups-field"></textarea>
-            <span class="fd-hint sp-meta2">
-              @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
-              @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
-              @if (validCount() === 0 && invalidCount() === 0) { Pega varios CUPS separados por comas o saltos de línea para descargarlos en Excel. }
-            </span>
-          </div>
-          @if (error()) { <p class="sp-err2">{{ error() }}</p> }
+      <nav class="cvc-tools" aria-label="Otras herramientas"><a routerLink="/dashboard/comparator">Comparador</a></nav>
+    </section>
 
-          @if (isMaster() && isOverEmailThreshold()) {
-            <h2 class="fd-sec">Envío del Excel</h2>
-            <div class="grid grid-cols-2 gap-4">
-              <div class="flex flex-col gap-1">
-                <span class="fd-lbl">Son más de 30 CUPS: el Excel llega por correo</span>
-                @if (usersLoading()) { <div class="sp-skel"></div> }
-                @else { <ui-combobox placeholder="Buscar usuario" [options]="usersAsOptions()" [value]="recipientUserId()" (valueChange)="onRecipientChange($event)" /> }
-              </div>
-            </div>
-          }
-
-          <div class="fd-foot">
-            <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
-            <span class="ce-fd__end">
-              @if (isMulti()) {
-                <button type="button" class="fd-btn" [disabled]="loading() || exporting() || needsRecipientEmail()" (click)="onExportClick()">
-                  {{ exporting() ? 'Generando Excel…' : 'Descargar Excel de los ' + validCount() }}</button>
-              }
-              <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
-                {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </span>
-          </div>
+    <aside class="cvc-prev" aria-label="Vista previa del resultado">
+      <p class="cvc-prev__k">{{ loading() ? 'Consultando SIPS…' : isSingle() ? 'CUPS listo: pulsa «Consultar» para ver sus datos' : 'Así verás el resultado' }}</p>
+      <div class="cvc-prev__card" [class.is-ready]="isSingle()" [class.is-reading]="loading()">
+        <div class="cvc-prev__h">
+          <div><small>Punto de suministro</small><b>{{ isSingle() ? cups().trim().toUpperCase() : 'ES0000000000000000XX' }}</b></div>
+          <div><small>Tarifa</small><b>—</b></div>
+        </div>
+        <div class="cvc-prev__k4">
+          <div><small>Consumo anual</small><b>— kWh</b></div>
+          <div><small>Media mensual</small><b>— kWh</b></div>
+          <div><small>Potencia P1</small><b>— kW</b></div>
+          <div><small>Potencia máx.</small><b>— kW</b></div>
+        </div>
+        <div class="sp-prev-bars" aria-hidden="true">
+          @for (h of [52, 46, 49, 43, 40, 50, 63, 68, 55, 45, 47, 58]; track $index) { <i [style.height.%]="h"></i> }
+        </div>
+        <div class="cvc-prev__t">
+          <p><span>Datos del suministro</span><span></span><span></span></p>
+          @for (k of ['Distribuidora', 'Municipio', 'Tensión']; track k) { <p><span>{{ k }}</span><span></span><i></i></p> }
         </div>
       </div>
-    </section>
+      <p class="cvc-prev__n">Después puedes compararlo con la tarifa de Apolo o descargar sus datos en Excel.</p>
+    </aside>
   </div>
 } @else {
   @let p = ps()!;
