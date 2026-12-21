@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, isDevMode, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
@@ -133,7 +133,11 @@ export class Comparator {
 
   // ── handlers ───────────────────────────────────────────────────────────────
 
+  /** Solo en local con ?demo=1 (21-12-2026): factura de ejemplo, sin llamar a la lectura de facturas. */
+  readonly demo = isDevMode() && typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
+
   onCompare(event: ComparadorCompareEvent): void {
+    if (this.demo) { this.demoCompare(); return; }
     this.comparison.onCompare(event);
   }
 
@@ -162,5 +166,27 @@ export class Comparator {
       },
       error: () => this.usersLoading.set(false),
     });
+  }
+
+  private demoCompare(): void {
+    this.comparison.loading.set(true);
+    setTimeout(() => {
+      this.comparison.ocrResult.set({
+        total: 92.4, periodo_facturacion: { numero_dias: 30 },
+        cliente: { cups: 'ES0021000000000000AA0F', titular: 'Cliente de ejemplo' },
+        contrato: { tarifa: '2.0TD', nombre_comercializadora: 'Comercializadora actual' },
+        energia: [
+          { p: 1, activa: { kwh: 80, tarifa: 0.21, importe: 16.8 } },
+          { p: 2, activa: { kwh: 70, tarifa: 0.17, importe: 11.9 } },
+          { p: 3, activa: { kwh: 120, tarifa: 0.13, importe: 15.6 } },
+        ],
+        potencia: [{ contratada: { kw: 3.45, tarifa: 0.11, importe: 11.4 } }, { contratada: { kw: 3.45, tarifa: 0.04, importe: 4.1 } }],
+        totales_electricidad: { energia: { activa: 44.3 }, potencia: { contratada: 15.5 } },
+        ie: { base: 59.8, porcentaje: 5.11, importe: 3.06 },
+        iva: { base: 76.4, porcentaje: 21, importe: 16.0 },
+      } as never);
+      this.comparison.loading.set(false);
+      this.comparison.modalOpen.set(true);
+    }, 1800);
   }
 }

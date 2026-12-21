@@ -49,18 +49,16 @@ export class ComparatorEntryComponent {
   readonly internalUser = signal('');
   readonly usersAsOptions = computed<ComboboxOption[]>(() => this.users().map(u => ({ id: u.id, name: u.name })));
   readonly userId = computed(() => this.selectedUserId() || this.internalUser());
-  readonly needsUser = computed(() => this.showUserSelector() && !this.userId());
+  readonly needsUser = computed(() => this.showUserSelector() && !this.userId() && !this.demo());
   readonly canCompare = computed(() => !!this.file() && !this.loading() && !this.needsUser());
   readonly step = computed(() => !this.file() ? 2 : this.needsUser() ? 2 : 3);
-  // Versiones de la entrada para elegir (21-12-2026). Se recuerda la última vista.
-  readonly pvs = [
-    { id: 'A', label: 'Actual' },
-    { id: 'B', label: 'Directa' },
-    { id: 'C', label: 'Con vista previa' },
-    { id: 'D', label: 'Panel' },
-  ];
-  readonly pv = signal(typeof localStorage !== 'undefined' ? localStorage.getItem('apolo-cmp-v') ?? 'A' : 'A');
-  setPv(id: string): void { this.pv.set(id); try { localStorage.setItem('apolo-cmp-v', id); } catch { /* sin almacenamiento */ } }
+  /** Solo en local con ?demo=1: ofrece una factura de ejemplo para ver el proceso sin subir nada. */
+  readonly demo = input(false);
+  loadDemo(): void {
+    const head = new TextEncoder().encode('%PDF-1.4\n% Factura de ejemplo (rediseño local)\n');
+    const body = new Uint8Array(238 * 1024); body.set(head);
+    this.load(new File([body], 'factura-luz-ejemplo.pdf', { type: 'application/pdf' }));
+  }
   readonly gasRoute = '/dashboard/comparator/gas';
   readonly luzRoute = '/dashboard/comparator';
 
