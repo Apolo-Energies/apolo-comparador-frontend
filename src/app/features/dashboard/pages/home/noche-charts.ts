@@ -64,15 +64,21 @@ export class NcAreaComponent extends NcBase {
   readonly kind2 = input<'down' | 'soft'>('soft');
   /** Texto tras la cifra del cuadro, p. ej. « MWh». */
   readonly unit = input('');
+  /** false: el eje Y se ajusta a los datos en vez de empezar en 0 (precios de mercado). */
+  readonly zero = input(true);
+  /** Decimales en el cuadro (los precios llevan 2). */
+  readonly dec = input<number | null>(null);
 
   constructor() {
     super();
-    effect(() => { const d = this.dates(), v = this.values(), n = this.name(); this.values2(); this.name2(); this.kind2(); this.unit(); this.tone(); if (this.ready()) this.draw(d, v, n); });
+    effect(() => { const d = this.dates(), v = this.values(), n = this.name(); this.values2(); this.name2(); this.kind2(); this.unit(); this.zero(); this.dec(); this.tone(); if (this.ready()) this.draw(d, v, n); });
   }
 
   private draw(dates: Date[], values: number[], name: string): void {
     const v2 = this.values2(), n2 = this.name2(), k2 = this.kind2(), unit = this.unit();
-    const fmtV = (v: number) => (Math.abs(v) < 100 && v % 1 ? nf.format(Math.round(v * 10) / 10) : nf.format(Math.round(v))) + unit;
+    const dec = this.dec(), zero = this.zero();
+    const fmtV = (v: number) => (dec != null ? v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : Math.abs(v) < 100 && v % 1 ? nf.format(Math.round(v * 10) / 10) : nf.format(Math.round(v))) + unit;
+    const all = [...values, ...(v2 ?? [])], lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.15 || 1;
     const el = this.cv()?.nativeElement; if (!el || !this.m) return;
     this.chart?.destroy();
     const ctx = el.getContext('2d')!;
@@ -116,7 +122,7 @@ export class NcAreaComponent extends NcBase {
     this.chart = new this.m.Chart(ctx, {
       type: 'line',
       data: { labels: dates.map(dShort), datasets: [
-        { data: values, borderColor: P.line, borderWidth: 1.6, backgroundColor: grad, fill: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 0 },
+        { data: values, borderColor: P.line, borderWidth: 1.6, backgroundColor: grad, fill: zero ? true : 'start', tension: 0.35, pointRadius: 0, pointHoverRadius: 0 },
         ...(v2 ? [{ data: v2, borderColor: k2 === 'down' ? P.down : P.line2, borderWidth: 1.4, borderDash: k2 === 'down' ? [5, 4] : [], fill: false, tension: 0.35, pointRadius: 0, pointHoverRadius: 0 }] : []),
       ] },
       options: {
@@ -126,7 +132,7 @@ export class NcAreaComponent extends NcBase {
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: {
           x: { grid: { display: false }, border: { display: false }, ticks: { color: P.mute, font: { family: UI, size: 11.5 }, maxTicksLimit: 6, maxRotation: 0, padding: 10 } },
-          y: { grid: { display: false }, border: { display: false }, beginAtZero: true, ticks: { color: P.mute, font: { family: UI, size: 11.5 }, maxTicksLimit: 6, padding: 10, callback: v => short(Number(v)) } },
+          y: { grid: { display: false }, border: { display: false }, beginAtZero: zero, ...(zero ? {} : { min: Math.max(0, Math.floor(lo - pad)), max: Math.ceil(hi + pad) }), ticks: { color: P.mute, font: { family: UI, size: 11.5 }, maxTicksLimit: 6, padding: 10, callback: v => short(Number(v)) } },
         },
       },
       plugins: [hover],

@@ -1,20 +1,28 @@
 <ui-dialog
   [open]="open()"
   [closeable]="true"
-  maxWidth="max-w-2xl"
+  maxWidth="max-w-3xl"
   (openChange)="openChange.emit($event)"
 >
 
   <!-- ── Body ───────────────────────────────────────────────────────────── -->
-  <div class="space-y-6 p-12">
+  <div class="cm">
 
-    <!-- LEFT: Formulario ──────────────────────────────────────────────── -->
-    <div class="flex flex-col gap-5">
-      <div class="flex items-center justify-between">
-          <p class="text-lg font-semibold text-foreground">
-            {{ showProductoSelector() ? 'Configura el producto' : 'Tu comparativa' }}
-          </p>
-        </div>
+    <!-- Cabecera con los datos leídos de la factura (21-12-2026: rejilla de líneas del Panel) -->
+    <header class="cm-h">
+      <p class="cm-k">Comparativa @if (ocrResult()?.contrato?.tarifa) { · {{ ocrResult()!.contrato!.tarifa }} }</p>
+      <h2>{{ showProductoSelector() ? 'Configura el producto' : 'Tu comparativa' }}</h2>
+      @if (ocrResult(); as o) {
+        <dl class="cm-ocr">
+          @if (o.cliente?.titular) { <div><dt>Titular</dt><dd>{{ o.cliente!.titular }}</dd></div> }
+          @if (o.cliente?.cups) { <div><dt>CUPS</dt><dd>{{ o.cliente!.cups }}</dd></div> }
+          @if (o.contrato?.nombre_comercializadora) { <div><dt>Comercializadora</dt><dd>{{ o.contrato!.nombre_comercializadora }}</dd></div> }
+          @if (o.total != null) { <div><dt>Factura actual</dt><dd>{{ o.total }} €@if (o.periodo_facturacion?.numero_dias) { <small> · {{ o.periodo_facturacion!.numero_dias }} días</small> }</dd></div> }
+        </dl>
+      }
+    </header>
+
+    <div class="cm-cfg">
 
         @if (showProductoSelector() || showPrecioMedio()) {
           <div [class.grid]="showPrecioMedio() && showProductoSelector()" [class.grid-cols-2]="showPrecioMedio() && showProductoSelector()" [class.gap-2]="showPrecioMedio() && showProductoSelector()">
@@ -55,14 +63,10 @@
         <div class="flex flex-col gap-4">
 
           <!-- Tab bar -->
-          <div class="flex border-b border-border">
+          <div class="cm-tabs">
             <button
               type="button"
-              class="px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              [class.border-primary]="feeMode() === FeeMode.Global"
-              [class.text-foreground]="feeMode() === FeeMode.Global"
-              [class.border-transparent]="feeMode() !== FeeMode.Global"
-              [class.text-muted-foreground]="feeMode() !== FeeMode.Global"
+              class="cm-tab" [class.is-on]="feeMode() === FeeMode.Global"
               [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
               (click)="onFeeModeChange(FeeMode.Global)"
             >
@@ -70,11 +74,7 @@
             </button>
             <button
               type="button"
-              class="px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              [class.border-primary]="feeMode() === FeeMode.Periods"
-              [class.text-foreground]="feeMode() === FeeMode.Periods"
-              [class.border-transparent]="feeMode() !== FeeMode.Periods"
-              [class.text-muted-foreground]="feeMode() !== FeeMode.Periods"
+              class="cm-tab" [class.is-on]="feeMode() === FeeMode.Periods"
               [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
               (click)="onFeeModeChange(FeeMode.Periods)"
             >
@@ -94,7 +94,7 @@
                     Fee Energía
                     <span class="text-xs font-normal text-muted-foreground ml-1">€/MWh</span>
                   </span>
-                  <span class="text-sm font-mono font-semibold text-primary">{{ feeEnergia() }}</span>
+                  <span class="cm-val">{{ feeEnergia() }}</span>
                 </div>
                 <ui-slider
                   [value]="feeEnergia()"
@@ -118,7 +118,7 @@
                     Fee Potencia
                     <span class="text-xs font-normal text-muted-foreground ml-1">€/kW/año</span>
                   </span>
-                  <span class="text-sm font-mono font-semibold text-primary">{{ feePotencia() }}</span>
+                  <span class="cm-val">{{ feePotencia() }}</span>
                 </div>
                 <ui-slider
                   [value]="feePotencia()"
@@ -154,7 +154,7 @@
                         min="0"
                         [value]="feeEnergiaByPeriod()[p - 1]"
                         (input)="onFeeEnergiaPeriodChange(p - 1, $any($event.target).value)"
-                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
                         [class.text-primary]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
                         [class.font-semibold]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
                         [disabled]="isFeeEnergiaBlocked()"
@@ -193,7 +193,7 @@
                         min="0"
                         [value]="feePotenciaByPeriod()[p - 1]"
                         (input)="onFeePotenciaPeriodChange(p - 1, $any($event.target).value)"
-                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
                         [class.text-primary]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
                         [class.font-semibold]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
                         [disabled]="isFeePotenciaBlocked()"
@@ -240,106 +240,43 @@
     </div>
 
 
+
       @if (result(); as r) {
-        <!-- KPI cards -->
-        <div class="grid gap-4" [class.grid-cols-2]="showComisionCard()" [class.grid-cols-1]="!showComisionCard()">
-
-          <!-- Comisión comercial -->
+        <!-- Cifras como el Panel: celdas con líneas finas -->
+        <div class="cm-kpis" [class.is-3]="!showComisionCard()">
           @if (showComisionCard()) {
-            <div class="p-4 rounded-lg bg-card border border-border">
-              <p class="text-sm font-medium text-foreground mb-1">Comisión comercial</p>
-              <p class="text-2xl font-bold text-foreground">{{ truncate(r.comision) }}€</p>
-              <p class="text-sm text-success">+ 10% extra</p>
-            </div>
+            <div><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div>
           }
-
-          <!-- Ahorro cliente -->
-          <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ahorro cliente</p>
-            <p class="text-xl font-bold text-foreground">{{ truncate(r.ahorroEstudio) }}€ al mes</p>
-            <p
-              class="text-xl font-bold"
-              [class.text-success]="r.ahorroXAnio > 0"
-              [class.text-danger]="r.ahorroXAnio <= 0"
-            >{{ truncate(r.ahorroXAnio) }}€ al año</p>
-            <p
-              class="text-sm"
-              [class.text-success]="r.ahorro_porcent > 0"
-              [class.text-danger]="r.ahorro_porcent <= 0"
-            >{{ r.ahorro_porcent > 0 ? '+' : '-' }} {{ r.ahorro_porcent < 0 ? r.ahorro_porcent * -1 : r.ahorro_porcent }}% de ahorro</p>
-          </div>
-
+          <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
+          <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
+          <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ r.ahorro_porcent > 0 ? '' : '−' }}{{ r.ahorro_porcent < 0 ? r.ahorro_porcent * -1 : r.ahorro_porcent }} %</p><p class="cm-sub">frente a su factura</p></div>
         </div>
 
-        <!-- Precios ofertados colapsable -->
-        <div class="bg-card border border-border rounded-xl p-3 w-full transition-all duration-300">
-
-          <!-- Header -->
-          <div class="flex items-center gap-3">
-            <lib-apolo-icons [icon]="lightningIcon" class="flex items-center shrink-0" />
-            <p class="flex-1 text-lg font-semibold text-foreground">Precios ofertados</p>
-            <button
-              class="h-8 w-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:bg-accent transition-colors"
-              (click)="periodosOpen.set(!periodosOpen())"
-            >
-              <span
-                class="inline-block text-lg font-bold transition-transform duration-300"
-                [class.rotate-180]="!periodosOpen()"
-              >–</span>
-            </button>
-          </div>
-
-          <!-- Contenido expandible -->
-          <div
-            class="overflow-hidden transition-all duration-300"
-            [class.max-h-0]="!periodosOpen()"
-            [class.opacity-0]="!periodosOpen()"
-            [class.max-h-96]="periodosOpen()"
-            [class.opacity-100]="periodosOpen()"
-            [class.mt-2]="periodosOpen()"
-          >
-            <div class="grid grid-cols-2 gap-10 text-sm text-foreground pl-16">
-
-              <!-- Energía -->
-              <div class="space-y-3">
-                @for (p of energiaPeriods(); track p) {
-                  <p>
-                    <span class="opacity-70">Energía P{{ p }}:</span>
-                    <span class="text-primary ml-1">{{ getPrecioEnergia(r.periodos, p) }}</span>
-                  </p>
-                }
-              </div>
-
-              <!-- Potencia -->
-              <div class="space-y-3">
-                @for (p of potenciaPeriods(); track p) {
-                  <p>
-                    <span class="opacity-70">Potencia P{{ p }}:</span>
-                    <span class="text-primary ml-1">{{ getPrecioPotencia(r.periodos, p) }}</span>
-                  </p>
-                }
-              </div>
-
-            </div>
-          </div>
-
-        </div>
+        <!-- Precios ofertados -->
+        <section class="cm-pr">
+          <p class="cm-lbl">Precios ofertados</p>
+          <table>
+            <thead><tr><th>Periodo</th><th>Energía</th><th>Potencia</th></tr></thead>
+            <tbody>
+              @for (p of (energiaPeriods().length >= potenciaPeriods().length ? energiaPeriods() : potenciaPeriods()); track p) {
+                <tr>
+                  <td>P{{ p }}</td>
+                  <td>{{ energiaPeriods().includes(p) ? getPrecioEnergia(r.periodos, p) : '—' }}</td>
+                  <td>{{ potenciaPeriods().includes(p) ? getPrecioPotencia(r.periodos, p) : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
 
       } @else {
-        <!-- Empty state -->
-        <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <svg class="h-10 w-10 text-muted-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-          </svg>
-          <p class="text-sm text-muted-foreground">Ajusta los parámetros para ver los resultados</p>
-        </div>
+        <p class="cm-empty">Elige el producto para ver el ahorro del cliente, tu comisión y los precios.</p>
       }
 
   </div>
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
-  <div class="comparator-modal__footer flex items-center justify-between gap-2 px-6 py-4 border-t border-border">
+  <div class="comparator-modal__footer cm-foot">
     @if (showExcelButton()) {
       @if (downloadingType() === 'excel') {
         <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">

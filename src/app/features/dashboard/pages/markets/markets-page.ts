@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, NgZone, OnInit, PLATFORM_ID, comput
 import { isPlatformBrowser } from '@angular/common';
 import { MarketDataService } from '../../../../core/services/market-data.service';
 import { MarketKpis, MarketSeries, MarketSeriesPoint, MarketSpot } from '../../../../core/models/market-data.model';
-import { MarketTrendComponent } from './components/market-trend/market-trend';
+import { NcAreaComponent, NcBarsComponent } from '../home/noche-charts';
 import { environment } from '../../../../../environments/environment';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
 
@@ -32,7 +32,7 @@ function demoSeries(base: number, amp: number, seed: number, days = 90): MarketS
 @Component({
   selector: 'app-markets-page',
   standalone: true,
-  imports: [MarketTrendComponent],
+  imports: [NcAreaComponent, NcBarsComponent],
   templateUrl: './markets-page.html',
   styleUrl: './markets-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,6 +95,19 @@ export class MarketsPageComponent implements OnInit {
     const vsAvg = avg ? ((last - avg) / avg) * 100 : 0;
     const iMin = vs.indexOf(min), iMax = vs.indexOf(max);
     return { min, max, avg, last, pos, avgPos, vsAvg, ch: first ? ((last - first) / first) * 100 : null, dMin: p[iMin].date, dMax: p[iMax].date };
+  });
+  /** Para las gráficas del Panel: fechas, precio diario y media del periodo. */
+  readonly area = computed(() => {
+    const w = this.win(), avg = this.stats()?.avg ?? 0;
+    return { dates: w.map(p => new Date(p.date)), values: w.map(p => p.value), avg: w.map(() => +avg.toFixed(2)) };
+  });
+  readonly weekBars = computed(() => {
+    const pts = this.cur().points; const d: Date[] = [], v: number[] = [];
+    for (let i = pts.length; i > 0 && d.length < 12; i -= 7) {
+      const w = pts.slice(Math.max(0, i - 7), i); if (!w.length) break;
+      d.unshift(new Date(w[0].date)); v.unshift(+(w.reduce((a, b) => a + b.value, 0) / w.length).toFixed(2));
+    }
+    return { dates: d, values: v };
   });
   readonly chart = computed(() => ({ labels: this.win().map(p => dShort.format(new Date(p.date)).replace('.', '')), values: this.win().map(p => p.value) }));
 

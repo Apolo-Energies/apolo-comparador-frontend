@@ -84,64 +84,105 @@
     </div>
   }
 
-  <!-- ═══ Soltar B · A pantalla: la zona ocupa toda el área ═══ -->
+  <!-- ═══ Marco del alta (21-12-2026): menú a la izquierda, factura a la derecha, botón fijo abajo ═══ -->
   @case ('4') {
-    <section class="ce4" [class.is-drag]="drag()" [class.has-file]="!!file()"
-             (dragover)="onDragOver($event)" (dragleave)="drag.set(false)" (drop)="onDrop($event)">
-      <div class="ce4__top">
-        <ng-container [ngTemplateOutlet]="energyTpl" />
-        <div class="ce4__u"><ng-container [ngTemplateOutlet]="userTpl" /></div>
-      </div>
-      <label class="ce4__mid" [class.is-err]="state() === 'error'">
-        <input type="file" [accept]="accept" (change)="pick($event)" class="ce-file" />
-        <span class="ce4__ring" [class.is-ok]="state() === 'ok'" [class.is-err]="state() === 'error'" aria-hidden="true">
-          @switch (state()) {
-            @case ('ok') { <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg> }
-            @case ('error') { <svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg> }
-            @default { <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> }
+    <div class="fd ce-fd">
+      <aside class="fd-rail" aria-label="Comparador">
+        <div class="fd-rail__h">
+          <p class="fd-rail__t">Comparador</p>
+          @if (gasAvailable()) {
+            <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+              <a role="radio" [attr.aria-checked]="energy() === 'luz'" [class.is-on]="energy() === 'luz'" [routerLink]="luzRoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+              <a role="radio" [attr.aria-checked]="energy() === 'gas'" [class.is-on]="energy() === 'gas'" [routerLink]="gasRoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
+            </div>
           }
-        </span>
-        @if (state() === 'error') {
-          <b class="ce4__h">No podemos leer este archivo</b>
-          <small>{{ err() }} Prueba con otro.</small>
-        } @else if (file()) {
-          <b class="ce4__h">{{ loading() ? 'Leyendo la factura…' : 'Factura lista' }}</b>
-          <small>Revisa el archivo y pulsa «Comparar factura».</small>
-        } @else {
-          <b class="ce4__h">Arrastra y suelta la factura</b>
-          <small>o <span class="ce4__sel">elige un archivo</span> de tu equipo</small>
-          <span class="ce4__types">PDF, JPG, PNG, WEBP, BMP o TIFF</span>
-        }
-      </label>
+        </div>
+        <ol class="fd-steps">
+          @for (s of ['Sube la factura', 'Ajusta tarifa y fee', 'Descarga la propuesta']; track s; let i = $index) {
+            <li [class.is-on]="i === 0" [class.is-done]="i === 0 && !!file()">
+              <div>
+                @if (i === 0 && file()) { <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i> } @else { <i aria-hidden="true">{{ i + 1 }}</i> }
+                <span><b>{{ s }}</b>@if (i === 0 && file()) { <small>{{ file()!.name }}</small> } @else if (i === 1) { <small>Al comparar</small> }</span>
+              </div>
+            </li>
+          }
+        </ol>
+        <div class="fd-rail__f ce-fd__more">
+          <p class="fd-k">Otras herramientas</p>
+          @if (showMultiple()) {
+            <a routerLink="/dashboard/comparator-multiple"><b>Comparativas múltiples</b><small>Hasta 10 facturas a la vez</small></a>
+          }
+          <a routerLink="/dashboard/consulta-sips"><b>Consulta SIPS</b><small>Datos de un punto por su CUPS</small></a>
+        </div>
+      </aside>
 
-      <!-- Archivo, al estilo del «File Upload» de BoardUI: ficha con progreso y estado -->
-      @if (tile(); as t) {
-        <div class="ce4__tile" [class.is-err]="state() === 'error'" [class.is-ok]="state() === 'ok'">
-          <span class="ce4__ft">{{ t.ext }}</span>
-          <div class="ce4__fm">
-            <div class="ce4__fr">
-              <b>{{ t.name }}</b>
-              <span class="ce4__st">
-                @switch (state()) {
-                  @case ('up') { {{ t.size }} · subiendo {{ prog() }} % }
-                  @case ('ok') { {{ t.size }} · <i class="ok">Lista</i> }
-                  @case ('error') { <i class="ko">{{ err() }}</i> }
-                }
+      <section class="fd-main">
+        <div class="fd-step">
+          <header class="fd-h">
+            <p class="fd-k">Comparador de {{ energy() === 'gas' ? 'gas' : 'luz' }}</p>
+            <h1>Compara la factura del cliente</h1>
+            <p>La leemos, la comparamos con la tarifa de Apolo y verás el ahorro del cliente y tu comisión.</p>
+          </header>
+          <div class="fd-form">
+            @if (showUserSelector()) {
+              <h2 class="fd-sec">Colaborador</h2>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1">
+                  <span class="fd-lbl">Para quién es la comparación</span>
+                  @if (usersLoading()) { <div class="ce-skel"></div> }
+                  @else { <ui-combobox placeholder="Elige un colaborador" [options]="usersAsOptions()" [value]="userId()" (valueChange)="onUser($event)" /> }
+                </div>
+              </div>
+            }
+
+            <h2 class="fd-sec">Factura</h2>
+            @if (!tile()) {
+              <label class="fs-drop" [class.is-over]="drag()"
+                     (dragover)="onDragOver($event)" (dragleave)="drag.set(false)" (drop)="onDrop($event)">
+                <input type="file" [accept]="accept" (change)="pick($event)" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <b>Arrastra aquí la factura o <u>elige un archivo</u></b>
+                <span>PDF o foto (JPG, PNG, WEBP, BMP o TIFF). Mejor la factura completa, con todas sus páginas.</span>
+              </label>
+            } @else {
+              @let t = tile()!;
+              <div class="fs-file" [class.is-err]="state() === 'error'">
+                <div class="fs-file__h">
+                  <span class="fs-file__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+                  <span class="fs-file__n"><b>{{ t.name }}</b>
+                    <small>@switch (state()) {
+                      @case ('up') { {{ t.size }} · Subiendo… {{ prog() }} % }
+                      @case ('ok') { {{ t.size }} · {{ loading() ? 'Leyendo la factura…' : 'Lista para comparar' }} }
+                      @case ('error') { {{ err() }} Prueba con otro archivo. }
+                    }</small>
+                  </span>
+                  <button type="button" class="fd-lnk" (click)="clear($event)">{{ state() === 'up' ? 'Cancelar' : 'Cambiar' }}</button>
+                </div>
+                <div class="fs-file__bar"><i [style.width.%]="state() === 'up' ? prog() : 100" [class.is-read]="loading()"></i></div>
+              </div>
+            }
+
+            <h2 class="fd-sec">Qué verás al comparar</h2>
+            <div class="ce-fd__what">
+              <div><p class="fp-lbl">Ahorro</p><p>Lo que pagaría el cliente con Apolo frente a su tarifa actual.</p></div>
+              <div><p class="fp-lbl">Comisión</p><p>Lo que ganas tú, según la tarifa y el fee que elijas.</p></div>
+              <div><p class="fp-lbl">Propuesta</p><p>PDF o Excel listo para enviar al cliente.</p></div>
+            </div>
+
+            <div class="fd-foot">
+              <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
+              <span class="ce-fd__end">
+                @if (file() && needsUser()) { <span class="fd-hint">Elige el colaborador para continuar.</span> }
+                <button type="button" class="fd-btn fd-btn--pri" [disabled]="!canCompare()" (click)="go()">
+                  {{ loading() ? 'Leyendo la factura…' : 'Comparar factura' }}
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
               </span>
             </div>
-            <span class="ce4__bar"><i [style.width.%]="state() === 'error' ? 100 : prog()" [class.is-ok]="state() === 'ok'" [class.is-err]="state() === 'error'" [class.is-read]="loading()"></i></span>
           </div>
-          <button type="button" class="ce4__x" (click)="clear($event)" aria-label="Quitar archivo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
-      }
-      <div class="ce4__bot">
-        <div class="ce4__links">
-          @if (showMultiple()) { <a routerLink="/dashboard/comparator-multiple">Comparativas múltiples</a> }
-          <a routerLink="/dashboard/consulta-sips">Consulta SIPS</a>
-        </div>
-        <div class="ce4__cta"><ng-container [ngTemplateOutlet]="ctaTpl" /></div>
-      </div>
-    </section>
+      </section>
+    </div>
   }
 
   <!-- ═══ Soltar C · Oscura ═══ -->
