@@ -1,78 +1,13 @@
 <ui-dialog
   [open]="open()"
   [closeable]="true"
-  [maxWidth]="mv() === 'B' || mv() === 'D' ? 'max-w-6xl' : 'max-w-3xl'"
+  maxWidth="max-w-3xl"
   (openChange)="openChange.emit($event)"
 >
 
   <!-- ── Body ───────────────────────────────────────────────────────────── -->
-  <div class="cm" [attr.data-mv]="mv()">
+  <div class="cm">
 
-    <!-- Versiones de la ventana de resultado para elegir (21-12-2026) -->
-    <div class="cm-vpick" role="tablist" aria-label="Versión de la ventana">
-      <span>Versión</span>
-      @for (o of mvs; track o.id) {
-        <button type="button" role="tab" [attr.aria-selected]="mv() === o.id" [class.is-on]="mv() === o.id" (click)="setMv(o.id)">{{ o.id }} · {{ o.label }}</button>
-      }
-    </div>
-
-    @switch (mv()) {
-      @case ('B') {
-        <!-- B · Dos columnas: configuración a la izquierda, resultado siempre a la vista a la derecha -->
-        <div class="cmb">
-          <div class="cmb-l">
-            <ng-container *ngTemplateOutlet="hdrTpl" />
-            <ng-container *ngTemplateOutlet="cfgTpl" />
-          </div>
-          <div class="cmb-r">
-            @if (result(); as r) {
-              <p class="cm-lbl">Resultado</p>
-              <div class="cmb-k">
-                @if (showComisionCard()) { <div class="cmb-k__c"><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div> }
-                <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">{{ truncate(r.ahorroEstudio) }} € al mes</p></div>
-                <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ pct(r.ahorro_porcent) }} %</p><p class="cm-sub">frente a su factura</p></div>
-              </div>
-              <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
-            } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
-          </div>
-        </div>
-      }
-      @case ('C') {
-        <!-- C · Resultado primero: una frase grande con el ahorro y la comisión, y debajo los ajustes -->
-        <ng-container *ngTemplateOutlet="hdrTpl" />
-        @if (result(); as r) {
-          <section class="cmc-hero">
-            <p class="cmc-hero__s">El cliente ahorra <b [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} € al año</b>, un {{ pct(r.ahorro_porcent) }} % menos que ahora.@if (showComisionCard()) { Tú ganas <b class="is-c">{{ truncate(r.comision) }} €</b>. }</p>
-            <p class="cm-sub">{{ truncate(r.ahorroEstudio) }} € al mes · con {{ producto() || 'el producto elegido' }} y los fees de abajo</p>
-          </section>
-        } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
-        <ng-container *ngTemplateOutlet="cfgTpl" />
-        @if (result(); as r) { <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" /> }
-      }
-      @case ('D') {
-        <!-- D · Factura frente a factura: lo que paga hoy y lo que pagaría con Apolo -->
-        <div class="cmb">
-          <div class="cmb-l">
-            <ng-container *ngTemplateOutlet="hdrTpl" />
-            <ng-container *ngTemplateOutlet="cfgTpl" />
-          </div>
-          <div class="cmb-r">
-            @if (result(); as r) {
-              @let hoy = ocrResult()?.total ?? 0;
-              @let apolo = hoy - r.ahorroEstudio;
-              <p class="cm-lbl">Su factura, antes y después</p>
-              <div class="cmd-vs">
-                <div><span>Hoy</span><i><u [style.height.%]="100"></u></i><b>{{ eur(hoy) }}</b></div>
-                <div class="is-apolo"><span>Con Apolo</span><i><u [style.height.%]="hoy > 0 ? (apolo / hoy) * 100 : 0"></u></i><b>{{ eur(apolo) }}</b></div>
-              </div>
-              <p class="cmd-save" [class.is-down]="r.ahorroEstudio <= 0"><b>{{ truncate(r.ahorroEstudio) }} € menos al mes</b> · {{ truncate(r.ahorroXAnio) }} € al año ({{ pct(r.ahorro_porcent) }} %)</p>
-              @if (showComisionCard()) { <div class="cmd-com"><span>Tu comisión</span><b>{{ truncate(r.comision) }} €</b><small>+ 10 % extra</small></div> }
-              <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
-            } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
-          </div>
-        </div>
-      }
-      @default {
         <ng-container *ngTemplateOutlet="hdrTpl" />
         <ng-container *ngTemplateOutlet="cfgTpl" />
         @if (result(); as r) {
@@ -86,8 +21,6 @@
           </div>
           <ng-container *ngTemplateOutlet="prTpl; context: { $implicit: r }" />
         } @else { <ng-container *ngTemplateOutlet="emptyTpl" /> }
-      }
-    }
   </div>
 
   <ng-template #hdrTpl>
@@ -228,21 +161,12 @@
                   </span>
                   <span class="text-xs text-muted-foreground">Global: {{ feeEnergia() }}</span>
                 </div>
-                <div class="grid gap-2" [class]="'grid gap-2 ' + energiaGridClass()">
+                <div class="cm-pp">
                   @for (p of energiaPeriods(); track p) {
-                    <div class="flex flex-col items-center gap-1">
-                      <span class="text-xs text-muted-foreground">P{{ p }}</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        [value]="feeEnergiaByPeriod()[p - 1]"
-                        (input)="onFeeEnergiaPeriodChange(p - 1, $any($event.target).value)"
-                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
-                        [class.text-primary]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
-                        [class.font-semibold]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()"
-                        [disabled]="isFeeEnergiaBlocked()"
-                      />
+                    <div class="cm-pp__r" [class.is-mod]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()">
+                      <span class="cm-pp__p">P{{ p }}</span>
+                      <ui-slider [value]="feeEnergiaByPeriod()[p - 1]" [min]="0" [max]="maxFeeEnergia()" [step]="1" [disabled]="isFeeEnergiaBlocked()" (valueChange)="onFeeEnergiaPeriodChange(p - 1, $event)" />
+                      <span class="cm-val">{{ feeEnergiaByPeriod()[p - 1] }}</span>
                     </div>
                   }
                 </div>
@@ -252,7 +176,7 @@
                   [disabled]="!hasEnergiaOverrides()"
                   (click)="resetFeeEnergiaOverrides()"
                 >
-                  ↻ Restablecer al global ({{ feeEnergia() }})
+                  Restablecer al global ({{ feeEnergia() }})
                 </button>
               </div>
             }
@@ -267,21 +191,12 @@
                   </span>
                   <span class="text-xs text-muted-foreground">Global: {{ feePotencia() }}</span>
                 </div>
-                <div class="grid gap-2" [class]="'grid gap-2 ' + potenciaGridClass()">
+                <div class="cm-pp">
                   @for (p of potenciaPeriods(); track p) {
-                    <div class="flex flex-col items-center gap-1">
-                      <span class="text-xs text-muted-foreground">P{{ p }}</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        [value]="feePotenciaByPeriod()[p - 1]"
-                        (input)="onFeePotenciaPeriodChange(p - 1, $any($event.target).value)"
-                        class="w-full text-center text-sm rounded-md border border-border bg-background px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
-                        [class.text-primary]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
-                        [class.font-semibold]="feePotenciaByPeriod()[p - 1] !== feePotencia()"
-                        [disabled]="isFeePotenciaBlocked()"
-                      />
+                    <div class="cm-pp__r" [class.is-mod]="feePotenciaByPeriod()[p - 1] !== feePotencia()">
+                      <span class="cm-pp__p">P{{ p }}</span>
+                      <ui-slider [value]="feePotenciaByPeriod()[p - 1]" [min]="0" [max]="maxFeePotencia()" [step]="1" [disabled]="isFeePotenciaBlocked()" (valueChange)="onFeePotenciaPeriodChange(p - 1, $event)" />
+                      <span class="cm-val">{{ feePotenciaByPeriod()[p - 1] }}</span>
                     </div>
                   }
                 </div>
@@ -291,7 +206,7 @@
                   [disabled]="!hasPotenciaOverrides()"
                   (click)="resetFeePotenciaOverrides()"
                 >
-                  ↻ Restablecer al global ({{ feePotencia() }})
+                  Restablecer al global ({{ feePotencia() }})
                 </button>
               </div>
             }
@@ -325,8 +240,8 @@
   </ng-template>
 
   <ng-template #prTpl let-r>
-    <section class="cm-pr">
-      <p class="cm-lbl">Precios ofertados</p>
+    <details class="cm-pr">
+      <summary><span class="cm-lbl">Precios ofertados</span><small>{{ (energiaPeriods().length >= potenciaPeriods().length ? energiaPeriods() : potenciaPeriods()).length }} periodos</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <table>
         <thead><tr><th>Periodo</th><th>Energía</th><th>Potencia</th></tr></thead>
         <tbody>
@@ -339,7 +254,7 @@
           }
         </tbody>
       </table>
-    </section>
+    </details>
   </ng-template>
 
   <ng-template #emptyTpl>
