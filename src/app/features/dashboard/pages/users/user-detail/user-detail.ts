@@ -10,9 +10,9 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
 import { AlertComponent, AlertService, ButtonComponent, DialogComponent } from '@apolo-energies/ui';
-import { DatePipe } from '@angular/common';
 import { UserService } from '../../../../../core/services/user.service';
 import { ContractService } from '../../../../../core/services/contract.service';
+import { RefreshTokenService } from '../../../../../core/services/refresh-token.service';
 import { UserDetail } from '../../../../../core/models/user-detail.model';
 import { getUserRoles } from '../../../../../core/helpers/auth.utils';
 import { UserRole } from '../../../../../core/models/user-role';
@@ -26,23 +26,21 @@ import {
 } from './user-detail.helpers';
 import { ContractPreviewController } from './contract-preview.controller';
 import { ContractActionsController } from './contract-actions.controller';
-import { UserApiCredentialsController } from './user-api-credentials.controller';
-import { InputFieldComponent } from '@apolo-energies/ui';
+import { ApiKeysSectionComponent } from './api-keys-section/api-keys-section';
 
 @Component({
   selector: 'app-user-detail',
   standalone: true,
   imports: [AccountHubNavComponent,
     FormsModule,
-    DatePipe,
     AlertComponent,
     ButtonComponent,
-    InputFieldComponent,
     DialogComponent,
     EditUserModalComponent,
     CustomerModalComponent,
     DocumentsSectionComponent,
     ContractActionButtonComponent,
+    ApiKeysSectionComponent,
   ],
   templateUrl: './user-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,12 +51,12 @@ export class UserDetailPageComponent implements OnInit {
   private readonly userService     = inject(UserService);
   private readonly contractService = inject(ContractService);
   private readonly auth            = inject(AuthService);
+  private readonly refreshToken    = inject(RefreshTokenService);
   private readonly alertService    = inject(AlertService);
   private readonly sanitizer       = inject(DomSanitizer);
   private readonly platformId      = inject(PLATFORM_ID);
   private readonly globalLoading   = inject(GlobalLoadingService);
 
-  private readonly apiCredsCtrl = new UserApiCredentialsController(this.userService, this.alertService);
 
   readonly loading           = signal(false);
   readonly user              = signal<UserDetail | null>(null);
@@ -66,7 +64,7 @@ export class UserDetailPageComponent implements OnInit {
   readonly showCustomerModal = signal(false);
   readonly customerModalMode = signal<'create' | 'edit'>('create');
 
-  private userId = '';
+  protected userId = '';
 
   /** Pestaña Datos / Documentación / API Keys (?seccion=...). */
   readonly section = toSignal(
@@ -111,25 +109,21 @@ export class UserDetailPageComponent implements OnInit {
   });
 
   // API key personal: solo colaborador raíz (sin marca, sin padre) — mismo criterio que el
-  // backend (CreateUserApiCredentialUseCase) — y solo un Master puede verla/gestionarla.
+  // backend (CreateUserApiCredentialUseCase). La gestiona un Master o el propio colaborador
+  // desde "Mi perfil" (el backend solo le deja tocar las suyas).
   // GET /user/{id} serializa Role como string (JsonStringEnumConverter global, ver
   // Program.cs) — UserDetail.role está mal tipado como `number`, de ahí el doble chequeo
   // (mismo patrón defensivo que ya usa users-page.helpers.ts). No existe `isSubUser` en esta
   // respuesta (ese campo solo viene en el listado/UserRow) — se usa parentUserId, que sí viene.
   readonly showApiKeysTab = computed(() => {
     const u = this.user();
-    return this.isMaster() && !!u
+    const isOwnProfile = !!u && u.id === this.refreshToken.getUserIdFromToken();
+    return (this.isMaster() || isOwnProfile) && !!u
       && (u.role === UserRole.COLLABORATOR || (u.role as unknown) === 'Colaborador')
       && u.brandId === null
       && u.parentUserId === null;
   });
 
-  readonly credentials         = this.apiCredsCtrl.credentials;
-  readonly loadingCredentials  = this.apiCredsCtrl.loading;
-  readonly credentialLabel     = this.apiCredsCtrl.label;
-  readonly creatingCredential  = this.apiCredsCtrl.creating;
-  readonly justCreatedRawKey   = this.apiCredsCtrl.justCreatedRawKey;
-  readonly rawKeyCopied        = signal(false);
 
   readonly hasCustomer         = computed(() => !!this.user()?.customer);
   readonly customerIdForAction = computed(() =>
@@ -201,7 +195,6 @@ export class UserDetailPageComponent implements OnInit {
         this.user.set(u);
         this.loading.set(false);
         this.globalLoading.stop();
-        if (this.showApiKeysTab()) this.apiCredsCtrl.load(this.userId);
       },
       error: () => {
         this.loading.set(false);
@@ -228,51 +221,5 @@ export class UserDetailPageComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/dashboard/settings/users']);
-  }
-
-  setCredentialLabel(value: string): void { this.apiCredsCtrl.label.set(value); }
-
-  createApiCredential(): void { this.apiCredsCtrl.create(this.userId); }
-
-  revokeApiCredential(credentialId: string): void { this.apiCredsCtrl.revoke(credentialId, this.userId); }
-
-  dismissRawKey(): void {
-    this.apiCredsCtrl.dismissRawKey();
-    this.rawKeyCopied.set(false);
-  }
-
-  copyRawKey(): void {
-    const value = this.justCreatedRawKey();
-    if (!value) return;
-    navigator.clipboard.writeText(value).then(() => {
-      this.rawKeyCopied.set(true);
-      setTimeout(() => this.rawKeyCopied.set(false), 1500);
-    });
-  }
-
-  // Para mandarle la clave al colaborador en un archivo en vez de copiarla a mano. Solo existe
-  // en este momento (justCreatedRawKey) — no se puede re-generar después, ni acá ni en el backend.
-  downloadRawKeyCsv(): void {
-    const rawKey = this.justCreatedRawKey();
-    if (!rawKey) return;
-
-    const userName = this.user()?.fullName ?? 'colaborador';
-    const rows = [
-      ['colaborador', 'etiqueta', 'apiKey', 'creada'],
-      [userName, this.credentialLabel().trim() || '(sin nombre)', rawKey, new Date().toISOString()],
-    ];
-    const csv = rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
-
-    // El BOM es obligatorio para que Excel/Teams detecten UTF-8 solos (si no, los acentos salen
-    // mal). El "sep=," fuerza el separador de columnas: en configuración regional en español,
-    // Excel usa ";" por defecto (la coma es el separador decimal) y sin esto trata toda la fila
-    // como una sola celda en vez de separarla.
-    const blob = new Blob(['﻿sep=,\n' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `api-key-${userName.toLowerCase().replace(/\s+/g, '-')}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
   }
 }

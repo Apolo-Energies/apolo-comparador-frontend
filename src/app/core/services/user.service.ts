@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { PotentialParent, UserFilters, UserPaged } from '../models/user.model';
-import { UserDetail, UserApiCredential, CreateUserApiCredentialResponse } from '../models/user-detail.model';
+import { UserDetail, UserApiCredential, CreateUserApiCredentialResponse, CreateUserApiCredentialRequest } from '../models/user-detail.model';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 
@@ -120,8 +120,8 @@ export class UserService {
   }
 
   /** rawKey solo viaja en esta respuesta, una vez — no se puede recuperar después. */
-  createApiCredential(id: string, label?: string): Observable<CreateUserApiCredentialResponse> {
-    return this.http.post<CreateUserApiCredentialResponse>(`${environment.apiUrl}/user/${id}/api-credentials`, { label });
+  createApiCredential(id: string, body: CreateUserApiCredentialRequest): Observable<CreateUserApiCredentialResponse> {
+    return this.http.post<CreateUserApiCredentialResponse>(`${environment.apiUrl}/user/${id}/api-credentials`, body);
   }
 
   /** Revoca (isActive=false), no borra la fila. */

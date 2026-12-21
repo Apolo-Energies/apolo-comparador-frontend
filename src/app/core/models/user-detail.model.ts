@@ -28,10 +28,27 @@ export interface UserDetail {
 
 /** Fila de GET /user/{id}/api-credentials — nunca incluye la key ni su hash. */
 export interface UserApiCredential {
-  id:        string;
-  label?:    string;
-  isActive:  boolean;
-  createdAt: string;
+  id:          string;
+  label?:      string;
+  isActive:    boolean;
+  createdAt:   string;
+  /** Primeros caracteres de la clave (apk_ab12…): sirve para reconocerla sin exponerla. */
+  keyPrefix:   string;
+  /** Permisos. 'portal' = todo lo del portal; sin 'portal' = API de partners (comparador e IBAN). */
+  scopes:      string[];
+  expiresAt?:  string | null;
+  lastUsedAt?: string | null;
+  revokedAt?:  string | null;
+}
+
+/** Qué puede hacer la clave: todo el portal (API de colaboradores) o solo la API de partners. */
+export type ApiKeyAccess = 'portal' | 'partner';
+
+export interface CreateUserApiCredentialRequest {
+  label?:     string;
+  /** Sin scopes, el backend da los de la API de partners (comparador e IBAN). */
+  scopes?:    string[];
+  expiresAt?: string;
 }
 
 /**
@@ -39,10 +56,12 @@ export interface UserApiCredential {
  * vez — el backend solo guarda su hash SHA-256 y no se puede recuperar después.
  */
 export interface CreateUserApiCredentialResponse {
-  id:        string;
-  rawKey:    string;
-  label?:    string;
-  createdAt: string;
+  id:         string;
+  rawKey:     string;
+  label?:     string;
+  createdAt:  string;
+  scopes:     string[];
+  expiresAt?: string | null;
 }
 
 export interface UserDetailCommission {
