@@ -58,7 +58,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'consulta-sips':
       return [{ label: 'Consulta SIPS' }];
     case 'comparator':
-      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
+      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : seg[1] === 'historial' ? 'Historial' : 'Luz' }];
     case 'comparator-multiple':
       return [cmp, { label: 'Comparativas múltiples' }];
     case 'sips':

@@ -1,0 +1,51 @@
+<!-- Historial de comparaciones (21-12-2026): subpágina del Comparador -->
+<div class="chx">
+  <nav class="cx-tabs" aria-label="Comparador">
+    <a routerLink="/dashboard/comparator">Comparar</a>
+    <a class="is-on" aria-current="page" routerLink="/dashboard/comparator/historial">Historial</a>
+  </nav>
+
+  <header class="chx-h">
+    <div>
+      <h1>Historial de comparaciones</h1>
+      <p>{{ total() }} comparaci{{ total() === 1 ? 'ón' : 'ones' }}@if (sample()) { · datos de ejemplo para ver el diseño }</p>
+    </div>
+    <button type="button" class="fd-btn" [disabled]="exporting() || sample()" (click)="onExport()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Exportando…' : 'Exportar Excel' }}
+    </button>
+  </header>
+
+  <div class="chx-f">
+    <label class="chx-s">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Buscar por CUPS o colaborador" [value]="q()" (input)="onQuery($any($event.target).value)" />
+    </label>
+    <label class="chx-d"><span>Desde</span><input type="date" [value]="from()" (change)="onDate('from', $any($event.target).value)" /></label>
+    <label class="chx-d"><span>Hasta</span><input type="date" [value]="to()" (change)="onDate('to', $any($event.target).value)" /></label>
+    @if (hasFilters()) { <button type="button" class="fd-lnk" (click)="clear()">Quitar filtros</button> }
+  </div>
+
+  <table class="chx-t" [class.is-loading]="loading()">
+    <thead><tr><th>Fecha</th><th>CUPS</th><th>Colaborador</th><th>Consumo anual</th><th></th></tr></thead>
+    <tbody>
+      @for (r of rows(); track r.id) {
+        <tr>
+          <td><b>{{ day(r.createdAt) }}</b><small>{{ hour(r.createdAt) }}</small></td>
+          <td class="chx-cups">{{ r.cups }}</td>
+          <td><span class="chx-u"><i>{{ initials(r.user?.fullName) }}</i>{{ r.user?.fullName ?? '—' }}</span></td>
+          <td class="chx-n">{{ kwh(r.annualConsumption) }}</td>
+          <td class="chx-a"><a [routerLink]="['/dashboard/sips']" [queryParams]="{ cups: r.cups }">Consultar SIPS</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="chx-empty">
+          @if (loading()) { Cargando… } @else if (hasFilters()) { No hay comparaciones con esos filtros. } @else { Todavía no hay comparaciones. Las verás aquí en cuanto compares una factura. }
+        </td></tr>
+      }
+    </tbody>
+  </table>
+
+  @if (total() > pageSize()) {
+    <app-pager [page]="page()" [pageSize]="pageSize()" [total]="total()" [totalPages]="totalPages()"
+               (pageChange)="onPage($event)" (pageSizeChange)="onPageSize($event)" />
+  }
+</div>

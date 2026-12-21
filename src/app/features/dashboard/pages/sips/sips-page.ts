@@ -130,6 +130,11 @@ export class SipsPageComponent {
     if (!isDevMode() || typeof location === 'undefined' || !new URLSearchParams(location.search).has('demo')) return;
     queueMicrotask(() => { this.cups.set(SipsPageComponent.DEMO_CUPS); this.loadDemo(); });
   })();
+  private readonly _fromLink = (() => {
+    if (typeof location === 'undefined') return;
+    const c = new URLSearchParams(location.search).get('cups');
+    if (c) queueMicrotask(() => this.cups.set(c));
+  })();
   useDemoCups(): void { this.cups.set(SipsPageComponent.DEMO_CUPS); this.error.set(null); }
   private loadDemo(): void {
     const cups = SipsPageComponent.DEMO_CUPS;

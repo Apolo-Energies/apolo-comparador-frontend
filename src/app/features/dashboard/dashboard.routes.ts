@@ -49,6 +49,13 @@ export const DASHBOARD_ROUTES: Routes = [
       // Directo a la herramienta (21-12-2026): el cambio Luz / Gas está en la columna izquierda de cada una.
       { path: 'comparador', redirectTo: 'comparator', pathMatch: 'full' },
       { path: 'consulta-sips', redirectTo: 'sips', pathMatch: 'full' },
+      {
+        path: 'comparator/historial',
+        canActivate: [featureGuard],
+        data: { brandModule: 'comparator' },
+        loadComponent: () =>
+          import('./pages/comparator-history/comparator-history-page').then(m => m.ComparatorHistoryPage),
+      },
       { path: 'comparator',          component: Comparator, canActivate: [featureGuard], data: { brandModule: 'comparator' } },
       {
         path: 'comparator/gas',

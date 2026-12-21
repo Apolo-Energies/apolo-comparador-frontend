@@ -252,8 +252,11 @@
 <ng-template #cvC>
   <div class="cvc">
     <section class="cvc-form">
+      <nav class="cx-tabs" aria-label="Comparador">
+        <a class="is-on" aria-current="page" [routerLink]="energy() === 'gas' ? gasRoute : luzRoute">Comparar</a>
+        <a routerLink="/dashboard/comparator/historial">Historial</a>
+      </nav>
       <header class="cvc-h">
-        <p class="fd-k">Comparador</p>
         <h1>Compara la factura del cliente</h1>
       </header>
       <div class="cvc-row"><span class="fd-lbl">Suministro</span><ng-container *ngTemplateOutlet="segTpl" /></div>
