@@ -1774,3 +1774,13 @@ body[data-skin="noche"] .sup-vid__img i svg, body[data-skin="noche"] .sup-vid__i
 .sup-tf__none { margin: 0; padding: 14px 12px 4px; font-size: 13px; color: var(--n-mute); }
 .sup-tf__t th:first-child { width: 28%; }
 .sup-tf__bar { padding-top: 18px; }
+/* Tarifas con aire (Javi, 21-12-2026): margen y cada tipo en su tarjeta */
+.sup-tf .np-main { padding: 22px 28px 32px 0; display: flex; flex-direction: column; gap: 16px; }
+.sup-tf__bar { padding: 0 !important; }
+.sup-tf__grp { padding: 20px 8px 8px !important; margin: 0 !important; border: 1px solid var(--n-line) !important; border-radius: 14px; background: var(--n-card); }
+.sup-tf__gh { padding: 0 12px 12px; }
+.sup-tf__grp .chx-t tbody tr:last-child td { border-bottom: 0; }
+.sup-tf__none { padding: 4px 12px 14px; }
+.sup-tf__note { margin: 0; padding-left: 4px; }
+.sup-tf__t td small { max-width: 260px; }
+.sup-tf .np-main { padding-left: 24px; }
