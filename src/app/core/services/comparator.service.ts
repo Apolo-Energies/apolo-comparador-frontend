@@ -13,7 +13,7 @@ import { CommissionService } from './commission.service';
 import { PublicComparatorService, PublicLeadContact } from './public-comparator.service';
 import { calcularFactura } from './calculator.helpers';
 import { buildComparatorReportPayload } from './comparator-report.helpers';
-import { FLAT_COMMISSION_PRODUCTS, FLAT_COMMISSION_PRODUCT_NAMES } from '../../shared/constants/flat-commission-products';
+import { findTariffProduct, flatCommissionEur } from '../utils/product-commission';
 
 export interface BatchFileResult {
   fileName: string;
@@ -69,18 +69,12 @@ export class ComparatorService {
   }
 
   getComisionBase(producto: string, tariffCode?: string, commissionPct?: number): number {
-    // Product-level commission override: if the product has a specific commission set, use it
-    if (tariffCode) {
-      const tariff  = this.tariffs().find(t => t.code === tariffCode);
-      const product = tariff?.products.find(p => p.name === producto);
-      if (product?.commissionPercentage != null) {
-        return product.commissionPercentage / 100;
-      }
-    }
+    const flatEur = flatCommissionEur(this.tariffs(), producto);
+    if (flatEur !== undefined) return flatEur;
 
-    if (FLAT_COMMISSION_PRODUCT_NAMES.includes(producto)) {
-      return FLAT_COMMISSION_PRODUCTS[producto] ?? 0;
-    }
+    const productPct = tariffCode ? findTariffProduct(this.tariffs(), producto, tariffCode)?.commissionPercentage : null;
+    if (productPct != null) return productPct / 100;
+
     // Use explicit commission (from selected user) or fall back to own commission signal
     const pct = commissionPct ?? this.commissionService.commission();
     return pct ? pct / 100 : 0;

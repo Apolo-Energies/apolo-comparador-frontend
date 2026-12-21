@@ -6,6 +6,7 @@ import {
   EMPTY_SLOTS, expectedCount, tariffById, slotsFromPeriods,
   parsedSection, parsedPowerSection, ProductRow,
 } from './products-tab.helpers';
+import { CommercialDraft, EMPTY_COMMERCIAL, draftFromValues, parseCommercialDraft, saveCommercial$ } from './product-commercial.helpers';
 
 export interface EditProductDeps {
   ratesService: RatesService;
@@ -31,7 +32,7 @@ export class EditProductController {
   readonly editRow           = signal<ProductRow | null>(null);
   readonly editName          = signal('');
   readonly editType          = signal<ProductType>('Fixed');
-  readonly editComm          = signal('');
+  readonly editCommercial    = signal<CommercialDraft>(EMPTY_COMMERCIAL());
   readonly editEnergyPeriods = signal<string[]>(EMPTY_SLOTS());
   readonly editPowerPeriods  = signal<string[]>(EMPTY_SLOTS());
   readonly editEnergyBulk    = signal('');
@@ -86,7 +87,7 @@ export class EditProductController {
     this.editRow.set(row);
     this.editName.set(row.name);
     this.editType.set(row.type);
-    this.editComm.set(row.commissionPercentage !== null ? String(row.commissionPercentage) : '');
+    this.editCommercial.set(draftFromValues(row));
     this.editEnergyPeriods.set(slotsFromPeriods(row.energyPeriods));
     this.editPowerPeriods.set(slotsFromPeriods(row.powerPeriods));
     this.editEnergyBulk.set('');
@@ -121,25 +122,22 @@ export class EditProductController {
       return;
     }
 
-    const commDraft  = this.editComm().trim();
-    const commission = commDraft === '' ? null : parseFloat(commDraft);
-    if (commDraft !== '' && (isNaN(commission!) || commission! < 0 || commission! > 100)) {
-      this.deps.alertService.show('El porcentaje debe estar entre 0 y 100', 'error');
+    const commercial = parseCommercialDraft(this.editCommercial());
+    if (!commercial.ok) {
+      this.deps.alertService.show(commercial.error, 'error');
       return;
     }
 
     this.deps.savingIds.update(s => new Set(s).add(row.id));
     const removeSaving = () => this.deps.savingIds.update(s => { const n = new Set(s); n.delete(row.id); return n; });
 
-    const commRequest$ = commission !== row.commissionPercentage
-      ? this.deps.ratesService.patchCommission(row.id, commission)
-      : null;
+    const commRequest$ = saveCommercial$(this.deps.ratesService, row.id, commercial.values, row);
 
     const type = this.editType();
 
     const finish = () => {
       this.deps.updateRow(row.id, {
-        name, type, commissionPercentage: commission,
+        name, type, ...commercial.values,
         energyPeriods: energy.periods, powerPeriods: power.periods,
       });
       this.editDialog.set(false);
@@ -154,14 +152,10 @@ export class EditProductController {
       powerPeriods:  power.periods.length ? power.periods : undefined,
     }).subscribe({
       next: () => {
-        if (commRequest$) {
-          commRequest$.subscribe({
-            next:  finish,
-            error: () => { removeSaving(); this.deps.alertService.show('Error al guardar la comisión', 'error'); },
-          });
-        } else {
-          finish();
-        }
+        commRequest$.subscribe({
+          next:  finish,
+          error: () => { removeSaving(); this.deps.alertService.show('Error al guardar la comisión o la visibilidad', 'error'); },
+        });
       },
       error: () => { removeSaving(); this.deps.alertService.show('Error al guardar el producto', 'error'); },
     });

@@ -1,0 +1,60 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <ui-select
+    label="Tipo de comisión"
+    placeholder="Porcentaje (%)"
+    [value]="unitValue()"
+    [options]="unitOptions"
+    (valueChange)="setUnit($event)"
+  />
+  <ui-input
+    [label]="draft().unit === 'eur' ? 'Comisión (€ por contrato)' : 'Comisión (%)'"
+    placeholder="Sin override — dejar vacío si no aplica"
+    type="number"
+    [value]="draft().amount"
+    (valueChange)="setAmount($event)"
+  />
+  <div class="sm:col-span-2">
+    <div #brandOrigin="cdkOverlayOrigin" cdkOverlayOrigin>
+      <ui-input
+        label="Visible para"
+        placeholder="Escribe para buscar una marca…"
+        [value]="brandInputValue()"
+        (valueChange)="onBrandInput($event)"
+        (focusin)="openBrandList()"
+      />
+    </div>
+    <p class="text-xs text-muted-foreground mt-1">
+      Si eliges una marca, solo esa marca verá el producto; Apolo y el resto de marcas no.
+    </p>
+  </div>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="brandOrigin"
+  [cdkConnectedOverlayOpen]="brandOpen()"
+  [cdkConnectedOverlayPositions]="brandListPositions"
+  [cdkConnectedOverlayMatchWidth]="true"
+  [cdkConnectedOverlayFlexibleDimensions]="true"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayMinHeight]="40"
+  (overlayOutsideClick)="closeBrandList()"
+  (overlayKeydown)="onOverlayKeydown($event)"
+  (detach)="brandOpen.set(false)"
+>
+  <div class="bg-card border border-border rounded-md shadow-lg max-h-[11.25rem] overflow-y-auto">
+    @if (filteredBrands().length === 0) {
+      <p class="px-3 py-2 text-sm text-muted-foreground">Sin resultados</p>
+    } @else {
+      @for (opt of filteredBrands(); track opt.id) {
+        <button
+          type="button"
+          (click)="selectBrand(opt)"
+          class="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-accent hover:text-white transition-colors"
+        >
+          {{ opt.name }}
+        </button>
+      }
+    }
+  </div>
+</ng-template>

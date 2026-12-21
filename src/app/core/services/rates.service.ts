@@ -59,8 +59,12 @@ export class RatesService {
     return this.http.patch<void>(`${environment.apiUrl}/products/availability/${id}`, { isAvailable });
   }
 
-  patchCommission(id: number, percentage: number | null): Observable<void> {
-    return this.http.patch<void>(`${environment.apiUrl}/products/commission/${id}`, { percentage });
+  patchCommission(id: number, percentage: number | null, amountEur: number | null = null): Observable<void> {
+    return this.http.patch<void>(`${environment.apiUrl}/products/commission/${id}`, { percentage, amountEur });
+  }
+
+  patchOwnerBrand(id: number, brandId: string | null): Observable<void> {
+    return this.http.patch<void>(`${environment.apiUrl}/products/owner-brand/${id}`, { brandId });
   }
 
   patchFeeAdjustment(id: number, supportsFeeEnergia: boolean, supportsFeePotencia: boolean): Observable<void> {

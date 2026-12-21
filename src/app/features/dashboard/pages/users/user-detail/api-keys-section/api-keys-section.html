@@ -1,0 +1,246 @@
+<section class="space-y-6" aria-labelledby="api-keys-title">
+
+  <header class="space-y-1">
+    <h3 id="api-keys-title" class="text-base font-semibold text-foreground">Claves de API</h3>
+    <p class="text-sm text-muted-foreground max-w-prose">
+      @if (selfService()) {
+        Para que tu sistema (tu CRM, tu ERP, un script) se conecte directamente con nosotros.
+        La clave da el mismo acceso que tu usuario: guárdala como una contraseña.
+      } @else {
+        Para que el sistema de este colaborador (su CRM, su ERP, un script) se conecte directamente con nosotros.
+        La clave no da más acceso que su usuario: ve solo sus propios datos.
+      }
+    </p>
+  </header>
+
+  <!-- Live region del copiado: el mismo texto se ve y se anuncia -->
+  <p class="sr-only" role="status">{{ copyMessage() }}</p>
+
+  @if (created(); as key) {
+    <!-- ─── Clave recién creada: se muestra una sola vez ─── -->
+    <div class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-5 space-y-4">
+      <div class="space-y-1">
+        <p class="text-sm font-semibold text-foreground">Clave creada{{ key.label ? ' · ' + key.label : '' }}</p>
+        <p class="text-sm text-amber-700 dark:text-amber-300">
+          Cópiala ahora: es la única vez que se muestra. Si se pierde, anúlala y crea otra.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <code class="flex-1 min-w-[16rem] break-all text-xs bg-card border border-border rounded-md px-3 py-2 text-foreground select-all">{{ key.rawKey }}</code>
+        <button
+          type="button"
+          class="h-9 min-w-9 px-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-card text-sm text-foreground hover:bg-accent/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          (click)="copyKey()"
+        >
+          <lucide-icon [img]="copiedTarget() === 'key' ? CheckIcon : CopyIcon" [size]="16" aria-hidden="true" />
+          <span>{{ copiedTarget() === 'key' ? 'Copiada' : 'Copiar clave' }}</span>
+        </button>
+        <ui-button label="Descargar CSV" size="sm" variant="outline" (click)="downloadCsv()" />
+      </div>
+
+      @if (createdIsPortal() && selfService()) {
+        <div class="border-t border-amber-500/30 pt-4 space-y-2">
+          <p class="text-sm font-medium text-foreground">Siguiente paso</p>
+          <p class="text-sm text-muted-foreground max-w-prose">
+            Configura tu sistema para que envíe la clave en la cabecera
+            <code class="text-xs text-foreground">X-Api-Key</code> de cada petición.
+            En la documentación tienes todas las operaciones y puedes probarlas con tu clave.
+          </p>
+          <a
+            [href]="docsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="h-9 inline-flex items-center gap-1.5 rounded-md text-sm text-primary hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Ver la documentación
+            <lucide-icon [img]="ExternalLinkIcon" [size]="14" aria-hidden="true" />
+            <span class="sr-only">(se abre en otra pestaña)</span>
+          </a>
+        </div>
+      } @else if (createdIsPortal()) {
+        <div class="border-t border-amber-500/30 pt-4 space-y-2">
+          <p class="text-sm font-medium text-foreground">Qué enviarle</p>
+          <ol class="text-sm text-muted-foreground list-decimal pl-5 space-y-1">
+            <li>Las instrucciones con el enlace a la documentación, por email.</li>
+            <li>La clave, por <strong class="font-medium text-foreground">otro canal</strong> (por ejemplo, un mensaje privado). Nunca juntas.</li>
+          </ol>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              class="h-9 px-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-card text-sm text-foreground hover:bg-accent/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              (click)="copyInstructions()"
+            >
+              <lucide-icon [img]="copiedTarget() === 'instructions' ? CheckIcon : CopyIcon" [size]="16" aria-hidden="true" />
+              <span>{{ copiedTarget() === 'instructions' ? 'Copiadas' : 'Copiar instrucciones' }}</span>
+            </button>
+            <a
+              [href]="docsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="h-9 px-3 inline-flex items-center gap-1.5 rounded-md text-sm text-primary hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Ver la documentación
+              <lucide-icon [img]="ExternalLinkIcon" [size]="14" aria-hidden="true" />
+              <span class="sr-only">(se abre en otra pestaña)</span>
+            </a>
+          </div>
+        </div>
+      }
+
+      <ui-button label="Ya la he guardado" size="sm" variant="secondary" (click)="dismissCreated()" />
+    </div>
+  } @else {
+    <!-- ─── Crear clave ─── -->
+    <form class="space-y-5" (submit)="$event.preventDefault(); create()" novalidate>
+      <div class="max-w-md">
+        <ui-input
+          label="Nombre de la clave (opcional)"
+          placeholder="Ej. CRM de la oficina"
+          [value]="label()"
+          (valueChange)="label.set($event)"
+        />
+      </div>
+
+      @if (selfService()) {
+        <p class="text-sm text-muted-foreground max-w-prose">
+          Con la clave tu sistema podrá hacer lo mismo que haces en el portal: contratos y su estado,
+          altas, firma, facturas, comisiones, comparador, SIPS…
+        </p>
+      } @else {
+      <fieldset class="space-y-2">
+        <legend class="text-xs font-medium text-muted-foreground mb-2">Qué podrá hacer con la clave</legend>
+
+        <label class="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer transition-colors hover:bg-accent/5 has-checked:border-primary has-checked:bg-primary/5">
+          <input
+            type="radio"
+            name="api-key-access"
+            value="portal"
+            class="mt-0.5 accent-primary"
+            [checked]="access() === 'portal'"
+            (change)="access.set('portal')"
+          />
+          <span class="space-y-0.5">
+            <span class="block text-sm font-medium text-foreground">Todo lo del portal <span class="font-normal text-muted-foreground">· recomendado</span></span>
+            <span class="block text-xs text-muted-foreground">
+              Contratos y su estado, altas, firma, facturas, comisiones, comparador, SIPS… Lo mismo que hace él en el portal.
+            </span>
+          </span>
+        </label>
+
+        <label class="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer transition-colors hover:bg-accent/5 has-checked:border-primary has-checked:bg-primary/5">
+          <input
+            type="radio"
+            name="api-key-access"
+            value="partner"
+            class="mt-0.5 accent-primary"
+            [checked]="access() === 'partner'"
+            (change)="access.set('partner')"
+          />
+          <span class="space-y-0.5">
+            <span class="block text-sm font-medium text-foreground">Solo comparador e IBAN</span>
+            <span class="block text-xs text-muted-foreground">
+              La API antigua de partners. Úsala solo si el colaborador ya estaba integrado con ella.
+            </span>
+          </span>
+        </label>
+      </fieldset>
+      }
+
+      <div class="max-w-xs space-y-1">
+        <ui-input
+          label="Caduca el (opcional)"
+          type="date"
+          [value]="expiresOn()"
+          (valueChange)="expiresOn.set($event)"
+        />
+        @if (expiryError(); as error) {
+          <p class="text-xs text-destructive" role="alert">{{ error }}</p>
+        } @else {
+          <p class="text-xs text-muted-foreground">Vacío: no caduca. Para integraciones nuevas, un año es buena opción.</p>
+        }
+      </div>
+
+      <ui-button
+        type="submit"
+        [label]="creating() ? 'Creando…' : 'Crear clave'"
+        size="sm"
+        [disabled]="creating() || !!expiryError()"
+      />
+    </form>
+  }
+
+  <!-- ─── Claves existentes ─── -->
+  <div class="space-y-2">
+    <h4 class="text-sm font-medium text-foreground">{{ selfService() ? 'Tus claves' : 'Claves de este colaborador' }}</h4>
+
+    @if (loading()) {
+      <p class="text-sm text-muted-foreground py-3">Cargando claves…</p>
+    } @else if (credentials().length === 0) {
+      <p class="text-sm text-muted-foreground py-3">Todavía no tiene ninguna clave.</p>
+    } @else {
+      <ul class="divide-y divide-border rounded-lg border border-border">
+        @for (c of credentials(); track c.id) {
+          @let status = statusOf(c);
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-foreground truncate">{{ c.label || 'Sin nombre' }}</span>
+                <code class="text-xs text-muted-foreground">{{ c.keyPrefix }}…</code>
+                <span class="inline-flex px-2 py-0.5 rounded-full text-xs border border-border text-muted-foreground">
+                  {{ isPortal(c) ? 'Todo el portal' : 'Comparador e IBAN' }}
+                </span>
+              </div>
+              <p class="text-xs text-muted-foreground tabular-nums">
+                Creada el {{ c.createdAt | date: 'dd/MM/yyyy' }}
+                · {{ c.lastUsedAt ? 'Último uso el ' + (c.lastUsedAt | date: 'dd/MM/yyyy HH:mm') : 'Nunca usada' }}
+                · {{ c.expiresAt ? (status === 'expired' ? 'Caducó el ' : 'Caduca el ') + (c.expiresAt | date: 'dd/MM/yyyy') : 'Sin caducidad' }}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              @switch (status) {
+                @case ('active') {
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activa</span>
+                }
+                @case ('expired') {
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Caducada</span>
+                }
+                @default {
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-muted text-muted-foreground">Anulada</span>
+                }
+              }
+              @if (status !== 'revoked') {
+                <button
+                  type="button"
+                  class="h-8 px-3 inline-flex items-center justify-center rounded-md border border-border bg-card text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  [attr.aria-label]="'Anular la clave ' + (c.label || c.keyPrefix)"
+                  (click)="askRevoke(c)"
+                >Anular</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>
+
+<!-- ─── Confirmación de anulación ─── -->
+<ui-dialog [open]="!!revoking()" [closeable]="!revokeInProgress()" maxWidth="max-w-md" (openChange)="$event ? null : cancelRevoke()">
+  @if (revoking(); as c) {
+    <div class="p-6 space-y-4">
+      <div class="space-y-2 pr-8">
+        <h2 class="text-base font-semibold text-foreground">¿Anular la clave «{{ c.label || c.keyPrefix }}»?</h2>
+        <p class="text-sm text-muted-foreground">
+          El sistema que la use dejará de poder conectarse en ese mismo momento. No se puede deshacer:
+          si la necesita de nuevo, tendrás que crearle otra.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <ui-button label="Cancelar" variant="outline" size="sm" [disabled]="revokeInProgress()" (click)="cancelRevoke()" />
+        <ui-button [label]="revokeInProgress() ? 'Anulando…' : 'Anular clave'" variant="destructive" size="sm" [disabled]="revokeInProgress()" (click)="confirmRevoke()" />
+      </div>
+    </div>
+  }
+</ui-dialog>
