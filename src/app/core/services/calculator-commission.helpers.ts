@@ -1,8 +1,5 @@
 import { ComparadorFormValue, FeeMode, OcrResult } from '../models/comparator.model';
-import { FLAT_COMMISSION_PRODUCT_NAMES } from '../../shared/constants/flat-commission-products';
 import { round3 } from './calculator-rounding.helpers';
-
-const SNAP_PRODUCTS_SET = new Set(FLAT_COMMISSION_PRODUCT_NAMES);
 
 // Preferir SIPS (histórico real 12 meses) sobre la extrapolación de la factura,
 // que sesga por estacionalidad (una factura de invierno puede sobreestimar +50%).
@@ -37,6 +34,7 @@ export const calculateComision = (
   form: ComparadorFormValue,
   ocr: OcrResult,
   annualKwhOverride?: number,
+  isFlatCommission = false,
 ): number => {
   if (!ocr.energia || !ocr.potencia) return 0;
 
@@ -45,7 +43,8 @@ export const calculateComision = (
   const feePotencia = resolveEffectiveFeePotencia(form, ocr);
   const coeficientePotencia = 0.50;
 
-  if (SNAP_PRODUCTS_SET.has(producto)) {
+  // Fixed-euro products: comisionEnergia already holds the euros.
+  if (isFlatCommission) {
     return comisionEnergia;
   }
 

@@ -6,10 +6,11 @@
 /out-tsc
 /bazel-out
 
-# Node
+# Node (proyecto pnpm-only: el lockfile es pnpm-lock.yaml, no package-lock.json)
 /node_modules
 npm-debug.log
 yarn-error.log
+package-lock.json
 
 # IDEs and editors
 .idea/
@@ -20,6 +21,8 @@ yarn-error.log
 .settings/
 *.sublime-workspace
 .claude/
+.kilo/
+.impeccable/
 .angular/
 
 # Visual Studio Code

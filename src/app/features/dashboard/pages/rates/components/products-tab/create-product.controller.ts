@@ -6,6 +6,7 @@ import {
   EMPTY_SLOTS, expectedCount, tariffById, slotsFromPeriods,
   parsedSection, parsedPowerSection, ProductRow,
 } from './products-tab.helpers';
+import { CommercialDraft, EMPTY_COMMERCIAL, parseCommercialDraft, saveCommercial$ } from './product-commercial.helpers';
 
 export interface CreateProductDeps {
   ratesService:      RatesService;
@@ -30,7 +31,7 @@ export class CreateProductController {
   readonly createTariffId      = signal('');
   readonly createName          = signal('');
   readonly createType          = signal<ProductType>('Fixed');
-  readonly createComm          = signal('');
+  readonly createCommercial    = signal<CommercialDraft>(EMPTY_COMMERCIAL());
   readonly creating            = signal(false);
   readonly createEnergyPeriods = signal<string[]>(EMPTY_SLOTS());
   readonly createPowerPeriods  = signal<string[]>(EMPTY_SLOTS());
@@ -95,7 +96,7 @@ export class CreateProductController {
     this.createTariffId.set(active ? String(active) : '');
     this.createName.set('');
     this.createType.set('Fixed');
-    this.createComm.set('');
+    this.createCommercial.set(EMPTY_COMMERCIAL());
     this.createEnergyPeriods.set(EMPTY_SLOTS());
     this.createPowerPeriods.set(EMPTY_SLOTS());
     this.createEnergyBulk.set('');
@@ -131,10 +132,9 @@ export class CreateProductController {
       return;
     }
 
-    const commDraft  = this.createComm().trim();
-    const commission = commDraft === '' ? null : parseFloat(commDraft);
-    if (commDraft !== '' && (isNaN(commission!) || commission! < 0 || commission! > 100)) {
-      this.deps.alertService.show('El porcentaje debe estar entre 0 y 100', 'error');
+    const commercial = parseCommercialDraft(this.createCommercial());
+    if (!commercial.ok) {
+      this.deps.alertService.show(commercial.error, 'error');
       return;
     }
 
@@ -157,17 +157,18 @@ export class CreateProductController {
           tariffCode:           this.deps.getTariffs().find(t => t.id === product.tariffId)?.code ?? '',
           type:                 product.type ?? type,
           isAvailable:          product.isAvailable ?? true,
-          commissionPercentage: product.commissionPercentage ?? null,
+          commissionPercentage: null,
+          commissionAmountEur:  null,
+          ownerBrandId:         null,
           supportsFeeEnergia:   product.supportsFeeEnergia ?? false,
           supportsFeePotencia:  product.supportsFeePotencia ?? false,
           energyPeriods:        energy.periods,
           powerPeriods:         power.periods,
         };
-        if (commission !== null) {
-          this.deps.ratesService.patchCommission(newRow.id, commission).subscribe({
-            next: () => { newRow.commissionPercentage = commission; this.deps.markForCheck(); },
-          });
-        }
+        saveCommercial$(this.deps.ratesService, newRow.id, commercial.values, newRow).subscribe({
+          next:  () => { Object.assign(newRow, commercial.values); this.deps.markForCheck(); },
+          error: () => this.deps.alertService.show('Producto creado, pero no se pudo guardar la comisión o la visibilidad', 'error'),
+        });
         this.deps.appendRow(newRow);
         this.createDialog.set(false);
         this.creating.set(false);

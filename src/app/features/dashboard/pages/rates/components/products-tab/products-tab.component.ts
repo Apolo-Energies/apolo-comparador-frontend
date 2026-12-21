@@ -4,11 +4,15 @@ import {
   TemplateRef, ViewChild,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { BrandService } from '../../../../../../core/services/brand.service';
+import { ProductCommercialFieldsComponent } from './product-commercial-fields/product-commercial-fields';
 import { Tariff } from '../../../../../../core/models/provider.model';
 import { RatesService } from '../../../../../../core/services/rates.service';
 import {
   AlertComponent, AlertService,
-  ButtonComponent, DialogComponent,
+  ButtonComponent, ComboboxOption, DialogComponent,
   InputFieldComponent, SelectFieldComponent, SelectOption,
 } from '@apolo-energies/ui';
 import { DataTableComponent, TableColumn } from '@apolo-energies/table';
@@ -31,6 +35,7 @@ import { ProductViewController } from './product-view.controller';
     SelectFieldComponent,
     DataTableComponent,
     DecimalPipe,
+    ProductCommercialFieldsComponent,
   ],
   templateUrl: './products-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +44,10 @@ export class ProductsTabComponent implements AfterViewInit {
   private readonly ratesService = inject(RatesService);
   private readonly alertService = inject(AlertService);
   private readonly cdr          = inject(ChangeDetectorRef);
+  private readonly brands       = toSignal(inject(BrandService).list().pipe(catchError(() => of([]))), { initialValue: [] });
+
+  readonly brandOptions = computed<ComboboxOption[]>(() => this.brands().map(b => ({ id: b.id, name: b.name })));
+  brandName(id: string | null): string { return this.brands().find(b => b.id === id)?.name ?? 'Otra marca'; }
 
   readonly PercentIcon     = Percent;
   readonly PackageOpenIcon = PackageOpen;
@@ -50,6 +59,7 @@ export class ProductsTabComponent implements AfterViewInit {
   readonly tariffs = input.required<Tariff[]>();
 
   @ViewChild('commTpl')          commTpl!:          TemplateRef<{ $implicit: ProductRow }>;
+  @ViewChild('ownerTpl')         ownerTpl!:         TemplateRef<{ $implicit: ProductRow }>;
   @ViewChild('availabilityTpl')  availabilityTpl!:  TemplateRef<{ $implicit: ProductRow }>;
   @ViewChild('feeAdjustmentTpl') feeAdjustmentTpl!: TemplateRef<{ $implicit: ProductRow }>;
   @ViewChild('actionsTpl')       actionsTpl!:       TemplateRef<{ $implicit: ProductRow }>;
@@ -58,6 +68,7 @@ export class ProductsTabComponent implements AfterViewInit {
     { key: 'tariffCode',           label: 'Tarifa' },
     { key: 'name',                 label: 'Nombre' },
     { key: 'commissionPercentage', label: 'Comisión',   align: 'center' },
+    { key: 'ownerBrandId',         label: 'Visible para', align: 'center' },
     { key: 'isAvailable',          label: 'Disponible', align: 'center' },
     { key: 'feeAdjustment',        label: 'Fee ajustable', align: 'center' },
     { key: 'actions',              label: '',           align: 'center' },
@@ -67,6 +78,7 @@ export class ProductsTabComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.columns.set(this.columns().map(c => {
       if (c.key === 'commissionPercentage') return { ...c, cellTemplate: this.commTpl };
+      if (c.key === 'ownerBrandId')         return { ...c, cellTemplate: this.ownerTpl };
       if (c.key === 'isAvailable')          return { ...c, cellTemplate: this.availabilityTpl };
       if (c.key === 'feeAdjustment')        return { ...c, cellTemplate: this.feeAdjustmentTpl };
       if (c.key === 'actions')              return { ...c, cellTemplate: this.actionsTpl };
@@ -103,6 +115,8 @@ export class ProductsTabComponent implements AfterViewInit {
             type:                 p.type ?? 'Fixed',
             isAvailable:          p.isAvailable ?? true,
             commissionPercentage: p.commissionPercentage ?? null,
+            commissionAmountEur:  p.commissionAmountEur ?? null,
+            ownerBrandId:         p.ownerBrandId ?? null,
             supportsFeeEnergia:   p.supportsFeeEnergia ?? false,
             supportsFeePotencia:  p.supportsFeePotencia ?? false,
             energyPeriods:        p.periods?.map(pp => ({ period: pp.period, value: pp.value })) ?? [],
@@ -126,7 +140,7 @@ export class ProductsTabComponent implements AfterViewInit {
   readonly createTariffId      = this.createCtrl.createTariffId;
   readonly createName          = this.createCtrl.createName;
   readonly createType          = this.createCtrl.createType;
-  readonly createComm          = this.createCtrl.createComm;
+  readonly createCommercial    = this.createCtrl.createCommercial;
   readonly creating            = this.createCtrl.creating;
   readonly createEnergyPeriods = this.createCtrl.createEnergyPeriods;
   readonly createPowerPeriods  = this.createCtrl.createPowerPeriods;
@@ -156,7 +170,7 @@ export class ProductsTabComponent implements AfterViewInit {
   readonly editRow           = this.editCtrl.editRow;
   readonly editName          = this.editCtrl.editName;
   readonly editType          = this.editCtrl.editType;
-  readonly editComm          = this.editCtrl.editComm;
+  readonly editCommercial    = this.editCtrl.editCommercial;
   readonly editEnergyPeriods = this.editCtrl.editEnergyPeriods;
   readonly editPowerPeriods  = this.editCtrl.editPowerPeriods;
   readonly editEnergyBulk    = this.editCtrl.editEnergyBulk;

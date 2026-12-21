@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { of, switchMap } from 'rxjs';
 import { ProviderService } from '../../../../core/services/provider.service';
 import { ComparatorService } from '../../../../core/services/comparator.service';
 import { Provider } from '../../../../core/models/provider.model';
@@ -73,7 +74,10 @@ export class RatesPageComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.providerService.getByUser().subscribe({
+    // Full tree (incl. brand-exclusive products) so admins can still edit them.
+    this.providerService.getByUser().pipe(
+      switchMap(p => p.id ? this.providerService.getTree(p.id) : of(p)),
+    ).subscribe({
       next: (response) => {
         this.providerData.set(response);
         this.loading.set(false);
