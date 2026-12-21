@@ -73,6 +73,8 @@ export const DASHBOARD_ROUTES: Routes = [
       { path: 'comparator-multiple', component: ComparatorMultiple, canActivate: [permissionGuard, featureGuard], data: { excludeRoles: ['Comercial'], brandModule: 'comparator' } },
       { path: 'sips',                component: SipsPageComponent,    canActivate: [featureGuard], data: { brandModule: 'sips' } },
       { path: 'sips/gas',            component: SipsGasPageComponent, canActivate: [featureGuard], data: { brandModule: 'sips' } },
+      // Propuesta de alta simplificada para comparar con la actual (18-12-2026).
+      { path: 'fast-discharge/simple', loadComponent: () => import('./pages/fast-discharge/simple/alta-simple').then(m => m.AltaSimplePage), canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       { path: 'fast-discharge', component: FastDischarge, children: FAST_DISCHARGE_ROUTES, canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       { path: 'altaRapida',     component: FastDischarge, children: FAST_DISCHARGE_ROUTES, canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       {

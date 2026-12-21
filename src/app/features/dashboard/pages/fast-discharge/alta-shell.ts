@@ -29,6 +29,15 @@ const BASE = { luz: '/dashboard/fast-discharge', gas: '/dashboard/gas/quixotic-c
           <a role="radio" [attr.aria-checked]="tipo() === 'gas'" [class.is-on]="tipo() === 'gas'" [routerLink]="base.gas + '/cliente'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-2.9 0-2 1.6-3.1 3-4.6 1.4 1.5 3 2.6 3 4.6 0 1.7-1.3 2.9-3 2.9z"/></svg>Gas</a>
         </div>
       </div>
+      @if (tipo() === 'luz') {
+        <div class="fs-ver">
+          <span class="fd-k">Versión</span>
+          <div class="fd-seg" role="radiogroup" aria-label="Versión del alta">
+            <a role="radio" aria-checked="true" class="is-on" [routerLink]="base.luz + '/data'">Actual</a>
+            <a role="radio" aria-checked="false" [routerLink]="base.luz + '/simple'">Simplificada</a>
+          </div>
+        </div>
+      }
       <ol class="fd-steps">
         @for (s of steps(); track s.path; let i = $index) {
           <li [class.is-on]="i === current()" [class.is-done]="i < current()">
