@@ -220,29 +220,71 @@
       }
 
       @case (2) {
-      <header class="fd-h">
-        <p class="fd-k">Paso 3 de 5</p>
-        <h1>Producto</h1>
-        <p>Productos de Apolo para la tarifa {{ tariff() || '2.0TD' }}, calculados con {{ (kwh() ?? 3000).toLocaleString('es-ES') }} kWh al año.</p>
+      <header class="fd-h fs-h-v">
+        <div>
+          <p class="fd-k">Paso 3 de 5</p>
+          <h1>Producto</h1>
+          <p>Productos de Apolo para la tarifa {{ tariff() || '2.0TD' }}, calculados con {{ (kwh() ?? 3000).toLocaleString('es-ES') }} kWh al año.</p>
+        </div>
+        <div class="fs-pv">
+          <span>Diseño</span>
+          <div class="fd-seg" role="radiogroup" aria-label="Diseño del paso">
+            @for (v of pvs; track v.id) {
+              <button type="button" role="radio" [attr.aria-checked]="pv() === v.id" [class.is-on]="pv() === v.id" (click)="pv.set(v.id)">{{ v.label }}</button>
+            }
+          </div>
+        </div>
       </header>
       <form class="fd-form" (submit)="$event.preventDefault(); next()">
-        <h2 class="fd-sec">Tipo de producto</h2>
-        <div class="fd-seg" role="radiogroup" aria-label="Tipo de producto">
-          @for (t of tipos; track t) {
-            <button type="button" role="radio" [attr.aria-checked]="tipo() === t" [class.is-on]="tipo() === t" (click)="pickTipo(t)">{{ t }} <span class="fs-n">{{ countByTipo()[t] }}</span></button>
+        <ng-template #tipoSel>
+          <div class="fd-seg" role="radiogroup" aria-label="Tipo de producto">
+            @for (t of tipos; track t) {
+              <button type="button" role="radio" [attr.aria-checked]="tipo() === t" [class.is-on]="tipo() === t" (click)="pickTipo(t)">{{ t }} <span class="fs-n">{{ countByTipo()[t] }}</span></button>
+            }
+          </div>
+        </ng-template>
+        <ng-template #estado>
+          @if (provider() === null) { <p class="fd-hint">Cargando productos…</p> }
+          @else if (provider() === 'error') { <p class="text-danger text-xs">No se han podido cargar los productos del servidor local.</p> }
+          @else if (!products().length) { <p class="fs-empty">No hay productos {{ tipo().toLowerCase() }}s disponibles para {{ tariff() || '2.0TD' }}.</p> }
+        </ng-template>
+        <ng-template #feeTpl let-compact="compact">
+          @if (prod(); as p) {
+            @if (fees().supportsFeeEnergia || fees().supportsFeePotencia) {
+            <div class="fs-fees" [class.fs-fees--c]="compact">
+              @if (fees().supportsFeeEnergia) {
+              <div class="fs-fee">
+                <div class="fs-fee__h"><span class="fd-lbl">Fee de energía</span><b>{{ feeEnergia() }} €/MWh</b></div>
+                <input type="range" min="0" max="25" step="1" [value]="feeEnergia()" (input)="feeEnergia.set(+$any($event.target).value)" aria-label="Fee de energía" />
+                <div class="fs-fee__s"><span>0</span><span>25</span></div>
+              </div>
+              }
+              @if (fees().supportsFeePotencia) {
+              <div class="fs-fee">
+                <div class="fs-fee__h"><span class="fd-lbl">Fee de potencia</span><b>{{ feePotencia() }} €/kW año</b></div>
+                <input type="range" min="0" max="5" step="0.5" [value]="feePotencia()" (input)="feePotencia.set(+$any($event.target).value)" aria-label="Fee de potencia" />
+                <div class="fs-fee__s"><span>0</span><span>5</span></div>
+              </div>
+              }
+            </div>
+            } @else { <p class="fd-hint">{{ p.name }} tiene el precio cerrado: no admite fee.</p> }
           }
-        </div>
-        @if (provider() === null) { <p class="fd-hint">Cargando productos…</p> }
-        @else if (provider() === 'error') { <p class="text-danger text-xs">No se han podido cargar los productos del servidor local.</p> }
-        @else if (!products().length) { <p class="fd-hint">No hay productos {{ tipo().toLowerCase() }}s disponibles para {{ tariff() || '2.0TD' }}.</p> }
-        @else {
+        </ng-template>
+
+        @switch (pv()) {
+
+        @case ('lista') {
+        <h2 class="fd-sec">Tipo de producto</h2>
+        <ng-container [ngTemplateOutlet]="tipoSel" />
+        <ng-container [ngTemplateOutlet]="estado" />
+        @if (products().length) {
         <ul class="fs-prods" role="radiogroup" aria-label="Producto">
           @for (p of products(); track p.id) {
             @let c = calc(p);
             <li>
               <button type="button" role="radio" [attr.aria-checked]="prodId() === '' + p.id" [class.is-on]="prodId() === '' + p.id" (click)="prodId.set('' + p.id)">
                 <i class="fs-radio" aria-hidden="true"></i>
-                <span class="fs-prods__n"><b>{{ p.name }}</b><small>{{ tipo() }} · {{ (p.supportsFeeEnergia !== false || p.supportsFeePotencia !== false) ? 'Fee ajustable' : 'Precio cerrado' }}</small></span>
+                <span class="fs-prods__n"><b>{{ p.name }}</b><small>{{ tipo() }} · {{ feeOk(p) ? 'Fee ajustable' : 'Precio cerrado' }}</small></span>
                 <span class="fs-prods__v"><b>{{ eur0(c.bill / 12) }}</b><small>al mes</small></span>
                 <span class="fs-prods__v"><b>{{ eur0(c.bill) }}</b><small>al año</small></span>
                 <span class="fs-prods__v"><b>{{ eur0(c.comm) }}</b><small>tu comisión</small></span>
@@ -253,29 +295,113 @@
         }
         @if (prod(); as p) {
           <h2 class="fd-sec">Fee <small>{{ p.name }}</small></h2>
-          @if (fees().supportsFeeEnergia || fees().supportsFeePotencia) {
-          <div class="grid grid-cols-2 gap-4">
-            @if (fees().supportsFeeEnergia) {
-            <div class="fs-fee">
-              <div class="fs-fee__h"><span class="fd-lbl">Fee de energía</span><b>{{ feeEnergia() }} €/MWh</b></div>
-              <input type="range" min="0" max="25" step="1" [value]="feeEnergia()" (input)="feeEnergia.set(+$any($event.target).value)" aria-label="Fee de energía" />
-              <div class="fs-fee__s"><span>0</span><span>25</span></div>
+          <ng-container [ngTemplateOutlet]="feeTpl" />
+          @if (sel(); as r) { <p class="fs-sum">Factura estimada <b>{{ eur0(r.bill / 12) }}</b> al mes · Tu comisión <b>{{ eur0(r.comm) }}</b></p> }
+        }
+        }
+
+        @case ('tarjetas') {
+        <h2 class="fd-sec">Tipo de producto</h2>
+        <ng-container [ngTemplateOutlet]="tipoSel" />
+        <ng-container [ngTemplateOutlet]="estado" />
+        @if (products().length) {
+        <div class="fs-cards" role="radiogroup" aria-label="Producto">
+          @for (p of products(); track p.id) {
+            @let c = calc(p);
+            <button type="button" role="radio" class="fs-card" [attr.aria-checked]="prodId() === '' + p.id" [class.is-on]="prodId() === '' + p.id" (click)="prodId.set('' + p.id)">
+              <span class="fs-card__t"><span class="fs-tag">{{ tipo() }}</span><i class="fs-radio" aria-hidden="true"></i></span>
+              <b class="fs-card__n">{{ p.name }}</b>
+              <span class="fs-card__p">{{ eur0(c.bill / 12) }}<small>/mes</small></span>
+              <span class="fs-card__l"><span>Al año</span><b>{{ eur0(c.bill) }}</b></span>
+              <span class="fs-card__l"><span>Tu comisión</span><b>{{ eur0(c.comm) }}</b></span>
+              <span class="fs-card__f">{{ feeOk(p) ? 'Fee ajustable' : 'Precio cerrado' }}</span>
+            </button>
+          }
+        </div>
+        }
+        @if (prod(); as p) {
+          <h2 class="fd-sec">Ajusta el fee <small>{{ p.name }}</small></h2>
+          <ng-container [ngTemplateOutlet]="feeTpl" />
+        }
+        }
+
+        @case ('tabla') {
+        <div class="fs-bar">
+          <ng-container [ngTemplateOutlet]="tipoSel" />
+          @if (prod()) { <span class="fs-bar__s">Fee aplicado a todos: {{ feeEnergia() }} €/MWh · {{ feePotencia() }} €/kW año</span> }
+        </div>
+        <ng-container [ngTemplateOutlet]="estado" />
+        @if (products().length) {
+        <div class="fs-cmp" [style.--n]="products().length">
+          <div class="fs-cmp__c fs-cmp__c--h">
+            <span class="fs-cmp__hd"></span>
+            <span>Al mes</span><span>Al año</span><span>Tu comisión</span><span>Fee</span><span></span>
+          </div>
+          @for (p of products(); track p.id) {
+            @let c = calc(p);
+            <div class="fs-cmp__c" [class.is-on]="prodId() === '' + p.id">
+              <span class="fs-cmp__hd"><b>{{ p.name }}</b>
+                @if (best().cheap === '' + p.id) { <span class="fs-tag fs-tag--ok">Más barato</span> }
+                @if (best().comm === '' + p.id) { <span class="fs-tag">Más comisión</span> }
+              </span>
+              <span class="fs-cmp__num">{{ eur0(c.bill / 12) }}</span>
+              <span class="fs-cmp__num">{{ eur0(c.bill) }}</span>
+              <span class="fs-cmp__num">{{ eur0(c.comm) }}</span>
+              <span>{{ feeOk(p) ? 'Ajustable' : 'Cerrado' }}</span>
+              <span><button type="button" class="fd-btn" [class.fd-btn--pri]="prodId() === '' + p.id" (click)="prodId.set('' + p.id)">{{ prodId() === '' + p.id ? 'Elegido' : 'Elegir' }}</button></span>
             </div>
-            }
-            @if (fees().supportsFeePotencia) {
-            <div class="fs-fee">
-              <div class="fs-fee__h"><span class="fd-lbl">Fee de potencia</span><b>{{ feePotencia() }} €/kW año</b></div>
-              <input type="range" min="0" max="5" step="0.5" [value]="feePotencia()" (input)="feePotencia.set(+$any($event.target).value)" aria-label="Fee de potencia" />
-              <div class="fs-fee__s"><span>0</span><span>5</span></div>
-            </div>
+          }
+        </div>
+        }
+        @if (prod(); as p) {
+          <h2 class="fd-sec">Fee <small>se aplica también a la comparativa</small></h2>
+          <ng-container [ngTemplateOutlet]="feeTpl" />
+        }
+        }
+
+        @case ('detalle') {
+        <div class="fs-split">
+          <div class="fs-split__l">
+            <ng-container [ngTemplateOutlet]="tipoSel" />
+            <ng-container [ngTemplateOutlet]="estado" />
+            <ul class="fs-mini" role="radiogroup" aria-label="Producto">
+              @for (p of products(); track p.id) {
+                @let c = calc(p);
+                <li><button type="button" role="radio" [attr.aria-checked]="prodId() === '' + p.id" [class.is-on]="prodId() === '' + p.id" (click)="prodId.set('' + p.id)">
+                  <span><b>{{ p.name }}</b><small>{{ feeOk(p) ? 'Fee ajustable' : 'Precio cerrado' }}</small></span>
+                  <span class="fs-mini__v">{{ eur0(c.bill / 12) }}<small>/mes</small></span>
+                </button></li>
+              }
+            </ul>
+          </div>
+          <div class="fs-split__r">
+            @if (prod(); as p) {
+              @if (sel(); as r) {
+              <p class="fd-k">{{ tipo() }} · {{ tariff() || '2.0TD' }}</p>
+              <h3 class="fs-det__n">{{ p.name }}</h3>
+              <div class="fs-det__k">
+                <div><span>Factura estimada</span><b>{{ eur0(r.bill / 12) }}<small>/mes</small></b></div>
+                <div><span>Al año</span><b>{{ eur0(r.bill) }}</b></div>
+                <div><span>Tu comisión</span><b>{{ eur0(r.comm) }}</b></div>
+              </div>
+              }
+              <ng-container [ngTemplateOutlet]="feeTpl" [ngTemplateOutletContext]="{ compact: true }" />
+              @if (priceRows().length) {
+              <table class="fs-pt">
+                <thead><tr><th>Periodo</th><th>Energía €/kWh</th><th>Potencia €/kW día</th></tr></thead>
+                <tbody>
+                  @for (row of priceRows(); track row.periodo) {
+                    <tr><td>P{{ row.periodo }}</td><td>{{ row.energiaOferta | number:'1.4-4' }}</td><td>{{ row.potenciaOferta | number:'1.4-4' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              }
+            } @else {
+              <p class="fs-empty">Elige un producto de la lista para ver sus precios por periodo y ajustar el fee.</p>
             }
           </div>
-          } @else {
-            <p class="fd-hint">Este producto tiene el precio cerrado: no admite fee.</p>
-          }
-          @if (sel(); as r) {
-            <p class="fs-sum">Factura estimada <b>{{ eur0(r.bill / 12) }}</b> al mes · Tu comisión <b>{{ eur0(r.comm) }}</b></p>
-          }
+        </div>
+        }
         }
         <div class="fd-foot">
           <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
