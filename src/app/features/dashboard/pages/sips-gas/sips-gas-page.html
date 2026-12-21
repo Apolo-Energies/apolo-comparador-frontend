@@ -1,147 +1,159 @@
-<app-comparator-hub-nav tab="sips" energy="gas" />
-
-<div class="relative">
-
-  @if (!mappedPs()) {
-    <div class="mb-6 bg-card rounded-lg border border-border p-6">
-      <p class="text-sm font-medium text-foreground mb-3">Buscar por CUPS de gas</p>
-      <div class="flex flex-col md:flex-row md:items-start gap-4">
-
-        <div class="w-full max-w-xl">
-          <label class="block text-xs font-medium text-muted-foreground mb-1.5" for="cups-textarea">CUPS</label>
-          <textarea
-            id="cups-textarea"
-            rows="1"
-            [value]="cups()"
-            (input)="onCupsInput($any($event.target))"
-            placeholder="Ingrese un CUPS de gas (ej: ES0203000000000001WH)"
-            class="cups-field w-full resize-none overflow-hidden rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-input uppercase"
-            style="min-height: 38px; max-height: 240px;"
-          ></textarea>
-
-          @if (validCount() > 0 || invalidCount() > 0) {
-            <p class="text-xs text-muted-foreground mt-1.5 flex items-center gap-3">
-              @if (validCount() > 0) {
-                <span class="text-emerald-500">✓ {{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span>
-              }
-              @if (invalidCount() > 0) {
-                <span class="text-amber-500">⚠ {{ invalidCount() }} inválido{{ invalidCount() === 1 ? '' : 's' }}</span>
-              }
-            </p>
-          }
-
-          @if (notFound()) {
-            <p class="text-xs text-amber-500 mt-1">CUPS no encontrado en la base SIPS local.</p>
-          }
-
-          @if (error()) {
-            <p class="text-xs text-danger mt-1">{{ error() }}</p>
-          }
+<!-- Consulta SIPS de gas (21-12-2026): buscador con el marco del alta y resultado con la rejilla del Panel -->
+@if (!mappedPs()) {
+  <div class="fd ce-fd">
+    <aside class="fd-rail" aria-label="Consulta SIPS">
+      <div class="fd-rail__h">
+        <p class="fd-rail__t">Consulta SIPS</p>
+        <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+          <a role="radio" aria-checked="false" routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+          <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/sips/gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
         </div>
-
-        <div class="flex gap-2 mt-4 md:mt-6">
-          <ui-button label="Consultar" variant="default" size="sm" [leadingIcon]="searchIcon"
-            [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()" />
-          <ui-button [label]="exporting() ? 'Generando…' : 'Exportar'" variant="secondary" size="sm"
-            [leadingIcon]="downloadIcon" [disabled]="validCount() === 0 || loading() || exporting()"
-            (click)="onExportClick()" />
-        </div>
-
       </div>
-    </div>
-  } @else {
-    <app-sips-gas-info-card [psData]="mappedPs()!"
-      (onExport)="onExport()" (onComparativa)="onComparativa()" (onClear)="onClear()" />
-  }
+      <div class="sp-what">
+        <p class="fd-k">Qué obtienes</p>
+        <ul>
+          <li><b>Distribuidora y peaje</b><small>Tarifa de peaje, presión y ubicación</small></li>
+          <li><b>Caudal</b><small>Contratado y máximo diario</small></li>
+          <li><b>Consumo</b><small>Histórico por mes y facturas registradas</small></li>
+        </ul>
+      </div>
+      <div class="fd-rail__f ce-fd__more">
+        <p class="fd-k">Otras herramientas</p>
+        <a routerLink="/dashboard/comparator/gas"><b>Comparador de gas</b><small>Compara la factura del cliente</small></a>
+      </div>
+    </aside>
+    <section class="fd-main">
+      <div class="fd-step">
+        <header class="fd-h">
+          <p class="fd-k">Consulta SIPS de gas</p>
+          <h1>¿Qué punto de suministro consultamos?</h1>
+          <p>Escribe el CUPS de gas y traemos la distribuidora, el peaje, el caudal y el consumo registrado.</p>
+        </header>
+        <div class="fd-form">
+          <h2 class="fd-sec">CUPS</h2>
+          <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || notFound() || (invalidCount() > 0 && validCount() === 0)">
+            <label class="fd-lbl" for="cups-textarea">Uno o varios CUPS de gas</label>
+            <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
+                      (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
+                      placeholder="ES0203000000000001WH" class="cups-field"></textarea>
+            <span class="fd-hint sp-meta2">
+              @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
+              @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
+              @if (validCount() === 0 && invalidCount() === 0) { Pega varios CUPS separados por comas o saltos de línea para exportarlos. }
+            </span>
+          </div>
+          @if (notFound()) { <p class="sp-err2">No hemos encontrado ese CUPS en la base SIPS.</p> }
+          @if (error()) { <p class="sp-err2">{{ error() }}</p> }
 
-  @if (hasData()) {
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 mt-6">
-
-      @if (hasConsumptions()) {
-        <app-sips-donut-chart
-          title="Consumo Anual"
-          [value]="donutTotal()"
-          [data]="donutData()"
-          [trend]="trend()" />
-      } @else {
-        <div class="bg-card rounded-lg border border-border p-6 shadow-sm flex items-center justify-center min-h-[280px] text-center">
-          <div>
-            <p class="text-sm text-muted-foreground">Sin histórico de consumos para este CUPS</p>
-            <p class="text-xs text-muted-foreground/70 mt-2">El CUPS existe en SIPS pero no hay periodos cargados en la base local</p>
+          <div class="fd-foot">
+            <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
+            <span class="ce-fd__end">
+              <button type="button" class="fd-btn" [disabled]="validCount() === 0 || loading() || exporting()" (click)="onExportClick()">{{ exporting() ? 'Generando…' : 'Exportar' }}</button>
+              <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
+                {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </span>
           </div>
         </div>
-      }
-
-      <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
-        <h3 class="text-base font-semibold mb-4">Caudal contratado</h3>
-        @let cc = mappedPs()?.caudalContratadoNm3H;
-        @if (cc == null) {
-          <p class="text-sm text-muted-foreground">No disponible</p>
-        } @else if (cc === 0) {
-          <p class="text-4xl font-bold">0 <span class="text-xl text-muted-foreground">Nm³/h</span></p>
-          <p class="text-xs text-muted-foreground mt-1">Sin caudal contratado (residencial)</p>
-          <p class="text-xs text-muted-foreground/70 mt-3">
-            Tarifa peaje: <span class="font-mono">{{ mappedPs()?.codigoPeajeAtr ?? '—' }}</span>
-            · Presión: <span class="font-mono">{{ mappedPs()?.presion ?? '—' }}</span>
-          </p>
-        } @else {
-          <p class="text-4xl font-bold">{{ (cc / 1000 / 11.7) | number:'1.2-2' }} <span class="text-xl text-muted-foreground">Nm³/h</span></p>
-          <p class="text-xs text-muted-foreground mt-1">{{ cc | number:'1.0-0' }} Wh/h</p>
-          <p class="text-xs text-muted-foreground/70 mt-3">
-            Tarifa peaje: <span class="font-mono">{{ mappedPs()?.codigoPeajeAtr ?? '—' }}</span>
-            · Presión: <span class="font-mono">{{ mappedPs()?.presion ?? '—' }}</span>
-          </p>
-        }
       </div>
+    </section>
+  </div>
+} @else {
+  @let p = mappedPs()!;
+  <div class="np sp9">
+    <div class="np-main">
+      <section class="np-kpis sp9-kpis">
+        <div class="np-kpi">
+          <p class="np-lbl">Consumo anual</p>
+          <p class="np-num">{{ fmtN(annual()) }} <small>kWh</small></p>
+          @if (trend(); as t) {
+            <p class="np-delta">@if (t.trend !== 'equal') { <i [class.is-down]="t.trend === 'down'" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.trend === 'down' ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i> }<b [class.is-down]="t.trend === 'down'">{{ t.trend === 'up' ? '+' : t.trend === 'down' ? '−' : '' }}{{ t.percent }} %</b> último semestre</p>
+          }
+        </div>
+        <div class="np-kpi"><p class="np-lbl">Media mensual</p><p class="np-num">{{ fmtN(media()) }} <small>kWh</small></p><p class="np-sub">{{ meses() }} meses con lectura</p></div>
+        <div class="np-kpi"><p class="np-lbl">Caudal contratado</p><p class="np-num">{{ caudal(p.caudalContratadoNm3H) }}</p><p class="np-sub">{{ p.caudalContratadoNm3H === 0 ? 'Sin caudal (residencial)' : 'Según SIPS' }}</p></div>
+        <div class="np-kpi"><p class="np-lbl">Peaje</p><p class="np-num">{{ p.codigoPeajeAtr || '—' }}</p><p class="np-sub">Presión {{ p.presion ?? '—' }}</p></div>
+      </section>
 
+      <section class="np-cell np-area">
+        <div class="np-head">
+          <div>
+            <p class="np-big">{{ fmtN(annual()) }} <small class="sp9-u">kWh</small></p>
+            <p class="np-sub">Consumo por mes y periodo</p>
+          </div>
+          <p class="sp9-leg">@for (s of series(); track s.label) { <span><i [style.background]="colors[$index]"></i>{{ s.label }}</span> }</p>
+        </div>
+        @if (hasConsumptions()) {
+          <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h260" />
+        } @else {
+          <p class="np-empty">No hay histórico de consumos para este CUPS en la base local.</p>
+        }
+      </section>
+
+      <section class="np-row2">
+        <div class="np-cell">
+          <p class="np-lbl">Reparto por periodo</p>
+          @if (perRows().length) {
+            <div class="sp9-per">
+              <div class="sp9-per__d">
+                <app-sips-chart kind="donut" [labels]="perRows().map(r => r.label)" [series]="[{ label: 'kWh', values: perRows().map(r => r.value) }]" />
+                <div class="sp9-per__c"><b>{{ fmtN(annual()) }}</b><small>kWh al año</small></div>
+              </div>
+              <ul class="np-gleg sp9-per__l">
+                @for (r of perRows(); track r.label) { <li><i [style.background]="colors[$index]"></i><u>{{ r.label }} · {{ fmtN(r.value) }} kWh</u><b>{{ r.pct }} %</b></li> }
+              </ul>
+            </div>
+          } @else { <p class="np-empty">Sin consumos cargados.</p> }
+        </div>
+        <div class="np-cell">
+          <p class="np-lbl">Facturas registradas</p>
+          @if (hasConsumptions()) {
+            <table class="sp9-t">
+              <thead><tr><th>Desde</th><th>Hasta</th><th>Peaje</th><th>kWh</th><th>Nocturno</th></tr></thead>
+              <tbody>
+                @for (c of rawConsumptions(); track c.fechaInicio + c.fechaFin) {
+                  <tr>
+                    <td>{{ c.fechaInicio | date:'dd/MM/yy' }}</td><td>{{ c.fechaFin | date:'dd/MM/yy' }}</td>
+                    <td>{{ c.codigoTarifaPeaje ?? '—' }}</td><td>{{ c.totalKwh | number:'1.0-0' }}</td>
+                    <td>{{ c.porcentajeConsumoNocturno != null ? (c.porcentajeConsumoNocturno | number:'1.0-1') + ' %' : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else { <p class="np-empty">Sin facturas registradas.</p> }
+        </div>
+      </section>
     </div>
 
-    @if (hasConsumptions()) {
-      <div class="mb-6">
-        <app-sips-monthly-chart
-          title="Consumo Energético Mensual"
-          [data]="monthlyRows()"
-          [periods]="gasPeriods" />
-      </div>
-    } @else {
-      <div class="bg-card rounded-lg border border-border p-6 mb-6 flex items-center justify-center h-32 text-center">
-        <p class="text-sm text-muted-foreground">No hay histórico de consumos para este CUPS en la base local.</p>
-      </div>
-    }
-
-    @if (hasConsumptions()) {
-      <div class="bg-card rounded-lg border border-border p-6 mb-6">
-        <h3 class="text-base font-semibold mb-4">Detalle de facturas registradas</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-muted-foreground border-b border-border">
-              <tr>
-                <th class="text-left py-2 font-medium">Desde</th>
-                <th class="text-left py-2 font-medium">Hasta</th>
-                <th class="text-left py-2 font-medium">Tarifa</th>
-                <th class="text-right py-2 font-medium">Consumo (kWh)</th>
-                <th class="text-right py-2 font-medium">Caudal medio</th>
-                <th class="text-right py-2 font-medium">% Nocturno</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of rawConsumptions(); track c.fechaInicio + c.fechaFin) {
-                <tr class="border-b border-border/40 hover:bg-muted/20">
-                  <td class="py-2">{{ c.fechaInicio | date:'shortDate' }}</td>
-                  <td class="py-2">{{ c.fechaFin | date:'shortDate' }}</td>
-                  <td class="py-2 font-mono">{{ c.codigoTarifaPeaje ?? '—' }}</td>
-                  <td class="py-2 text-right font-medium">{{ c.totalKwh | number:'1.0-0' }}</td>
-                  <td class="py-2 text-right text-muted-foreground">{{ c.caudalMedioWhDia != null ? (c.caudalMedioWhDia | number:'1.0-0') : '—' }}</td>
-                  <td class="py-2 text-right text-muted-foreground">{{ c.porcentajeConsumoNocturno != null ? (c.porcentajeConsumoNocturno | number:'1.0-1') + '%' : '—' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+    <aside class="np-side">
+      <section class="np-cell sp9-id">
+        <p class="np-lbl">Punto de suministro · Gas</p>
+        <p class="sp9-cups">{{ p.cups }}</p>
+        <p class="np-sub">{{ p.nombreDistribuidora || '—' }}</p>
+        <div class="sp9-acts">
+          <button type="button" class="np-btn sp9-main" (click)="onComparativa()">Comparar este CUPS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+          <div class="sp9-acts__r">
+            <button type="button" class="np-btn" [disabled]="exporting()" (click)="onExport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Generando…' : 'Excel' }}</button>
+            <button type="button" class="np-btn" (click)="onClear()">Nueva consulta</button>
+          </div>
         </div>
-      </div>
-    }
-
-  }
-
-</div>
+      </section>
+      <section class="np-cell np-detail">
+        <p class="np-lbl">Datos del suministro</p>
+        <dl>
+          <div><dt>Peaje</dt><dd><span class="np-chip">{{ p.codigoPeajeAtr || '—' }}</span></dd></div>
+          <div><dt>Distribuidora</dt><dd [title]="p.nombreDistribuidora || ''">{{ p.nombreDistribuidora || '—' }}</dd></div>
+          <div><dt>Dirección</dt><dd [title]="p.direccionCompleta || ''">{{ p.direccionCompleta || '—' }}</dd></div>
+          <div><dt>Municipio</dt><dd>{{ p.municipio || '—' }}</dd></div>
+          <div><dt>Código postal</dt><dd>{{ p.codigoPostal || '—' }}</dd></div>
+          <div><dt>Provincia</dt><dd>{{ p.provincia || '—' }}</dd></div>
+          <div><dt>Presión</dt><dd>{{ p.presion ?? '—' }}</dd></div>
+          <div><dt>Perfil de consumo</dt><dd>{{ p.tipoPerfilConsumo || '—' }}</dd></div>
+          <div><dt>Contador</dt><dd>{{ p.tipoContador || '—' }}</dd></div>
+          <div><dt>Última lectura</dt><dd>{{ p.fechaUltimaLectura ? (p.fechaUltimaLectura | date:'dd/MM/yyyy') : '—' }}</dd></div>
+          <div><dt>Vivienda habitual</dt><dd>{{ p.esViviendaHabitual || '—' }}</dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+}

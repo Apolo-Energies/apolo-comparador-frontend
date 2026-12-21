@@ -1,22 +1,20 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
+import { Router, RouterLink } from '@angular/router';
 import { DownloadIcon, SearchIcon, UiIconSource } from '@apolo-energies/icons';
-import { SipsGasInfoCardComponent } from './components/sips-gas-info-card.component';
 import { GasSipsService } from '../../../../core/services/gas-sips.service';
 import { GasSipsPs, GasSipsConsumption } from '../../../../core/models/gas-sips.model';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
-import { SipsDonutChartComponent, DonutDatum } from '../sips/components/donut-chart/donut-chart.component';
-import { SipsMonthlyChartComponent } from '../sips/components/monthly-chart/monthly-chart.component';
+import { DonutDatum } from '../sips/components/donut-chart/donut-chart.component';
+import { SipsChartComponent, SIPS_PAL, SipsSerie } from '../sips/components/sips-chart/sips-chart';
+import { NocheToneService } from '../../../../layout/noche-tone.service';
 import { getGasMonthlyStackedChartData } from '../../../../shared/utils/chart.utils';
 import { Period } from '../../../../shared/constants/period';
 
 @Component({
   selector: 'app-sips-gas-page',
   standalone: true,
-  imports: [ComparatorHubNavComponent, ButtonComponent, SipsGasInfoCardComponent, SipsDonutChartComponent, SipsMonthlyChartComponent, DecimalPipe, DatePipe],
+  imports: [RouterLink, SipsChartComponent, DecimalPipe, DatePipe],
   templateUrl: './sips-gas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -97,6 +95,20 @@ export class SipsGasPageComponent {
   });
 
   readonly hasConsumptions = computed(() => this.rawConsumptions().length > 0);
+
+  // ── Piezas del Panel (21-12-2026) ──
+  private readonly tone = inject(NocheToneService).tone;
+  get colors(): string[] { return SIPS_PAL[this.tone()].per; }
+  readonly annual = computed(() => this.rawAnnualKwh());
+  readonly mesLabels = computed(() => this.monthlyRows().map(r => r.month));
+  readonly series = computed<SipsSerie[]>(() => (['P1', 'P2'] as const)
+    .map(k => ({ label: k, values: this.monthlyRows().map(r => (r as unknown as Record<string, number>)[k] ?? 0) }))
+    .filter(x => x.values.some(v => v > 0)));
+  readonly perRows = computed(() => { const t = this.donutData().reduce((a, d) => a + d.value, 0) || 1; return this.donutData().map(d => ({ ...d, pct: Math.round(d.value / t * 100) })); });
+  readonly media = computed(() => { const n = Math.min(12, this.monthlyRows().length); return n ? this.annual() / n : 0; });
+  readonly meses = computed(() => Math.min(12, this.monthlyRows().length));
+  fmtN(v: number): string { return Math.round(v).toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions); }
+  caudal(cc: number | null | undefined): string { return cc == null ? '—' : cc === 0 ? '0 Nm³/h' : `${(cc / 1000 / 11.7).toLocaleString('es-ES', { maximumFractionDigits: 2 })} Nm³/h`; }
 
   onCupsInput(el: HTMLTextAreaElement): void {
     this.cups.set(el.value);

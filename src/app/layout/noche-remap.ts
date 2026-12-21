@@ -168,7 +168,7 @@ async function grayCharts(): Promise<void> {
   m.Chart.register({
     id: 'nocheGray',
     beforeUpdate(chart) {
-      if (chart.canvas?.closest('app-nc-area, app-nc-bars, app-nc-gauge')) return;
+      if (chart.canvas?.closest('app-nc-area, app-nc-bars, app-nc-gauge, app-sips-chart')) return;
       for (const ds of chart.data.datasets as unknown as Record<string, unknown>[]) {
         let o = origDs.get(ds);
         if (!o) { o = {}; for (const k of [...LINE_KEYS, ...FILL_KEYS]) if (k in ds) o[k] = ds[k]; origDs.set(ds, o); }

@@ -1,208 +1,161 @@
-<!-- Consulta SIPS rediseñada (16-12-2026): buscador a pantalla y resultados en tres versiones -->
-
-<ng-template #actsTpl let-dark="dark">
-  <div class="sp-acts" [class.is-dark]="dark">
-    <button type="button" class="sp-btn sp-btn--main" (click)="onComparativa()">
-      Comparar este CUPS <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button type="button" class="sp-btn" [disabled]="exporting()" (click)="onExport()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Generando…' : 'Excel' }}</button>
-    <button type="button" class="sp-btn sp-btn--ghost" (click)="onClear()">Nueva consulta</button>
-  </div>
-</ng-template>
-
-<ng-template #factsTpl>
-  <dl class="sp-facts">
-    <div><dt>Distribuidora</dt><dd>{{ ps()!.nombreEmpresaDistribuidora || '—' }}</dd></div>
-    <div><dt>Ubicación</dt><dd>{{ ps()!.municipioPS || '—' }}<small>CP {{ ps()!.codigoPostalPS || '—' }} · Prov. {{ ps()!.codigoProvinciaPS || '—' }}</small></dd></div>
-    <div><dt>Tarifa de acceso</dt><dd>{{ ps()!.codigoTarifaATREnVigor || '—' }}</dd></div>
-    <div><dt>Tensión</dt><dd>{{ ps()!.codigoTensionV ? ps()!.codigoTensionV + ' V' : '—' }}</dd></div>
-    <div><dt>Potencia máxima (BIE)</dt><dd>{{ potMax() }}</dd></div>
-  </dl>
-</ng-template>
-
-<ng-template #legendTpl>
-  <div class="sp-leg">
-    @for (s of series(); track s.label; let i = $index) { <span><i [style.background]="colors[periodIdx(s.label)]"></i>{{ s.label }}</span> }
-  </div>
-</ng-template>
-
-<ng-template #periodsTpl>
-  <div class="sp-per">
-    <div class="sp-per__donut">
-      <app-sips-chart kind="donut" [labels]="perLabels()" [series]="[{ label: 'kWh', values: perValues() }]" />
-      <div class="sp-per__c"><b>{{ fmtN(anual()) }}</b><small>kWh/año</small></div>
-    </div>
-    <ul class="sp-per__list">
-      @for (p of perRows(); track p.label) {
-        <li><i [style.background]="colors[periodIdx(p.label)]"></i><span>{{ p.label }}</span><b>{{ fmtN(p.value) }}</b><em>{{ p.pct }} %</em></li>
-      }
-    </ul>
-  </div>
-</ng-template>
-
-<ng-template #powTpl>
-  <div class="sp-pow">
-    @for (p of powRows(); track p.label) {
-      <div class="sp-pow__r"><span>{{ p.label }}</span><span class="sp-pow__bar"><i [style.width.%]="p.pct" [style.background]="colors[periodIdx(p.label)]"></i></span><b>{{ fmtKw(p.value) }}</b></div>
-    } @empty { <p class="sp-empty">Sin potencias contratadas en SIPS.</p> }
-  </div>
-</ng-template>
-
+<!-- Consulta SIPS (21-12-2026): buscador con el marco del alta y resultado con la rejilla del Panel -->
 @if (!ps()) {
-  <!-- ═══ Buscador ═══ -->
-  <section class="sp-search">
-    <div class="sp-search__top">
-      @if (isApolo) {
-        <div class="sp-seg" role="tablist" aria-label="Suministro">
-          <a routerLink="/dashboard/sips" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Luz</a>
-          <a routerLink="/dashboard/sips/gas" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg>Gas</a>
-        </div>
-      }
-      <span class="sp-eyebrow">Consulta SIPS</span>
-    </div>
-
-    <div class="sp-search__mid">
-      <span class="sp-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
-      <h2>¿Qué punto de suministro consultamos?</h2>
-      <p>Distribuidora, tarifa, potencias y consumo de los últimos 12 meses.</p>
-
-      <div class="sp-field" [class.is-err]="!!error() || (invalidCount() > 0 && validCount() === 0)">
-        <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
-                  (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
-                  placeholder="ES0000000000000000XX" aria-label="CUPS" class="cups-field"></textarea>
-        <button type="button" class="sp-go" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
-          {{ loading() ? 'Consultando…' : 'Consultar' }}
-        </button>
-      </div>
-
-      <div class="sp-meta">
-        @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
-        @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
-        @if (isMulti()) {
-          <button type="button" class="sp-link" [disabled]="loading() || exporting() || needsRecipientEmail()" (click)="onExportClick()">
-            {{ exporting() ? 'Generando Excel…' : 'Descargar Excel de los ' + validCount() }}</button>
-        } @else if (validCount() === 0 && invalidCount() === 0) {
-          <span>Pega varios CUPS separados por comas o saltos de línea para descargarlos en Excel.</span>
+  <!-- ═══ Buscador con el marco del alta (21-12-2026) ═══ -->
+  <div class="fd ce-fd">
+    <aside class="fd-rail" aria-label="Consulta SIPS">
+      <div class="fd-rail__h">
+        <p class="fd-rail__t">Consulta SIPS</p>
+        @if (isApolo) {
+          <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+            <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+            <a role="radio" aria-checked="false" routerLink="/dashboard/sips/gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
+          </div>
         }
       </div>
-      @if (error()) { <p class="sp-err">{{ error() }}</p> }
+      <div class="sp-what">
+        <p class="fd-k">Qué obtienes</p>
+        <ul>
+          <li><b>Distribuidora y tarifa</b><small>Tarifa de acceso, tensión y ubicación</small></li>
+          <li><b>Potencias</b><small>Contratadas por periodo y máxima del boletín</small></li>
+          <li><b>Consumo</b><small>Últimos 12 meses, por mes y por periodo</small></li>
+        </ul>
+      </div>
+      <div class="fd-rail__f ce-fd__more">
+        <p class="fd-k">Otras herramientas</p>
+        <a routerLink="/dashboard/comparator"><b>Comparador</b><small>Compara la factura del cliente</small></a>
+      </div>
+    </aside>
+    <section class="fd-main">
+      <div class="fd-step">
+        <header class="fd-h">
+          <p class="fd-k">Consulta SIPS de luz</p>
+          <h1>¿Qué punto de suministro consultamos?</h1>
+          <p>Escribe el CUPS y traemos la distribuidora, la tarifa, las potencias y el consumo de los últimos 12 meses.</p>
+        </header>
+        <div class="fd-form">
+          <h2 class="fd-sec">CUPS</h2>
+          <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || (invalidCount() > 0 && validCount() === 0)">
+            <label class="fd-lbl" for="cups-textarea">Uno o varios CUPS</label>
+            <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
+                      (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
+                      placeholder="ES0000000000000000XX" class="cups-field"></textarea>
+            <span class="fd-hint sp-meta2">
+              @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
+              @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
+              @if (validCount() === 0 && invalidCount() === 0) { Pega varios CUPS separados por comas o saltos de línea para descargarlos en Excel. }
+            </span>
+          </div>
+          @if (error()) { <p class="sp-err2">{{ error() }}</p> }
 
-      @if (isMaster() && isOverEmailThreshold()) {
-        <div class="sp-rec">
-          <span>Son más de 30 CUPS: el Excel llega por correo. ¿A quién lo enviamos?</span>
-          @if (usersLoading()) { <div class="sp-skel"></div> }
-          @else { <ui-combobox placeholder="Buscar usuario" [options]="usersAsOptions()" [value]="recipientUserId()" (valueChange)="onRecipientChange($event)" /> }
+          @if (isMaster() && isOverEmailThreshold()) {
+            <h2 class="fd-sec">Envío del Excel</h2>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1">
+                <span class="fd-lbl">Son más de 30 CUPS: el Excel llega por correo</span>
+                @if (usersLoading()) { <div class="sp-skel"></div> }
+                @else { <ui-combobox placeholder="Buscar usuario" [options]="usersAsOptions()" [value]="recipientUserId()" (valueChange)="onRecipientChange($event)" /> }
+              </div>
+            </div>
+          }
+
+          <div class="fd-foot">
+            <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
+            <span class="ce-fd__end">
+              @if (isMulti()) {
+                <button type="button" class="fd-btn" [disabled]="loading() || exporting() || needsRecipientEmail()" (click)="onExportClick()">
+                  {{ exporting() ? 'Generando Excel…' : 'Descargar Excel de los ' + validCount() }}</button>
+              }
+              <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
+                {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </span>
+          </div>
         </div>
-      }
-    </div>
-
-    <div class="sp-search__bot">
-      <a routerLink="/dashboard/comparator" class="sp-chip">Comparador</a>
-    </div>
-  </section>
+      </div>
+    </section>
+  </div>
 } @else {
   @let p = ps()!;
-  @switch (sv()) {
-
-    <!-- ═══ 2 · Panel ═══ -->
-    @case ('2') {
-      <section class="sp2">
-        <header class="sp2__head">
-          <div>
-            <span class="sp-eyebrow">Punto de suministro · Luz</span>
-            <h2 class="sp-cups">{{ p.cups }}</h2>
-            <div class="sp-chips"><span>{{ p.codigoTarifaATREnVigor || '—' }}</span><span>{{ p.nombreEmpresaDistribuidora || '—' }}</span><span>{{ p.municipioPS || '—' }}</span></div>
-          </div>
-          <ng-container [ngTemplateOutlet]="actsTpl" />
-        </header>
-        <div class="sp2__kpis">
-          <div><span>Consumo anual</span><b>{{ fmtN(anual()) }}<small>kWh</small></b>@if (trend(); as t) { <em [class.up]="t.trend === 'up'" [class.down]="t.trend === 'down'">{{ t.trend === 'up' ? '+' : t.trend === 'down' ? '−' : '' }}{{ t.percent }} % último semestre</em> }</div>
-          <div><span>Media mensual</span><b>{{ fmtN(media()) }}<small>kWh</small></b><em>{{ meses() }} meses con lectura</em></div>
-          <div><span>Potencia P1</span><b>{{ fmtKw(p.potenciaContratadaP1) }}</b><em>{{ powRows().length }} periodos contratados</em></div>
-          <div><span>Potencia máxima</span><b>{{ potMax() }}</b><em>Según el boletín (BIE)</em></div>
-        </div>
-        <div class="sp2__grid">
-          <div class="sp-card sp2__mes">
-            <div class="sp-card__h"><h3>Consumo por mes</h3><ng-container [ngTemplateOutlet]="legendTpl" /></div>
-            <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h260" />
-          </div>
-          <div class="sp-card"><div class="sp-card__h"><h3>Reparto por periodo</h3></div><ng-container [ngTemplateOutlet]="periodsTpl" /></div>
-          <div class="sp-card"><div class="sp-card__h"><h3>Potencias contratadas</h3></div><ng-container [ngTemplateOutlet]="powTpl" /></div>
-          <div class="sp-card sp2__facts"><div class="sp-card__h"><h3>Datos del suministro</h3></div><ng-container [ngTemplateOutlet]="factsTpl" /></div>
-        </div>
-      </section>
-    }
-
-    <!-- ═══ 3 · Pestañas ═══ -->
-    @case ('3') {
-      <section class="sp3">
-        <header class="sp3__head">
-          <div class="sp3__id">
-            <span class="sp3__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-            <div><h2 class="sp-cups">{{ p.cups }}</h2><p>{{ p.nombreEmpresaDistribuidora || '—' }} · {{ p.municipioPS || '—' }}</p></div>
-          </div>
-          <ng-container [ngTemplateOutlet]="actsTpl" />
-        </header>
-        <nav class="sp3__tabs" role="tablist">
-          @for (t of tabs; track t.id) { <button type="button" role="tab" [class.on]="tab() === t.id" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">{{ t.l }}</button> }
-        </nav>
-        <div class="sp3__body">
-          @switch (tab()) {
-            @case ('consumo') {
-              <div class="sp3__split">
-                <div><div class="sp-card__h"><h3>Consumo por mes y periodo</h3><ng-container [ngTemplateOutlet]="legendTpl" /></div>
-                  <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h320" /></div>
-                <aside><ng-container [ngTemplateOutlet]="periodsTpl" /></aside>
-              </div>
-            }
-            @case ('potencia') {
-              <div class="sp3__narrow"><div class="sp-card__h"><h3>Potencias contratadas</h3><span class="sp-muted">Máxima según BIE: {{ potMax() }}</span></div><ng-container [ngTemplateOutlet]="powTpl" /></div>
-            }
-            @case ('datos') { <div class="sp3__narrow"><ng-container [ngTemplateOutlet]="factsTpl" /></div> }
-            @default {
-              <div class="sp3__sum">
-                <div class="sp3__big"><span>Consumo de los últimos 12 meses</span><b>{{ fmtN(anual()) }}<small>kWh</small></b>
-                  @if (trend(); as t) { <em [class.up]="t.trend === 'up'" [class.down]="t.trend === 'down'">{{ t.trend === 'up' ? 'Sube' : t.trend === 'down' ? 'Baja' : 'Igual' }} {{ t.percent }} % en el último semestre</em> }</div>
-                <app-sips-chart kind="linea" [labels]="mesLabels()" [series]="series()" class="sp-h220" />
-                <div class="sp3__mini">
-                  <div><span>Tarifa</span><b>{{ p.codigoTarifaATREnVigor || '—' }}</b></div>
-                  <div><span>Media mensual</span><b>{{ fmtN(media()) }} kWh</b></div>
-                  <div><span>Potencia P1</span><b>{{ fmtKw(p.potenciaContratadaP1) }}</b></div>
-                  <div><span>Potencia máxima</span><b>{{ potMax() }}</b></div>
-                </div>
-              </div>
-            }
+  <!-- ═══ Resultado con la rejilla del Panel (21-12-2026) ═══ -->
+  <div class="np sp9">
+    <div class="np-main">
+      <section class="np-kpis sp9-kpis">
+        <div class="np-kpi">
+          <p class="np-lbl">Consumo anual</p>
+          <p class="np-num">{{ fmtN(anual()) }} <small>kWh</small></p>
+          @if (trend(); as t) {
+            <p class="np-delta">@if (t.trend !== 'equal') { <i [class.is-down]="t.trend === 'down'" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.trend === 'down' ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i> }<b [class.is-down]="t.trend === 'down'">{{ t.trend === 'up' ? '+' : t.trend === 'down' ? '−' : '' }}{{ t.percent }} %</b> último semestre</p>
           }
         </div>
+        <div class="np-kpi"><p class="np-lbl">Media mensual</p><p class="np-num">{{ fmtN(media()) }} <small>kWh</small></p><p class="np-sub">{{ meses() }} meses con lectura</p></div>
+        <div class="np-kpi"><p class="np-lbl">Potencia P1</p><p class="np-num">{{ fmtKw(p.potenciaContratadaP1) }}</p><p class="np-sub">{{ powRows().length }} periodos contratados</p></div>
+        <div class="np-kpi"><p class="np-lbl">Potencia máxima</p><p class="np-num">{{ potMax() }}</p><p class="np-sub">Según el boletín (BIE)</p></div>
       </section>
-    }
 
-    <!-- ═══ 1 · Ficha ═══ -->
-    @default {
-      <section class="sp1">
-        <aside class="sp1__card">
-          <span class="sp-eyebrow">Punto de suministro · Luz</span>
-          <h2 class="sp-cups">{{ p.cups }}</h2>
-          <div class="sp1__tar"><b>{{ p.codigoTarifaATREnVigor || '—' }}</b><span>tarifa de acceso</span></div>
-          <div class="sp1__num"><span>Consumo anual</span><b>{{ fmtN(anual()) }} <small>kWh</small></b>
-            @if (trend(); as t) { <em>{{ t.trend === 'up' ? '↑' : t.trend === 'down' ? '↓' : '=' }} {{ t.percent }} % último semestre</em> }</div>
-          <ng-container [ngTemplateOutlet]="actsTpl" [ngTemplateOutletContext]="{ dark: true }" />
-        </aside>
-        <div class="sp1__main">
-          <div class="sp-card"><div class="sp-card__h"><h3>Consumo por mes</h3><ng-container [ngTemplateOutlet]="legendTpl" /></div>
-            <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h260" /></div>
-          <div class="sp1__row">
-            <div class="sp-card"><div class="sp-card__h"><h3>Reparto por periodo</h3></div><ng-container [ngTemplateOutlet]="periodsTpl" /></div>
-            <div class="sp-card"><div class="sp-card__h"><h3>Potencias</h3></div><ng-container [ngTemplateOutlet]="powTpl" /></div>
+      <section class="np-cell np-area">
+        <div class="np-head">
+          <div>
+            <p class="np-big">{{ fmtN(anual()) }} <small class="sp9-u">kWh</small></p>
+            <p class="np-sub">Consumo por mes y periodo, últimos {{ meses() }} meses</p>
           </div>
-          <div class="sp-card"><div class="sp-card__h"><h3>Datos del suministro</h3></div><ng-container [ngTemplateOutlet]="factsTpl" /></div>
+          <p class="sp9-leg">
+            @for (s of series(); track s.label) { <span><i [style.background]="colors[periodIdx(s.label)]"></i>{{ s.label }}</span> }
+          </p>
+        </div>
+        <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h260" />
+      </section>
+
+      <section class="np-row2">
+        <div class="np-cell">
+          <p class="np-lbl">Reparto por periodo</p>
+          <div class="sp9-per">
+            <div class="sp9-per__d">
+              <app-sips-chart kind="donut" [labels]="perLabels()" [series]="[{ label: 'kWh', values: perValues() }]" />
+              <div class="sp9-per__c"><b>{{ fmtN(anual()) }}</b><small>kWh al año</small></div>
+            </div>
+            <ul class="np-gleg sp9-per__l">
+              @for (r of perRows(); track r.label) {
+                <li><i [style.background]="colors[periodIdx(r.label)]"></i><u>{{ r.label }} · {{ fmtN(r.value) }} kWh</u><b>{{ r.pct }} %</b></li>
+              }
+            </ul>
+          </div>
+        </div>
+        <div class="np-cell">
+          <div class="np-cellhead"><p class="np-lbl">Potencias contratadas</p><span class="np-sub">Máxima {{ potMax() }}</span></div>
+          <div class="sp9-pow">
+            @for (r of powRows(); track r.label) {
+              <div><span>{{ r.label }}</span><i><u [style.width.%]="r.pct"></u></i><b>{{ fmtKw(r.value) }}</b></div>
+            } @empty { <p class="np-empty">Sin potencias contratadas en SIPS.</p> }
+          </div>
         </div>
       </section>
-    }
-  }
+    </div>
 
-  <div class="mv-picker mv-picker--on" role="group" aria-label="Versión de Consulta SIPS">
-    <span>SIPS</span>
-    @for (o of svs; track o.id) { <button type="button" [class.on]="sv() === o.id" (click)="setSv(o.id)">{{ o.l }}</button> }
+    <aside class="np-side">
+      <section class="np-cell sp9-id">
+        <p class="np-lbl">Punto de suministro · Luz</p>
+        <p class="sp9-cups">{{ p.cups }}</p>
+        <p class="np-sub">{{ p.nombreEmpresaDistribuidora || '—' }}</p>
+        <div class="sp9-acts">
+          <button type="button" class="np-btn sp9-main" (click)="onComparativa()">Comparar este CUPS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+          <div class="sp9-acts__r">
+            <button type="button" class="np-btn" [disabled]="exporting()" (click)="onExport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Generando…' : 'Excel' }}</button>
+            <button type="button" class="np-btn" (click)="onClear()">Nueva consulta</button>
+          </div>
+        </div>
+      </section>
+      <section class="np-cell np-detail">
+        <p class="np-lbl">Datos del suministro</p>
+        <dl>
+          <div><dt>Tarifa de acceso</dt><dd><span class="np-chip">{{ p.codigoTarifaATREnVigor || '—' }}</span></dd></div>
+          <div><dt>Distribuidora</dt><dd [title]="p.nombreEmpresaDistribuidora || ''">{{ p.nombreEmpresaDistribuidora || '—' }}</dd></div>
+          <div><dt>Municipio</dt><dd>{{ p.municipioPS || '—' }}</dd></div>
+          <div><dt>Código postal</dt><dd>{{ p.codigoPostalPS || '—' }}</dd></div>
+          <div><dt>Provincia</dt><dd>{{ p.codigoProvinciaPS || '—' }}</dd></div>
+          <div><dt>Tensión</dt><dd>{{ p.codigoTensionV ? p.codigoTensionV + ' V' : '—' }}</dd></div>
+          <div><dt>Potencia máxima (BIE)</dt><dd>{{ potMax() }}</dd></div>
+        </dl>
+      </section>
+    </aside>
   </div>
 }

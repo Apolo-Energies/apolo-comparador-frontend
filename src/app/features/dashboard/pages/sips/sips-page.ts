@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, isDevMode, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { SipsChartComponent, SIPS_COLORS, SipsSerie } from './components/sips-chart/sips-chart';
+import { SipsChartComponent, SIPS_PAL, SipsSerie } from './components/sips-chart/sips-chart';
+import { NocheToneService } from '../../../../layout/noche-tone.service';
 import { AlertService, ComboboxComponent } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { DownloadIcon, SearchIcon, UiIconSource } from '@apolo-energies/icons';
@@ -21,7 +21,7 @@ const MULTI_EXCEL_EMAIL_THRESHOLD = 30;
 @Component({
   selector: 'app-sips-page',
   standalone: true,
-  imports: [ComboboxComponent, RouterLink, NgTemplateOutlet, SipsChartComponent],
+  imports: [ComboboxComponent, RouterLink, SipsChartComponent],
   templateUrl: './sips-page.html',
   styleUrl: './sips-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,7 +98,8 @@ export class SipsPageComponent {
 
   // ── Rediseño (16-12-2026): tres versiones de resultados con selector ──
   readonly ps = this.rawPs.asReadonly();
-  readonly colors = SIPS_COLORS;
+  private readonly tone = inject(NocheToneService).tone;
+  get colors(): string[] { return SIPS_PAL[this.tone()].per; }
   readonly svs = [{ id: '1', l: 'Ficha' }, { id: '2', l: 'Panel' }, { id: '3', l: 'Pestañas' }];
   readonly sv = signal((() => { try { return localStorage.getItem('apolo-sips-v') ?? '1'; } catch { return '1'; } })());
   setSv(v: string): void { this.sv.set(v); try { localStorage.setItem('apolo-sips-v', v); } catch { /* sin almacenamiento */ } }
