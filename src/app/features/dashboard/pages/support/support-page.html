@@ -26,7 +26,7 @@
                   <span class="sup-topic__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="topicIcon(topic.key)"/></svg></span>
                   <b>{{ topic.title }}</b>
                   <small>{{ topic.tag }}</small>
-                  <em>{{ topic.excelPreview ? 'Tarifario en PDF y Excel' : (topic.videos?.length ?? 0) + ' vídeo' + ((topic.videos?.length ?? 0) === 1 ? '' : 's') }}</em>
+                  <em>{{ topic.tariffs ? 'Precios y productos activos' : (topic.videos?.length ?? 0) + ' vídeo' + ((topic.videos?.length ?? 0) === 1 ? '' : 's') }}</em>
                 </button>
               } @empty {
                 <p class="np-empty">No hay temas para «{{ searchQuery() }}».</p>
@@ -79,91 +79,115 @@
           </div>
         </header>
 
-      <!-- Excel preview (Tarifas De Luz → vista tipo PDF del exportador) -->
-      @if (selected()?.excelPreview) {
-        <div class="rounded-lg border border-border overflow-hidden sup-doc"
-             [class.fixed]="expanded()"
-             [class.inset-4]="expanded()"
-             [class.z-50]="expanded()"
-             [class.bg-card]="expanded()"
-             [class.flex]="expanded()"
-             [class.flex-col]="expanded()">
+        @if (selected()?.tariffs; as kind) {
+          @if (tariffsError()) {
+            <p class="np-empty">No se han podido cargar las tarifas. Prueba de nuevo en un momento.</p>
+          } @else if (!provider()) {
+            <p class="np-empty">Cargando tarifas…</p>
+          } @else if (tariffGroups().length === 0) {
+            <p class="np-empty">Ahora mismo no hay productos de {{ kind }} activos.</p>
+          } @else {
+            <div class="np sup-tf">
+              <div class="np-main">
+                <div class="np-kpis sup-tf__k">
+                  <div class="np-kpi"><p class="np-lbl">Productos activos</p><p class="np-num">{{ productNames() }}</p></div>
+                                    <div class="np-kpi"><p class="np-lbl">Fijos en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Fixed') }}</p></div>
+                  <div class="np-kpi"><p class="np-lbl">Indexados en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Indexed') }}</p></div>
+                  <div class="np-kpi"><p class="np-lbl">Mixtos en {{ activeGroup()?.code }}</p><p class="np-num">{{ shownCount('Mixed') }}</p></div>
+                </div>
 
-          <!-- Header -->
-          <div class="flex items-center justify-between px-4 py-2 bg-muted/30 border-b border-border shrink-0">
-            <p class="text-xs text-muted-foreground">Vista previa: {{ selected()!.title }}</p>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-600 hover:bg-green-700 text-white text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Descargar Excel"
-                [disabled]="!pdfUrl()"
-                (click)="downloadExcel()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span>Descargar Excel</span>
-              </button>
-              <button
-                type="button"
-                class="p-1.5 rounded-md hover:bg-muted transition-colors text-foreground"
-                [title]="expanded() ? 'Contraer' : 'Expandir'"
-                (click)="toggleExpand()">
-                @if (expanded()) {
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="4 14 10 14 10 20"/>
-                    <polyline points="20 10 14 10 14 4"/>
-                    <line x1="14" y1="10" x2="21" y2="3"/>
-                    <line x1="3" y1="21" x2="10" y2="14"/>
-                  </svg>
+                <div class="sup-tf__bar">
+                  @if (tariffGroups().length > 1) {
+                    <div class="fd-seg" role="tablist" aria-label="Tarifa de acceso">
+                      @for (g of tariffGroups(); track g.code) {
+                        <button type="button" role="tab" [class.is-on]="activeGroup()?.code === g.code" [attr.aria-selected]="activeGroup()?.code === g.code" (click)="tariffCode.set(g.code)">{{ g.code }}</button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (kind === 'luz') {
+                  @for (grp of typeGroups(); track grp.type) {
+                    <section class="sup-tf__grp">
+                      <header class="sup-tf__gh">
+                        <h3>{{ grp.label }}</h3>
+                        <span>{{ grp.products.length }} {{ grp.products.length === 1 ? 'producto' : 'productos' }} · {{ activeGroup()?.code }}</span>
+                        <small>{{ grp.hint }}</small>
+                      </header>
+                      @if (grp.products.length) {
+                        <div class="sup-tf__wrap">
+                          <table class="chx-t sup-tf__t">
+                            <thead>
+                              <tr><th>Producto</th>
+                                @for (per of periodList(); track per) { <th class="r">{{ per }}</th> }
+                                <th>Fee</th></tr>
+                            </thead>
+                            <tbody>
+                              @for (p of grp.products; track p.id) {
+                                <tr>
+                                  <td><b>{{ p.name }}</b>@if (hasOwnPower(p)) { <small>Potencia propia: {{ ownPowerText(p) }}</small> }</td>
+                                  @for (per of periodList(); track per) { <td class="r num">{{ fmt(energy(p, per)) }}</td> }
+                                  <td class="mute">{{ fees(p) }}</td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      } @else {
+                        <p class="sup-tf__none">No hay productos {{ grp.label.toLowerCase() }}s activos en {{ activeGroup()?.code }}.</p>
+                      }
+                    </section>
+                  }
+                  <p class="sup-tf__note">Precio de la energía en €/kWh por periodo. En los indexados es el precio de referencia actual.</p>
                 } @else {
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 3 21 3 21 9"/>
-                    <polyline points="9 21 3 21 3 15"/>
-                    <line x1="21" y1="3" x2="14" y2="10"/>
-                    <line x1="3" y1="21" x2="10" y2="14"/>
-                  </svg>
+                  <table class="chx-t sup-tf__t">
+                    <thead><tr><th>Producto</th><th>Tipo</th><th class="r">Margen</th><th>Fee</th></tr></thead>
+                    <tbody>
+                      @for (p of shownProducts(); track p.id) {
+                        <tr>
+                          <td><b>{{ p.name }}</b></td>
+                          <td><span class="sup-tag" [class.is-idx]="p.type === 'Indexed'">{{ typeLabel(p.type) }}</span></td>
+                          <td class="r num">{{ gasMargin(p) }}</td>
+                          <td class="mute">{{ fees(p) }}</td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="4" class="chx-empty">No hay productos de este tipo.</td></tr>
+                      }
+                    </tbody>
+                  </table>
                 }
-              </button>
+              </div>
+
+              <aside class="np-side">
+                @if (kind === 'luz' && boePowers().length) {
+                  <section class="np-cell">
+                    <p class="np-lbl">Potencia {{ activeGroup()?.code }} (BOE)</p>
+                    <div class="sup-tf__boe">
+                      @for (b of boePowers(); track b.period) {
+                        <div><span>{{ b.period }}</span><b>{{ fmt(b.value) }}</b></div>
+                      }
+                    </div>
+                    <p class="np-sub">€/kW y día. Se aplica salvo en los productos con potencia propia.</p>
+                  </section>
+                }
+                @if (kind === 'luz') {
+                  <section class="np-cell sup-help">
+                    <p class="np-lbl">Descargar tarifario</p>
+                    <p class="np-sub">Todas las tarifas de luz activas, listas para enviar al cliente.</p>
+                    <div class="sup-tf__dl">
+                      <button type="button" class="fd-btn" [disabled]="!!downloading()" (click)="download('pdf')">{{ downloading() === 'pdf' ? 'Preparando…' : 'PDF' }}</button>
+                      <button type="button" class="fd-btn" [disabled]="!!downloading()" (click)="download('excel')">{{ downloading() === 'excel' ? 'Preparando…' : 'Excel' }}</button>
+                    </div>
+                  </section>
+                }
+                <section class="np-cell sup-help">
+                  <p class="np-lbl">¿Dudas con una tarifa?</p>
+                  <button type="button" class="fd-lnk" (click)="section.set('ticket')">Abrir ticket</button>
+                </section>
+              </aside>
             </div>
-          </div>
-
-          <!-- Body: native browser PDF viewer (backend QuestPDF endpoint) -->
-          <div class="relative bg-neutral-800 aspect-video"
-               [class.flex-1]="expanded()"
-               [class.h-auto]="expanded()">
-
-            @if (previewLoading()) {
-              <div class="absolute inset-0 flex items-center justify-center z-10">
-                <app-brand-loader
-                  [visible]="true"
-                  [size]="100"
-                  [fullscreen]="false"
-                  [showBackdrop]="false"
-                  [showDescription]="false"
-                  [showWordmark]="false"
-                  [showBar]="true"
-                  [showPercent]="false"
-                  [showMicrocopy]="false"
-                  title="Generando vista previa"
-                />
-              </div>
-            } @else if (previewError(); as err) {
-              <div class="absolute inset-0 flex items-center justify-center text-sm text-danger z-10">
-                {{ err }}
-              </div>
-            } @else if (pdfUrl(); as url) {
-              <iframe
-                [src]="url"
-                class="w-full h-full border-0"
-                title="Vista previa tarifario"
-              ></iframe>
-            }
-          </div>
-        </div>
-      }
+          }
+        }
 
         @if (selected()?.videos) {
           <div class="sup-vids">

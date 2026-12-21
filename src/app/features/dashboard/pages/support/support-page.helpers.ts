@@ -21,6 +21,8 @@ export interface SupportTopic {
   icon:          LucideIconData;
   videos?:       CrmVideo[];
   excelPreview?: true;
+  /** Muestra las tarifas activas de Apolo (BD) en vez de vídeos. */
+  tariffs?:      'luz' | 'gas';
 }
 
 export const CRM_VIDEOS: CrmVideo[] = [
@@ -67,29 +69,19 @@ export const SUPPORT_TOPICS: SupportTopic[] = [
   },
   {
     key:          'luz',
-    title:        'Tarifas De Luz',
+    title:        'Tarifas de luz',
     switchLabel:  'Tarifas Luz',
-    tag:          'Guía de tarifas eléctricas',
+    tag:          'Productos de luz activos en Apolo',
     icon:         FileText,
-    excelPreview: true,
+    tariffs:      'luz',
   },
   {
     key:         'gas',
-    title:       'Tarifas De Gas',
+    title:       'Tarifas de gas',
     switchLabel: 'Tarifas Gas',
-    tag:         'Guía de tarifas de gas',
+    tag:         'Productos de gas activos en Apolo',
     icon:        MapPin,
-    // Pendiente: sin exportador Excel de gas en el backend todavía (a diferencia de
-    // Luz, que sí lo tiene vía TariffPreviewController). Mientras no exista, se queda
-    // con video — el día que el backend lo agregue, cambiar a excelPreview: true y
-    // este tema pasa automáticamente al mismo visor de documento que Luz.
-    videos: [
-      {
-        title:       'Tarifas De Gas',
-        description: 'Guía de tarifas de gas.',
-        url:         'https://www.youtube.com/embed/',
-      },
-    ],
+    tariffs:     'gas',
   },
   {
     key:         'comparador',

@@ -1736,3 +1736,40 @@ body[data-skin="noche"] .bl-overlay p { max-width: 300px !important; }
 .sup-help .np-sentence { font-size: 14px !important; line-height: 21px !important; color: var(--n-text2) !important; letter-spacing: 0 !important; font-family: var(--n-ui) !important; }
 body[data-skin="noche"] .sup-vid__img i { background: rgba(10,10,10,.62) !important; backdrop-filter: blur(4px); box-shadow: none; border: 1px solid rgba(255,255,255,.25); }
 body[data-skin="noche"] .sup-vid__img i svg, body[data-skin="noche"] .sup-vid__img i svg path { fill: #fff !important; stroke: none !important; }
+
+/* ── Soporte › Tarifas activas de Apolo (21-12-2026) ── */
+.sup-tf { border-top: 1px solid var(--n-line); }
+.sup-tf__k { border-bottom: 1px solid var(--n-line); }
+.sup-tf__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0 6px; }
+.sup-tf__bar .fd-seg { min-width: 0; }
+.sup-tf__chips { display: flex; gap: 6px; }
+.sup-tf__chips .np-chip { cursor: pointer; border: 1px solid var(--n-line2); background: none; }
+.sup-tf__chips .np-chip.is-on { background: var(--n-strong); color: var(--n-bg); border-color: var(--n-strong); }
+.sup-tf__wrap { overflow-x: auto; }
+.sup-tf__t th.r, .sup-tf__t td.r { text-align: right !important; }
+.sup-tf__t td.num { font-variant-numeric: tabular-nums; color: var(--n-strong); white-space: nowrap; }
+.sup-tf__t td.mute { color: var(--n-mute); font-size: 12.5px; white-space: nowrap; }
+.sup-tf__t td small { display: block; margin-top: 2px; }
+.sup-tf__t :is(th, td):nth-child(4) { text-align: right; }
+.sup-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--n-line2); font-size: 11.5px; color: var(--n-text2); }
+.sup-tag.is-idx { background: var(--n-raise); }
+.sup-tf__note { margin: 12px 0 0; font-size: 12px; color: var(--n-mute); }
+.sup-tf__boe { display: flex; flex-direction: column; margin: 6px 0; }
+.sup-tf__boe div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--n-line); font-size: 13px; color: var(--n-mute); }
+.sup-tf__boe b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--n-strong); }
+.sup-tf__dl { display: flex; gap: 8px; margin-top: 4px; }
+.sup-tf__dl .fd-btn { flex: 1; justify-content: center; }
+.sup-tf__k { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.sup-tf__t td.mute, .sup-tf__t th:last-child { text-align: left !important; padding-left: 24px; }
+.sup-tf .sup-help { align-items: flex-start; }
+.sup-tf .sup-tf__dl { align-self: stretch; }
+.sup-tf__note { padding-left: 12px; }
+.sup-tf__k { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.sup-tf__grp { padding-top: 22px; }
+.sup-tf__grp + .sup-tf__grp { margin-top: 10px; border-top: 1px solid var(--n-line); }
+.sup-tf__gh { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; row-gap: 2px; padding: 0 12px 8px; }
+.sup-tf__gh h3 { margin: 0; font: 600 18px/24px var(--n-num); letter-spacing: -.01em; color: var(--n-strong); }
+.sup-tf__gh span { font-size: 12.5px; color: var(--n-mute); }
+.sup-tf__gh small { grid-column: 1 / -1; font-size: 12.5px; color: var(--n-text2); }
+.sup-tf__none { margin: 0; padding: 14px 12px 4px; font-size: 13px; color: var(--n-mute); }
+.sup-tf__t th:first-child { width: 28%; }

@@ -32,7 +32,7 @@
         <tr>
           <td><b>{{ day(r.createdAt) }}</b><small>{{ hour(r.createdAt) }}</small></td>
           <td class="chx-cups">{{ r.cups }}</td>
-          <td><span class="chx-u"><i>{{ initials(r.user?.fullName) }}</i>{{ r.user?.fullName ?? '—' }}</span></td>
+          <td><span class="chx-u"><i>{{ initials(r.user.fullName) }}</i>{{ r.user.fullName || '—' }}</span></td>
           <td class="chx-n">{{ kwh(r.annualConsumption) }}</td>
           <td class="chx-a"><a [routerLink]="['/dashboard/sips']" [queryParams]="{ cups: r.cups }">Consultar SIPS</a></td>
         </tr>
