@@ -35,6 +35,14 @@ export class PartnerDocsService {
     return `${this.getBaseUrl()}/partner/luz/api-reference-readonly/`;
   }
 
+  /**
+   * Documentación de la API para colaboradores (todo lo del portal con su clave). Sin ?key=:
+   * la clave nunca viaja en una URL (quedaría en el historial y en los logs); se pega en la página.
+   */
+  getCollaboratorDocsUrl(): string {
+    return `${this.getBaseUrl()}/colaboradores/docs/`;
+  }
+
   private getBaseUrl(): string {
     return environment.apiUrl.replace(/\/api\/[^/]+\/v1$/, '');
   }
