@@ -11,8 +11,8 @@ export interface Crumb {
 }
 
 const ALTA = '/dashboard/fast-discharge/select-type';
-const COMPARADOR = '/dashboard/comparador';
-const CONSULTA_SIPS = '/dashboard/consulta-sips';
+const COMPARADOR = '/dashboard/comparator';
+const CONSULTA_SIPS = '/dashboard/sips';
 
 const ALTA_STEPS: Record<string, string> = {
   data: 'Datos del cliente',

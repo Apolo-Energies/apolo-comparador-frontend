@@ -87,8 +87,8 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
 
   // Comparador y Consulta SIPS son herramientas separadas, cada una con su paso previo Luz / Gas
   // (el gas solo existe en Apolo: en el resto se va directo a luz).
-  const comparadorUrl = environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator';
-  const sipsUrl = environment.features.userDetail ? '/dashboard/consulta-sips' : '/dashboard/sips';
+  const comparadorUrl = '/dashboard/comparator';
+  const sipsUrl = '/dashboard/sips';
 
   return [
     {
@@ -295,7 +295,7 @@ function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): Sidebar
         ...(brandAllows('comparator') ? [{
           title: 'Comparador',
           icon: { type: 'apolo' as const, icon: ArrowDownBoxIcon, size: 20 },
-          url: environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator',
+          url: '/dashboard/comparator',
           access: ['comparator:view'],
         }] : []),
         ...(environment.features.myClients && brandAllows('myClients') ? [{

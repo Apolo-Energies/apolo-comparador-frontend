@@ -122,6 +122,8 @@ html body[data-skin="noche"] #app-menu app-side-nav { display: block; height: 10
 .nv-top { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 4px 0 8px; margin-bottom: 14px; }
 .nv-brand { display: flex; align-items: center; min-width: 0; }
 .nv-brand img { height: 30px; width: auto; max-width: 180px; object-fit: contain; object-position: left; }
+.nv-brand__txt { font: 600 19px/30px var(--n-head, "Space Grotesk"), system-ui, sans-serif; letter-spacing: -.01em; color: var(--n-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body[data-skin="noche"][data-tone="light"] #app-menu .nv-brand__txt { color: #fff; }
 .nv-fold { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; border: 0; background: transparent; color: var(--n-mute); cursor: pointer; }
 .nv-fold:hover { background: var(--n-hover); color: var(--n-text); } .nv-fold svg { width: 17px; height: 17px; }
 
@@ -1536,3 +1538,12 @@ body[data-skin] .fd-step .fs-start .fs-start__o .fs-start__im { background: var(
 .sp9-t th { text-align: left; font-weight: 400; font-size: 12px; color: var(--n-mute); padding: 6px 0; border-bottom: 1px solid var(--n-line); }
 .sp9-t td { padding: 8px 0; border-bottom: 1px solid var(--n-line); color: var(--n-text2); font-variant-numeric: tabular-nums; }
 .sp9-t :is(th, td):nth-child(n+4) { text-align: right; }
+
+/* ── Ver como (solo Master, vista-picker.ts) ── */
+.vp { position: fixed; right: 16px; bottom: 16px; z-index: 70; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--n-raise); border: 1px solid var(--n-line2); box-shadow: 0 14px 32px -14px rgba(0,0,0,.6); font: 400 12.5px/1 var(--n-ui); }
+.vp__t { padding: 0 8px 0 6px; color: var(--n-soft); }
+.vp button { height: 28px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--n-mute); cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.vp button:hover { color: var(--n-text); background: var(--n-hover); }
+.vp button.is-on { color: var(--n-strong); background: var(--n-hover); }
+.vp select { height: 28px; margin-left: 4px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--n-line2); background: transparent; color: var(--n-text); font: inherit; }
+.vp select option { color: #111; }

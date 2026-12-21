@@ -32,7 +32,7 @@ const nf1 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
       </form>
       <div class="mx-actions">
         <a routerLink="/dashboard/fast-discharge/select-type" class="is-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Alta rápida</a>
-        <a routerLink="/dashboard/comparador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg>Comparar</a>
+        <a routerLink="/dashboard/comparator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg>Comparar</a>
       </div>
     </div>
 

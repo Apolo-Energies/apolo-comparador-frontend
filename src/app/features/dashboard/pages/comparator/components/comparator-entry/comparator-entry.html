@@ -76,7 +76,7 @@
     </section>
     <div class="ce2__more">
       <ng-container [ngTemplateOutlet]="multiTpl" />
-      <a routerLink="/dashboard/consulta-sips" class="ce-link">
+      <a routerLink="/dashboard/sips" class="ce-link">
         <span class="ce-link__i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span>
         <span><b>Consulta SIPS</b><small>Datos de un punto de suministro por su CUPS</small></span>
         <svg class="ce-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -112,7 +112,7 @@
           @if (showMultiple()) {
             <a routerLink="/dashboard/comparator-multiple"><b>Comparativas múltiples</b><small>Hasta 10 facturas a la vez</small></a>
           }
-          <a routerLink="/dashboard/consulta-sips"><b>Consulta SIPS</b><small>Datos de un punto por su CUPS</small></a>
+          <a routerLink="/dashboard/sips"><b>Consulta SIPS</b><small>Datos de un punto por su CUPS</small></a>
         </div>
       </aside>
 
@@ -213,7 +213,7 @@
         <div class="ce5__cta"><ng-container [ngTemplateOutlet]="ctaTpl" /></div>
         <div class="ce5__links">
           <ng-container [ngTemplateOutlet]="multiTpl" />
-          <a routerLink="/dashboard/consulta-sips" class="ce-link">
+          <a routerLink="/dashboard/sips" class="ce-link">
             <span class="ce-link__i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span>
             <span><b>Consulta SIPS</b><small>Datos por CUPS</small></span>
             <svg class="ce-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>

@@ -6,8 +6,9 @@ import { AuthService } from '@apolo-energies/auth';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
 import { CollaboratorScopeService } from '../core/services/collaborator-scope.service';
 import { getUserRoles } from '../core/helpers/auth.utils';
+import { BrandModulesService } from '../core/services/brand-modules.service';
 
-interface NavItem { key: string; label: string; icon: string; url?: string; match: string[]; children?: { label: string; url: string; badge?: boolean }[]; badge?: boolean }
+interface NavItem { show?: boolean; key: string; label: string; icon: string; url?: string; match: string[]; children?: { label: string; url: string; badge?: boolean }[]; badge?: boolean }
 
 /** Iconos lineales (viewBox 24, trazo 1,7), del mismo grosor que los del vídeo de referencia. */
 const IC: Record<string, string> = {
@@ -41,7 +42,8 @@ const IC: Record<string, string> = {
     <aside class="nv">
       <div class="nv-top">
         <a routerLink="/dashboard/inicio" class="nv-brand" aria-label="Ir al Panel de control">
-          @if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
+          @if (marcaSinLogo(); as m) { <span class="nv-brand__txt">{{ m }}</span> }
+          @else if (logoSrc()) { <img [src]="logoSrc()" alt="Apolo Energies" /> }
         </a>
       </div>
 
@@ -49,7 +51,7 @@ const IC: Record<string, string> = {
         <button type="button" class="nv-org" [class.is-static]="!isMaster()" (click)="isMaster() && openOrg($event)" [attr.aria-expanded]="isMaster() ? orgOpen() : null" aria-haspopup="menu"
                 [attr.title]="scope.selected() ? 'Viendo la cartera de ' + scope.selected()!.name : 'Apolo Energies'">
           <i class="nv-dot" aria-hidden="true"></i>
-          <span class="nv-org__t">{{ scope.selected()?.name ?? 'Apolo Energies' }}</span>
+          <span class="nv-org__t">{{ scope.selected()?.name ?? brand.config()?.name ?? 'Apolo Energies' }}</span>
           @if (isMaster()) { <svg class="nv-updown" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg> }
         </button>
         @if (orgOpen()) {
@@ -76,7 +78,7 @@ const IC: Record<string, string> = {
 
       <nav class="nv-nav" aria-label="Menú principal">
         <p class="nv-label">General</p>
-        <ng-container *ngTemplateOutlet="list; context: { $implicit: items }" />
+        <ng-container *ngTemplateOutlet="list; context: { $implicit: items() }" />
       </nav>
 
       <ng-template #list let-items>
@@ -122,6 +124,13 @@ const IC: Record<string, string> = {
         </button>
         @if (userOpen()) {
           <div class="nv-menu nv-menu--user" role="menu">
+            @if (cuentaColab().length) {
+              <p class="nv-menu__h">Cuenta</p>
+              @for (c of cuentaColab(); track c.url) {
+                <a role="menuitem" [routerLink]="c.url" [class.is-on]="here(c.url)" (click)="userOpen.set(false)">{{ c.label }}</a>
+              }
+              <hr />
+            }
             @if (isMaster()) {
               <p class="nv-menu__h">Administrador</p>
               @for (it of adminItems; track it.key) {
@@ -155,19 +164,44 @@ export class SideNavComponent {
   readonly scope = inject(CollaboratorScopeService);
   private readonly svgCache = new Map<string, SafeHtml>();
 
-  readonly items: NavItem[] = [
+  readonly brand = inject(BrandModulesService);
+  /** Marca blanca sin logo cargado (en local los logos están en S3): se muestra su nombre. */
+  readonly marcaSinLogo = computed(() => {
+    const c = this.brand.config();
+    return c && !c.images.some(i => i.kind === 'logo') ? c.name : null;
+  });
+  /** Colaborador (normal o de marca blanca): mismas reglas que el menú anterior (layout.helpers.ts). */
+  private ok(code: string): boolean { return this.brand.brandAllows(code); }
+
+  readonly items = computed(() => this.buildItems());
+  private buildItems(): NavItem[] {
+    const colab = !getUserRoles(this.auth.currentUser()).includes('Master');
+    return ([
     { key: 'panel', label: 'Panel de control', icon: 'panel', url: '/dashboard/inicio', match: ['/dashboard/inicio'] },
-    { key: 'contratos', label: 'Contratos', icon: 'contratos', url: '/dashboard/contratos/contratos', match: ['/dashboard/contratos'] },
-    { key: 'comparador', label: 'Comparador', icon: 'comparador', url: '/dashboard/comparador', match: ['/dashboard/comparador', '/dashboard/comparator'] },
-    { key: 'sips', label: 'Consulta SIPS', icon: 'sips', url: '/dashboard/consulta-sips', match: ['/dashboard/consulta-sips', '/dashboard/sips'] },
-    { key: 'soporte', label: 'Soporte', icon: 'soporte', url: '/dashboard/support', match: ['/dashboard/support'] },
+    { show: this.ok('contracts'), key: 'contratos', label: 'Contratos', icon: 'contratos', url: '/dashboard/contratos/contratos', match: ['/dashboard/contratos'] },
+    { show: this.ok('comparator'), key: 'comparador', label: 'Comparador', icon: 'comparador', url: '/dashboard/comparator', match: ['/dashboard/comparador', '/dashboard/comparator'] },
+    { show: this.ok('sips'), key: 'sips', label: 'Consulta SIPS', icon: 'sips', url: '/dashboard/sips', match: ['/dashboard/consulta-sips', '/dashboard/sips'] },
+    { show: this.ok('support'), key: 'soporte', label: 'Soporte', icon: 'soporte', url: '/dashboard/support', match: ['/dashboard/support'] },
     { key: 'analitica', label: 'Analítica', icon: 'analitica', match: ['/dashboard/resumen', '/dashboard/analytics'], badge: true, children: [
-      { label: 'Resumen', url: '/dashboard/resumen' },
-      { label: 'Oportunidades', url: '/dashboard/analytics/opportunities/luz', badge: true },
+      ...(this.ok('contracts') ? [{ label: 'Resumen', url: '/dashboard/resumen' }] : []),
+      ...(this.ok('opportunities') ? [{ label: 'Oportunidades', url: '/dashboard/analytics/opportunities/luz', badge: true }] : []),
     ] },
-    { key: 'mercado', label: 'Mercado', icon: 'mercado', url: '/dashboard/markets', match: ['/dashboard/markets'] },
+    { show: !colab && this.ok('markets'), key: 'mercado', label: 'Mercado', icon: 'mercado', url: '/dashboard/markets', match: ['/dashboard/markets'] },
     { key: 'facturacion', label: 'Facturación', icon: 'facturacion', url: '/dashboard/autofacturas', match: ['/dashboard/autofacturas'] },
-  ];
+  ] as NavItem[]).filter(it => it.show !== false && (!it.children || it.children.length > 0));
+  }
+
+  /** Cuenta del colaborador (normal o admin de marca blanca), como en el menú anterior. */
+  readonly cuentaColab = computed(() => {
+    if (this.isMaster()) return [];
+    const owner = this.brand.isBrandOwner(), hasBrand = !!this.brand.brandId();
+    return [
+      ...(!owner && this.ok('userDetail') ? [{ label: 'Comerciales', url: '/dashboard/settings/my-comercials' }] : []),
+      ...(!owner && this.ok('commissions') ? [{ label: 'Comisiones', url: '/dashboard/settings/sub-user-commissions' }] : []),
+      ...(owner ? [{ label: 'Mis colaboradores', url: '/dashboard/settings/my-collaborators' }] : []),
+      ...((owner && this.ok('apiIntegration')) || (!hasBrand && this.brand.hasApiCredential()) ? [{ label: 'Integración API', url: '/dashboard/settings/api-integration' }] : []),
+    ];
+  });
 
   /** «Administrador»: va dentro del menú del usuario (abajo). Solo Master. */
   readonly adminItems: NavItem[] = [
@@ -211,7 +245,7 @@ export class SideNavComponent {
 
   constructor() {
     // Abre el grupo de la página actual.
-    effect(() => { const u = this.currentUrl() ?? ''; for (const it of this.items) if (it.children && it.match.some(m => u.startsWith(m))) this.open.set(it.key); });
+    effect(() => { const u = this.currentUrl() ?? ''; for (const it of this.items()) if (it.children && it.match.some(m => u.startsWith(m))) this.open.set(it.key); });
     // El contador de oportunidades lo calcula el menú del paquete (variable CSS --opp-count); se lee de ahí.
     if (typeof window !== 'undefined') {
       let n = 0;

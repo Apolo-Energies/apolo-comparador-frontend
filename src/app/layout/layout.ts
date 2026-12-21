@@ -28,6 +28,7 @@ import { HOME_URL } from './layout.helpers';
 import { ThemeService } from '../core/services/theme.service';
 import { ThemeSwitchComponent } from '../shared/ui/theme-switch/theme-switch';
 import { OpportunitiesBadgeController } from './opportunities-badge.controller';
+import { VistaPickerComponent } from './vista-picker';
 import { MenuExtrasComponent } from './menu-extras';
 import { BrandThemeController } from './brand-theme.controller';
 import { OnboardingTourService } from '../shared/components/onboarding-tour/onboarding-tour.service';
@@ -51,7 +52,7 @@ const SCOPED_PATHS = ['/dashboard/contratos', '/dashboard/resumen'];
 
 @Component({
   selector: 'app-layout',
-  imports: [NocheTopComponent, SideNavComponent, MenuExtrasComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
+  imports: [NocheTopComponent, SideNavComponent, MenuExtrasComponent, VistaPickerComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

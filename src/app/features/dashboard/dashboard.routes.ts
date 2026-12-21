@@ -46,21 +46,9 @@ export const DASHBOARD_ROUTES: Routes = [
       },
 
       // All roles. `brandModule`: lo valida featureGuard contra los módulos de la marca blanca.
-      // Paso previo: elegir luz o gas antes del comparador / SIPS (como Alta rápida).
-      {
-        path: 'comparador',
-        canActivate: [featureGuard],
-        data: { brandModule: 'comparator' },
-        loadComponent: () =>
-          import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
-      },
-      {
-        path: 'consulta-sips',
-        canActivate: [featureGuard],
-        data: { brandModule: 'sips', herramienta: 'sips' },
-        loadComponent: () =>
-          import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
-      },
+      // Directo a la herramienta (21-12-2026): el cambio Luz / Gas está en la columna izquierda de cada una.
+      { path: 'comparador', redirectTo: 'comparator', pathMatch: 'full' },
+      { path: 'consulta-sips', redirectTo: 'sips', pathMatch: 'full' },
       { path: 'comparator',          component: Comparator, canActivate: [featureGuard], data: { brandModule: 'comparator' } },
       {
         path: 'comparator/gas',

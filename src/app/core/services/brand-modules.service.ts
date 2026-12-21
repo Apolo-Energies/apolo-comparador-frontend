@@ -5,6 +5,8 @@ import { BrandService } from './brand.service';
 import { UserService } from './user.service';
 import { BrandConfig } from '../models/brand.model';
 import { environment } from '../../../environments/environment';
+import { getRealUserRoles } from '../helpers/auth.utils';
+import { MARCAS_LOCALES, vistaMarca, vistaPrueba } from '../helpers/vista-prueba';
 
 /**
  * Marca blanca del usuario logueado y sus módulos habilitados (los que se
@@ -52,7 +54,22 @@ export class BrandModulesService {
         this.isBrandOwner.set(user.isBrandOwner);
         this.hasApiCredential.set(user.hasActiveApiCredential);
       }),
-      switchMap(user => (user.brandSlug ? this.brandService.getConfig(user.brandSlug) : of(null))),
+      switchMap(user => {
+        // Vista de prueba «Marca blanca» del Master: se carga como administrador de una marca.
+        if (vistaPrueba() === 'marca' && getRealUserRoles(this.auth.currentUser()).includes('Master')) {
+          return this.brandService.list().pipe(
+            catchError(() => of(MARCAS_LOCALES)),
+            map(bs => (bs.length ? bs : MARCAS_LOCALES)),
+            map(bs => bs.find(b => b.slug === vistaMarca()) ?? bs.find(b => b.isActive) ?? bs[0] ?? null),
+            tap(b => { this.brandId.set(b?.id ?? null); this.isBrandOwner.set(!!b); this.hasApiCredential.set(false); }),
+            switchMap(b => (b ? this.brandService.getConfig(b.slug).pipe(catchError(() => of({
+              slug: b.slug, name: b.name, isActive: true, modules: [], images: [], settingsJson: null,
+              providers: [], tariffs: [], products: [], delegations: [],
+            } as BrandConfig))) : of(null))),
+          );
+        }
+        return user.brandSlug ? this.brandService.getConfig(user.brandSlug) : of(null);
+      }),
       catchError(() => of(null)),
       tap(config => this.apply(config)),
       shareReplay(1),
