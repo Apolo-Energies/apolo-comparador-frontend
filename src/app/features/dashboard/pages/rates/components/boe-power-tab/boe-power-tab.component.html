@@ -1,9 +1,9 @@
-<div class="space-y-4">
+<div class="rt">
   <!-- Selector de Tarifa -->
-  <div class="bg-card rounded-lg border border-border p-5">
-    <label class="block text-sm font-medium text-foreground mb-3">Seleccionar Tarifa</label>
+  <div class="rt-sel">
+    <label class="rt-lbl">Tarifa</label>
     <select
-      class="w-full px-4 py-2 bg-background border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+      class="rt-select"
       [ngModel]="selectedTariffId()"
       (ngModelChange)="onTariffChange($event)"
     >
@@ -15,24 +15,21 @@
   </div>
 
   <!-- Lista de potencias BOE -->
-  <div class="space-y-4">
+  <div class="rt-list">
     @for (item of filteredGroupedData(); track item.tariffCode) {
       @for (boePower of item.powers; track boePower.id) {
-        <div class="bg-card rounded-lg border border-border p-5">
+        <div class="rt-row">
           <!-- Header -->
-          <div class="flex items-center gap-3 mb-4">
-            <div class="p-2 bg-card rounded">
-              <lucide-icon [img]="ZapIcon" [size]="20" class="text-white" />
-            </div>
+          <div class="rt-name">
             <div>
-              <h3 class="text-lg font-semibold text-foreground">{{ item.tariffCode }}</h3>
+              <h3>{{ item.tariffCode }}</h3>
             </div>
           </div>
 
           <!-- Períodos BOE — siempre 6 slots fijos -->
           <div>
-            <p class="text-sm text-muted-foreground mb-3">Precios de potencia BOE (€/kW/día)</p>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <p class="rt-unit">Potencia BOE · €/kW y día</p>
+            <div class="rt-periods">
               @for (slot of prepareSlots(boePower, item.tariffCode); track slot.cellId) {
                 <app-period-editor
                   [period]="slot.period.period"
@@ -56,8 +53,6 @@
   </div>
 
   @if (filteredGroupedData().length === 0) {
-    <div class="text-center py-12 bg-card rounded-lg border border-border">
-      <p class="text-muted-foreground">No hay configuraciones de potencia BOE para mostrar</p>
-    </div>
+    <div class="pg-empty"><b>No hay configuraciones de potencia BOE para mostrar</b></div>
   }
 </div>

@@ -1,0 +1,110 @@
+<div class="pmb">
+  <section class="pmb-cell pmb-head pmb-row">
+    <div>
+      <p class="pmb-lbl">{{ marca() }}</p>
+      <h2 class="pmb-title">Productos</h2>
+      <p class="pmb-sub">Todos los productos de su marca. Cada producto tiene un precio y lo activa Apolo cuando lo aprueba.</p>
+    </div>
+    <button type="button" class="pmb-btn pmb-btn--main" (click)="elegir.set(true)">+ Crear producto</button>
+  </section>
+
+  <section class="pmb-kpis pmb-kpis--3">
+    <div class="pmb-cell"><p class="pmb-lbl">Productos</p><p class="pmb-big">{{ cuenta().total }}</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Activos</p><p class="pmb-big">{{ cuenta().ok }}</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Pendientes de aprobación</p><p class="pmb-big">{{ cuenta().pend }}</p></div>
+  </section>
+
+  <section class="pmb-cell">
+    <div class="pmb-row">
+      <div class="np-seg" role="tablist" aria-label="Tarifa">
+        <button type="button" role="tab" [class.is-on]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+        @for (t of TARIFAS; track t.id) {
+          <button type="button" role="tab" [class.is-on]="filtro() === t.id" (click)="filtro.set(t.id)">{{ t.l }}</button>
+        }
+      </div>
+      @if (enviado()) { <p class="pmb-ok">Producto enviado a aprobación.</p> }
+      @if (msg()) { <p class="pmb-ok" role="status">{{ msg() }}</p> }
+    </div>
+
+    @if (visibles().length) {
+      <div class="pmb-scroll">
+        <table class="pmb-table pmb-list">
+          <thead><tr><th>Producto</th><th>Tarifa</th><th>Energía €/kWh</th><th>Comisión media €/cliente·año</th><th>Estado</th><th>Enviado</th><th></th></tr></thead>
+          <tbody>
+            @for (p of visibles(); track p.s.id) {
+              <tr class="pmb-list__row" [class.is-open]="abierto() === p.s.id" (click)="toggle(p.s.id)">
+                <td><b>{{ p.nombre }}</b></td>
+                <td>{{ p.tarifa }}@if (esProvisional(p.tarifa)) { <span class="pmb-tag">provisional</span> }</td>
+                <td>{{ p.pe }}</td>
+                <td [class.is-neg]="p.com < 0">{{ nf(p.com, 0) }}</td>
+                <td><span class="pmb-chip" [class.is-ok]="p.s.status === 'aprobada'" [class.is-ko]="p.s.status === 'rechazada'" [class.is-wait]="p.s.status === 'pendiente'">{{ estado(p.s) }}</span></td>
+                <td>{{ p.s.date }}</td>
+                <td class="pmb-list__chev">{{ abierto() === p.s.id ? '▴' : '▾' }}</td>
+              </tr>
+              @if (abierto() === p.s.id) {
+                <tr class="pmb-list__det"><td colspan="7">
+                  @if (p.s.fee) {
+                  <table class="pmb-table pmb-per">
+                    <thead><tr><th>{{ p.s.fee.producto }}</th>@for (i of PS; track i) { <th>P{{ i + 1 }}</th> }</tr></thead>
+                    <tbody>
+                      <tr><td>Fee energía (€/MWh)</td>@for (i of PS; track i) { <td>{{ nf(p.s.fee.feeE[i], 1) }}</td> }</tr>
+                      <tr class="pmb-per__t"><td>Energía al cliente (€/kWh)</td>@for (i of PS; track i) { <td>{{ nf(p.s.fee.eOferta[i], 6) }}</td> }</tr>
+                      <tr><td>Fee potencia (€/kW·año)</td>@for (i of PS; track i) { <td>{{ nf(p.s.fee.feeP[i], 2) }}</td> }</tr>
+                      <tr class="pmb-per__t"><td>Potencia al cliente (€/kW·día)</td>@for (i of PS; track i) { <td>{{ nf(p.s.fee.pOferta[i], 6) }}</td> }</tr>
+                    </tbody>
+                  </table>
+                  } @else {
+                  <table class="pmb-table">
+                    <thead><tr><th>Energía €/kWh</th><th>Potencia €/kW·día</th><th>Comisión €/cliente·año</th></tr></thead>
+                    <tbody>
+                      @for (x of p.evs; track $index) {
+                        <tr><td>{{ nf(x.t.pe, 4) }}</td><td>{{ nf(x.t.pp, 5) }}</td><td [class.is-neg]="x.ev.com < 0">{{ nf(x.ev.com, 0) }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                  }
+                  @if (p.s.comment) { <p class="pmb-sub">Comentario de Apolo: {{ p.s.comment }}</p> }
+                  @if (p.s.status === 'aprobada' && !p.s.fee) {
+                    <div class="pmb-actions pmb-actions--in">
+                      <button type="button" class="pmb-btn" (click)="copiar(p.s); $event.stopPropagation()">Copiar filas Energy Expert</button>
+                      <p class="pmb-sub">Con la aprobación, Apolo da de alta las ofertas. En producción este paso es automático.</p>
+                    </div>
+                  }
+                </td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="pmb-empty">
+        <p class="pmb-strong">{{ filtro() === 'todas' ? 'Todavía no tiene productos.' : 'No tiene productos ' + filtro() + '.' }}</p>
+        <p class="pmb-sub">Cree el primero: elija la tarifa, ponga su precio y envíelo a Apolo para que lo apruebe.</p>
+        <button type="button" class="pmb-btn pmb-btn--main" (click)="elegir.set(true)">+ Crear producto</button>
+      </div>
+    }
+    @if (copia()) { <textarea class="pmb-copy" readonly [value]="copia()"></textarea> }
+  </section>
+
+  <p class="pmb-foot">Los precios incluyen peajes y cargos y no incluyen impuestos. La comisión es sobre la cartera activa: si el cliente se da de baja, deja de cobrarse. Hasta que Apolo apruebe un producto, no es un compromiso de precio.</p>
+</div>
+
+@if (elegir()) {
+  <div class="pmb-modal" (click)="elegir.set(false)">
+    <div class="pmb-modal__box" role="dialog" aria-modal="true" aria-labelledby="pmb-modal-t" (click)="$event.stopPropagation()">
+      <div class="pmb-tier__h">
+        <h3 id="pmb-modal-t" class="pmb-modal__t">Crear producto</h3>
+        <button type="button" class="pmb-x" aria-label="Cerrar" (click)="elegir.set(false)">×</button>
+      </div>
+      <p class="pmb-sub">¿Para qué tarifa es el producto?</p>
+      <div class="pmb-opts">
+        @for (t of TARIFAS; track t.id) {
+          <button type="button" class="pmb-opt" (click)="crear(t.id)">
+            <b>{{ t.l }}</b><span>{{ t.d }}</span>
+            @if (esProvisional(t.id)) { <em class="pmb-tag">provisional</em> }
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

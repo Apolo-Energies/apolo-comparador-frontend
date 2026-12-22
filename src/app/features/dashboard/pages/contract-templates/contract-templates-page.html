@@ -2,29 +2,17 @@
 
 <!-- Type badge template -->
 <ng-template #typeTpl let-row>
-  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-    [class.bg-blue-500/15]="row.type === 'individual'"
-    [class.text-blue-400]="row.type === 'individual'"
-    [class.bg-purple-500/15]="row.type === 'company'"
-    [class.text-purple-400]="row.type === 'company'">
-    {{ typeLabel(row.type) }}
-  </span>
+  <span class="pg-st" [attr.data-tone]="row.type === 'company' ? 'info' : 'neutral'">{{ typeLabel(row.type) }}</span>
 </ng-template>
 
 <!-- Active badge template -->
 <ng-template #activeTpl let-row>
-  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-    [class.bg-green-500/15]="row.isActive"
-    [class.text-green-400]="row.isActive"
-    [class.bg-muted]="!row.isActive"
-    [class.text-muted-foreground]="!row.isActive">
-    {{ row.isActive ? 'Activo' : 'Inactivo' }}
-  </span>
+  <span class="pg-st" [attr.data-tone]="row.isActive ? 'success' : 'neutral'">{{ row.isActive ? 'Activa' : 'Inactiva' }}</span>
 </ng-template>
 
 <!-- Actions template -->
 <ng-template #actionsTpl let-row>
-  <div class="flex items-center justify-center gap-3">
+  <div class="flex items-center gap-3">
 
     <!-- Editar -->
     <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
@@ -89,33 +77,28 @@
   </div>
 </ng-template>
 
-<div class="border border-border rounded-lg overflow-hidden shadow-sm">
+<div class="pg">
 
-  <!-- Header -->
-  <div class="bg-card px-6 py-4 flex items-center justify-between">
+  <nav class="pg-tabs" aria-label="Alta colaboradores">
+    <a routerLink="/dashboard/collaborator-reviews">Revisión de altas</a>
+    <a routerLink="/dashboard/collaborator-contracts">Contratos colaboradores</a>
+    <a class="is-on" aria-current="page" routerLink="/dashboard/templates">Editar contrato</a>
+  </nav>
+
+  <header class="pg-head">
     <div>
-      <h2 class="text-base font-semibold text-foreground">Plantillas de contratos</h2>
-      <p class="text-xs text-muted-foreground mt-0.5">Gestiona las plantillas activas</p>
+      <h1>Plantillas de contrato</h1>
+      <p>Las plantillas del contrato de colaboración. Edite una, vea el PDF o avise a los colaboradores de los cambios.</p>
     </div>
-    <ui-button label="Nueva plantilla" variant="default" size="md" [leadingIcon]="starIcon" (click)="onNewTemplate()" />
-  </div>
+    <div class="pg-act"><ui-button label="Nueva plantilla" variant="default" size="md" [leadingIcon]="starIcon" (click)="onNewTemplate()" /></div>
+  </header>
 
   <!-- Table -->
   <div class="relative">
     @if (loading()) {
       <app-table-skeleton [cols]="6" [rows]="6" />
     } @else if (data().length === 0) {
-      <div class="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-40">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-          <polyline points="10 9 9 9 8 9"/>
-        </svg>
-        <p class="text-sm">No hay plantillas creadas</p>
-        <p class="text-xs mt-1">Crea tu primera plantilla con el botón de arriba</p>
-      </div>
+      <div class="pg-empty"><b>No hay plantillas creadas</b><small>Cree la primera con «Nueva plantilla».</small></div>
     } @else {
       <lib-data-table
         [data]="data()"

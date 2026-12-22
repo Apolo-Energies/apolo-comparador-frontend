@@ -1,7 +1,7 @@
 <ui-alert />
 
 @if (loading()) {
-  <div class="p-10">
+  <div class="pg-body">
     <app-brand-loader
       [visible]="true"
       [inline]="true"
@@ -15,21 +15,19 @@
     />
   </div>
 } @else if (loadError() || !brand()) {
-  <div class="p-6 text-center text-sm text-muted-foreground">No se pudo cargar la marca.</div>
+  <div class="pg-empty"><b>No se ha podido cargar la marca</b><small>En la copia local el servicio de marcas no está conectado.</small></div>
 } @else {
-  <div class="p-6 space-y-6">
+  <div class="pg">
 
-    <header>
-      <a [routerLink]="['/dashboard/brands']" class="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-1">
-        ← Marcas blancas
-      </a>
-      <h1 class="text-2xl font-bold text-foreground">Colores de {{ brand()!.name }}</h1>
-      <p class="text-sm text-muted-foreground mt-1">
-        Elegí los colores del informe en PDF. Los cambios se ven en la vista previa antes de guardar.
-      </p>
-      <p class="text-xs text-muted-foreground mt-1">¿Buscás las imágenes o los módulos? Se editan desde el listado.</p>
+    <header class="pg-head">
+      <div>
+        <a [routerLink]="['/dashboard/brands']" class="pg-back">← Marcas blancas</a>
+        <h1>Colores de {{ brand()!.name }}</h1>
+        <p>Elija los colores del informe en PDF. Verá los cambios en la vista previa antes de guardar. Las imágenes y los módulos se editan desde el listado.</p>
+      </div>
     </header>
 
+    <div class="pg-body">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
       <!-- ── Formulario de colores ────────────────────────────────────── -->
@@ -211,5 +209,6 @@
 
     </div>
 
+  </div>
   </div>
 }

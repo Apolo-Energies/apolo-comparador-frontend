@@ -1,0 +1,70 @@
+<div class="pmb">
+  <section class="pmb-cell pmb-head pfx-head">
+    <a routerLink="/dashboard/productos" class="pmb-btn pmb-back">← Volver a productos</a>
+    <p class="pmb-lbl">Nuevo producto {{ tarifa() }} · {{ marca() }}</p>
+    <h2 class="pmb-title">{{ porFee() ? 'Su precio para ' + tarifa() : 'Configure su precio para ' + tarifa() }}</h2>
+    @if (porFee()) {
+      <p class="pmb-sub">Parta de un producto de Apolo y añada su margen (fee) en energía y potencia. Lo que añade es su comisión.</p>
+      <label class="pfx-name">Nombre del producto<input type="text" [placeholder]="marca() + ' ' + tarifa()" [value]="nombre()" (input)="nombre.set($any($event.target).value)" /></label>
+    } @else {
+      <p class="pmb-sub">Ponga un precio de energía y uno de potencia. Su comisión es el {{ nf(store.R().share, 0) }} % del margen medio por contrato que dejan esos precios.</p>
+      <label class="pfx-name">Nombre del producto<input type="text" [placeholder]="marca() + ' ' + tarifa()" [value]="nombre()" (input)="nombre.set($any($event.target).value)" /></label>
+    }
+  </section>
+
+  @if (porFee()) {
+  <app-producto-fee [tarifa]="tarifa()" [marca]="marca()" [nombre]="nombre()" />
+  } @else {
+  @let t = precio();
+  <section class="p2b">
+    @for (k of campos; track k.k) {
+      @let v = k.k === 't' ? t.pe : t.pp;
+      <div class="p2b-c">
+        <p class="pmb-lbl">{{ k.l }}</p>
+        <label class="p2-big"><input type="number" [step]="k.step" min="0" [value]="v" (input)="setPrecio(k.k, $any($event.target).value)" [attr.aria-label]="k.l" /><span>{{ k.u }}</span></label>
+        <input type="range" class="pfx-slider" [min]="k.min" [max]="k.max" [step]="k.step" [value]="v" [style.--v]="pos(k.k, v) + '%'" (input)="setPrecio(k.k, $any($event.target).value)" [attr.aria-label]="k.l" />
+        <p class="pmb-sub">Referencia de Apolo: {{ nf(k.k === 't' ? store.R().pe : store.R().pp, k.d) }} {{ k.u }}</p>
+      </div>
+    }
+    <div class="p2b-c p2b-c--com">
+      <div class="pmb-tier__h">
+        <p class="pmb-lbl">Su comisión por cliente y año</p>
+        <span class="pmb-chip" [class.is-ok]="t.ev.ok" [class.is-ko]="!t.ev.ok">{{ t.ev.ok ? 'Válido' : 'No válido' }}</span>
+      </div>
+      <p class="p2-big p2-big--out" [class.is-neg]="t.ev.com < 0">{{ eur(t.ev.com) }}</p>
+      <p class="pmb-sub">{{ nf(t.ev.sh, 1) }} % de contratos en pérdida (máximo {{ nf(store.R().lim, 0) }} %)</p>
+    </div>
+  </section>
+  @if (!t.ev.ok) { <section class="pmb-cell"><p class="pmb-err">{{ t.ev.msg.join('. ') }}.</p></section> }
+
+  <section class="pmb-cell pmb-actions">
+    <button type="button" class="pmb-btn pmb-btn--main" [disabled]="bloqueado()" (click)="enviar()">Enviar a aprobación</button>
+    <button type="button" class="pmb-btn" (click)="restablecer()">Restablecer</button>
+    <p class="pmb-sub">{{ bloqueado() ? 'No se puede enviar: corrija el precio, ahora no es válido.' : 'Al enviar, Apolo revisará el precio y lo aprobará o rechazará.' }}</p>
+    @if (msg()) { <p class="pmb-ok" role="status">{{ msg() }}</p> }
+  </section>
+
+  <section class="pmb-cell">
+    <div class="pmb-row">
+      <div>
+        <p class="pmb-lbl">Cuánto aporta cada tipo de cliente a su comisión</p>
+        <p class="pmb-sub">€ por cliente y año. Filas = consumo (kWh/año), columnas = potencia (kW). En rojo, los tipos de cliente que con estos precios dan pérdida: Apolo solo admite una parte limitada de la cartera con ese perfil.</p>
+      </div>
+    </div>
+    <div class="pmb-scroll">
+      <table class="pmb-heat">
+        <thead><tr><th>kWh \ kW</th>@for (k of KW; track k) { <th>{{ k }}</th> }</tr></thead>
+        <tbody>
+          @for (r of calor(); track r.l) {
+            <tr><th>{{ r.l }}</th>@for (x of r.cells; track $index) { <td [style.background]="x.bg" [class.is-neg]="x.neg">{{ x.v }}</td> }</tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  }
+
+  <p class="pmb-foot">Los precios incluyen peajes y cargos y no incluyen impuestos. La comisión es sobre la cartera activa: si el cliente se da de baja, deja de cobrarse. Hasta que Apolo apruebe una propuesta, no es un compromiso de precio.</p>
+</div>

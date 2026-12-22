@@ -1,18 +1,15 @@
 <!-- Cell templates (referenced via ViewChild) -->
 <ng-template #commTpl let-row>
   @if (row.commissionPercentage !== null) {
-    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
-      <lucide-icon [img]="PercentIcon" [size]="11" />
-      {{ row.commissionPercentage }}%
-    </span>
+    <span class="tbl-mono">{{ row.commissionPercentage }} %</span>
   } @else {
     <span class="text-xs text-muted-foreground">—</span>
   }
 </ng-template>
 
 <ng-template #availabilityTpl let-row>
-  <div class="flex items-center justify-center gap-2">
-    <span class="text-xs text-muted-foreground w-14 text-right select-none">
+  <div class="flex items-center gap-2">
+    <span class="text-xs text-muted-foreground w-14 select-none">
       {{ row.isAvailable ? 'Activo' : 'Inactivo' }}
     </span>
     <button
@@ -32,7 +29,7 @@
 </ng-template>
 
 <ng-template #feeAdjustmentTpl let-row>
-  <div class="flex flex-col items-center gap-1 text-xs">
+  <div class="flex flex-col items-start gap-1 text-xs">
     <label class="flex items-center gap-1.5 cursor-pointer select-none" [class.opacity-40]="savingIds().has(row.id)">
       <input
         type="checkbox"
@@ -57,7 +54,7 @@
 </ng-template>
 
 <ng-template #actionsTpl let-row>
-  <div class="flex items-center justify-center gap-2">
+  <div class="flex items-center gap-1">
     <ui-button label="Ver"      variant="ghost" size="sm" (click)="openView(row)" />
     <ui-button label="Editar"   variant="ghost" size="sm" (click)="openEdit(row)" />
     <ui-button label="Eliminar" variant="ghost" size="sm" (click)="requestDelete(row)" />
@@ -67,47 +64,22 @@
 <!-- ── Main content ──────────────────────────────────────────── -->
 <ui-alert />
 
-<div class="space-y-4">
+<div class="rt">
 
-  <!-- Filter + Add button -->
-  <div class="bg-card rounded-lg border border-border p-4">
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-      <div class="flex items-center gap-2 flex-wrap">
-        <button
-          class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
-          [class]="filterTariffId() === null
-            ? 'bg-accent text-foreground'
-            : 'bg-muted text-muted-foreground hover:text-foreground'"
-          (click)="filterTariffId.set(null)"
-        >
-          Todas
-        </button>
-        @for (t of tariffs(); track t.id) {
-          <button
-            class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
-            [class]="filterTariffId() === t.id
-              ? 'bg-accent text-foreground'
-              : 'bg-muted text-muted-foreground hover:text-foreground'"
-            (click)="filterTariffId.set(t.id)"
-          >
-            {{ t.code }}
-          </button>
-        }
-      </div>
-      <ui-button label="Agregar producto" size="sm" (click)="openCreate()" />
+  <div class="pg-tools">
+    <div class="pg-chips" style="padding:0;border:0" role="group" aria-label="Filtrar por tarifa">
+      <button type="button" [class.is-on]="filterTariffId() === null" [attr.aria-pressed]="filterTariffId() === null" (click)="filterTariffId.set(null)">Todas</button>
+      @for (t of tariffs(); track t.id) {
+        <button type="button" [class.is-on]="filterTariffId() === t.id" [attr.aria-pressed]="filterTariffId() === t.id" (click)="filterTariffId.set(t.id)">{{ t.code }}</button>
+      }
     </div>
+    <div class="pg-tools__r"><ui-button label="Agregar producto" size="sm" (click)="openCreate()" /></div>
   </div>
 
   <!-- Table -->
-  <div class="rounded-lg border border-border overflow-hidden">
+  <div class="pg-flat">
     @if (viewReady() && filteredRows().length === 0) {
-      <div class="flex flex-col items-center justify-center py-12 text-center bg-card">
-        <lucide-icon [img]="PackageOpenIcon" [size]="30" class="text-muted-foreground mb-2" />
-        <p class="text-sm text-muted-foreground">Sin productos</p>
-        <p class="text-xs text-muted-foreground mt-0.5">
-          Haz clic en "Agregar producto" para empezar
-        </p>
-      </div>
+      <div class="pg-empty"><b>Sin productos</b><small>Pulse «Agregar producto» para empezar.</small></div>
     } @else if (viewReady()) {
       <lib-data-table
         [data]="filteredRows()"

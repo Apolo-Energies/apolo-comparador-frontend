@@ -3,6 +3,7 @@ import {
   Component, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AlertComponent, AlertService, ButtonComponent } from '@apolo-energies/ui';
 import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ApoloIcons, NoteIcon, StarIcon, UiIconSource } from '@apolo-energies/icons';
@@ -19,7 +20,7 @@ import { typeLabel as resolveTypeLabel } from './contract-templates-page.helpers
   selector: 'app-contract-templates-page',
   standalone: true,
   imports: [
-    DataTableComponent, ButtonComponent, AlertComponent,
+    RouterLink, DataTableComponent, ButtonComponent, AlertComponent,
     ApoloIcons, TableSkeletonComponent,
     ContractTemplateFormComponent, ContractTemplateHistoryComponent, NotifyCollaboratorsDialogComponent,
   ],

@@ -20,8 +20,8 @@ import { BrandSummary } from '../core/models/brand.model';
           <button type="button" [class.is-on]="vista === o.id" [attr.aria-pressed]="vista === o.id" (click)="elegir(o.id)">{{ o.l }}</button>
         }
         @if (vista === 'marca' && marcas().length) {
-          <select aria-label="Marca blanca" [value]="marcaActual()" (change)="elegirMarca($any($event.target).value)">
-            @for (b of marcas(); track b.id) { <option [value]="b.slug">{{ b.name }}</option> }
+          <select aria-label="Marca blanca" (change)="elegirMarca($any($event.target).value)">
+            @for (b of marcas(); track b.id) { <option [value]="b.slug" [selected]="b.slug === marcaActual()">{{ b.name }}</option> }
           </select>
         }
       </div>

@@ -1,69 +1,60 @@
-<!-- Escritorio: la página ocupa el alto de la pantalla; la tabla se desplaza por dentro y el pie queda abajo. -->
-<div class="p-4 md:p-6 flex flex-col gap-5 lg:h-[calc(100dvh-10rem)]">
-
-  <!-- Cabecera: título + toggle de vista + selector de mes -->
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <div class="flex items-start gap-3">
-        <app-section-icon tool="autofacturas" class="mt-0.5" />
-        <div class="min-w-0">
-        <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">{{ esMaster() ? 'Autofacturas' : 'Mis autofacturas' }}</h1>
-        <p class="text-sm text-muted-foreground">
-          Albaranes de comisión reales de Energy Expert.
-          @if (datosListos()) { <span class="text-[11px]">· Datos de EE a {{ fmtGenerado(generadoEn()) }}</span> }
-          @else { <span class="text-[11px] text-amber-600">· Preparando datos de EE…</span> }
-        </p>
-        </div>
+<!-- Facturación con el estilo de Contratos (Javi, 21-12-2026): página a sangre, cifras arriba,
+     barra de herramientas plana y tabla a todo el ancho. -->
+<div class="fx">
+  <!-- Cifras del mes -->
+  @let tot = totalesMes();
+  @if (vista() === 'colaborador') {
+    @let dgs = delegacionesFiltradas();
+    <section class="np-kpis fx-kpis" aria-label="Resumen de colaboradores">
+      <div class="np-kpi"><p class="np-lbl">Colaboradores</p><p class="np-num">{{ dgs.length }}</p><p class="np-sub">En su ámbito</p></div>
+      <div class="np-kpi"><p class="np-lbl">Con autofacturas</p><p class="np-num">{{ conAutofacturas(dgs) }}</p><p class="np-sub">Al menos una</p></div>
+      <div class="np-kpi"><p class="np-lbl">Contratos</p><p class="np-num">{{ suma(dgs, 'nContratos') }}</p><p class="np-sub">De esos colaboradores</p></div>
+      <div class="np-kpi"><p class="np-lbl">Autofacturas</p><p class="np-num">{{ suma(dgs, 'nAutofacturas') }}</p><p class="np-sub">En total</p></div>
+    </section>
+  } @else {
+  <section class="np-kpis fx-kpis" aria-label="Totales del mes">
+      <div class="np-kpi">
+        <p class="np-lbl">Base</p>
+        <p class="np-num" [class.is-neg]="tot.importe < 0">{{ porMes() ? eur(tot.importe) : '—' }}</p>
+        <p class="np-sub">{{ mesLargo() }}</p>
       </div>
-      @if (esMaster()) {
-        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:pl-12">
-          <button type="button" (click)="sincronizar()"
-            [attr.aria-disabled]="sincronizando()"
-            class="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background text-xs font-medium text-foreground hover:bg-accent/30 hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 aria-disabled:cursor-wait aria-disabled:opacity-70 aria-disabled:hover:bg-background aria-disabled:hover:border-border">
-            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 text-muted-foreground" [class.motion-safe:animate-spin]="sincronizando()"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>
-            </svg>
-            {{ sincronizando() ? 'Actualizando…' : 'Actualizar desde EE' }}
-          </button>
-          @if (sincronizando()) {
-            <span role="progressbar" aria-label="Actualizando desde Energy Expert" class="text-[11px] text-muted-foreground">Puede tardar unos minutos; puedes seguir trabajando.</span>
-          }
-          <!-- Región viva siempre presente: los avisos se anuncian al cambiar su contenido -->
-          <span role="status" class="text-[11px]">
-            @if (avisoSync(); as a) {
-              @if (a.tipo !== 'error') {
-                <span [class.text-emerald-600]="a.tipo === 'ok'" [class.text-muted-foreground]="a.tipo === 'info'">{{ a.texto }}</span>
-              }
-            }
-          </span>
-          @if (avisoSync(); as a) {
-            @if (a.tipo === 'error') { <span role="alert" class="text-[11px] text-red-600">{{ a.texto }}</span> }
-          }
-        </div>
-      }
-    </div>
-    <div class="flex items-center gap-3">
-      @if (esMaster()) {
-        <div class="seg" role="group" aria-label="Vista">
-          <button type="button" class="seg__btn" (click)="setVista('mes')" [attr.aria-pressed]="vista() === 'mes'">Por mes</button>
-          <button type="button" class="seg__btn" (click)="setVista('colaborador')" [attr.aria-pressed]="vista() === 'colaborador'">Por colaborador</button>
-        </div>
-      }
-      <div class="flex items-center gap-2">
-        @if (esMaster()) {
-          <input type="search" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event); pagina.set(1)"
-            placeholder="Buscar colaborador…"
-            class="h-9 px-3 w-48 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
-        }
-        <!-- Selector de mes: calendario propio (input type="month" no existe en Firefox escritorio) -->
-        <label id="af-mes-label" class="text-sm text-muted-foreground">Mes</label>
+      <div class="np-kpi">
+        <p class="np-lbl">{{ cabeceraImpuesto(filasPorMes()) }}</p>
+        <p class="np-num" [class.is-neg]="tot.iva < 0">{{ porMes() ? eur(tot.iva) : '—' }}</p>
+        <p class="np-sub">Impuesto de las autofacturas</p>
+      </div>
+      <div class="np-kpi">
+        <p class="np-lbl">IRPF</p>
+        <p class="np-num">{{ porMes() ? irpfTxt(tot.irpf) : '—' }}</p>
+        <p class="np-sub">Retención</p>
+      </div>
+      <div class="np-kpi">
+        <p class="np-lbl">Total</p>
+        <p class="np-num" [class.is-neg]="tot.total < 0">{{ porMes() ? eur(tot.total) : '—' }}</p>
+        <p class="np-sub">{{ filasPorMes().length }} {{ filasPorMes().length === 1 ? 'autofactura' : 'autofacturas' }}</p>
+      </div>
+    </section>
+  }
+
+  <!-- Herramientas -->
+  <div class="fx-tools">
+    @if (esMaster()) {
+      <label class="fx-search">
+        <span class="sr-only">Buscar colaborador</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Buscar colaborador o CIF…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event); pagina.set(1)" />
+      </label>
+      <div class="fx-seg" role="group" aria-label="Vista">
+        <button type="button" (click)="setVista('mes')" [class.is-on]="vista() === 'mes'" [attr.aria-pressed]="vista() === 'mes'">Por mes</button>
+        <button type="button" (click)="setVista('colaborador')" [class.is-on]="vista() === 'colaborador'" [attr.aria-pressed]="vista() === 'colaborador'">Por colaborador</button>
+      </div>
+    }
+    <span id="af-mes-label" class="sr-only">Mes</span>
         <div class="relative" (keydown.escape)="cerrarCalendario(trigger)">
           <button #trigger type="button" (click)="toggleCalendario()"
             aria-haspopup="dialog" [attr.aria-expanded]="calAbierto()" aria-controls="af-cal"
             aria-labelledby="af-mes-label af-mes-valor"
-            class="h-9 min-w-44 pl-3 pr-2.5 inline-flex items-center justify-between gap-3 rounded-lg border bg-background text-sm text-foreground hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            [class.border-primary]="calAbierto()" [class.border-border]="!calAbierto()">
+            class="fx-btn fx-mes" [class.is-on]="calAbierto()">
             <span id="af-mes-valor">{{ mesLargo() }}</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
@@ -72,7 +63,7 @@
 
           @if (calAbierto()) {
             <div id="af-cal" role="dialog" aria-label="Elegir mes"
-              class="absolute right-0 top-full mt-1.5 z-50 w-64 rounded-xl border border-border bg-card p-3 shadow-xl shadow-black/30">
+              class="fx-cal">
               <div class="flex items-center justify-between mb-2">
                 <button type="button" (click)="cambiarAnioCal(-1)" aria-label="Año anterior"
                   class="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -101,94 +92,78 @@
             </div>
           }
         </div>
-      </div>
+    <div class="fx-tools__r">
+      <span class="fx-sync">
+        @if (datosListos()) { Datos de Energy Expert a {{ fmtGenerado(generadoEn()) }} } @else { Preparando datos de Energy Expert… }
+      </span>
+      @if (esMaster()) {
+        <button type="button" class="fx-btn" (click)="sincronizar()" [attr.aria-disabled]="sincronizando()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" [class.motion-safe:animate-spin]="sincronizando()"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+          {{ sincronizando() ? 'Actualizando…' : 'Actualizar' }}
+        </button>
+      }
     </div>
   </div>
+  @if (esMaster() && (sincronizando() || avisoSync())) {
+    <p class="fx-note" role="status">
+      @if (sincronizando()) { Actualizando desde Energy Expert. Puede tardar unos minutos; puedes seguir trabajando. }
+      @else if (avisoSync(); as a) { <span [class.is-err]="a.tipo === 'error'" [class.is-ok]="a.tipo === 'ok'">{{ a.texto }}</span> }
+    </p>
+  }
 
   <!-- Estados -->
   @if (loading()) {
-    <p class="text-sm text-muted-foreground">Cargando…</p>
+    <p class="fx-empty"><b>Cargando…</b></p>
   } @else if (error()) {
-    <div class="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{{ error() }}</div>
+    <p class="fx-err fx-err--page">{{ error() }}</p>
   }
 
   <!-- ══ Vista Por mes ══ -->
   @else if (vista() === 'mes') {
     @if (porMes(); as pm) {
-      <!-- Totales del mes (según filtro) -->
-      @let tot = totalesMes();
-      <div class="ui-kpis">
-        <div class="ui-kpi">
-          <p class="ui-kpi__label">Base</p>
-          <p class="ui-kpi__value" [class.neg]="tot.importe < 0">{{ eur(tot.importe) }}</p>
-        </div>
-        <div class="ui-kpi">
-          <p class="ui-kpi__label">{{ cabeceraImpuesto(filasPorMes()) }}</p>
-          <p class="ui-kpi__value" [class.neg]="tot.iva < 0">{{ eur(tot.iva) }}</p>
-        </div>
-        <div class="ui-kpi">
-          <p class="ui-kpi__label">IRPF</p>
-          <p class="ui-kpi__value">{{ irpfTxt(tot.irpf) }}</p>
-        </div>
-        <div class="ui-kpi ui-kpi--main">
-          <p class="ui-kpi__label">Total <span class="ui-kpi__hint">· {{ filasPorMes().length }} {{ filasPorMes().length === 1 ? 'autofactura' : 'autofacturas' }}</span></p>
-          <p class="ui-kpi__value" [class.neg]="tot.total < 0">{{ eur(tot.total) }}</p>
-        </div>
-      </div>
-
-
       @if (filasPorMes().length === 0) {
-        <div class="rounded-xl border-2 border-dashed border-border bg-card/40 px-6 py-10 text-center">
+        <div class="fx-empty">
           @if (!datosListos()) {
-            <p class="text-sm font-medium text-foreground">Preparando datos de Energy Expert…</p>
-            <p class="text-xs text-muted-foreground mt-1">La primera precarga puede tardar un par de minutos. Pulsa “Por mes” de nuevo en un rato.</p>
+            <b>Preparando datos de Energy Expert…</b>
+            <small>La primera precarga puede tardar un par de minutos. Vuelve a pulsar «Por mes» en un rato.</small>
           } @else {
-            <p class="text-sm font-medium text-foreground">Sin autofacturas en {{ pm.mes }}</p>
-            <p class="text-xs text-muted-foreground mt-1">
-              @if (busqueda()) { Ningún colaborador coincide con “{{ busqueda() }}”. }
-              @else { No hay albaranes de EE con periodo que cierre en ese mes. }
-            </p>
+            <b>Sin autofacturas en {{ mesLargo() }}</b>
+            <small>@if (busqueda()) { Ningún colaborador coincide con «{{ busqueda() }}». } @else { No hay albaranes con un periodo que cierre en ese mes. }</small>
           }
         </div>
       } @else {
-        <div class="ui-table-card">
-          <div class="ui-table-scroll" #tablaScroll>
-          <table class="ui-table">
+        <div class="fx-scroll">
+          <table class="tbl">
             <thead>
               <tr>
                 @if (esMaster()) { <th>Colaborador</th> }
-                <th>Ref.</th>
+                <th>Referencia</th>
                 <th>Periodo</th>
                 <th>Estado</th>
-                <th class="num">Importe</th>
-                <th class="num">{{ cabeceraImpuesto(filasPorMes()) }}</th>
-                <th class="num">IRPF</th>
-                <th class="num">Total</th>
-                <th class="num">Acciones</th>
+                <th class="r">Base</th>
+                <th class="r">{{ cabeceraImpuesto(filasPorMes()) }}</th>
+                <th class="r">IRPF</th>
+                <th class="r">Total</th>
+                <th class="tbl-act"><span class="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody>
               @let mixtoMes = impuestoMixto(filasPorMes());
               @for (af of paginaMes(); track af.idAutoFactura) {
-                <tr class="is-clickable" [class.is-open]="detalleAbierto() === af.idAutoFactura" (click)="toggleDetalle(af.idAutoFactura)">
+                <tr tabindex="0" [class.is-open]="detalleAbierto() === af.idAutoFactura" (click)="toggleDetalle(af.idAutoFactura)" (keydown.enter)="toggleDetalle(af.idAutoFactura)" [attr.aria-expanded]="detalleAbierto() === af.idAutoFactura">
                   @if (esMaster()) {
-                    <td>
-                      <div class="font-medium">{{ af.razonSocial }}</div>
-                      <div class="sub font-mono">{{ af.cif }}</div>
-                    </td>
+                    <td><span class="tbl-who"><i class="tbl-ava" aria-hidden="true">{{ iniciales(af.razonSocial) }}</i><span><b>{{ af.razonSocial }}</b><small>{{ af.cif }}</small></span></span></td>
                   }
-                  <td class="font-mono text-xs">{{ af.referencia || '—' }}</td>
-                  <td class="whitespace-nowrap">{{ periodo(af) }}</td>
-                  <td>@if (estadoConocido(af.estado)) { <app-pill [tone]="estadoTone(af.estado)">{{ estadoLabel(af.estado) }}</app-pill> } @else { <span class="sub">{{ estadoLabel(af.estado) }}</span> }</td>
-                  <td class="num">{{ eur(af.importe) }}</td>
-                  <td class="num">@if (marcarIgic(af, mixtoMes)) {<span class="mr-1.5 rounded px-1 py-px align-[1px] font-sans text-[10px] font-semibold tracking-wide text-primary ring-1 ring-inset ring-primary/35" title="IGIC 7% · colaborador de Canarias">IGIC</span>}{{ eur(af.iva) }}</td>
-                  <td class="num">{{ irpfTxt(af.irpf) }}</td>
-                  <td class="num font-semibold" [class.neg]="af.total < 0">{{ eur(af.total) }}</td>
-                  <td class="num">
-                    <button type="button" class="ui-link" (click)="toggleDetalle(af.idAutoFactura); $event.stopPropagation()"
-                      [attr.aria-expanded]="detalleAbierto() === af.idAutoFactura">{{ detalleAbierto() === af.idAutoFactura ? 'Ocultar' : 'Detalle' }}<svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 transition-transform" [class.rotate-180]="detalleAbierto() === af.idAutoFactura" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-                    <button type="button" class="ui-link ui-link--outline" (click)="downloadPdf(af); $event.stopPropagation()" [disabled]="descargandoId() === af.idAutoFactura"
-                      aria-label="Descargar PDF"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>{{ descargandoId() === af.idAutoFactura ? '…' : 'PDF' }}</button>
+                  <td class="tbl-mono">{{ af.referencia || '—' }}</td>
+                  <td class="tbl-date">{{ periodo(af) }}</td>
+                  <td><span class="tbl-st" [attr.data-tone]="estadoConocido(af.estado) ? estadoTone(af.estado) : 'neutral'">{{ estadoLabel(af.estado) }}</span></td>
+                  <td class="r tbl-num" [class.is-neg]="af.importe < 0">{{ eur(af.importe) }}</td>
+                  <td class="r tbl-num">@if (marcarIgic(af, mixtoMes)) {<span class="tbl-tag" title="IGIC 7 % · colaborador de Canarias">IGIC</span>}{{ eur(af.iva) }}</td>
+                  <td class="r tbl-num">{{ irpfTxt(af.irpf) }}</td>
+                  <td class="r tbl-num tbl-tot" [class.is-neg]="af.total < 0">{{ eur(af.total) }}</td>
+                  <td class="tbl-act">
+                    <button type="button" class="tbl-ico" (click)="downloadPdf(af); $event.stopPropagation()" [disabled]="descargandoId() === af.idAutoFactura" aria-label="Descargar PDF" title="Descargar PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>
+                    <span class="tbl-chev" [class.is-open]="detalleAbierto() === af.idAutoFactura" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                   </td>
                 </tr>
                 @if (detalleAbierto() === af.idAutoFactura) {
@@ -197,10 +172,9 @@
               }
             </tbody>
           </table>
-          </div>
-          <app-pager [page]="paginaEf(filasPorMes().length)" [pageSize]="tamPagina()" [total]="filasPorMes().length"
-                     noun="autofacturas" (pageChange)="pagina.set($event)" (pageSizeChange)="cambiarTam($event, true)" />
         </div>
+        <app-pager [page]="paginaEf(filasPorMes().length)" [pageSize]="tamPagina()" [total]="filasPorMes().length"
+                   noun="autofacturas" (pageChange)="pagina.set($event)" (pageSizeChange)="cambiarTam($event, true)" />
       }
     }
   }
@@ -208,83 +182,74 @@
   <!-- ══ Vista Por colaborador ══ -->
   @else {
     @if (delegacionesFiltradas().length === 0) {
-      <div class="rounded-xl border-2 border-dashed border-border bg-card/40 px-6 py-10 text-center">
+      <div class="fx-empty">
         @if (!datosListos()) {
-          <p class="text-sm font-medium text-foreground">Preparando datos de Energy Expert…</p>
-          <p class="text-xs text-muted-foreground mt-1">La primera precarga puede tardar un par de minutos. Vuelve a entrar en un rato.</p>
+          <b>Preparando datos de Energy Expert…</b>
+          <small>La primera precarga puede tardar un par de minutos. Vuelve a entrar en un rato.</small>
         } @else {
-          <p class="text-sm font-medium text-foreground">Sin colaboradores</p>
-          <p class="text-xs text-muted-foreground mt-1">
-            @if (busqueda() && delegaciones().length) { Ninguno coincide con “{{ busqueda() }}”. }
-            @else { No hay colaboradores con contratos en tu ámbito. }
-          </p>
+          <b>Sin colaboradores</b>
+          <small>@if (busqueda() && delegaciones().length) { Ninguno coincide con «{{ busqueda() }}». } @else { No hay colaboradores con contratos en tu ámbito. }</small>
         }
       </div>
     } @else {
-      <div class="ui-table-card">
-        <div class="ui-table-scroll" #tablaScroll>
-        <table class="ui-table">
+      <div class="fx-scroll">
+        <table class="tbl">
           <thead>
             <tr>
               <th>Colaborador</th>
               <th>CIF</th>
-              <th class="num">Nº contratos</th>
-              <th class="num">Autofacturas</th>
-              <th class="num"><span class="sr-only">Acciones</span></th>
+              <th class="r">Contratos</th>
+              <th class="r">Autofacturas</th>
+              <th class="tbl-act"><span class="sr-only">Ver</span></th>
             </tr>
           </thead>
           <tbody>
             @for (dg of paginaColab(); track dg.idDelegacion) {
-              <tr class="is-clickable" [class.is-open]="expanded() === dg.idDelegacion" (click)="toggleExpand(dg.idDelegacion)">
-                <td class="font-medium">{{ dg.razonSocial }}</td>
-                <td class="font-mono text-xs">{{ dg.cif || '—' }}</td>
-                <td class="num">{{ dg.nContratos }}</td>
-                <td class="num">{{ dg.nAutofacturas }}</td>
-                <td class="num">
-                  <button type="button" class="ui-link" (click)="toggleExpand(dg.idDelegacion); $event.stopPropagation()"
-                    [attr.aria-expanded]="expanded() === dg.idDelegacion">{{ expanded() === dg.idDelegacion ? 'Ocultar' : 'Ver' }}</button>
-                </td>
+              <tr tabindex="0" [class.is-open]="expanded() === dg.idDelegacion" (click)="toggleExpand(dg.idDelegacion)" (keydown.enter)="toggleExpand(dg.idDelegacion)" [attr.aria-expanded]="expanded() === dg.idDelegacion">
+                <td><span class="tbl-who"><i class="tbl-ava" aria-hidden="true">{{ iniciales(dg.razonSocial) }}</i><b>{{ dg.razonSocial }}</b></span></td>
+                <td class="tbl-mono">{{ dg.cif || '—' }}</td>
+                <td class="r tbl-num">{{ dg.nContratos }}</td>
+                <td class="r tbl-num">{{ dg.nAutofacturas }}</td>
+                <td class="tbl-act"><span class="tbl-chev" [class.is-open]="expanded() === dg.idDelegacion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></td>
               </tr>
 
               @if (expanded() === dg.idDelegacion) {
-                <tr class="ui-table__detail">
+                <tr class="tbl-det">
                   <td colspan="5">
                     @if (loadingDeleg() === dg.idDelegacion) {
-                      <p class="text-sm text-muted-foreground">Cargando autofacturas…</p>
+                      <p class="fx-muted">Cargando autofacturas…</p>
                     } @else if (errorDe(dg.idDelegacion); as e) {
-                      <div class="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ e }}</div>
+                      <div class="fx-err">{{ e }}</div>
                     } @else if (autofacturasDe(dg.idDelegacion).length === 0) {
-                      <p class="text-sm text-muted-foreground">Sin autofacturas en {{ mes() }} para este colaborador.</p>
+                      <p class="fx-muted">Sin autofacturas en {{ mesLargo() }} para este colaborador.</p>
                     } @else {
-                      <div class="overflow-x-auto">
-                        <table class="ui-table ui-table--sub">
+                      <div class="fx-scroll">
+                        <table class="tbl tbl--sub">
                           <thead>
                             <tr>
-                              <th>Ref.</th>
+                              <th>Referencia</th>
                               <th>Periodo</th>
                               <th>Estado</th>
-                              <th class="num">Importe</th>
-                              <th class="num">{{ impuestoTxt(afByDeleg()[dg.idDelegacion]) }}</th>
-                              <th class="num">IRPF</th>
-                              <th class="num">Total</th>
-                              <th class="num">Acciones</th>
+                              <th class="r">Base</th>
+                              <th class="r">{{ impuestoTxt(afByDeleg()[dg.idDelegacion]) }}</th>
+                              <th class="r">IRPF</th>
+                              <th class="r">Total</th>
+                              <th class="tbl-act"><span class="sr-only">Acciones</span></th>
                             </tr>
                           </thead>
                           <tbody>
                             @for (af of autofacturasDe(dg.idDelegacion); track af.idAutoFactura) {
-                              <tr class="is-clickable" [class.is-open]="detalleAbierto() === af.idAutoFactura" (click)="toggleDetalle(af.idAutoFactura)">
-                                <td class="font-mono">{{ af.referencia || '—' }}</td>
-                                <td class="whitespace-nowrap">{{ periodo(af) }}</td>
-                                <td>@if (estadoConocido(af.estado)) { <app-pill [tone]="estadoTone(af.estado)">{{ estadoLabel(af.estado) }}</app-pill> } @else { <span class="sub">{{ estadoLabel(af.estado) }}</span> }</td>
-                                <td class="num">{{ eur(af.importe) }}</td>
-                                <td class="num">{{ eur(af.iva) }}</td>
-                                <td class="num">{{ irpfTxt(af.irpf) }}</td>
-                                <td class="num font-semibold" [class.neg]="af.total < 0">{{ eur(af.total) }}</td>
-                                <td class="num">
-                                  <button type="button" class="ui-link" (click)="toggleDetalle(af.idAutoFactura); $event.stopPropagation()"
-                                    [attr.aria-expanded]="detalleAbierto() === af.idAutoFactura">{{ detalleAbierto() === af.idAutoFactura ? 'Ocultar' : 'Detalle' }}<svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 transition-transform" [class.rotate-180]="detalleAbierto() === af.idAutoFactura" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-                                  <button type="button" class="ui-link ui-link--outline" (click)="downloadPdf(af); $event.stopPropagation()" [disabled]="descargandoId() === af.idAutoFactura"
-                                    aria-label="Descargar PDF"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>{{ descargandoId() === af.idAutoFactura ? '…' : 'PDF' }}</button>
+                              <tr tabindex="0" [class.is-open]="detalleAbierto() === af.idAutoFactura" (click)="toggleDetalle(af.idAutoFactura)" (keydown.enter)="toggleDetalle(af.idAutoFactura)">
+                                <td class="tbl-mono">{{ af.referencia || '—' }}</td>
+                                <td class="tbl-date">{{ periodo(af) }}</td>
+                                <td><span class="tbl-st" [attr.data-tone]="estadoConocido(af.estado) ? estadoTone(af.estado) : 'neutral'">{{ estadoLabel(af.estado) }}</span></td>
+                                <td class="r tbl-num">{{ eur(af.importe) }}</td>
+                                <td class="r tbl-num">{{ eur(af.iva) }}</td>
+                                <td class="r tbl-num">{{ irpfTxt(af.irpf) }}</td>
+                                <td class="r tbl-num tbl-tot" [class.is-neg]="af.total < 0">{{ eur(af.total) }}</td>
+                                <td class="tbl-act">
+                                  <button type="button" class="tbl-ico" (click)="downloadPdf(af); $event.stopPropagation()" [disabled]="descargandoId() === af.idAutoFactura" aria-label="Descargar PDF" title="Descargar PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>
+                                  <span class="tbl-chev" [class.is-open]="detalleAbierto() === af.idAutoFactura" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                                 </td>
                               </tr>
                               @if (detalleAbierto() === af.idAutoFactura) {
@@ -301,34 +266,33 @@
             }
           </tbody>
         </table>
-        </div>
-        <app-pager [page]="paginaEf(delegacionesFiltradas().length)" [pageSize]="tamPagina()" [total]="delegacionesFiltradas().length"
-                   noun="colaboradores" (pageChange)="pagina.set($event)" (pageSizeChange)="cambiarTam($event, true)" />
       </div>
+      <app-pager [page]="paginaEf(delegacionesFiltradas().length)" [pageSize]="tamPagina()" [total]="delegacionesFiltradas().length"
+                 noun="colaboradores" (pageChange)="pagina.set($event)" (pageSizeChange)="cambiarTam($event, true)" />
     }
   }
 </div>
 
 <!-- Detalle (líneas de contratos/comisiones) de una autofactura, reutilizable en ambas vistas -->
 <ng-template #detalleTpl let-id let-cols="cols">
-  <tr class="ui-table__detail">
+  <tr class="tbl-det">
     <td [attr.colspan]="cols">
       @if (cargandoDetalle() === id) {
-        <p class="text-sm text-muted-foreground">Cargando detalle…</p>
+        <p class="fx-muted">Cargando detalle…</p>
       } @else if (errorDetalle() === id) {
-        <div class="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">No se pudo cargar el detalle desde Energy Expert.</div>
+        <div class="fx-err">No se pudo cargar el detalle desde Energy Expert.</div>
       } @else if (detalleDe(id); as det) {
-        @if (det.iban) { <p class="text-[11px] text-muted-foreground mb-2 font-mono">CC: {{ det.iban }}</p> }
+        @if (det.iban) { <p class="fx-muted tbl-mono">CC: {{ det.iban }}</p> }
         <div class="overflow-x-auto">
-          <table class="ui-table ui-table--sub">
+          <table class="tbl tbl--sub">
             <thead>
               <tr>
                 <th>F.P.</th>
                 <th>Fecha</th>
                 <th>Descripción</th>
-                <th class="num">Precio</th>
-                <th class="num">{{ det.impuesto === 'IGIC' ? 'IGIC' : 'IVA' }}</th>
-                <th class="num">Importe</th>
+                <th class="r">Precio</th>
+                <th class="r">{{ det.impuesto === 'IGIC' ? 'IGIC' : 'IVA' }}</th>
+                <th class="r">Importe</th>
               </tr>
             </thead>
             <tbody>
@@ -337,12 +301,12 @@
                   <td>{{ l.fp }}</td>
                   <td class="whitespace-nowrap">{{ l.fecha || '—' }}</td>
                   <td>{{ l.descripcion }}</td>
-                  <td class="num">{{ eur(l.precio) }}</td>
-                  <td class="num">{{ l.ivaPct }}</td>
-                  <td class="num">{{ eur(l.importe) }}</td>
+                  <td class="r">{{ eur(l.precio) }}</td>
+                  <td class="r">{{ l.ivaPct }}</td>
+                  <td class="r">{{ eur(l.importe) }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="py-2 text-muted-foreground">Sin líneas de detalle.</td></tr>
+                <tr><td colspan="6" class="fx-muted">Sin líneas de detalle.</td></tr>
               }
             </tbody>
           </table>

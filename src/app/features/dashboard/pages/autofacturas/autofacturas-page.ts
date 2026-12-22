@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, effect, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PillComponent, PillTone } from '../../../../shared/ui/pill/pill';
+import { PillTone } from '../../../../shared/ui/pill/pill';
 import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@apolo-energies/auth';
@@ -17,14 +17,13 @@ import {
   Impuesto,
   EstadoSincronizacion,
 } from '../../../../core/models/autofactura.model';
-import { SectionIconComponent } from '../../../../shared/ui/section-icon/section-icon';
 
 type Vista = 'mes' | 'colaborador';
 
 @Component({
   selector: 'app-autofacturas-page',
   standalone: true,
-  imports: [SectionIconComponent, CommonModule, FormsModule, PillComponent, PagerComponent],
+  imports: [CommonModule, FormsModule, PagerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './autofacturas-page.html',
 })
@@ -43,7 +42,7 @@ export class AutofacturasPageComponent implements OnInit {
   protected readonly busqueda  = signal<string>('');
   /** Paginación en cliente (las filas del mes ya vienen completas). */
   protected readonly pagina    = signal(1);
-  protected readonly tamPagina = signal(10);
+  protected readonly tamPagina = signal(15);
   private readonly ajusteFilas = effect((onCleanup) => {
     const el = this.tablaScroll()?.nativeElement;
     if (!el) return;
@@ -444,6 +443,17 @@ export class AutofacturasPageComponent implements OnInit {
         this.error.set(err?.error?.message ?? 'No se pudo descargar el PDF desde Energy Expert.');
       },
     });
+  }
+
+  protected conAutofacturas(d: DelegacionIndex[]): number { return d.filter((x) => x.nAutofacturas > 0).length; }
+  protected suma(d: DelegacionIndex[], k: 'nContratos' | 'nAutofacturas'): string {
+    return d.reduce((a, x) => a + (x[k] ?? 0), 0).toLocaleString('es-ES');
+  }
+
+  /** Dos iniciales del colaborador para el círculo de la tabla. */
+  protected iniciales(n: string | null | undefined): string {
+    const w = (n ?? '').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '—';
   }
 
   protected eur(v: number | null | undefined): string {

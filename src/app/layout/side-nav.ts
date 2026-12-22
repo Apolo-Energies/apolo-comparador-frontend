@@ -25,6 +25,7 @@ const IC: Record<string, string> = {
   tarifas: '<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5l7.5 7.5-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
   altas: '<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3.5 19.5c.5-3.3 3-5 6-5s5.5 1.7 6 5M18.5 8v6M15.5 11h6"/>',
   marcas: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',
+  productos: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   docs: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
 };
 
@@ -182,11 +183,13 @@ export class SideNavComponent {
     { show: this.ok('comparator'), key: 'comparador', label: 'Comparador', icon: 'comparador', url: '/dashboard/comparator', match: ['/dashboard/comparador', '/dashboard/comparator'] },
     { show: this.ok('sips'), key: 'sips', label: 'Consulta SIPS', icon: 'sips', url: '/dashboard/sips', match: ['/dashboard/consulta-sips', '/dashboard/sips'] },
     { show: this.ok('support'), key: 'soporte', label: 'Soporte', icon: 'soporte', url: '/dashboard/support', match: ['/dashboard/support'] },
-    { key: 'analitica', label: 'Analítica', icon: 'analitica', match: ['/dashboard/resumen', '/dashboard/analytics'], badge: true, children: [
+    // Analítica oculta de momento (Javi, 21-12-2026); las páginas siguen existiendo.
+    { show: false, key: 'analitica', label: 'Analítica', icon: 'analitica', match: ['/dashboard/resumen', '/dashboard/analytics'], badge: true, children: [
       ...(this.ok('contracts') ? [{ label: 'Resumen', url: '/dashboard/resumen' }] : []),
       ...(this.ok('opportunities') ? [{ label: 'Oportunidades', url: '/dashboard/analytics/opportunities/luz', badge: true }] : []),
     ] },
     { show: !colab && this.ok('markets'), key: 'mercado', label: 'Mercado', icon: 'mercado', url: '/dashboard/markets', match: ['/dashboard/markets'] },
+    { show: this.brand.isBrandOwner(), key: 'productos', label: 'Productos', icon: 'productos', url: '/dashboard/productos', match: ['/dashboard/productos'] },
     { key: 'facturacion', label: 'Facturación', icon: 'facturacion', url: '/dashboard/autofacturas', match: ['/dashboard/autofacturas'] },
   ] as NavItem[]).filter(it => it.show !== false && (!it.children || it.children.length > 0));
   }
@@ -216,7 +219,10 @@ export class SideNavComponent {
       { label: 'Contratos colaboradores', url: '/dashboard/collaborator-contracts' },
       { label: 'Editar contrato', url: '/dashboard/templates' },
     ] },
-    { key: 'marcas', label: 'Marcas blancas', icon: 'marcas', url: '/dashboard/brands', match: ['/dashboard/brands'] },
+    { key: 'marcas', label: 'Marcas blancas', icon: 'marcas', match: ['/dashboard/brands', '/dashboard/precios-marcas'], children: [
+      { label: 'Marcas', url: '/dashboard/brands' },
+      { label: 'Aprobación de precios', url: '/dashboard/precios-marcas' },
+    ] },
   ];
 
   readonly open = signal<string | null>(null);

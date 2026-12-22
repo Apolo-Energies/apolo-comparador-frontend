@@ -45,6 +45,8 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'inicio': return [];
     case 'resumen': return [{ label: 'Resumen' }];
     case 'markets': return [{ label: 'Mercado' }];
+    case 'productos': return seg[1] === 'nuevo' ? [{ label: 'Productos', url: '/dashboard/productos' }, { label: 'Crear producto' }] : [{ label: 'Productos' }];
+    case 'precios-marcas': return [{ label: 'Aprobación de precios' }];
     case 'my-clients': return [{ label: 'Mis clientes' }];
     case 'contratos': return [{ label: 'Contratos' }];
     case 'support': {

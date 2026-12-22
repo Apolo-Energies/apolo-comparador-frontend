@@ -170,6 +170,29 @@ export const DASHBOARD_ROUTES: Routes = [
         data: { feature: 'userDetail', brandModule: 'commissions', roles: ['Colaborador', 'Colaborador - Referenciador', 'Master'] },
       },
 
+      // Productos de la marca blanca (admin de la marca; vista «Marca blanca» del Master).
+      {
+        path: 'productos',
+        canActivate: [brandOwnerGuard],
+        loadComponent: () =>
+          import('./pages/brand-products/brand-products-page').then(m => m.BrandProductsPage),
+      },
+      {
+        path: 'productos/nuevo',
+        canActivate: [brandOwnerGuard],
+        loadComponent: () =>
+          import('./pages/brand-product-new/brand-product-new-page').then(m => m.BrandProductNewPage),
+      },
+
+      // Aprobación de precios de marcas blancas (Administrador, solo Master).
+      {
+        path: 'precios-marcas',
+        canActivate: [permissionGuard],
+        data: { roles: ['Master'] },
+        loadComponent: () =>
+          import('./pages/brand-prices/brand-prices-page').then(m => m.BrandPricesPage),
+      },
+
       // Admin de marca blanca only — gestiona los colaboradores de su propia marca
       {
         path: 'settings/my-collaborators',
