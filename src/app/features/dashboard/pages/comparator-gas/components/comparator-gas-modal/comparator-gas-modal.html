@@ -1,18 +1,19 @@
 <ui-dialog
   [open]="open()"
   [closeable]="true"
-  maxWidth="max-w-2xl"
+  maxWidth="max-w-3xl"
   (openChange)="openChange.emit($event)"
 >
 
   <!-- ── Body ───────────────────────────────────────────────────────────── -->
-  <div class="space-y-6 p-12">
+  <div class="cm cmg">
+    <header class="cm-h">
+      <p class="cm-k">Comparativa de gas</p>
+      <h2>Tu comparativa de gas</h2>
+    </header>
 
     <!-- Formulario -->
-    <div class="flex flex-col gap-5">
-      <div class="flex items-center justify-between">
-        <p class="text-lg font-semibold text-foreground">Tu comparativa de gas</p>
-      </div>
+    <div class="cm-cfg">
 
       @if (pricingInfo(); as p) {
         <!-- Producto (readonly, único) + MIBGAS editable — labels e input con estilo homogéneo -->
@@ -235,26 +236,11 @@
 
       <!-- KPI cards de ahorro (solo cuando Apolo gana o empata) -->
       @if (!apoloLoses()) {
-        <div class="grid grid-cols-2 gap-4">
-          <!-- Ahorro cliente -->
-          <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ahorro cliente</p>
-            <p class="text-xl font-bold text-foreground">{{ truncate(r.ahorroEstudio) }}€ al Mes</p>
-            <p class="text-xl font-bold text-success">{{ truncate(r.ahorroXAnio) }}€ al año</p>
-            <p class="text-sm text-success">+{{ r.ahorro_porcent }}% de ahorro</p>
-          </div>
-
-          <!-- Ganancia Apolo (Comisión) -->
-          <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ganancia Apolo</p>
-            <p class="text-sm text-muted-foreground">Comisión</p>
-            <p class="text-xl font-bold"
-               [class.text-success]="r.gananciaApoloAnual > 0"
-               [class.text-muted-foreground]="r.gananciaApoloAnual === 0">
-              {{ formatEur(r.gananciaApoloAnual) }}
-            </p>
-            <p class="text-xs text-muted-foreground mt-1">Sube margen/fee para ganar más.</p>
-          </div>
+        <div class="cm-kpis cm-kpis--in">
+          <div><p class="cm-lbl">Comisión</p><p class="cm-num">{{ formatEur(r.gananciaApoloAnual) }}</p><p class="cm-sub">Sube margen o fee para ganar más</p></div>
+          <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
+          <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num is-up">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
+          <div><p class="cm-lbl">Ahorro</p><p class="cm-num is-up">{{ r.ahorro_porcent }} %</p><p class="cm-sub">frente a su factura</p></div>
         </div>
       }
 
@@ -325,21 +311,9 @@
       </div>
 
       <!-- Factura ACTUAL vs OFERTA (basado en los días REALES de la factura) -->
-      <div class="grid grid-cols-2 gap-4">
-        <div class="p-4 rounded-lg border border-border bg-card">
-          <p class="text-xs uppercase text-muted-foreground">Factura actual ({{ r.dias }} días)</p>
-          <p class="mt-1 text-xl font-semibold text-foreground tabular-nums">{{ formatEur(r.totalActual) }}</p>
-          <p class="text-[10px] text-muted-foreground mt-1">
-            período real de la factura del cliente
-          </p>
-        </div>
-        <div class="p-4 rounded-lg border border-primary/40 bg-primary/5">
-          <p class="text-xs uppercase text-primary">Factura con Apolo ({{ r.dias }} días)</p>
-          <p class="mt-1 text-xl font-semibold text-foreground tabular-nums">{{ formatEur(r.totalOferta) }}</p>
-          <p class="text-[10px] text-muted-foreground mt-1">
-            mismo período equivalente
-          </p>
-        </div>
+      <div class="cm-kpis cm-kpis--in cm-kpis--2">
+        <div><p class="cm-lbl">Factura actual</p><p class="cm-num">{{ formatEur(r.totalActual) }}</p><p class="cm-sub">{{ r.dias }} días, periodo real de la factura</p></div>
+        <div><p class="cm-lbl">Factura con Apolo</p><p class="cm-num">{{ formatEur(r.totalOferta) }}</p><p class="cm-sub">mismo periodo equivalente</p></div>
       </div>
 
     } @else {
@@ -356,7 +330,7 @@
   </div>
 
   <!-- ── Footer ─────────────────────────────────────────────────────────── -->
-  <div class="comparator-modal__footer flex items-center justify-between gap-2 px-6 py-4 border-t border-border">
+  <div class="comparator-modal__footer cm-foot">
     @if (showExcelButton()) {
       @if (downloadingType() === 'excel') {
         <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">

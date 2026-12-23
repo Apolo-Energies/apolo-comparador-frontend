@@ -1,4 +1,5 @@
 <ui-alert />
+<div class="pg">
 <app-account-hub-nav section="comerciales" />
 
 <!-- Status cell -->
@@ -18,16 +19,11 @@
   <app-user-actions-menu [user]="toSubUserRow(row)" (updated)="load()" />
 </ng-template>
 
-<div class="border border-border rounded-lg overflow-hidden shadow-sm">
-
-  <!-- Header -->
-  <div class="bg-card px-6 py-4 flex items-center justify-between">
-    <div>
-      <p class="text-base font-semibold text-foreground">Comerciales</p>
-    </div>
-    <ui-button label="Agregar Comercial" variant="default" size="md" [leadingIcon]="addIcon" (click)="onOpenModal()" />
-  </div>
-
+<div class="pg-tools">
+  <span class="pg-count">{{ data().length }} {{ data().length === 1 ? 'comercial' : 'comerciales' }}</span>
+  <div class="pg-tools__r"><ui-button label="Nuevo comercial" variant="default" size="md" [leadingIcon]="addIcon" (click)="onOpenModal()" /></div>
+</div>
+<div class="pg-flat">
   <!-- Table -->
   <div class="relative">
     @if (loading()) {
@@ -37,13 +33,12 @@
         [borderLeft]="false" [borderRight]="false" [roundedTopLeft]="false" [roundedTopRight]="false"
         [roundedBottomLeft]="false" [roundedBottomRight]="false" />
       @if (data().length === 0) {
-        <div class="py-12 text-center text-sm text-muted-foreground">
-          Aún no hay comerciales. Crea el primero con el botón "Agregar Comercial".
-        </div>
+        <div class="pg-empty"><b>Aún no hay comerciales</b><small>Cree el primero con «Nuevo comercial».</small></div>
       }
     }
   </div>
 
+</div>
 </div>
 
 <app-add-commercial-modal

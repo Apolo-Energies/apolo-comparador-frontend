@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AltaShellComponent } from '../../fast-discharge/alta-shell';
 
 @Component({
   selector: 'app-alta-rapida-gas',
-  imports: [RouterOutlet],
-  templateUrl: './alta-rapida-gas.html',
+  imports: [RouterOutlet, AltaShellComponent],
+  template: `<app-alta-shell tipo="gas"><router-outlet /></app-alta-shell>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AltaRapidaGas {}

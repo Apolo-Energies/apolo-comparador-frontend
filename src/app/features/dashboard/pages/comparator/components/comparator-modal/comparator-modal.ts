@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, InfoIcon, LightningIcon, SupportIcon, UiIconSource } from '@apolo-energies/icons';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
@@ -56,11 +57,13 @@ import {
 @Component({
   selector: 'app-comparator-modal',
   standalone: true,
-  imports: [DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
+  imports: [NgTemplateOutlet, DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
   templateUrl: './comparator-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComparatorModalComponent {
+  pct(v: number): string { return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
+
   // ── inputs ─────────────────────────────────────────────────────────────────
   readonly open               = input(false);
   readonly ocrResult          = input<OcrResult | null>(null);

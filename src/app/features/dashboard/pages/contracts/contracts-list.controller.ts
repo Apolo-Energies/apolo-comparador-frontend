@@ -169,6 +169,9 @@ export class ContractsListController {
     };
   }
 
+  /** Mismos filtros que la tabla, sin paginar: para descargar todo lo filtrado. */
+  exportQuery() { return { ...this.query(), offset: 0, limit: 20000 }; }
+
   load(): void {
     this.loading.set(true);
     this.deps.globalLoading.start();

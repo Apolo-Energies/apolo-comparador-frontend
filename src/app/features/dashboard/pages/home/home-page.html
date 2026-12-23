@@ -1,3 +1,7 @@
+@if (pv() !== '0') {
+  <app-panel-noche />
+
+} @else {
 <div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">
   <!-- Bienvenida: banda de la marca con el resumen de lo que pide atención hoy. -->
   <header class="hero enter relative overflow-hidden rounded-2xl px-6 py-5 md:px-8" style="--i: 0">
@@ -292,6 +296,10 @@
 </div>
 
 <!-- Indicador del panel. Con datos, toda la celda lleva al detalle; con error, ofrece reintentar. -->
+}
+
+
+
 <ng-template #kpi let-label="label" let-state="state" let-value="value" let-foot="foot" let-url="url" let-qp="qp" let-tone="tone" let-retry="retry" let-kind="kind">
   @if (state === 'ok') {
     <a [routerLink]="url" [queryParams]="qp" [style.--tone]="tone"

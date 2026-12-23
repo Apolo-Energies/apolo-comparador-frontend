@@ -9,20 +9,13 @@ export interface TabOption { value: string; label: string; }
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="mb-5 border-b border-border">
-    <div class="-mb-px flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" role="tablist" [attr.aria-label]="ariaLabel()">
+    <div class="pg-tabs" role="tablist" [attr.aria-label]="ariaLabel()">
       @for (t of tabs(); track t.value; let i = $index) {
         <button #tab type="button" role="tab"
           [attr.aria-selected]="value() === t.value" [tabindex]="value() === t.value ? 0 : -1"
-          (click)="value.set(t.value)" (keydown)="onKey($event, i)"
-          class="flex-none whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150"
-          [class]="value() === t.value
-            ? 'border-primary text-foreground'
-            : 'border-transparent text-muted-foreground hover:text-foreground'">
-          {{ t.label }}
-        </button>
+          [class.is-on]="value() === t.value"
+          (click)="value.set(t.value)" (keydown)="onKey($event, i)">{{ t.label }}</button>
       }
-    </div>
     </div>
   `,
 })

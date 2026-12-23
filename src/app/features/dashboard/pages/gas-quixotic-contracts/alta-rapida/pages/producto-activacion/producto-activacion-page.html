@@ -1,14 +1,10 @@
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6">
-
-    <div>
-      <p class="text-xl font-bold text-foreground">Producto y activación</p>
-      <p class="text-sm text-muted-foreground">
-        Sin ProductId el contrato se crea pero no facturará hasta completarlo — es el comportamiento esperado en esta prueba.
-      </p>
-    </div>
-
-    <form (submit)="$event.preventDefault(); next()" class="space-y-5">
+<div class="fd-step">
+  <header class="fd-h">
+    <p class="fd-k">Paso 4 de 5</p>
+    <h1>Producto y activación</h1>
+    <p>Elige el producto, la tarifa de acceso y cuándo se activa.</p>
+  </header>
+<form (submit)="$event.preventDefault(); next()" class="fd-form">
 
       <div class="flex flex-col gap-1">
         <label class="text-sm font-medium text-muted-foreground">Producto (Quixotic)</label>
@@ -65,11 +61,10 @@
         @if (contractParamsError()) { <span class="text-danger text-xs">{{ contractParamsError() }}</span> }
       </div>
 
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Volver" variant="outline" size="sm" type="button" (click)="back()" />
-        <ui-button label="Siguiente" size="sm" type="submit" [disabled]="!!contractParamsError()" />
+      <div class="fd-foot">
+        <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+        <button type="submit" class="fd-btn fd-btn--pri" [disabled]="!!contractParamsError()">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
     </form>
-  </div>
 </div>

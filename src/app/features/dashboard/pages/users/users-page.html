@@ -303,28 +303,23 @@
   />
 </ng-template>
 
-<div class="border border-border rounded-lg overflow-hidden shadow-sm">
+<div class="pg">
 
-  <!-- Header -->
-  <div class="bg-card px-6 py-4">
-    <div class="flex gap-2 justify-between items-center">
+  <header class="pg-head">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Colaboradores, comerciales y administradores con acceso al portal. Filtre desde la cabecera de cada columna.</p>
+    </div>
+    <div class="pg-act">
       @if (usersData.exporting()) {
-        <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">
-          <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
-            <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/>
-          </svg>
-          Exportando…
-        </button>
+        <button disabled class="fx-btn" aria-disabled="true">Exportando…</button>
       } @else {
         <ui-button label="Exportar" variant="secondary" size="md" [leadingIcon]="downloadIcon" (click)="usersData.onExport()" />
       }
-      <div class="flex items-center gap-2">
-        <ui-button label="Limpiar filtros" variant="secondary" size="md" [leadingIcon]="xIcon" (click)="tableFilters.onClearFilters()" />
-        <ui-button label="Agregar Usuario" variant="default"   size="md" [leadingIcon]="starIcon" (click)="modalOpen.set(true)" />
-      </div>
+      <ui-button label="Limpiar filtros" variant="secondary" size="md" [leadingIcon]="xIcon" (click)="tableFilters.onClearFilters()" />
+      <ui-button label="Nuevo usuario" variant="default" size="md" [leadingIcon]="starIcon" (click)="modalOpen.set(true)" />
     </div>
-  </div>
+  </header>
 
   <!-- Cell templates used by lib-data-table columns -->
   <ng-template #contractStatusTpl let-row>
@@ -440,7 +435,7 @@
 
   <!-- Selection bar (Master only) -->
   @if (isMaster()) {
-    <div class="flex items-center justify-between px-6 py-3 bg-muted/20 border-b border-border">
+    <div class="pg-tools">
       <label class="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
         <input
           type="checkbox"
@@ -482,10 +477,7 @@
     @if (usersData.loading()) {
       <app-table-skeleton [cols]="11" [rows]="8" />
     } @else if (usersData.data().length === 0) {
-      <div class="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-40"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <p class="text-sm">Sin resultados</p>
-      </div>
+      <div class="pg-empty"><b>Sin resultados</b><small>Pruebe a limpiar los filtros.</small></div>
     } @else {
       <lib-data-table
         [data]="usersData.data()"

@@ -1,0 +1,134 @@
+<div class="pfx">
+  <div class="pfx-l">
+    <section class="pmb-cell">
+      <p class="pfx-step"><span>1</span>Elija el producto de Apolo</p>
+      <p class="pmb-sub">Su precio es la base. Encima va su fee.</p>
+      @if (tariffs() === null) {
+        <p class="pmb-sub">Cargando productos…</p>
+      } @else if (!productos().length) {
+        <p class="pmb-alert is-ko">{{ error() ? 'No se han podido cargar los productos de Apolo.' : 'Apolo no tiene productos ' + tarifa() + ' que admitan fee.' }}</p>
+      } @else {
+        @for (g of grupos(); track g.t) {
+          <p class="pfx-grp">{{ g.l }} <span>{{ g.d }}</span></p>
+          <div class="pfx-pick">
+            @for (p of g.ps; track p.name) {
+              <button type="button" class="pfx-pick__o" [class.is-on]="producto() === p.name" (click)="producto.set(p.name)">
+                <b>{{ p.name }}</b>
+                <span class="pfx-pick__v">{{ nf(precioRef()[p.name] ?? 0, 4) }} <small>€/kWh en P1</small></span>
+              </button>
+            }
+          </div>
+        }
+        @if (tipo() === 'Indexed') {
+          <label class="pfx-omie">OMIE medio previsto <input type="number" step="1" min="0" [value]="omie()" (input)="set(omie, $any($event.target).value)" /> €/MWh</label>
+        }
+      }
+    </section>
+
+    <section class="pmb-cell">
+      <div class="pmb-row">
+        <p class="pfx-step"><span>2</span>Añada su fee</p>
+        <div class="np-seg" role="tablist" aria-label="Fee">
+          <button type="button" role="tab" [class.is-on]="modo() === 'global'" (click)="setModo('global')">Igual en todos</button>
+          <button type="button" role="tab" [class.is-on]="modo() === 'periodos'" (click)="setModo('periodos')">Por periodo</button>
+        </div>
+      </div>
+      @if (modo() === 'global') {
+        <div class="pfx-fees">
+          <div class="pfx-fee">
+            <p class="pmb-lbl">Energía</p>
+            <p class="pfx-fee__v"><input type="number" min="0" [max]="MAX_E" step="0.5" [value]="feeE()" (input)="set(feeE, $any($event.target).value)" aria-label="Fee energía" /><span>€/MWh</span></p>
+            <input class="pfx-slider" type="range" min="0" [max]="MAX_E" step="1" [value]="feeE()" [style.--v.%]="feeE() / MAX_E * 100" (input)="set(feeE, $any($event.target).value)" aria-label="Fee energía" />
+            <p class="pfx-fee__s"><span>0</span><b>+{{ nf(feeE() / 1000, 4) }} €/kWh en cada periodo</b><span>{{ MAX_E }}</span></p>
+          </div>
+          <div class="pfx-fee">
+            <p class="pmb-lbl">Potencia</p>
+            <p class="pfx-fee__v"><input type="number" min="0" [max]="MAX_P" step="0.1" [value]="feeP()" (input)="set(feeP, $any($event.target).value)" aria-label="Fee potencia" /><span>€/kW·año</span></p>
+            <input class="pfx-slider" type="range" min="0" [max]="MAX_P" step="0.1" [value]="feeP()" [style.--v.%]="feeP() / MAX_P * 100" (input)="set(feeP, $any($event.target).value)" aria-label="Fee potencia" />
+            <p class="pfx-fee__s"><span>0</span><b>+{{ nf(feeP() / 365, 4) }} €/kW·día en cada periodo</b><span>{{ MAX_P }}</span></p>
+          </div>
+        </div>
+      } @else {
+        <div class="pfx-fees">
+          @for (g of [{ k: 'e', t: 'Energía', u: '€/MWh', max: MAX_E, st: 0.5 }, { k: 'p', t: 'Potencia', u: '€/kW·año', max: MAX_P, st: 0.1 }]; track g.k) {
+            <div class="pfx-fee">
+              <p class="pmb-lbl">{{ g.t }} <span class="pfx-u">{{ g.u }}</span></p>
+              @for (p of PS; track p) {
+                <div class="pfx-pr">
+                  <span>P{{ p }}</span>
+                  <input class="pfx-slider" type="range" min="0" [max]="g.max" [step]="g.st" [value]="(g.k === 'e' ? feeEp() : feePp())[p - 1]" [style.--v.%]="(g.k === 'e' ? feeEp() : feePp())[p - 1] / g.max * 100" (input)="setArr(g.k === 'e' ? feeEp : feePp, p - 1, $any($event.target).value)" [attr.aria-label]="'Fee ' + g.t + ' P' + p" />
+                  <input class="pfx-pr__n" type="number" min="0" [max]="g.max" [step]="g.st" [value]="(g.k === 'e' ? feeEp() : feePp())[p - 1]" (input)="setArr(g.k === 'e' ? feeEp : feePp, p - 1, $any($event.target).value)" [attr.aria-label]="'Fee ' + g.t + ' P' + p" />
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+      <p class="pmb-sub">Energía de 0 a {{ MAX_E }} €/MWh y potencia de 0 a {{ MAX_P }} €/kW·año, como en el comparador.</p>
+    </section>
+
+    <details class="pfv-ej">
+      <summary class="pmb-cell">
+        <span><b>Ejemplo: su comisión con un cliente tipo</b><small>{{ nf(mwh(), 0) }} MWh/año y {{ nf(kw(), 0) }} kW · pulse para ver el detalle</small></span>
+        <em>{{ eur(com()) }}<small> por cliente y año</small></em>
+      </summary>
+    <section class="pfx-ej">
+      <div class="pmb-cell">
+        <p class="pmb-lbl">Cliente tipo (ejemplo)</p>
+        <div class="pmb-form">
+          <label>Consumo (MWh/año)<input type="number" step="1" min="0" [value]="mwh()" (input)="set(mwh, $any($event.target).value)" /></label>
+          <label>Potencia por periodo (kW)<input type="number" step="1" min="0" [value]="kw()" (input)="set(kw, $any($event.target).value)" /></label>
+          <label>Clientes en su cartera (estimación)<input type="number" step="1" min="0" [value]="ncli()" (input)="set(ncli, $any($event.target).value)" /></label>
+        </div>
+        <p class="pmb-sub" style="margin-top:14px">Reparto del consumo por periodo (%)</p>
+        <div class="pmb-form pmb-form--6">
+          @for (p of PS; track p) {
+            <label>P{{ p }}<input type="number" step="1" min="0" max="100" [value]="reparto()[p - 1]" (input)="setArr(reparto, p - 1, $any($event.target).value)" /></label>
+          }
+        </div>
+        @if (!repartoOk()) { <p class="pmb-err">El reparto suma {{ nf(reparto()[0] + reparto()[1] + reparto()[2] + reparto()[3] + reparto()[4] + reparto()[5], 0) }} %; debe sumar 100 %.</p> }
+      </div>
+      <div class="pmb-cell">
+        <div class="pmb-tier__h">
+          <p class="pmb-lbl">Comisión por cliente y año</p>
+          <span class="pmb-chip" [class.is-ok]="!errores().length" [class.is-ko]="errores().length">{{ errores().length ? 'No válido' : 'Válido' }}</span>
+        </div>
+        <p class="pmb-big">{{ eur(com()) }}</p>
+        <p class="pmb-sub">Fee de energía × {{ nf(share(), 0) }} % × consumo + fee de potencia × 0,5 × kW contratados (la fórmula del comparador).</p>
+        <dl class="pmb-lines">
+          <div><dt>Comisión de {{ nf(ncli(), 0) }} clientes</dt><dd>{{ eur(com() * ncli()) }}/año</dd></div>
+          <div><dt>Factura del cliente tipo con su fee</dt><dd>{{ eur(factura()) }}/año</dd></div>
+          <div><dt>Factura con el precio base de Apolo</dt><dd>{{ eur(facturaBase()) }}/año</dd></div>
+          <div><dt>Lo que añade su fee</dt><dd>{{ eur(factura() - facturaBase()) }}/año</dd></div>
+        </dl>
+        @if (errores().length) { <p class="pmb-err">{{ errores().join('. ') }}.</p> }
+      </div>
+    </section>
+
+    </details>
+  </div>
+
+  <aside class="pfx-r">
+    <div class="pfx-r__in">
+      <p class="pfx-step"><span>3</span>Su precio al cliente</p>
+      <p class="pfx-leg"><i class="is-base"></i>Precio de Apolo ({{ producto() }}) <i class="is-fee"></i>Su fee</p>
+      @for (g of [{ k: 'e', t: 'Energía', u: '€/kWh', max: maxE() }, { k: 'p', t: 'Potencia', u: '€/kW·día', max: maxP() }]; track g.k) {
+        <p class="pfv-h">{{ g.t }} <span>{{ g.u }}</span></p>
+        @for (f of filas(); track f.p) {
+          <div class="pfv-bar">
+            <span class="pfv-bar__p">P{{ f.p }}</span>
+            <span class="pfv-bar__t">
+              <i class="is-base" [style.width.%]="pct(g.k === 'e' ? f.eBase : f.pBase, g.max)"></i><i class="is-fee" [style.width.%]="pct(g.k === 'e' ? f.eOferta - f.eBase : f.pOferta - f.pBase, g.max)"></i>
+            </span>
+            <b>{{ nf(g.k === 'e' ? f.eOferta : f.pOferta, 4) }}</b>
+          </div>
+        }
+      }
+    </div>
+  </aside>
+</div>
+
+<section class="pmb-cell pmb-actions">
+  <button type="button" class="pmb-btn pmb-btn--main" [disabled]="errores().length" (click)="enviar()">Enviar a aprobación</button>
+  <p class="pmb-sub">Al enviar, Apolo revisará el producto y lo aprobará o rechazará. Los precios no incluyen impuestos.</p>
+</section>

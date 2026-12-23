@@ -1,0 +1,144 @@
+<ng-template #prop let-s>
+  <div class="pmb-sub-card">
+    <div class="pmb-tier__h">
+      <p class="pmb-sub"><b>{{ s.nombre || s.brand }}</b> · {{ s.brand }} · {{ s.tarifa ?? '2.0TD' }}@if (s.fee) { · precio base + fee } · enviada el {{ s.date }}</p>
+      <span class="pmb-chip" [class.is-ok]="s.status === 'aprobada'" [class.is-ko]="s.status === 'rechazada'" [class.is-wait]="s.status === 'pendiente'">{{ s.status === 'aprobada' ? 'Aprobada' : s.status === 'rechazada' ? 'Rechazada' : 'Pendiente' }}</span>
+    </div>
+    @if (s.fee) {
+    <div class="pmb-scroll">
+      <table class="pmb-table pmb-per">
+        <thead><tr><th>{{ s.fee.producto }} ({{ s.fee.tipo === 'Indexed' ? 'indexado' : 'fijo' }})</th>@for (i of PS; track i) { <th>P{{ i + 1 }}</th> }</tr></thead>
+        <tbody>
+          <tr><td>Energía base Apolo (€/kWh)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.eBase[i], 6) }}</td> }</tr>
+          <tr><td>Fee energía (€/MWh)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.feeE[i], 1) }}</td> }</tr>
+          <tr class="pmb-per__t"><td>Energía al cliente (€/kWh)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.eOferta[i], 6) }}</td> }</tr>
+          <tr><td>Potencia base (€/kW·día)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.pBase[i], 6) }}</td> }</tr>
+          <tr><td>Fee potencia (€/kW·año)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.feeP[i], 2) }}</td> }</tr>
+          <tr class="pmb-per__t"><td>Potencia al cliente (€/kW·día)</td>@for (i of PS; track i) { <td>{{ nf(s.fee.pOferta[i], 6) }}</td> }</tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pmb-sub">Cliente tipo: {{ nf(s.fee.mwh, 0) }} MWh/año y {{ nf(s.fee.kw, 0) }} kW. Comisión de la marca: {{ eur(s.fee.com) }} por cliente y año ({{ nf(s.fee.share, 0) }} % de la fee de energía + 0,5 × fee de potencia × kW).@if (s.fee.tipo === 'Indexed') { OMIE previsto: {{ nf(s.fee.omie, 2) }} €/MWh. }</p>
+    @if (incumple(s)) {
+      <p class="pmb-alert is-ko">La fee se sale de los límites del comparador (energía 0–{{ MAX_E }} €/MWh, potencia 0–{{ MAX_P }} €/kW·año). Rechácela.</p>
+    } @else {
+      <p class="pmb-alert is-okk">Precio base de Apolo más una fee dentro de los límites del comparador: el margen de Apolo es el del producto base.</p>
+    }
+    } @else {
+    <div class="pmb-scroll">
+      <table class="pmb-table">
+        <thead><tr>@if (s.tiers.length > 1) { <th>Nivel</th> }<th>Energía €/kWh</th><th>Potencia €/kW·día</th><th>Comisión marca €/cliente·año</th><th>Margen Apolo €/cliente·año</th><th>Contratos en pérdida</th><th>Margen total Apolo €/año</th></tr></thead>
+        <tbody>
+          @for (x of evs(s); track $index) {
+            <tr>@if (s.tiers.length > 1) { <td>{{ x.t.n }}</td> }<td>{{ nf(x.t.pe, 4) }}</td><td>{{ nf(x.t.pp, 5) }}</td><td [class.is-neg]="x.ev.com < 0">{{ nf(x.ev.com, 0) }}</td><td>{{ nf(x.ev.apolo, 0) }}</td><td [class.is-neg]="x.ev.sh > s.p.lim">{{ nf(x.ev.sh, 1) }} %</td><td>{{ nf(x.ev.apoloTot, 0) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="pmb-sub">Cobertura usada en el cálculo: {{ nf(s.p.cob, 0) }} €/MWh.</p>
+    @if (incumple(s)) {
+      <p class="pmb-alert is-ko">El precio incumple las reglas (comisión negativa o demasiados contratos en pérdida). Rechácela.</p>
+    } @else {
+      <p class="pmb-alert is-okk">El precio cumple: comisión positiva, como máximo el {{ nf(s.p.lim, 0) }} % de contratos en pérdida y margen total por encima del mínimo. La marca se queda el {{ nf(s.p.share, 0) }} % del margen.</p>
+    }
+    }
+    @if (!s.fee && cambiado(s)) { <p class="pmb-alert is-warn">La cobertura o el coste han cambiado desde el envío (entonces {{ nf(s.p.cob, 0) }} €/MWh). Se muestran los márgenes con los del envío; revise antes de aprobar.</p> }
+    @if (s.status === 'pendiente') {
+      <div class="pmb-form pmb-form--1"><label>Comentario<textarea placeholder="Motivo de la decisión" (input)="comentarios[s.id] = $any($event.target).value"></textarea></label></div>
+      <div class="pmb-actions pmb-actions--in">
+        <button type="button" class="pmb-btn pmb-btn--main" (click)="decidir(s, true)">Aprobar</button>
+        <button type="button" class="pmb-btn" (click)="decidir(s, false)">Rechazar</button>
+      </div>
+    } @else if (s.comment) {
+      <p class="pmb-sub">Comentario: {{ s.comment }}</p>
+    }
+  </div>
+</ng-template>
+
+<div class="pmb">
+  <section class="pmb-cell pmb-head">
+    <p class="pmb-lbl">Marcas blancas</p>
+    <h2 class="pmb-title">Aprobación de precios</h2>
+    <p class="pmb-sub">Solo para Apolo: muestra coste y margen. La marca blanca solo ve su comisión. Las reglas de abajo son las de 2.0TD; los productos 3.0TD y 6.1TD van con precio base de Apolo más fee, como en el comparador. En producción el cálculo y las aprobaciones vivirían en el servidor; en esta copia local se guardan en este navegador.</p>
+  </section>
+
+  <section class="pmb-cell">
+    <p class="pmb-lbl">Bandeja de aprobación</p>
+    @for (s of store.pendientes(); track s.id) {
+      <ng-container *ngTemplateOutlet="prop; context: { $implicit: s }" />
+    } @empty {
+      <p class="pmb-sub">No hay propuestas pendientes.</p>
+    }
+    @if (hechas().length) {
+      <button type="button" class="pmb-btn pmb-hist" (click)="verHist.set(!verHist())">{{ verHist() ? 'Ocultar historial' : 'Ver historial (' + hechas().length + ')' }}</button>
+      @if (verHist()) {
+        @for (s of hechas(); track s.id) { <ng-container *ngTemplateOutlet="prop; context: { $implicit: s }" /> }
+      }
+    }
+  </section>
+
+  <section class="pmb-tiers pmb-tiers--2">
+    <div class="pmb-cell">
+      <p class="pmb-lbl">Precio de referencia y coste</p>
+      <div class="pmb-form">
+        @for (f of camposRef; track f.k) {
+          <label>{{ f.l }}<input type="number" [step]="f.step" [value]="valor(f.k)" (input)="setR(f.k, $any($event.target).value)" /></label>
+        }
+      </div>
+    </div>
+    <div class="pmb-cell">
+      <p class="pmb-lbl">Reglas de riesgo y límites</p>
+      <div class="pmb-form">
+        @for (f of camposReg; track f.k) {
+          <label>{{ f.l }}<input type="number" [step]="f.step" [value]="valor(f.k)" (input)="setR(f.k, $any($event.target).value)" /></label>
+        }
+        <label>Cartera con la que se comprueba
+          <select [value]="R().mix" (change)="setR('mix', $any($event.target).value)">
+            <option value="todos">Cartera 2.0TD actual (incluye &gt;20 MWh)</option>
+            <option value="tabla">Solo dentro de la tabla (≤20 MWh)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="pmb-cell">
+    <p class="pmb-sub pmb-strong">Con la cobertura de {{ nf(R().cob, 0) }} €/MWh, el coste de energía es {{ nf(p().cE, 2) }} €/MWh y el margen de energía a la referencia, {{ nf(R().pe * 1000 - p().cE, 2) }} €/MWh.</p>
+    <p class="pmb-alert" [class.is-okk]="ref().ok" [class.is-ko]="!ref().ok">Con los precios de referencia ({{ nf(R().pe, 3) }} €/kWh y {{ nf(R().pp, 4) }} €/kW·día) {{ ref().ok ? 'cumple' : 'no cumple' }} la regla de riesgo: {{ nf(ref().sh, 1) }} % de los contratos en pérdida (límite {{ nf(R().lim, 0) }} %) y margen total de {{ eur(ref().t) }}/año (mínimo {{ eur(R().minT) }}). Cartera comprobada: {{ nf(ref().n, 0) }} contratos.</p>
+  </section>
+
+  <section class="pmb-kpis">
+    <div class="pmb-cell"><p class="pmb-lbl">Contratos en pérdida</p><p class="pmb-big" [class.is-neg]="ref().sh > R().lim">{{ nf(ref().sh, 1) }} %</p><p class="pmb-sub">{{ nf(ref().neg, 0) }} de {{ nf(ref().n, 0) }}</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Margen total anual</p><p class="pmb-big" [class.is-neg]="ref().t < R().minT">{{ eur(ref().t) }}</p><p class="pmb-sub">De la cartera</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Margen medio por contrato</p><p class="pmb-big">{{ eur(ref().t / ref().n) }}</p><p class="pmb-sub">Al año</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Comisión media</p><p class="pmb-big">{{ eur(ref().t / ref().n * R().share / 100) }}</p><p class="pmb-sub">El {{ nf(R().share, 0) }} % del margen</p></div>
+    <div class="pmb-cell"><p class="pmb-lbl">Margen medio de Apolo</p><p class="pmb-big">{{ eur(ref().t / ref().n * (1 - R().share / 100)) }}</p><p class="pmb-sub">Por contrato y año</p></div>
+  </section>
+
+  <section class="pmb-cell">
+    <p class="pmb-lbl">Precio mínimo que cumple las reglas</p>
+    <p class="pmb-sub pmb-strong">Con la potencia a {{ nf(R().pp, 4) }} €/kW·día, el precio de energía mínimo es <b>{{ nf(minimos().pe, 4) }} €/kWh</b>. Con la energía a {{ nf(R().pe, 3) }} €/kWh, el de potencia mínimo es <b>{{ nf(minimos().pp, 4) }} €/kW·día</b>. Por debajo, la marca no puede enviar la propuesta.</p>
+  </section>
+
+  <section class="pmb-cell">
+    <p class="pmb-lbl">Margen de Apolo por tipo de cliente con la referencia (€/año)</p>
+    <p class="pmb-sub">Filas = consumo (kWh/año), columnas = potencia (kW). Rojo = pérdida. La fila «&gt;20.000» se valora con el consumo medio de esos contratos (31,3 MWh).</p>
+    <div class="pmb-scroll">
+      <table class="pmb-heat">
+        <thead><tr><th>kWh \ kW</th>@for (k of KW; track k) { <th>{{ k }}</th> }</tr></thead>
+        <tbody>@for (r of tablas(); track r.l) { <tr><th>{{ r.l }}</th>@for (x of r.m; track $index) { <td [style.background]="x.bg" [class.is-neg]="x.neg">{{ x.v }}</td> }</tr> }</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pmb-cell">
+    <p class="pmb-lbl">Contratos de la cartera actual en cada perfil</p>
+    <p class="pmb-sub">En rojo, los perfiles que pierden dinero con la referencia.</p>
+    <div class="pmb-scroll">
+      <table class="pmb-heat pmb-heat--plain">
+        <thead><tr><th>kWh \ kW</th>@for (k of KW; track k) { <th>{{ k }}</th> }</tr></thead>
+        <tbody>@for (r of tablas(); track r.l) { <tr><th>{{ r.l }}</th>@for (x of r.c; track $index) { <td [class.is-neg]="x.neg">{{ x.v }}</td> }</tr> }</tbody>
+      </table>
+    </div>
+  </section>
+</div>

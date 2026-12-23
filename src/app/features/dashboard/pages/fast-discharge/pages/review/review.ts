@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonComponent, AlertService } from '@apolo-energies/ui';
 import { AlertComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
@@ -22,7 +22,7 @@ const TRAMITE_LABELS: Record<string, string> = {
 
 @Component({
   selector: 'app-fd-review',
-  imports: [ButtonComponent, AlertComponent],
+  imports: [ButtonComponent, AlertComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './review.html',
 })
@@ -229,6 +229,14 @@ export class ReviewPage {
         this.alertService.show('Error al enviar el alta. Inténtalo de nuevo.', 'error');
       },
     });
+  }
+
+  /** Documentos subidos en el paso anterior. */
+  docsCount(): number { return Object.values(this.store.documents()).filter(Boolean).length; }
+  /** Potencias en una línea: «P1 3,45 · P2 3,45 kW». */
+  potLinea(): string {
+    const r = this.potencias().filter(x => x.value > 0);
+    return r.length ? r.map(x => `${x.label} ${x.value.toLocaleString('es-ES')}`).join(' · ') + ' kW' : '—';
   }
 
   private annualKwhByPeriod(consumos: SipsConsumo[]): number[] {

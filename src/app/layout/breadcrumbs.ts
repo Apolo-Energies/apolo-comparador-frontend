@@ -11,8 +11,8 @@ export interface Crumb {
 }
 
 const ALTA = '/dashboard/fast-discharge/select-type';
-const COMPARADOR = '/dashboard/comparador';
-const CONSULTA_SIPS = '/dashboard/consulta-sips';
+const COMPARADOR = '/dashboard/comparator';
+const CONSULTA_SIPS = '/dashboard/sips';
 
 const ALTA_STEPS: Record<string, string> = {
   data: 'Datos del cliente',
@@ -45,6 +45,8 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'inicio': return [];
     case 'resumen': return [{ label: 'Resumen' }];
     case 'markets': return [{ label: 'Mercado' }];
+    case 'productos': return seg[1] === 'nuevo' ? [{ label: 'Productos', url: '/dashboard/productos' }, { label: 'Crear producto' }] : [{ label: 'Productos' }];
+    case 'precios-marcas': return [{ label: 'Aprobación de precios' }];
     case 'my-clients': return [{ label: 'Mis clientes' }];
     case 'contratos': return [{ label: 'Contratos' }];
     case 'support': {
@@ -58,7 +60,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'consulta-sips':
       return [{ label: 'Consulta SIPS' }];
     case 'comparator':
-      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
+      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : seg[1] === 'historial' ? 'Historial' : 'Luz' }];
     case 'comparator-multiple':
       return [cmp, { label: 'Comparativas múltiples' }];
     case 'sips':
@@ -114,6 +116,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'leads-web': return [{ label: 'Leads web' }];
     case 'brands': return seg[1] ? [{ label: 'Marcas blancas', url: '/dashboard/brands' }, { label: 'Detalle' }] : [{ label: 'Marcas blancas' }];
     case 'energies': return [{ label: 'Facturación' }];
+    case 'autofacturas': return [{ label: 'Facturación' }];
     case 'forbidden': return [{ label: 'Sin acceso' }];
     default: return [];
   }

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { Person, PersonType } from '../../models/person.model';
@@ -13,7 +13,7 @@ import { INPUT_CLS, NUMBER_CLS, PHONE_COUNTRIES, SELECT_CLS, computeDataErrors, 
 
 @Component({
   selector: 'app-fd-data',
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data.html',
 })

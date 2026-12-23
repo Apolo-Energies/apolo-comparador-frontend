@@ -9,7 +9,7 @@ import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { AlertComponent, AlertService, DialogComponent } from '@apolo-energies/ui';
 import { PaginatorComponent } from '@apolo-energies/table';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
-import { StatCardComponent, StatState } from '../../../../shared/ui/stat-card/stat-card';
+import { StatState } from '../../../../shared/ui/stat-card/stat-card';
 import { TabsComponent, TabOption } from '../../../../shared/ui/tabs/tabs';
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { CollaboratorContractsService } from '../../../../core/services/collaborator-contracts.service';
@@ -39,7 +39,7 @@ const ZIP_CAP = 500;
   standalone: true,
   imports: [
     DatePipe, RouterLink, AlertComponent, DialogComponent, PaginatorComponent,
-    PageHeaderComponent, StatCardComponent, TabsComponent, TableSkeletonComponent, TermsNotificationsPanel,
+    PageHeaderComponent, TabsComponent, TableSkeletonComponent, TermsNotificationsPanel,
     InvitationsPanel, InviteCollaboratorDialog,
   ],
   templateUrl: './collaborator-contracts-page.html',

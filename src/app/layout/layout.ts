@@ -1,3 +1,7 @@
+import { SideNavComponent } from './side-nav';
+import { NocheTopComponent } from './noche-top';
+import { setNocheRemap } from './noche-remap';
+import { NocheToneService } from './noche-tone.service';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, Router, RouterLink, NavigationEnd } from '@angular/router';
@@ -26,6 +30,8 @@ import { HOME_URL } from './layout.helpers';
 import { ThemeService } from '../core/services/theme.service';
 import { ThemeSwitchComponent } from '../shared/ui/theme-switch/theme-switch';
 import { OpportunitiesBadgeController } from './opportunities-badge.controller';
+import { VistaPickerComponent } from './vista-picker';
+import { MenuExtrasComponent } from './menu-extras';
 import { BrandThemeController } from './brand-theme.controller';
 import { OnboardingTourService } from '../shared/components/onboarding-tour/onboarding-tour.service';
 import { OnboardingTourController } from './onboarding-tour.controller';
@@ -45,7 +51,7 @@ const COUNT_FMT = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as un
 
 @Component({
   selector: 'app-layout',
-  imports: [ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent, DatePipe],
+  imports: [NocheTopComponent, SideNavComponent, MenuExtrasComponent, VistaPickerComponent, ThemeSwitchComponent, RouterOutlet, RouterLink, ApoloSidebar, ApoloHeader, BrandLoaderComponent, CollaboratorScopeSelectorComponent, DatePipe],
   templateUrl: './layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -54,6 +60,7 @@ export class Layout {
   private router = inject(Router);
   private http = inject(HttpClient);
   private refreshTokenService = inject(RefreshTokenService);
+  private readonly nocheTone = inject(NocheToneService);
   private countsStore = inject(OpportunityCountsStore);
   private brandModules = inject(BrandModulesService);
   private platformId = inject(PLATFORM_ID);
@@ -80,7 +87,22 @@ export class Layout {
   // En escritorio el sidebar ocupa su propia columna y desplaza el contenido (no lo tapa).
   // Tres modos, elegidos en la barra superior y recordados entre sesiones:
   // completo, solo iconos (compacto) u oculto. En móvil se sigue usando el drawer del paquete.
-  readonly menuMode = signal<MenuMode>(readMenuMode());
+  // Barras superior y lateral: versión 4 «Unificada», elegida por Javi (15-12-2026). Estilos en styles.css (body[data-bars="4"]).
+  private readonly _barsFx = typeof document !== 'undefined' ? (document.body.dataset['bars'] = '4') : null;
+  // Estilo del vídeo de referencia (18-12-2026, rama estilo-video-oscuro): todo el portal en negro, menú
+  // con selector de cartera y Panel en rejilla con líneas finas. Estilos en src/noche.css.
+  private readonly _skinFx = typeof document !== 'undefined' ? (document.body.dataset['skin'] = 'noche') : null;
+  /** Migas completas para la barra superior (también en Contratos, Comparador y SIPS). */
+  readonly ntCrumbs = computed(() => buildCrumbs(this.currentUrl(), this.refreshTokenService.getUserIdFromToken()?.toString() ?? null,
+    environment.features.userDetail && this.brandModules.brandAllows('comparator')));
+  // Versiones del menú lateral para comparar (estilos en styles.css, body[data-menu]).
+  readonly menuVs = [{ id: '1', l: 'Actual' }, { id: '23', l: 'Nítido' }, { id: '24', l: 'Nítido, fuente del sistema' }];
+  private readonly menuExtras = viewChild(MenuExtrasComponent);
+  readonly menuV = signal('30'); // Menú propio «lista con separadores» (side-nav.ts), fijado por Javi el 16-12-2026.
+  private readonly _menuFx = effect(() => { const v = this.menuV(); if (typeof document !== 'undefined') document.body.dataset['menu'] = v; });
+  setMenuV(v: string): void { this.menuV.set(v); try { localStorage.setItem('apolo-menu-v', v); } catch { /* sin almacenamiento */ } }
+  // Estilo del vídeo: el menú no se puede cerrar (Javi, 18-12-2026); siempre completo en escritorio.
+  readonly menuMode = signal<MenuMode>('expanded');
   readonly menuOpen = computed(() => this.menuMode() !== 'hidden');
   readonly menuModes: { mode: MenuMode; label: string }[] = [
     { mode: 'expanded', label: 'Menú completo' },
@@ -106,13 +128,13 @@ export class Layout {
   /** "Alta rápida" en la cabecera: en todas las páginas menos el Panel de control (ya lo tiene en la banda) y el propio alta. */
   readonly showQuickAdd = computed(() => {
     const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
-    return path !== HOME_URL && !path.startsWith('/dashboard/fast-discharge');
+    return !path.startsWith('/dashboard/fast-discharge');
   });
   /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
   readonly menuModesPlaced = signal(false);
   readonly isDesktop = signal(true);
   /** Migas de pan: se recalculan con la URL. */
-  readonly crumbs = computed(() =>
+  readonly crumbs = computed(() => ['/dashboard/contratos', '/dashboard/comparator', '/dashboard/sips'].some(p => (this.currentUrl() ?? '').startsWith(p)) ? [] : // Contratos sin migas (Javi, 16-12-2026)
     buildCrumbs(this.currentUrl(), this.refreshTokenService.getUserIdFromToken()?.toString() ?? null,
       environment.features.userDetail && this.brandModules.brandAllows('comparator')));
 
@@ -159,6 +181,14 @@ export class Layout {
       document.body.classList.toggle('portal-light', !dark);
     });
     this.theme.portalActive.set(true);
+    // Estilo del vídeo: negro por defecto, blanco con el selector de la barra superior (NocheToneService).
+    // En negro se pasan a oscuro los colores claros escritos a mano en las hojas de cada pantalla (noche-remap.ts).
+    effect(() => {
+      const t = this.nocheTone.tone();
+      this.theme.stored.set(t);
+      document.body.dataset['tone'] = t;
+      setNocheRemap(t === 'dark');
+    });
     this.destroyRef.onDestroy(() => {
       document.body.classList.remove('portal-light', 'portal-dark', 'logo-invert');
       // Clases puestas por index.html antes de arrancar: fuera del portal no aplican.
@@ -206,7 +236,7 @@ export class Layout {
     afterNextRender(() => this.tourController.maybeAutoStart());
     // En cada render (no solo el primero): si la cabecera se vuelve a pintar (recarga en
     // caliente, cambio de marca…) el selector de tema vuelve a su sitio en vez de desaparecer.
-    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveQuickAdd(); this.moveMenuModes(); this.syncCompactTitles(); } });
+    afterEveryRender({ write: () => { this.moveThemeSwitch(); this.moveScopePicker(); this.moveQuickAdd(); this.moveMenuExtras(); this.moveMenuModes(); this.syncCompactTitles(); } });
   }
 
   /** En modo compacto los textos del menú no se ven: cada entrada lleva su nombre como tooltip. */
@@ -242,12 +272,26 @@ export class Layout {
   }
 
   /** "Alta rápida" va justo antes del selector de tema: [Colaborador] [Alta rápida] | tema · usuario. */
+  /** Coloca los bloques nuevos del menú: arriba bajo el logo y abajo encima de «Cerrar sesión». */
+  private moveMenuExtras(): void {
+    const host = this.menuExtras()?.host.nativeElement as HTMLElement | undefined;
+    const aside = document.querySelector('#app-menu aside');
+    if (!host || !aside) return;
+    const top = host.querySelector('.mx-top') ?? aside.querySelector(':scope > .mx-top');
+    const bottom = host.querySelector('.mx-bottom') ?? aside.querySelector(':scope > .mx-bottom');
+    const logo = aside.querySelector(':scope > a');
+    const out = aside.querySelector(':scope > button');
+    if (top && logo && top.previousElementSibling !== logo) logo.after(top);
+    if (bottom && out && bottom.nextElementSibling !== out) out.before(bottom);
+  }
+
   private moveQuickAdd(): void {
     const el = this.quickAddEl()?.nativeElement;
     const sw = this.themeSwitch()?.nativeElement;
     const group = document.querySelector('lib-apolo-header header > div > div.shrink-0');
-    if (!el || !group || el.parentElement === group) return;
-    group.insertBefore(el, sw && sw.parentElement === group ? sw : group.firstChild);
+    if (!el || !group || (el.parentElement === group && group.lastElementChild === el)) return;
+    // Va al final de la cabecera, en el sitio del antiguo botón de la cuenta (la cuenta sigue en el menú lateral).
+    void sw; group.appendChild(el);
     el.classList.add('is-placed');
   }
 

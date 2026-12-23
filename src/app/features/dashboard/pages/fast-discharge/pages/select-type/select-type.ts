@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NavSectionsService } from '../../../../../../layout/nav-sections.service';
 import { Router, RouterLink } from '@angular/router';
-import { SectionIconComponent } from '../../../../../../shared/ui/section-icon/section-icon';
 
 interface AltaOption {
   key: 'luz' | 'gas';
@@ -19,7 +18,7 @@ interface AltaOption {
 @Component({
   selector: 'app-fd-select-type',
   standalone: true,
-  imports: [SectionIconComponent, RouterLink],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './select-type.html',
 })
@@ -33,10 +32,10 @@ export class SelectTypePage {
     {
       key: 'luz',
       title: 'Luz',
-      steps: ['Datos del cliente', 'Punto de suministro', 'Producto', 'Documentación', 'Revisión', 'Firma electrónica'],
+      steps: ['Datos del cliente', 'Punto de suministro', 'Producto y precio', 'Documentación', 'Revisión y envío'],
       prepare: ['DNI del titular (anverso y reverso)', 'Una factura reciente para el estudio', 'Si es empresa: CIF y escrituras o poderes'],
       cta: 'Empezar alta de luz',
-      summary: 'del cliente a la firma electrónica',
+      summary: 'del cliente al envío para firmar',
     },
     {
       key: 'gas',

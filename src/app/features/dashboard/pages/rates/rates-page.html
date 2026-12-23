@@ -1,101 +1,33 @@
 <ui-alert />
 
-<app-energy-route-toggle luzUrl="/dashboard/tariffs" gasUrl="/dashboard/gas/access-tariffs" />
-
-<!-- Header -->
-<div class="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+<div class="pg">
+<header class="pg-head">
   <div>
-    <h1 class="text-2xl font-bold text-foreground mb-1">Gestión de Tarifarios</h1>
-    <p class="text-sm text-muted-foreground">Administra tarifas, reparto OMIE y potencias BOE</p>
+    <h1>Producto y tarifas</h1>
+    <p>Tarifas de Apolo, productos, reparto OMIE y potencias del BOE.</p>
   </div>
-
-  <div class="flex items-center gap-3">
+  <div class="pg-act">
+    <app-energy-route-toggle luzUrl="/dashboard/tariffs" gasUrl="/dashboard/gas/access-tariffs" />
     @if (exporting()) {
-      <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">
-        <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
-          <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/>
-        </svg>
-        Exportando…
-      </button>
+      <button disabled class="fx-btn" aria-disabled="true">Exportando…</button>
     } @else {
-      <ui-button
-        label="Exportar Excel"
-        variant="secondary"
-        size="md"
-        [leadingIcon]="downloadIcon"
-        [disabled]="loading() || !providerData()"
-        (click)="onExportExcel()"
-      />
+      <ui-button label="Exportar Excel" variant="secondary" size="md" [leadingIcon]="downloadIcon" [disabled]="loading() || !providerData()" (click)="onExportExcel()" />
     }
   </div>
+</header>
+
+<div class="pg-tabs" role="tablist" aria-label="Secciones de tarifas">
+  <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'provider'" [class.is-on]="activeTab() === 'provider'" (click)="setActiveTab('provider')">Proveedor</button>
+  <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'products'" [class.is-on]="activeTab() === 'products'" (click)="setActiveTab('products')">Productos</button>
+  <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'tariffs'" [class.is-on]="activeTab() === 'tariffs'" (click)="setActiveTab('tariffs')">Tarifas</button>
+  <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'omie'" [class.is-on]="activeTab() === 'omie'" (click)="setActiveTab('omie')">Reparto OMIE</button>
+  <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'boe'" [class.is-on]="activeTab() === 'boe'" (click)="setActiveTab('boe')">Potencia BOE</button>
 </div>
 
-<!-- Tabs -->
-<div class="mb-6">
-  <div class="grid grid-cols-6 md:grid-cols-5 gap-1 bg-card border border-border rounded-lg p-1">
-    <button
-      class="col-span-2 md:col-span-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-all rounded-md w-full"
-      [class.bg-accent]="activeTab() === 'provider'"
-      [class.text-foreground]="activeTab() === 'provider'"
-      [class.text-muted-foreground]="activeTab() !== 'provider'"
-      (click)="setActiveTab('provider')"
-    >
-      <lucide-icon [img]="BuildingIcon" [size]="16" />
-      <span>Proveedor</span>
-    </button>
-
-    <button
-      class="col-span-2 md:col-span-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-all rounded-md w-full"
-      [class.bg-accent]="activeTab() === 'products'"
-      [class.text-foreground]="activeTab() === 'products'"
-      [class.text-muted-foreground]="activeTab() !== 'products'"
-      (click)="setActiveTab('products')"
-    >
-      <lucide-icon [img]="CalculatorIcon" [size]="16" />
-      <span>Productos</span>
-    </button>
-
-    <button
-      class="col-span-2 md:col-span-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-all rounded-md w-full"
-      [class.bg-accent]="activeTab() === 'tariffs'"
-      [class.text-foreground]="activeTab() === 'tariffs'"
-      [class.text-muted-foreground]="activeTab() !== 'tariffs'"
-      (click)="setActiveTab('tariffs')"
-    >
-      <lucide-icon [img]="CalculatorIcon" [size]="16" />
-      <span>Tarifas</span>
-    </button>
-
-    <button
-      class="col-span-3 md:col-span-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-all rounded-md w-full"
-      [class.bg-accent]="activeTab() === 'omie'"
-      [class.text-foreground]="activeTab() === 'omie'"
-      [class.text-muted-foreground]="activeTab() !== 'omie'"
-      (click)="setActiveTab('omie')"
-    >
-      <lucide-icon [img]="TrendingUpIcon" [size]="16" />
-      <span>Reparto OMIE</span>
-    </button>
-
-    <button
-      class="col-span-3 md:col-span-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-all rounded-md w-full"
-      [class.bg-accent]="activeTab() === 'boe'"
-      [class.text-foreground]="activeTab() === 'boe'"
-      [class.text-muted-foreground]="activeTab() !== 'boe'"
-      (click)="setActiveTab('boe')"
-    >
-      <lucide-icon [img]="ZapIcon" [size]="16" />
-      <span>Potencia BOE</span>
-    </button>
-  </div>
-</div>
-
+<div class="pg-body">
 <!-- Error state -->
 @if (error() && !loading()) {
-  <div class="rounded-lg border border-destructive bg-destructive/10 p-4">
-    <p class="text-sm text-destructive">{{ error() }}</p>
-  </div>
+  <p class="fx-err">{{ error() }}</p>
 }
 
 <!-- Tab content + overlay loader -->
@@ -122,4 +54,7 @@
     </div>
   }
 
+</div>
+
+</div>
 </div>

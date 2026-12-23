@@ -1,0 +1,358 @@
+<div class="fd">
+  <aside class="fd-rail" aria-label="Pasos del alta">
+    <div class="fd-rail__h">
+      <p class="fd-rail__t">Alta rápida</p>
+      <div class="fd-seg fd-seg--full" role="radiogroup" aria-label="Suministro">
+        <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/fast-discharge/simple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+        <a role="radio" aria-checked="false" routerLink="/dashboard/gas/quixotic-contracts/new/cliente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-2.9 0-2 1.6-3.1 3-4.6 1.4 1.5 3 2.6 3 4.6 0 1.7-1.3 2.9-3 2.9z"/></svg>Gas</a>
+      </div>
+      <div class="fs-ver">
+        <span class="fd-k">Versión</span>
+        <div class="fd-seg" role="radiogroup" aria-label="Versión del alta">
+          <a role="radio" aria-checked="false" routerLink="/dashboard/fast-discharge/data">Actual</a>
+          <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/fast-discharge/simple">Simplificada</a>
+        </div>
+      </div>
+    </div>
+    <ol class="fd-steps">
+      @for (s of steps; track s; let i = $index) {
+        <li [class.is-on]="i === step()" [class.is-done]="i < step()">
+          <a href="" (click)="$event.preventDefault(); go(i)" [attr.aria-current]="i === step() ? 'step' : null">
+            @if (i < step()) { <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></i> } @else { <i aria-hidden="true">{{ i + 1 }}</i> }
+            <span><b>{{ s }}</b>
+              @if (i === 0 && cups()) { <small>{{ cups() }}</small> }
+              @if (i === 1 && name()) { <small>{{ fullName() }}</small> }
+              @if (i === 2 && prod()) { <small>{{ prod()!.name }}</small> }
+              @if (i === 3 && step() > 3) { <small>{{ docsLater() ? 'Más tarde' : docsDone() + ' de ' + docs().length + ' subidos' }}</small> }
+            </span>
+          </a>
+        </li>
+      }
+    </ol>
+    <p class="fd-preview">Propuesta para comparar. La lectura de la factura, la consulta del CUPS y el envío usan datos de ejemplo: no se conecta a nada.</p>
+    <div class="fd-rail__f">
+      <p class="fd-k">Tenga a mano</p>
+      <ul><li>Una factura reciente del cliente</li><li>Su IBAN</li></ul>
+    </div>
+  </aside>
+
+  <section class="fd-main">
+    <div class="fd-step">
+      @switch (step()) {
+
+      @case (0) {
+      <header class="fd-h">
+        <p class="fd-k">Paso 1 de 5</p>
+        <h1>Suministro</h1>
+        <p>Sube una factura o escribe el CUPS y rellenamos casi todo por ti.</p>
+      </header>
+      <form class="fd-form" (submit)="$event.preventDefault(); next()">
+        <h2 class="fd-sec">¿Cómo quieres cargar los datos?</h2>
+        <div class="fs-start">
+          <button type="button" class="fs-start__o" [class.is-on]="source() === 'factura'" [attr.aria-pressed]="source() === 'factura'" (click)="chooseFactura()">
+            <span class="fs-start__im"><svg class="fs-ill" viewBox="0 0 240 150" aria-hidden="true">
+                <rect x="70" y="14" width="84" height="112" rx="8" class="fs-ill__p"/>
+                <path d="M134 14v18a6 6 0 0 0 6 6h14" class="fs-ill__l"/>
+                <path d="M84 50h40M84 62h54M84 74h30" class="fs-ill__t"/>
+                <rect x="84" y="90" width="8" height="18" rx="2" class="fs-ill__b"/><rect x="97" y="82" width="8" height="26" rx="2" class="fs-ill__b"/><rect x="110" y="94" width="8" height="14" rx="2" class="fs-ill__b"/><rect x="123" y="86" width="8" height="22" rx="2" class="fs-ill__a"/>
+                <circle cx="164" cy="112" r="20" class="fs-ill__c"/>
+                <path d="M164 121v-17M157 110l7-7 7 7" class="fs-ill__w"/>
+                <path d="M30 120h28M182 40h26M190 52h18" class="fs-ill__d"/>
+              </svg></span>
+            <span class="fs-start__t"><b>Carga automatizada</b><em>Recomendada</em></span>
+            <span class="fs-start__d">Sube una factura del cliente y rellenamos el CUPS, el titular, la dirección, las potencias y el consumo.</span>
+            <span class="fs-start__m">Unos 30 segundos · PDF o foto</span>
+          </button>
+          <button type="button" class="fs-start__o" [class.is-on]="source() === 'cups'" [attr.aria-pressed]="source() === 'cups'" (click)="source.set('cups')">
+            <span class="fs-start__im"><svg class="fs-ill" viewBox="0 0 240 150" aria-hidden="true">
+                <rect x="40" y="30" width="160" height="90" rx="10" class="fs-ill__p"/>
+                <path d="M56 50h46" class="fs-ill__t"/>
+                <rect x="56" y="60" width="128" height="26" rx="6" class="fs-ill__f"/>
+                <text x="66" y="78" class="fs-ill__x">ES0021 0000</text>
+                <path d="M152 66v14" class="fs-ill__k"/>
+                <rect x="56" y="96" width="44" height="12" rx="6" class="fs-ill__a"/>
+                <path d="M110 102h30" class="fs-ill__t"/>
+                <path d="M18 60h14M18 72h8M208 98h16M214 110h10" class="fs-ill__d"/>
+              </svg></span>
+            <span class="fs-start__t"><b>Carga manual</b></span>
+            <span class="fs-start__d">Escribe el CUPS y traemos la dirección, la tarifa, las potencias y el consumo. El resto lo rellenas tú.</span>
+            <span class="fs-start__m">Unos 2 minutos · solo el CUPS</span>
+          </button>
+        </div>
+
+        @if (source() === 'factura') {
+          <h2 class="fd-sec">Factura del cliente</h2>
+          @if (!file()) {
+            <label class="fs-drop" [class.is-over]="dragOver()"
+                   (dragover)="$event.preventDefault(); dragOver.set(true)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" (change)="onPick($event)" />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Arrastra aquí la factura o <u>elige un archivo</u></b>
+              <span>PDF o foto (JPG, PNG o WEBP), hasta 10 MB. Mejor la factura completa, con todas sus páginas.</span>
+            </label>
+            @if (fileError()) { <p class="text-danger text-xs">{{ fileError() }}</p> }
+          } @else {
+            <div class="fs-file">
+              <div class="fs-file__h">
+                <span class="fs-file__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+                <span class="fs-file__n"><b>{{ file()!.name }}</b><small>{{ file()!.size }} · @switch (stage()) { @case ('subiendo') { Subiendo… {{ progress() }} % } @case ('leyendo') { Leyendo la factura… } @default { Leída } }</small></span>
+                <button type="button" class="fd-lnk" (click)="removeFile()">{{ stage() === 'done' ? 'Cambiar' : 'Cancelar' }}</button>
+              </div>
+              <div class="fs-file__bar"><i [style.width.%]="stage() === 'subiendo' ? progress() : 100" [class.is-read]="stage() !== 'subiendo'"></i></div>
+              @if (stage() !== 'subiendo') {
+                <ul class="fs-file__s">
+                  @for (r of readSteps; track r; let i = $index) {
+                    <li [class.is-ok]="found() > i" [class.is-now]="found() === i && stage() === 'leyendo'">
+                      <i aria-hidden="true">@if (found() > i) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>{{ r }}
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (stage() === 'done') { <p class="fs-ok">Datos sacados de la factura. Revísalos antes de seguir.</p> }
+          }
+        }
+
+        @if (source() === 'cups' || stage() === 'done') {
+        <h2 class="fd-sec">Punto de suministro</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-cups">CUPS</label>
+            <div class="fs-row">
+              <input id="fs-cups" [value]="cups()" (input)="cups.set($any($event.target).value)" placeholder="ES0021000000000000AA0F" />
+              @if (source() === 'cups') { <button type="button" class="fd-btn" [disabled]="reading()" (click)="readCups()">{{ reading() ? 'Buscando…' : 'Buscar' }}</button> }
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-dir">Dirección del suministro</label>
+            <input id="fs-dir" [value]="address()" (input)="address.set($any($event.target).value)" placeholder="Calle, número, piso" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-cp">Código postal</label>
+            <input id="fs-cp" [value]="cp()" (input)="cp.set($any($event.target).value)" placeholder="46023" maxlength="5" />
+            @if (place(); as pl) { <span class="fd-hint">{{ pl[0] }} · {{ pl[1] }}</span> }
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="fd-lbl">Tarifa y potencias</span>
+            <p class="fs-ro">@if (tariff()) { {{ tariff() }} · P1 {{ p1() }} · P2 {{ p2() }} kW · {{ kwh()?.toLocaleString('es-ES') }} kWh/año } @else { Se rellenan con el CUPS }</p>
+          </div>
+        </div>
+
+        }
+        <div class="fd-foot">
+          <a class="fd-btn" routerLink="/dashboard">Cancelar</a>
+          <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      }
+
+      @case (1) {
+      <header class="fd-h">
+        <p class="fd-k">Paso 2 de 5</p>
+        <h1>Cliente</h1>
+        <p>@if (source() === 'factura') { Hemos traído el titular de la factura. } Completa el contacto y la cuenta para domiciliar.</p>
+      </header>
+      <form class="fd-form" (submit)="$event.preventDefault(); next()">
+        <h2 class="fd-sec">Tipo de cliente</h2>
+        <div class="fd-seg" role="radiogroup" aria-label="Tipo de cliente">
+          <button type="button" role="radio" [attr.aria-checked]="!company()" [class.is-on]="!company()" (click)="setCompany(false)">Particular</button>
+          <button type="button" role="radio" [attr.aria-checked]="company()" [class.is-on]="company()" (click)="setCompany(true)">Empresa</button>
+        </div>
+        <h2 class="fd-sec">{{ company() ? 'Empresa' : 'Titular' }}</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-nif">{{ company() ? 'CIF' : 'NIF / DNI' }}</label>
+            <input id="fs-nif" [value]="nif()" (input)="onNif($any($event.target).value)" [placeholder]="company() ? 'B12345678' : '12345678Z'" />
+            @if (known()) { <span class="fs-ok">Ya es cliente: hemos cargado su email y su teléfono.</span> }
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-nom">{{ company() ? 'Razón social' : 'Nombre' }}</label>
+            <input id="fs-nom" [value]="name()" (input)="name.set($any($event.target).value)" [placeholder]="company() ? 'Empresa S.L.' : 'Nombre'" />
+          </div>
+          @if (!company()) {
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-ape">Apellidos</label>
+            <input id="fs-ape" [value]="surnames()" (input)="surnames.set($any($event.target).value)" placeholder="Los dos apellidos" />
+          </div>
+          }
+        </div>
+        @if (company()) {
+        <h2 class="fd-sec">Representante legal <small>quien firma el contrato</small></h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-rdni">DNI del representante legal</label>
+            <input id="fs-rdni" [value]="repDni()" (input)="repDni.set($any($event.target).value)" placeholder="12345678Z" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-rnom">Nombre del representante legal</label>
+            <input id="fs-rnom" [value]="repName()" (input)="repName.set($any($event.target).value)" placeholder="Nombre y apellidos" />
+          </div>
+        </div>
+        }
+        <h2 class="fd-sec">Contacto y pago</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-mail">Email</label>
+            <input id="fs-mail" type="email" autocomplete="off" data-lpignore="true" data-1p-ignore [value]="email()" (input)="email.set($any($event.target).value)" placeholder="cliente@ejemplo.es" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-tel">Teléfono</label>
+            <input id="fs-tel" type="tel" [value]="phone()" (input)="phone.set($any($event.target).value)" placeholder="612 345 678" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="fd-lbl" for="fs-iban">IBAN para la domiciliación</label>
+            <input id="fs-iban" [value]="iban()" (input)="iban.set($any($event.target).value)" placeholder="ES91 2100 0418 4502 0005 1332" />
+            @if (bank()) { <span class="fd-hint">{{ bank() }}</span> }
+          </div>
+        </div>
+        <label class="fs-chk"><input type="checkbox" [checked]="sameAddress()" (change)="sameAddress.set($any($event.target).checked)" /> La dirección fiscal es la del suministro</label>
+        @if (!company()) {
+          <label class="fs-chk"><input type="checkbox" [checked]="otherSigner()" (change)="otherSigner.set($any($event.target).checked)" /> Firma otra persona distinta del titular</label>
+        }
+        @if (!sameAddress() || (otherSigner() && !company())) {
+          <p class="fd-hint">Aquí aparecerían solo los campos que faltan: dirección fiscal o datos del firmante.</p>
+        }
+        <div class="fd-foot">
+          <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+          <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      }
+
+      @case (2) {
+      <header class="fd-h">
+        <p class="fd-k">Paso 3 de 5</p>
+        <h1>Producto</h1>
+        <p>Productos de Apolo para la tarifa {{ tariff() || '2.0TD' }}, calculados con {{ (kwh() ?? 3000).toLocaleString('es-ES') }} kWh al año.</p>
+      </header>
+      <form class="fd-form" (submit)="$event.preventDefault(); next()">
+        <h2 class="fd-sec">Tipo de producto</h2>
+        <div class="fd-seg" role="radiogroup" aria-label="Tipo de producto">
+          @for (t of tipos; track t) {
+            <button type="button" role="radio" [attr.aria-checked]="tipo() === t" [class.is-on]="tipo() === t" (click)="pickTipo(t)">{{ t }} <span class="fs-n">{{ countByTipo()[t] }}</span></button>
+          }
+        </div>
+        @if (provider() === null) { <p class="fd-hint">Cargando productos…</p> }
+        @else if (provider() === 'error') { <p class="text-danger text-xs">No se han podido cargar los productos del servidor local.</p> }
+        @else if (!products().length) { <p class="fd-hint">No hay productos {{ tipo().toLowerCase() }}s disponibles para {{ tariff() || '2.0TD' }}.</p> }
+        @else {
+        <ul class="fs-prods" role="radiogroup" aria-label="Producto">
+          @for (p of products(); track p.id) {
+            @let c = calc(p);
+            <li>
+              <button type="button" role="radio" [attr.aria-checked]="prodId() === '' + p.id" [class.is-on]="prodId() === '' + p.id" (click)="prodId.set('' + p.id)">
+                <i class="fs-radio" aria-hidden="true"></i>
+                <span class="fs-prods__n"><b>{{ p.name }}</b><small>{{ tipo() }} · {{ (p.supportsFeeEnergia !== false || p.supportsFeePotencia !== false) ? 'Fee ajustable' : 'Precio cerrado' }}</small></span>
+                <span class="fs-prods__v"><b>{{ eur0(c.bill / 12) }}</b><small>al mes</small></span>
+                <span class="fs-prods__v"><b>{{ eur0(c.bill) }}</b><small>al año</small></span>
+                <span class="fs-prods__v"><b>{{ eur0(c.comm) }}</b><small>tu comisión</small></span>
+              </button>
+            </li>
+          }
+        </ul>
+        }
+        @if (prod(); as p) {
+          <h2 class="fd-sec">Fee <small>{{ p.name }}</small></h2>
+          @if (fees().supportsFeeEnergia || fees().supportsFeePotencia) {
+          <div class="grid grid-cols-2 gap-4">
+            @if (fees().supportsFeeEnergia) {
+            <div class="fs-fee">
+              <div class="fs-fee__h"><span class="fd-lbl">Fee de energía</span><b>{{ feeEnergia() }} €/MWh</b></div>
+              <input type="range" min="0" max="25" step="1" [value]="feeEnergia()" (input)="feeEnergia.set(+$any($event.target).value)" aria-label="Fee de energía" />
+              <div class="fs-fee__s"><span>0</span><span>25</span></div>
+            </div>
+            }
+            @if (fees().supportsFeePotencia) {
+            <div class="fs-fee">
+              <div class="fs-fee__h"><span class="fd-lbl">Fee de potencia</span><b>{{ feePotencia() }} €/kW año</b></div>
+              <input type="range" min="0" max="5" step="0.5" [value]="feePotencia()" (input)="feePotencia.set(+$any($event.target).value)" aria-label="Fee de potencia" />
+              <div class="fs-fee__s"><span>0</span><span>5</span></div>
+            </div>
+            }
+          </div>
+          } @else {
+            <p class="fd-hint">Este producto tiene el precio cerrado: no admite fee.</p>
+          }
+          @if (sel(); as r) {
+            <p class="fs-sum">Factura estimada <b>{{ eur0(r.bill / 12) }}</b> al mes · Tu comisión <b>{{ eur0(r.comm) }}</b></p>
+          }
+        }
+        <div class="fd-foot">
+          <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+          <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      }
+
+      @case (3) {
+      <header class="fd-h">
+        <p class="fd-k">Paso 4 de 5</p>
+        <h1>Documentación</h1>
+        <p>{{ company() ? 'De la empresa y de su representante legal.' : 'Del titular del contrato.' }} Valen PDF o foto.</p>
+      </header>
+      <form class="fd-form" (submit)="$event.preventDefault(); next()">
+        <h2 class="fd-sec">Documentos <small>{{ docsDone() }} de {{ docs().length }}</small></h2>
+        <ul class="fp-docs fp-docs--w">
+          @for (d of docs(); track d) {
+            <li [class.is-ok]="!!docName(d)">
+              <i aria-hidden="true">@if (docName(d)) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>
+              <b>{{ d }}</b>
+              <span>{{ docName(d) || 'Sin archivo' }}</span>
+              @if (d === 'Factura reciente' && file()) { <span class="fd-hint">De la carga automatizada</span> }
+              @else { <label class="fd-lnk fd-up">{{ docName(d) ? 'Cambiar' : 'Subir' }}<input type="file" accept=".pdf,image/*" hidden (change)="onDoc(d, $event)" /></label> }
+            </li>
+          }
+        </ul>
+        <label class="fs-chk"><input type="checkbox" [checked]="docsLater()" (change)="docsLater.set($any($event.target).checked)" /> Subir lo que falte más tarde desde la ficha del contrato</label>
+        <div class="fd-foot">
+          <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+          <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      }
+      @case (4) {
+      <header class="fd-h">
+        <p class="fd-k">Paso 5 de 5</p>
+        <h1>Revisar y enviar</h1>
+        <p>Al enviar, el cliente recibe el contrato para firmarlo.</p>
+      </header>
+      <div class="fp-kpis fd-kpis2">
+        <div><p class="fp-lbl">Tu comisión</p><p class="fp-num">{{ sel() ? eur0(sel()!.comm) : '—' }}<small>al año</small></p></div>
+        <div><p class="fp-lbl">Factura estimada</p><p class="fp-num">{{ sel() ? eur0(sel()!.bill / 12) : '—' }}<small>al mes</small></p></div>
+        <div><p class="fp-lbl">Producto</p><p class="fp-num fp-num--t">{{ prod()?.name || '—' }}</p><p class="fd-sub">{{ tipo() }} · {{ tariff() || '2.0TD' }}@if (fees().supportsFeeEnergia) { · fee {{ feeEnergia() }}/{{ feePotencia() }} }</p></div>
+        <div><p class="fp-lbl">Documentos</p><p class="fp-num">{{ docsDone() }}<small>de {{ docs().length }}</small></p></div>
+      </div>
+      <section class="fp-cell fp-cell--2">
+        <div class="fp-dl">
+          <div class="fp-h"><p class="fp-lbl">Cliente</p><a href="" class="fd-lnk" (click)="$event.preventDefault(); go(1)">Cambiar</a></div>
+          <dl>
+            <div><dt>Nombre</dt><dd>{{ fullName() }}</dd></div>
+            <div><dt>{{ company() ? 'CIF' : 'NIF' }}</dt><dd>{{ nif() || '—' }}</dd></div>
+            @if (company()) { <div><dt>Representante</dt><dd>{{ repName() || '—' }} · {{ repDni() || '—' }}</dd></div> }
+            <div><dt>Email</dt><dd>{{ email() || '—' }}</dd></div>
+            <div><dt>Teléfono</dt><dd>{{ phone() || '—' }}</dd></div>
+            <div><dt>IBAN</dt><dd>{{ iban() || '—' }}</dd></div>
+          </dl>
+        </div>
+        <div class="fp-dl">
+          <div class="fp-h"><p class="fp-lbl">Suministro y producto</p><a href="" class="fd-lnk" (click)="$event.preventDefault(); go(0)">Cambiar</a></div>
+          <dl>
+            <div><dt>CUPS</dt><dd>{{ cups() || '—' }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ address() || '—' }}</dd></div>
+            <div><dt>Tarifa</dt><dd>{{ tariff() || '—' }}@if (p1()) { · P1 {{ p1() }} · P2 {{ p2() }} kW }</dd></div>
+            <div><dt>Producto</dt><dd>{{ prod()?.name || '—' }}</dd></div>
+            <div><dt>Activación</dt><dd>Lo antes posible</dd></div>
+          </dl>
+        </div>
+      </section>
+      <div class="fd-form">
+        <div class="fd-foot">
+          <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+          <button type="button" class="fd-btn fd-btn--pri" disabled title="Desactivado en esta propuesta">Enviar contrato al cliente</button>
+        </div>
+      </div>
+      }
+      }
+    </div>
+  </section>
+</div>

@@ -1,41 +1,31 @@
 <ui-alert />
 
-<div class="p-6 space-y-6">
+<div class="pg">
 
-  <header class="flex items-center justify-between gap-4 flex-wrap">
+  <header class="pg-head">
     <div>
-      <h1 class="text-2xl font-bold text-foreground">Landings personalizadas</h1>
-      <p class="text-sm text-muted-foreground">Crea landings dedicadas por colectivo y comparte el enlace.</p>
+      <h1>Landings y leads web</h1>
+      <p>Landings dedicadas por colectivo: comparta el enlace y siga las comparaciones y solicitudes que llegan.</p>
     </div>
-    <ui-button label="Nueva landing" size="sm" (click)="openCreate()" />
+    <div class="pg-act"><ui-button label="Nueva landing" size="sm" (click)="openCreate()" /></div>
   </header>
 
-  <div class="flex items-end gap-3 flex-wrap">
-    <div class="w-full sm:w-80">
-      <ui-input
-        label="Buscar"
-        placeholder="Slug o nombre"
-        [value]="search()"
-        (valueChange)="search.set($event)"
-      />
-    </div>
-
-    <label class="flex items-center gap-2 text-sm text-foreground select-none cursor-pointer mb-2">
-      <input
-        type="checkbox"
-        class="h-4 w-4 rounded border-border accent-blue-500"
-        [checked]="onlyActive()"
-        (change)="toggleOnlyActive()"
-      />
+  <div class="pg-tools">
+    <label class="pg-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Buscar por slug o nombre…" aria-label="Buscar landing" [value]="search()" (input)="search.set($any($event.target).value)" (keydown.enter)="onSearch()" />
+    </label>
+    <label class="fx-btn" style="cursor:pointer">
+      <input type="checkbox" [checked]="onlyActive()" (change)="toggleOnlyActive()" />
       Solo activas
     </label>
-
-    <ui-button label="Filtrar" size="sm" variant="secondary" (click)="onSearch()" />
+    <button type="button" class="fx-btn" (click)="onSearch()">Filtrar</button>
+    <div class="pg-tools__r"><span class="pg-count">{{ totalCount() }} {{ totalCount() === 1 ? 'landing' : 'landings' }}</span></div>
   </div>
 
-  <div class="rounded-lg border border-border bg-card overflow-x-auto">
+  <div class="pg-flat overflow-x-auto">
     <table class="w-full text-sm">
-      <thead class="bg-muted/40 text-left">
+      <thead>
         <tr>
           <th class="px-4 py-3 font-medium text-muted-foreground">Slug</th>
           <th class="px-4 py-3 font-medium text-muted-foreground">Nombre</th>
@@ -48,9 +38,9 @@
       </thead>
       <tbody>
         @if (loading()) {
-          <tr><td colspan="7" class="px-4 py-6 text-center text-muted-foreground">Cargando…</td></tr>
+          <tr><td colspan="7"><div class="pg-empty"><b>Cargando…</b></div></td></tr>
         } @else if (data().length === 0) {
-          <tr><td colspan="7" class="px-4 py-6 text-center text-muted-foreground">No hay landings.</td></tr>
+          <tr><td colspan="7"><div class="pg-empty"><b>No hay landings</b><small>Cree la primera con «Nueva landing».</small></div></td></tr>
         } @else {
           @for (row of data(); track row.id) {
             <tr class="border-t border-border hover:bg-muted/20">
@@ -62,9 +52,9 @@
               </td>
               <td class="px-4 py-3 text-center">
                 @if (row.isActive) {
-                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Activa</span>
+                  <span class="pg-st" data-tone="success">Activa</span>
                 } @else {
-                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-muted text-muted-foreground">Inactiva</span>
+                  <span class="pg-st">Inactiva</span>
                 }
               </td>
               <td class="px-4 py-3 text-center text-foreground">{{ row.comparisonsCount }}</td>
@@ -74,7 +64,7 @@
                   <button
                     type="button"
                     title="Copiar URL pública"
-                    class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                    class="pg-ico"
                     (click)="copyUrl(row.slug)"
                   >
                     @if (copiedSlug() === row.slug) {
@@ -88,14 +78,14 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Abrir landing pública"
-                    class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors no-underline"
+                    class="pg-ico"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                   </a>
                   <button
                     type="button"
                     title="Editar"
-                    class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                    class="pg-ico"
                     (click)="openEdit(row.id)"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
@@ -103,7 +93,7 @@
                   <button
                     type="button"
                     title="Desactivar"
-                    class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-colors"
+                    class="pg-ico"
                     (click)="askDelete(row)"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2" /></svg>
@@ -117,11 +107,11 @@
     </table>
   </div>
 
-  <div class="flex items-center justify-between">
-    <span class="text-xs text-muted-foreground">
+  <div class="pg-tools" style="border-bottom:0">
+    <span class="pg-count">
       Total: {{ totalCount() }} · Página {{ currentPage() }} de {{ totalPages() }}
     </span>
-    <div class="flex gap-2">
+    <div class="pg-tools__r">
       <ui-button label="Anterior" size="sm" variant="secondary" [disabled]="currentPage() === 1" (click)="prevPage()" />
       <ui-button label="Siguiente" size="sm" variant="secondary" [disabled]="currentPage() === totalPages()" (click)="nextPage()" />
     </div>

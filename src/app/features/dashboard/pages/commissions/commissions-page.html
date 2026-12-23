@@ -11,22 +11,22 @@
   </button>
 </ng-template>
 
-<div class="border border-border rounded-lg overflow-hidden shadow-sm">
+<div class="pg">
 
-  <!-- Header -->
-  <div class="bg-card px-6 py-4 flex justify-end">
-    <ui-button label="Agregar Comisión" variant="default" size="md" [leadingIcon]="starIcon" (click)="modalOpen.set(true)" />
-  </div>
+  <header class="pg-head">
+    <div>
+      <h1>Comisiones</h1>
+      <p>Planes de comisión que se asignan a los colaboradores: el porcentaje del margen que se llevan por cada contrato.</p>
+    </div>
+    <div class="pg-act"><ui-button label="Nueva comisión" variant="default" size="md" [leadingIcon]="starIcon" (click)="modalOpen.set(true)" /></div>
+  </header>
 
   <!-- Table -->
   <div class="relative">
     @if (loading()) {
       <app-table-skeleton [cols]="3" [rows]="8" />
     } @else if (data().length === 0) {
-      <div class="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-40"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <p class="text-sm">Sin resultados</p>
-      </div>
+      <div class="pg-empty"><b>Sin comisiones</b><small>Cree la primera con «Nueva comisión».</small></div>
     } @else {
       <lib-data-table
         [data]="data()"

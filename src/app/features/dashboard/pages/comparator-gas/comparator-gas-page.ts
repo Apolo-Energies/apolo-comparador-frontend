@@ -1,11 +1,10 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '@apolo-energies/auth';
 import { ApoloGasPricing, ComparatorGasService } from '../../../../core/services/comparator-gas.service';
 import { GasSipsService } from '../../../../core/services/gas-sips.service';
 import { UserService } from '../../../../core/services/user.service';
-import { ComparatorUploadComponent } from '../comparator/components/comparator-upload/comparator-upload';
+import { ComparatorEntryComponent } from '../comparator/components/comparator-entry/comparator-entry';
 import { ComparatorGasModalComponent } from './components/comparator-gas-modal/comparator-gas-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
@@ -21,8 +20,8 @@ import { getUserRoles } from '../../../../core/helpers/auth.utils';
 @Component({
   selector: 'app-comparator-gas',
   standalone: true,
-  imports: [ComparatorHubNavComponent, 
-    ComparatorUploadComponent,
+  imports: [
+    ComparatorEntryComponent,
     ComparatorGasModalComponent,
     LoadingOverlayComponent,
     BrandLoaderComponent,

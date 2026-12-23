@@ -4,20 +4,13 @@
 </ng-template>
 
 <ng-template #clienteTpl let-row>
-  <!-- Tipo de suministro (componente reutilizable) delante del cliente. -->
-  <div class="ui-client">
-    <app-energy-pill [tipo]="row.TipoEnergia" />
-    <div class="min-w-0">
-      <p class="text-sm text-foreground">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</p>
-      @if (row.NIF || row.Producto) {
-        <p class="text-xs text-muted-foreground">{{ row.NIF }}{{ row.NIF && row.Producto ? ' · ' : '' }}{{ row.Producto }}</p>
-      }
-    </div>
-  </div>
+  <!-- Una sola línea: punto con el color del estado y el nombre. NIF y producto están en el detalle. -->
+  @let est = singleEstado(row) ?? estadoEntries(row)[0]?.estado;
+  <span class="ct-cli" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'" [attr.title]="est ? estadoLabel(est) : ''">{{ row.RazonSocialCliente || row.NombreCliente || '—' }}</span>
 </ng-template>
 
 <ng-template #cupsTpl let-row>
-  <span class="font-mono text-xs text-foreground">{{ row.CUPS?.[0] || '—' }}</span>
+  <span class="text-xs text-foreground">{{ row.CUPS?.[0] || '—' }}</span>
 </ng-template>
 
 <ng-template #fechaInicioTpl let-row>
@@ -113,214 +106,475 @@
                      [value]="colFilters().incidencia" (valueChange)="setColFilter({ incidencia: $event })" />
 </ng-template>
 
-<!-- Escritorio: la página ocupa el alto de la pantalla; la tabla se desplaza por dentro con el
-     encabezado fijo y el paginador siempre visible abajo. -->
-<div class="contracts-shell flex flex-col lg:h-[calc(100dvh-10.5rem)]">
-<app-page-header icon="contratos" title="Contratos" subtitle="Haga clic en un contrato para ver su detalle, el contrato firmado y las facturas." />
+<!-- ═══ Piezas compartidas por las tres versiones ═══ -->
+<ng-template #searchTpl>
+  <label class="ct-search">
+    <span class="sr-only">Buscar contratos</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" placeholder="Buscar…" [attr.title]="'Cliente, CUPS, NIF o colaborador'" [value]="filter()"
+           (input)="filter.set($any($event.target).value)" (keydown.enter)="searchNow()" />
+    @if (filter()) {
+      <button type="button" class="ct-search__x" (click)="clearSearch()" aria-label="Borrar búsqueda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    }
+  </label>
+</ng-template>
 
-<div class="flex min-h-0 flex-1 flex-col border border-border rounded-xl bg-card"
-     [class.overflow-hidden]="!showTramitacion()" [class.overflow-y-auto]="showTramitacion()">
-
-  @if (!hasDelegation()) {
-    <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-muted-foreground">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-40">
-        <path d="M12 2 3 6v6c0 5 3.8 8.4 9 10 5.2-1.6 9-5 9-10V6l-9-4Z"/>
-        <line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
-      <p class="text-sm font-medium text-foreground">No tiene una delegación asignada</p>
-      <p class="text-xs mt-1 max-w-sm">Contacte con un administrador para que le asigne una delegación y pueda ver sus contratos.</p>
-    </div>
-  } @else {
-
-  <!-- Toolbar: tipo + incidencias a la izquierda; búsqueda y acciones a la derecha -->
-  <div class="bg-card px-5 py-4 space-y-3">
-    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="seg" role="group" aria-label="Tipo de suministro">
-          @for (t of tipoOptions; track t.value) {
-            <button type="button"
-                    (click)="onTipoChange(t.value)"
-                    class="seg__btn"
-                    [attr.aria-pressed]="filterTipo() === t.value">
-              {{ t.label }}
-            </button>
-          }
-        </div>
-
-        <!-- Incidencias es un modo: activo se tiñe de rojo, dice "Viendo incidencias" y muestra × para volver. -->
-        <button type="button"
-                (click)="toggleTramitacion()"
-                class="tb-btn tb-inc"
-                [class.is-on]="showTramitacion()"
-                [attr.aria-pressed]="showTramitacion()"
-                [attr.title]="showTramitacion() ? 'Volver a la lista de contratos' : 'Ver contratos con incidencia'">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          {{ showTramitacion() ? 'Viendo incidencias' : 'Incidencias' }}
-          @if (tramitacionItems().length > 0) {
-            <span class="tb-count">{{ tramitacionItems().length }}</span>
-          }
-          @if (showTramitacion()) {
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="tb-inc__x"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          }
-        </button>
-      </div>
-
-      @if (!showTramitacion()) {
-        <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-          <label class="relative block">
-            <span class="sr-only">Buscar contratos</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input type="search"
-                   placeholder="Buscar cliente, CUPS, NIF, colaborador…"
-                   [value]="filter()"
-                   (input)="filter.set($any($event.target).value)"
-                   (keydown.enter)="searchNow()"
-                   class="tb-input w-full sm:w-80 pl-9 pr-9" />
-            @if (filter()) {
-              <button type="button" class="tb-clear" (click)="clearSearch()" aria-label="Borrar búsqueda">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-              </button>
-            }
-          </label>
-
-          <button type="button" (click)="searchNow()" class="tb-primary">Buscar</button>
-        </div>
-      }
-    </div>
-
-    @if (!showTramitacion()) {
-    <!-- Filtros siempre visibles. El borde se resalta cuando el filtro está aplicado. -->
-    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
-      <label class="tb-field"
-             [class.is-on]="!!filterEstado()">
-        <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Estado</span>
-        <select [value]="filterEstado()"
-                (change)="onEstadoChange($any($event.target).value)"
-                class="h-full bg-transparent pr-2 text-foreground focus:outline-none cursor-pointer">
-          <option value="">Todos</option>
-          @for (o of estadoOptions; track o.value) {
-            <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option>
-          }
-        </select>
-      </label>
-
-      <label class="tb-field"
-             [class.is-on]="!!filterFaltante()">
-        <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Campo faltante</span>
-        <select [value]="filterFaltante()"
-                (change)="onFaltanteChange($any($event.target).value)"
-                class="h-full bg-transparent pr-2 text-foreground focus:outline-none cursor-pointer">
-          <option value="">Ninguno</option>
-          <optgroup label="Datos del cliente">
-            <option value="nif">Sin NIF / CIF</option>
-            <option value="nombre">Sin nombre / razón social</option>
-            <option value="iban">Sin IBAN</option>
-            <option value="telefono">Sin teléfono</option>
-            <option value="email">Sin email</option>
-          </optgroup>
-          <optgroup label="Documentación">
-            <option value="cups">Sin CUPS</option>
-            <option value="documentacion">Sin documentación</option>
-          </optgroup>
-          <optgroup label="Firma y verificación">
-            <option value="firmaSms">Sin firma SMS</option>
-            <option value="verificacionLlamada">Sin verificación llamada</option>
-          </optgroup>
-        </select>
-      </label>
-
-      <div class="tb-field"
-           [class.is-on]="!!fechaDesde() || !!fechaHasta()">
-        <span class="pl-2.5 pr-1.5 text-muted-foreground whitespace-nowrap">Último mov.</span>
-        <input type="date" aria-label="Último movimiento desde"
-               class="h-full bg-transparent text-foreground focus:outline-none"
-               [value]="fechaDesde()"
-               (change)="setFechaDesde($any($event.target).value)" />
-        <span class="px-1.5 text-muted-foreground">→</span>
-        <input type="date" aria-label="Último movimiento hasta"
-               class="h-full bg-transparent pr-2 text-foreground focus:outline-none"
-               [value]="fechaHasta()"
-               (change)="setFechaHasta($any($event.target).value)" />
-      </div>
-
-      <div class="flex items-center gap-3 ml-auto text-[13px]">
-        @if (!loading()) {
-          <span class="text-muted-foreground"><span class="font-medium tabular-nums text-foreground">{{ totalFmt() }}</span> {{ total() === 1 ? 'contrato' : 'contratos' }}</span>
-        }
-        @if (hasAnyFilter) {
-          <button type="button" (click)="onClear()"
-                  class="tb-btn tb-btn--clear">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            Limpiar filtros
-          </button>
-        }
-      </div>
-    </div>
+<ng-template #tipoSegTpl>
+  <div class="ct-seg" role="group" aria-label="Tipo de suministro">
+    @for (t of tipoOptions; track t.value) {
+      <button type="button" (click)="onTipoChange(t.value)" [class.is-on]="filterTipo() === t.value" [attr.aria-pressed]="filterTipo() === t.value">{{ t.label }}</button>
     }
   </div>
+</ng-template>
 
-  @if (showTramitacion()) {
-    <app-tramitacion-panel
-      [items]="tramitacionItems()"
-      [tipo]="filterTipo()"
-      [loading]="tramitacionLoading()"
-      [isMaster]="isMaster()"
-      (changed)="loadTramitacion()" />
-  } @else {
+<ng-template #incBtnTpl>
+  <button type="button" class="ct-inc" (click)="toggleTramitacion()" [class.is-on]="showTramitacion()" [attr.aria-pressed]="showTramitacion()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4M12 17h.01"/></svg>
+    {{ showTramitacion() ? 'Viendo incidencias' : 'Incidencias' }}
+    @if (tramitacionItems().length > 0) { <em>{{ tramitacionItems().length }}</em> }
+    @if (showTramitacion()) { <svg class="ct-inc__x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> }
+  </button>
+</ng-template>
 
-  <!-- Table -->
-  <div class="relative contracts-table min-h-0 flex-1" (click)="onTableClick($event)">
-    @if (loading()) {
-      <app-table-skeleton [cols]="9" [rows]="10" />
+<ng-template #moreFiltersTpl>
+  <label class="ct-field" [class.is-on]="!!filterFaltante()">
+    <span>Campo faltante</span>
+    <select [value]="filterFaltante()" (change)="onFaltanteChange($any($event.target).value)">
+      <option value="">Ninguno</option>
+      <optgroup label="Datos del cliente">
+        <option value="nif">Sin NIF / CIF</option><option value="nombre">Sin nombre / razón social</option>
+        <option value="iban">Sin IBAN</option><option value="telefono">Sin teléfono</option><option value="email">Sin email</option>
+      </optgroup>
+      <optgroup label="Documentación"><option value="cups">Sin CUPS</option><option value="documentacion">Sin documentación</option></optgroup>
+      <optgroup label="Firma y verificación"><option value="firmaSms">Sin firma SMS</option><option value="verificacionLlamada">Sin verificación llamada</option></optgroup>
+    </select>
+  </label>
+  <label class="ct-field" [class.is-on]="!!colFilters().firma">
+    <span>Firma</span>
+    <select [value]="colFilters().firma" (change)="setColFilter({ firma: $any($event.target).value })">
+      <option value="">Todas</option>
+      @for (o of firmaOptions; track o.value) { <option [value]="o.value" [selected]="colFilters().firma === o.value">{{ o.label }}</option> }
+    </select>
+  </label>
+  <div class="ct-field" [class.is-on]="!!fechaDesde() || !!fechaHasta()">
+    <span>Último mov.</span>
+    <input type="date" aria-label="Último movimiento desde" [value]="fechaDesde()" (change)="setFechaDesde($any($event.target).value)" />
+    <i>→</i>
+    <input type="date" aria-label="Último movimiento hasta" [value]="fechaHasta()" (change)="setFechaHasta($any($event.target).value)" />
+  </div>
+</ng-template>
+
+<ng-template #estadoSelTpl>
+  <label class="ct-field" [class.is-on]="!!filterEstado()">
+    <span>Estado</span>
+    <select [value]="filterEstado()" (change)="onEstadoChange($any($event.target).value)">
+      <option value="">Todos</option>
+      @for (o of estadoOptions; track o.value) { <option [value]="o.value" [selected]="filterEstado() === o.value">{{ o.label }}</option> }
+    </select>
+  </label>
+</ng-template>
+<ng-template #firmaSelTpl>
+  <label class="ct-field" [class.is-on]="!!colFilters().firma">
+    <span>Firma</span>
+    <select [value]="colFilters().firma" (change)="setColFilter({ firma: $any($event.target).value })">
+      <option value="">Todas</option>
+      @for (o of firmaOptions; track o.value) { <option [value]="o.value" [selected]="colFilters().firma === o.value">{{ o.label }}</option> }
+    </select>
+  </label>
+</ng-template>
+<ng-template #colsTpl>
+  @if (!nSel()) {
+    <button type="button" class="ap-colbtn" (click)="downloadExcel()" [disabled]="exporting() || !total()" title="Descarga en Excel todos los contratos que cumplen los filtros">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Preparando…' : 'Excel' }}
+    </button>
+  }
+  <div class="ap-cols">
+    <button type="button" class="ap-colbtn" [class.is-on]="colsOpen()" (click)="colsOpen.set(!colsOpen())" [attr.aria-expanded]="colsOpen()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      Columnas <em>{{ cols().length + 1 }}</em>
+    </button>
+    @if (colsOpen()) {
+      <div class="ap-pop" role="menu">
+        <label class="is-fixed"><input type="checkbox" checked disabled /> Cliente</label>
+        @for (c of colsAll; track c.k) { <label><input type="checkbox" [checked]="has(c.k)" (change)="toggleCol(c.k)" /> {{ c.l }}</label> }
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #countTpl>
+  <div class="ct-count">
+    @if (!loading()) { <span><b>{{ totalFmt() }}</b> {{ total() === 1 ? 'contrato' : 'contratos' }}</span> }
+    @if (hasAnyFilter) {
+      <button type="button" class="ct-clear" (click)="onClear()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Limpiar filtros</button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #emptyTpl>
+  <div class="ct-empty">
+    @if (hasAnyFilter) {
+      <p>Ningún contrato cumple estos filtros</p><small>Ajuste los filtros o quítelos todos.</small>
+      <button type="button" class="ct-clear" (click)="onClear()">Limpiar filtros</button>
     } @else {
-      <!-- Sin filas se sigue pintando el encabezado: los embudos quedan a mano para corregir el filtro. -->
-      <lib-data-table
-        [data]="visibleData()"
-        [columns]="columns()"
-        rowKey="RowKey"
-        [borderTop]="false"
-        [borderBottom]="true"
-        [borderLeft]="false"
-        [borderRight]="false"
-        [roundedTopLeft]="false"
-        [roundedTopRight]="false"
-        [roundedBottomLeft]="false"
-        [roundedBottomRight]="false"
-      />
-      @if (visibleData().length === 0) {
-        <div class="flex flex-col items-center justify-center py-14 px-6 text-center text-muted-foreground">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3 opacity-40" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          @if (hasAnyFilter) {
-            <p class="text-sm font-medium text-foreground">Ningún contrato cumple estos filtros</p>
-            <p class="text-xs mt-1">Ajuste los filtros de las columnas o quítelos todos.</p>
-            <button type="button" (click)="onClear()"
-                    class="mt-4 inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-border text-xs font-medium text-foreground hover:bg-accent transition-colors">
-              Limpiar filtros
-            </button>
-          } @else {
-            <p class="text-sm font-medium text-foreground">Todavía no hay contratos</p>
-            <p class="text-xs mt-1">Cuando un cliente firme, su contrato aparecerá aquí.</p>
-          }
-        </div>
-      }
+      <p>Todavía no hay contratos</p><small>Cuando un cliente firme, su contrato aparecerá aquí.</small>
     }
   </div>
+</ng-template>
 
-  <!-- Pie: rango, páginas y filas por página -->
+<ng-template #tableTpl>
+  @if (tb() === '5') { <ng-container [ngTemplateOutlet]="apoloTpl" /> } @else {
+  <div class="relative contracts-table ct-table" (click)="onTableClick($event)">
+    @if (loading()) { <app-table-skeleton [cols]="9" [rows]="10" /> } @else {
+      <lib-data-table [data]="visibleData()" [columns]="columns()" rowKey="RowKey"
+        [borderTop]="false" [borderBottom]="true" [borderLeft]="false" [borderRight]="false"
+        [roundedTopLeft]="false" [roundedTopRight]="false" [roundedBottomLeft]="false" [roundedBottomRight]="false" />
+      @if (visibleData().length === 0) { <ng-container [ngTemplateOutlet]="emptyTpl" /> }
+    }
+  </div>
+  }
+</ng-template>
+
+<!-- Tabla «Apolo»: filas altas con iniciales, estado con punto y texto, icono de suministro y ojo para ver -->
+<ng-template #apoloTpl>
+  @if (nSel()) {
+    <div class="ap-selbar">
+      <b>{{ nSel() }}</b> {{ nSel() === 1 ? 'contrato seleccionado' : 'contratos seleccionados' }}
+      <button type="button" class="ap-selbar__dl" (click)="downloadExcel()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar Excel
+      </button>
+      <button type="button" class="ap-selbar__x" (click)="clearSel()">Quitar selección</button>
+    </div>
+  }
+  @if (loading()) { <app-table-skeleton [cols]="5" [rows]="10" /> } @else {
+    <table class="ap-t">
+      <thead><tr>
+        <th class="ap-ck"><input type="checkbox" aria-label="Seleccionar los contratos de esta página" [checked]="pageAllSel()" [indeterminate]="pageSomeSel()" (change)="togglePage()" /></th>
+        <th>Cliente</th>
+        @if (has('nif')) { <th class="c-nif">NIF / CIF</th> }
+        @if (has('estado')) { <th class="c-est">Estado</th> }
+        @if (has('firma')) { <th class="c-firma">Firma</th> }
+        @if (has('col')) { <th class="c-col">Colaborador</th> }
+        @if (has('cups')) { <th class="c-cups">CUPS</th> }
+        @if (has('tipo')) { <th class="c-tipo">Tipo</th> }
+        @if (has('fecha')) { <th class="r c-fecha">Creación</th> }
+        <th class="ap-eye-h"><span class="sr-only">Ver</span></th>
+      </tr></thead>
+      <tbody>
+        @for (r of visibleData(); track r.RowKey) {
+          @let est = estadoDe(r);
+          <tr (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)" [class.is-sel]="isSel(r)" [class.is-exp]="fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey">
+            <td class="ap-ck" (click)="toggleSel(r, $event)"><input type="checkbox" [checked]="isSel(r)" [attr.aria-label]="'Seleccionar ' + (r.RazonSocialCliente || r.NombreCliente)" (click)="$event.stopPropagation()" (change)="toggleSel(r)" /></td>
+            <td><span class="ap-cli"><b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b></span></td>
+            @if (has('nif')) { <td class="ap-mono">{{ r.NIF || '—' }}</td> }
+            @if (has('estado')) { <td><span class="ap-st" [attr.data-tone]="est ? toneOf(estadoCls(est)) : 'neutral'">{{ est ? estadoLabel(est) : '—' }}@if (estadoEntries(r).length > 1) { <em>+{{ estadoEntries(r).length - 1 }}</em> }</span></td> }
+            @if (has('firma')) { @let fi = firmaInfo(r.EstadoFirma); <td><span class="ap-firma" [attr.data-t]="fi.t">
+              @switch (fi.t) {
+                @case ('ok') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg> }
+                @case ('wait') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg> }
+                @case ('ko') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg> }
+                @default { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg> }
+              }{{ fi.l }}</span></td> }
+            @if (has('col')) { <td class="ap-g">{{ r.NombreDelegacion || '—' }}</td> }
+            @if (has('cups')) { <td class="ap-mono">{{ r.CUPS?.[0] || '—' }}</td> }
+            @if (has('tipo')) {
+              <td><span class="ap-tipo" [class.is-gas]="r.TipoEnergia === 'gas'">
+                @if (r.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3 4.5 5.2 4.5 10a4.5 4.5 0 0 1-9 0c0-2 .8-3.3 2-4.5.3 1.5 1 2.5 2 2.5 0-2.5-1-4.5.5-8Z"/></svg>Gas }
+                @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>Luz }
+              </span></td>
+            }
+            @if (has('fecha')) { <td class="ap-date r">{{ fmtDate(r.FechaCreacion) }}</td> }
+            <td class="ap-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></td>
+          </tr>
+          @if (fichaFmt() === 'fila' && selectedClient()?.RowKey === r.RowKey) {
+            <tr class="ap-exp"><td [attr.colspan]="nApCols()">
+              <app-contract-detail-drawer [client]="r" mode="fila" [pos]="selPos()" [hasPrev]="selIdx() > 0" [hasNext]="selIdx() < visibleData().length - 1" (prev)="stepDetail(-1)" (next)="stepDetail(1)" (closed)="closeDetail()" />
+            </td></tr>
+          }
+        }
+      </tbody>
+    </table>
+    @if (visibleData().length === 0) { <ng-container [ngTemplateOutlet]="emptyTpl" /> }
+  }
+</ng-template>
+
+<ng-template #listTpl>
+  @if (loading()) { <app-table-skeleton [cols]="5" [rows]="10" /> } @else {
+    <ul class="ct-list">
+      @for (r of visibleData(); track r.RowKey) {
+        <li (click)="openDetail(r)" tabindex="0" (keydown.enter)="openDetail(r)">
+          <span class="ct-ava" [class.is-gas]="r.TipoEnergia === 'gas'">{{ ini(r) }}</span>
+          <span class="ct-list__c">
+            <b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b>
+            <small>{{ r.TipoEnergia === 'gas' ? 'Gas' : 'Luz' }}{{ r.NIF ? ' · ' + r.NIF : '' }}{{ r.Producto ? ' · ' + r.Producto : '' }}</small>
+          </span>
+          <span class="ct-list__cups">{{ r.CUPS?.[0] || '—' }}@if ((r.CUPS?.length ?? 0) > 1) { <em>+{{ r.CUPS.length - 1 }}</em> }</span>
+          <span class="ct-list__d"><small>Inicio</small>{{ fmtDate(r.FechaInicio) }}</span>
+          <span class="ct-list__d"><small>Creado</small>{{ fmtDate(r.FechaCreacion) }}</span>
+          <span class="ct-list__e">
+            @let single = singleEstado(r);
+            @if (single) { <app-pill [tone]="toneOf(estadoCls(single))">{{ estadoLabel(single) }}</app-pill> }
+            @else { @for (e of estadoEntries(r); track e.estado) { <app-pill [tone]="toneOf(estadoCls(e.estado))">{{ e.count }} · {{ estadoLabel(e.estado) }}</app-pill> } }
+          </span>
+          <span class="ct-list__f" [attr.data-f]="r.EstadoFirma || 'sin'">
+            @switch (r.EstadoFirma) {
+              @case ('firmado') { Firmado } @case ('pendiente') { Pendiente de firma } @case ('expirado') { Firma expirada } @case ('cancelado') { Firma cancelada } @default { Sin firma }
+            }
+            @if (r.TieneIncidencia) { <i class="ct-flag" title="Con incidencia">Incidencia</i> }
+          </span>
+          <svg class="ct-list__go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </li>
+      }
+    </ul>
+    @if (visibleData().length === 0) { <ng-container [ngTemplateOutlet]="emptyTpl" /> }
+  }
+</ng-template>
+
+<ng-template #pagerTpl>
   <app-pager [page]="currentPage()" [pageSize]="pageSize()" [total]="total()" noun="contratos"
              (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" />
+</ng-template>
 
+<ng-template #tramTpl>
+  <app-tramitacion-panel [items]="tramitacionItems()" [tipo]="filterTipo()" [loading]="tramitacionLoading()"
+    [isMaster]="isMaster()" (changed)="loadTramitacion()" />
+</ng-template>
+
+<!-- ═══ Página ═══ -->
+<div class="ct" [hidden]="pageOpen()" [attr.data-v]="v()" [attr.data-tb]="tb()" [attr.data-tp]="tp()">
+  @if (!hasDelegation()) {
+    <section class="ct-card ct-empty">
+      <p>No tiene una delegación asignada</p>
+      <small>Contacte con un administrador para que le asigne una delegación y pueda ver sus contratos.</small>
+    </section>
+  } @else {
+
+  <!-- Contratos con la rejilla del vídeo (18-12-2026): cifras arriba, tabla, y a la derecha lo que requiere atención -->
+  <div class="np cx">
+  <div class="np-main">
+  <section class="np-kpis cx-kpis" aria-label="Contratos por estado">
+    @for (k of cxKpis(); track k.l) {
+      <button type="button" class="np-kpi cx-kpi" [class.is-on]="grupoSel() === k.k && (k.k || !filterEstado())" (click)="pickGrupo(k.k)">
+        <p class="np-lbl">{{ k.l }}</p>
+        <p class="np-num">{{ conteoListo() ? k.v : '—' }}</p>
+        <p class="np-delta"><i [class.is-down]="!k.up" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="k.up ? 'M12 18V6m-5 5 5-5 5 5' : 'M12 6v12m-5-5 5 5 5-5'"/></svg></i><b [class.is-down]="!k.up">{{ k.d }}</b> {{ k.vs }}</p>
+      </button>
+    }
+  </section>
+  @for (g of conteo().grupos; track g.key) {
+    @if (grupoSel() === g.key && g.est.length > 1) {
+      <div class="cn-sub" role="group" [attr.aria-label]="'Estados de ' + g.label">
+        @for (e of g.est; track e.key) {
+          <button type="button" [class.is-on]="filterEstado() === e.key" (click)="pickEstado(e.key)" [disabled]="!e.n">{{ e.label }}<em>{{ nf.format(e.n) }}</em></button>
+        }
+      </div>
+    }
   }
 
+  <div class="ct-body">
+    @if (v() === '3') {
+    <!-- Versión 3: los filtros viven en una columna propia -->
+    <aside class="ct-card ct-side">
+      <p class="ct-side__t">Estado</p>
+      <button type="button" class="ct-side__all" [class.is-on]="!filterEstado()" (click)="onEstadoChange('')">
+        <span>Todos</span><b>{{ conteoListo() ? nf.format(conteo().total) : '—' }}</b>
+      </button>
+      @for (g of conteo().grupos; track g.key) {
+        <div class="ct-side__g">
+          <p><span>{{ g.label }}</span><b>{{ conteoListo() ? nf.format(g.n) : '—' }}</b></p>
+          @for (e of g.est; track e.key) {
+            <button type="button" [class.is-on]="filterEstado() === e.key" (click)="pickEstado(e.key)">
+              <span>{{ e.label }}</span><em>{{ nf.format(e.n) }}</em>
+            </button>
+          }
+        </div>
+      }
+      <p class="ct-side__t">Suministro</p>
+      <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+      <p class="ct-side__t">Tramitación</p>
+      <ng-container [ngTemplateOutlet]="incBtnTpl" />
+      @if (conteoListo() && conteo().firmaPend) {
+        <button type="button" class="ct-side__pend" [class.is-on]="colFilters().firma === 'pendiente'"
+                (click)="setColFilter({ firma: colFilters().firma === 'pendiente' ? '' : 'pendiente' })">
+          <span>Pendientes de firma</span><em>{{ nf.format(conteo().firmaPend) }}</em>
+        </button>
+      }
+    </aside>
+    }
+
+    <section class="ct-card ct-main">
+      @switch (fl()) {
+        @case ('5') {
+          <!-- Mezcla A: total grande (de la 4) con el botón «Filtros» y sus fichas (de la 3) -->
+          <div class="flA">
+            <h2>@if (!loading()) { {{ totalFmt() }} } <span>{{ showTramitacion() ? 'con incidencia' : 'contratos' }}</span></h2>
+            <div class="flA__r">
+              <ng-container [ngTemplateOutlet]="searchTpl" />
+              @if (!showTramitacion()) {
+                <div class="fl3__f">
+                  <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nFiltros() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Filtros @if (nFiltros()) { <em>{{ nFiltros() }}</em> }
+                  </button>
+                  @if (fltOpen()) {
+                    <div class="fl3__pop is-right">
+                      <p>Suministro</p><ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                      <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                      <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                      <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onClear()">Quitar filtros</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                    </div>
+                  }
+                </div>
+              }
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+            </div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo() && fl() === '5') { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              @if (fl() === '5' || nMas()) { <button type="button" class="fl-clear" (click)="onClear()">Quitar todo</button> }
+            </div>
+          }
+        }
+        @case ('6') {
+          <!-- Mezcla B: Luz/Gas a la vista en píldora (de la 4) y Estado y Firma dentro de «Más filtros» (de la 3) -->
+          <div class="ct-tools flB">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            @if (!showTramitacion()) {
+              <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+              <div class="fl3__f">
+                <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nMas() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Más filtros @if (nMas()) { <em>{{ nMas() }}</em> }
+                </button>
+                @if (fltOpen()) {
+                  <div class="fl3__pop">
+                    <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                    <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                    <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onEstadoChange(''); setColFilter({ firma: '' })">Quitar</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                  </div>
+                }
+              </div>
+            }
+            <div class="fl3__r">
+              <span class="flB__n">@if (!loading()) { <b>{{ totalFmt() }}</b> contratos }</span>
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+            </div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo() && fl() === '5') { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              @if (fl() === '5' || nMas()) { <button type="button" class="fl-clear" (click)="onClear()">Quitar todo</button> }
+            </div>
+          }
+        }
+        @case ('2') {
+          <!-- Dos niveles: buscar y acciones arriba; filtros y total debajo -->
+          <div class="fl2">
+            <div class="fl2__a">
+              <ng-container [ngTemplateOutlet]="searchTpl" />
+              <div class="fl2__act"><ng-container [ngTemplateOutlet]="incBtnTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+            </div>
+            @if (!showTramitacion()) {
+              <div class="fl2__b">
+                <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                <i class="fl-sep"></i>
+                <ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                <ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                <ng-container [ngTemplateOutlet]="countTpl" />
+              </div>
+            }
+          </div>
+        }
+        @case ('3') {
+          <!-- Botón «Filtros»: los filtros viven en un panel y lo aplicado se ve como fichas -->
+          <div class="ct-tools fl3">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            @if (!showTramitacion()) {
+              <div class="fl3__f">
+                <button type="button" class="fl3__btn" [class.is-on]="fltOpen() || nFiltros() > 0" (click)="fltOpen.set(!fltOpen())" [attr.aria-expanded]="fltOpen()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Filtros @if (nFiltros()) { <em>{{ nFiltros() }}</em> }
+                </button>
+                @if (fltOpen()) {
+                  <div class="fl3__pop">
+                    <p>Suministro</p><ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                    <p>Estado</p><ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                    <p>Firma</p><ng-container [ngTemplateOutlet]="firmaSelTpl" />
+                    <div class="fl3__foot"><button type="button" class="ct-clear" (click)="onClear()">Quitar filtros</button><button type="button" class="fl3__ok" (click)="fltOpen.set(false)">Listo</button></div>
+                  </div>
+                }
+              </div>
+            }
+            <div class="fl3__r"><ng-container [ngTemplateOutlet]="incBtnTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+          </div>
+          @if (!showTramitacion() && nFiltros()) {
+            <div class="fl3__chips">
+              @if (filterTipo()) { <button type="button" (click)="onTipoChange('')">{{ filterTipo() === 'gas' ? 'Gas' : 'Luz' }}<b>×</b></button> }
+              @if (filterEstado()) { <button type="button" (click)="onEstadoChange('')">Estado: {{ estadoLabel(filterEstado()) }}<b>×</b></button> }
+              @if (colFilters().firma) { <button type="button" (click)="setColFilter({ firma: '' })">Firma: {{ firmaLabel(colFilters().firma) }}<b>×</b></button> }
+              <span class="fl3__n">{{ totalFmt() }} contratos</span>
+            </div>
+          }
+        }
+        @case ('4') {
+          <!-- Cabecera con el total grande y todos los filtros como píldoras -->
+          <div class="fl4">
+            <div class="fl4__a">
+              <h2>@if (!loading()) { {{ totalFmt() }} } <span>{{ showTramitacion() ? 'con incidencia' : 'contratos' }}</span></h2>
+              <div class="fl4__r"><ng-container [ngTemplateOutlet]="searchTpl" />@if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }</div>
+            </div>
+            <div class="fl4__b">
+              @if (!showTramitacion()) {
+                <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+                <ng-container [ngTemplateOutlet]="estadoSelTpl" />
+                <ng-container [ngTemplateOutlet]="firmaSelTpl" />
+              }
+              <ng-container [ngTemplateOutlet]="incBtnTpl" />
+              @if (hasAnyFilter) { <button type="button" class="ct-clear" (click)="onClear()">Limpiar filtros</button> }
+            </div>
+          </div>
+        }
+        @default {
+          <div class="ct-tools">
+            <ng-container [ngTemplateOutlet]="searchTpl" />
+            <ng-container [ngTemplateOutlet]="tipoSegTpl" />
+            @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="estadoSelTpl" /><ng-container [ngTemplateOutlet]="firmaSelTpl" /> }
+            <ng-container [ngTemplateOutlet]="incBtnTpl" />
+            <ng-container [ngTemplateOutlet]="countTpl" />
+            @if (!showTramitacion()) { <ng-container [ngTemplateOutlet]="colsTpl" /> }
+          </div>
+        }
+      }
+      @if (showTramitacion()) { <ng-container [ngTemplateOutlet]="tramTpl" /> }
+      @else {
+        @if (v() === '2') { <ng-container [ngTemplateOutlet]="listTpl" /> } @else { <ng-container [ngTemplateOutlet]="tableTpl" /> }
+        <ng-container [ngTemplateOutlet]="pagerTpl" />
+      }
+    </section>
+  </div>
+  </div>
+
+  </div>
   }
-
 </div>
 
-</div>
+
 
 <!-- Client detail drawer -->
-<app-contract-detail-drawer
-  [client]="selectedClient()"
-  (closed)="closeDetail()"
-/>
+@if (fichaFmt() !== 'fila') {
+  <app-contract-detail-drawer
+    [client]="selectedClient()"
+    [mode]="fichaFmt()"
+    [pos]="selPos()"
+    [hasPrev]="selIdx() > 0"
+    [hasNext]="selIdx() >= 0 && selIdx() < visibleData().length - 1"
+    (prev)="stepDetail(-1)"
+    (next)="stepDetail(1)"
+    (closed)="closeDetail()"
+  />
+}
+

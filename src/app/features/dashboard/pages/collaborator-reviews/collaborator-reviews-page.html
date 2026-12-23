@@ -1,10 +1,15 @@
-<div class="space-y-5">
+<div class="pg">
+  <nav class="pg-tabs" aria-label="Alta colaboradores">
+    <a class="is-on" aria-current="page" routerLink="/dashboard/collaborator-reviews">Revisión de altas</a>
+    <a routerLink="/dashboard/collaborator-contracts">Contratos colaboradores</a>
+    <a routerLink="/dashboard/templates">Editar contrato</a>
+  </nav>
   <app-page-header title="Revisión de altas"
                    subtitle="Comprueba la documentación de cada colaborador invitado. Al aprobar el alta se crea su usuario y recibe por email el acceso a la plataforma.">
     <div actions>
       <button type="button" (click)="recipientsOpen.set(true)"
-              class="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent/30">
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              class="fx-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         Avisos por email
       </button>
     </div>
@@ -15,23 +20,19 @@
   <app-tabs [tabs]="tabs()" [value]="status()" (valueChange)="onTab($event)" ariaLabel="Estado de la revisión" />
 
   <!-- Búsqueda -->
-  <div class="flex flex-wrap items-center gap-2">
-    <div class="relative">
-      <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa o email…"
-             aria-label="Buscar alta"
-             class="h-9 w-72 max-w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
-    </div>
+  <div class="pg-tools">
+    <label class="pg-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" [value]="searchInput()" (input)="onSearch($event)" placeholder="Buscar por nombre, empresa o email…" aria-label="Buscar alta" />
+    </label>
     @if (searchInput()) {
-      <button type="button" class="text-xs text-muted-foreground hover:text-foreground" (click)="clearSearch()">Limpiar búsqueda</button>
+      <button type="button" class="fx-btn" (click)="clearSearch()">Limpiar búsqueda</button>
     }
-    <span class="ml-auto text-xs tabular-nums text-muted-foreground">
-      @if (!loading()) { {{ total() }} {{ total() === 1 ? 'alta' : 'altas' }} }
-    </span>
+    <div class="pg-tools__r"><span class="pg-count">@if (!loading()) { {{ total() }} {{ total() === 1 ? 'alta' : 'altas' }} }</span></div>
   </div>
 
   <!-- Tabla -->
-  <div class="overflow-hidden rounded-lg border border-border shadow-sm">
+  <div class="pg-flat">
     @if (loading() && !result()) {
       <app-table-skeleton [cols]="8" [rows]="6" />
     } @else if (error() && !result()) {
@@ -47,7 +48,7 @@
     } @else {
       <div class="overflow-x-auto" [class.opacity-60]="loading()">
         <table class="w-full text-sm">
-          <thead class="bg-card text-[11px] uppercase tracking-wide text-muted-foreground">
+          <thead>
             <tr class="border-b border-border">
               <th class="px-4 py-3 text-left font-semibold">Colaborador</th>
               <th class="px-3 py-3 text-left font-semibold">Email</th>
@@ -74,13 +75,10 @@
                 <td class="whitespace-nowrap px-3 py-2.5 text-xs">{{ personTypeLabel(row.personType) }}</td>
                 <td class="whitespace-nowrap px-3 py-2.5">
                   @if (row.signed) {
-                    <span class="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success ring-1 ring-success/30">
-                      <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                      Firmado
-                    </span>
+                    <span class="pg-st" data-tone="success">Firmado</span>
                     @if (row.signedAt) { <div class="mt-0.5 text-[10px] text-muted-foreground">{{ row.signedAt | date: 'dd/MM/yyyy' }}</div> }
                   } @else {
-                    <span class="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-border">Sin firmar</span>
+                    <span class="pg-st">Sin firmar</span>
                   }
                 </td>
                 <td class="whitespace-nowrap px-3 py-2.5 text-xs">
@@ -93,12 +91,12 @@
                 </td>
                 <td class="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">{{ row.submittedAt ? (row.submittedAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
                 <td class="px-3 py-2.5">
-                  <span class="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1" [class]="meta.badge">{{ meta.label }}</span>
+                  <span class="pg-st" [class]="meta.badge">{{ meta.label }}</span>
                 </td>
                 <td class="px-4 py-2.5 text-right">
                   <a [routerLink]="['/dashboard/collaborator-reviews', row.contractId]"
                      [attr.aria-label]="(row.reviewStatus === 'Approved' ? 'Ver alta de ' : 'Revisar alta de ') + (row.fullName || row.email)"
-                     class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent/30">
+                     class="fx-btn">
                     {{ row.reviewStatus === 'Approved' ? 'Ver' : 'Revisar' }}
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                   </a>

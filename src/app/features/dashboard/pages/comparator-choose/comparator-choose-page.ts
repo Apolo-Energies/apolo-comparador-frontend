@@ -59,6 +59,11 @@ export class ComparatorChoosePage {
     : 'Compare la tarifa del cliente con la de Apolo. Cada comparación crea una oportunidad automáticamente. Elija primero el tipo de suministro.');
 
   constructor() {
+    // Comparador rediseñado (16-12-2026): Luz / Gas se elige dentro de la propia pantalla.
+    if (this.tab() === 'comparar') {
+      this.router.navigateByUrl(COMPARATOR_HUB_ROUTES.comparar.luz, { replaceUrl: true });
+      return;
+    }
     if (!environment.features.userDetail) {
       this.router.navigateByUrl(COMPARATOR_HUB_ROUTES[this.tab()].luz, { replaceUrl: true });
     }

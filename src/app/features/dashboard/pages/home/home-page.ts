@@ -15,6 +15,8 @@ import { ContratoClienteRow, ContratosCards } from '../../../../core/models/cont
 import { PorMesResponse } from '../../../../core/models/autofactura.model';
 import { NavSectionsService } from '../../../../layout/nav-sections.service';
 import { HOME_URL } from '../../../../layout/layout.helpers';
+import { PanelVersionsComponent } from './panel-versions';
+import { PanelNocheComponent } from './panel-noche';
 import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
 
 /** Tarjeta de acceso directo: una herramienta del portal. */
@@ -104,7 +106,7 @@ function ym(d: Date): string {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [PanelNocheComponent, RouterLink, NgTemplateOutlet, PanelVersionsComponent],
   templateUrl: './home-page.html',
   styles: `
     /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */
@@ -224,6 +226,23 @@ export class HomePage {
   private readonly autofacturas = inject(AutofacturaService);
   /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Resumen. */
   readonly scope = inject(CollaboratorScopeService);
+  /** Versiones del Panel que Javi mantiene (15-12-2026): 1 Resumen y 3 Analítica. */
+  /** Panel definitivo elegido por Javi (las demás versiones quedan en el historial de la rama). */
+  readonly pv = signal<string>('final');
+  readonly hdl = [{ id: '1', l: 'Actual' }, { id: '2', l: 'Sin título' }, { id: '3', l: 'Migas' }, { id: '4', l: 'Saludo' }, { id: '5', l: 'Tira con cifras' }];
+  readonly actl = [{ id: '1', l: 'Azul relleno' }, { id: '2', l: 'Azul suave' }, { id: '3', l: 'Raya azul' }, { id: '4', l: 'Gris y punto' }];
+  private lsGet(k: string, d: string): string { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
+  readonly fulll = [{ id: '0', l: 'Actual' }, { id: '1', l: 'Mosaico' }, { id: '2', l: 'Informe' }, { id: '3', l: 'Mesa de trabajo' }];
+  readonly fulls = signal(this.lsGet('apolo-panel-full', '0'));
+  readonly hds = signal(this.lsGet('apolo-panel-hd', '1'));
+  readonly acts = signal(this.lsGet('apolo-menu-act', '1'));
+  pick(sg: WritableSignal<string>, key: string, v: string): void { sg.set(v); try { localStorage.setItem(key, v); } catch { /* sin almacenamiento */ } }
+  readonly kss = [{ id: '11', l: 'Actual' }, { id: '13', l: 'Analítica' }, { id: '14', l: 'Cifra grande' }, { id: '15', l: 'Cuatro tarjetas' }, { id: '16', l: 'Lista y barras' }];
+  readonly ks = signal(typeof localStorage !== 'undefined' ? (localStorage.getItem('apolo-panel-k') ?? '11') : '11');
+  setKs(v: string): void { this.ks.set(v); try { localStorage.setItem('apolo-panel-k', v); } catch { /* sin almacenamiento */ } }
+  readonly pss = [{ id: '1', l: 'Tres tarjetas' }, { id: '2', l: 'Una tarjeta' }, { id: '3', l: 'Altas por día' }, { id: '4', l: 'Semicírculos' }];
+  readonly ps = signal<string>((() => { try { const v = localStorage.getItem('apolo-panel-g3'); return v && ['1', '2', '3', '4'].includes(v) ? v : '1'; } catch { return '1'; } })());
+  setPs(id: string): void { this.ps.set(id); try { localStorage.setItem('apolo-panel-g3', id); } catch { /* sin almacenamiento */ } }
 
   readonly contractsUrl = CONTRACTS_URL;
   readonly estados = ESTADOS;

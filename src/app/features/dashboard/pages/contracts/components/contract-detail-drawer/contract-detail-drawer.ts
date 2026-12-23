@@ -38,6 +38,186 @@ export class ContractDetailDrawerComponent {
   readonly client = input<ContratoClienteRow | null>(null);
 
   readonly closed = output<void>();
+  /** Cómo se abre la ficha: página propia, ventana centrada, desplegada en la fila o panel lateral. */
+  readonly mode    = input<'pagina' | 'modal' | 'fila' | 'lateral'>('lateral');
+  readonly pos     = input<string>('');
+  readonly hasPrev = input(false);
+  readonly hasNext = input(false);
+  readonly prev = output<void>();
+  readonly next = output<void>();
+  readonly wide = computed(() => this.mode() !== 'lateral');
+  readonly bodyV = computed(() => (this.wide() ? 'w' : this.dv()));
+  readonly wTabs = [{ k: 'cliente', l: 'Datos del cliente' }, { k: 'consumos', l: 'Consumos' }, { k: 'precios', l: 'Precios' }, { k: 'comisiones', l: 'Comisiones' }, { k: 'facturas', l: 'Facturas' }];
+  readonly wtab = signal('cliente');
+
+  // ── Ficha como página: versiones para elegir (Javi, 18-12-2026) ──
+  // Javi eligió «Pestañas» y luego la variante «Lateral» (18-12-2026); pidió 4 versiones de esa.
+  readonly pvs = [{ id: 'l1', l: 'Menú con datos' }, { id: 'l2', l: 'Cabecera en el menú' }, { id: 'l3', l: 'Menú por grupos' }, { id: 'l4', l: 'Menú a la derecha' }];
+  // Javi se quedó con «Menú con datos» (18-12-2026): versión fija, sin selector.
+  readonly pv = signal('l1');
+  // Versiones del encabezado (Javi pidió varias, 18-12-2026)
+  readonly hvs = [{ id: 'h1', l: 'Actual' }, { id: 'h2', l: 'Con datos' }, { id: 'h3', l: 'Con etiquetas' }, { id: 'h4', l: 'Con cifras' }];
+  // Javi se quedó con «Con cifras» (18-12-2026): fijo, sin selector.
+  readonly hv = signal('h4');
+  setHv(v: string): void { this.hv.set(v); try { localStorage.setItem('apolo-ficha-cabecera', v); } catch { /* sin almacenamiento */ } }
+  iniciales(n: string | null | undefined): string {
+    const w = (n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(x => x && !/^(de|la|el|y|del|cdad|cp|sl|sa)$/i.test(x));
+    return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
+  }
+  fdate(v: string | null | undefined): string { return v ? fmtDate(v) : '—'; }
+  setPv(v: string): void { this.pv.set(v); try { localStorage.setItem('apolo-ficha-pagina3', v); } catch { /* sin almacenamiento */ } }
+  readonly ptabs = [{ k: 'resumen', l: 'Resumen' }, { k: 'producto', l: 'Producto, precios y margen' }, { k: 'cliente', l: 'Datos del cliente' }, { k: 'punto', l: 'Punto de suministro' }, { k: 'docs', l: 'Documentación' }, { k: 'facturas', l: 'Facturas' }, { k: 'incid', l: 'Incidencias' }];
+  readonly ptab = signal('resumen');
+  /** Dato corto junto a cada pestaña (variantes Lateral y Por bloques). */
+  tabMeta(k: string, s: ServicioListItem, c: ContratoClienteRow): string {
+    switch (k) {
+      case 'producto':   return s.NombreOfertaCTF || '—';
+      case 'suministro': return fmtKwh(this.consumoServicio(s));
+      case 'cliente':    return s.RazonSocialTitularSuministro || c.RazonSocialCliente || c.NombreCliente || '—';
+      case 'punto':      return `${s.CUPS || '—'} · ${fmtKwh(this.consumoServicio(s))}`;
+      case 'docs':       return `${this.docsOk(s, c)} de ${this.docs(s, c).length}`;
+      case 'incid':      { const i = this.incidenciasCache()[s.Id]; return Array.isArray(i) ? (i.length ? `${i.length} registradas` : 'Ninguna') : (c.TieneIncidencia ? 'Hay una abierta' : 'Sin incidencias'); }
+      case 'facturas':   { const f = this.facturasCache()[s.Id]; return Array.isArray(f) ? `${f.length}` : 'Consultar'; }
+      default:           return this.siguiente(s, c).t;
+    }
+  }
+  readonly pgrupos = [{ l: 'Contrato', k: ['resumen', 'producto', 'incid'] }, { l: 'Cliente', k: ['cliente', 'punto', 'docs', 'facturas'] }];
+  /** Potencias en una línea: «P1 3,3 · P2 3,3 kW» o «Sin informar». */
+  potLinea(f: { p: string; kw: number | null }[]): string {
+    const r = f.filter(x => x.kw);
+    return r.length ? r.map(x => `${x.p} ${this.fmtNum(x.kw!)}`).join(' · ') + ' kW' : 'Sin informar';
+  }
+  junta(...v: (string | null | undefined)[]): string { return v.filter(Boolean).join(' ') || '—'; }
+  tabL(k: string): string { return this.ptabs.find(t => t.k === k)?.l ?? k; }
+  /** Semáforo de cada apartado: verde si está completo, ámbar si falta algo. */
+  tabTone(k: string, s: ServicioListItem, c: ContratoClienteRow): 'ok' | 'warn' | 'bad' | 'mute' {
+    switch (k) {
+      case 'resumen': return this.siguiente(s, c).tone;
+      case 'incid':   return c.TieneIncidencia ? 'bad' : 'ok';
+      case 'docs':    return this.docsOk(s, c) === this.docs(s, c).length ? 'ok' : 'warn';
+      case 'cliente': return s.EmailFacturacion && s.CodigoCuentaDomiciliacion ? 'ok' : 'warn';
+      case 'producto': return s.NombreOfertaCTF && this.periodos(s).length ? 'ok' : 'warn';
+      case 'suministro': return this.periodos(s).length ? 'ok' : 'warn';
+      case 'punto':      return s.CUPS && s.DireccionSuministro ? 'ok' : 'warn';
+      default: return 'mute';
+    }
+  }
+  readonly ptabIc: Record<string, string> = {
+    resumen: 'M4 13h6V4H4zM14 20h6v-9h-6zM14 4v3h6V4zM4 20h6v-3H4z',
+    producto: 'M20 7 12 3 4 7v10l8 4 8-4zM4 7l8 4 8-4M12 11v10',
+    suministro: 'M13 2 4 14h7l-1 8 9-12h-7z',
+    cliente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+    punto: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    docs: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
+    incid: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
+    facturas: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  };
+  readonly svc = computed(() => this.services()[0] ?? null);
+
+  /** Potencia contratada por periodo junto al consumo y los precios. */
+  filasP(s: ServicioListItem): { p: string; consumo: number | null; kw: number | null; energia: number | null; potencia: number | null }[] {
+    const kw = [s.PotenciaP1, s.PotenciaP2, s.PotenciaP3, s.PotenciaP4, s.PotenciaP5, s.PotenciaP6];
+    const base = this.periodos(s);
+    const rows = [1, 2, 3, 4, 5, 6].map(i => {
+      const r = base.find(x => x.p === `P${i}`);
+      return { p: `P${i}`, consumo: r?.consumo ?? null, kw: kw[i - 1] ?? null, energia: r?.energia ?? null, potencia: r?.potencia ?? null };
+    });
+    return rows.filter(r => r.consumo || r.kw || r.energia || r.potencia);
+  }
+  /** Abre edición o incidencias y baja hasta ellas. */
+  /** Cambia de apartado; Incidencias carga la lista al entrar y la cierra al salir. */
+  goTab(k: string, s: ServicioListItem): void {
+    const abierta = this.expandedIncidencias() === s.Id;
+    if (k === 'incid' && !abierta) this.toggleIncidencias(s.Id);
+    if (k !== 'incid' && abierta) this.toggleIncidencias(s.Id);
+    this.ptab.set(k);
+  }
+  fpPanel(kind: 'edit' | 'inc', s: ServicioListItem): void {
+    if (kind === 'inc') { this.goTab('incid', s); return; }
+    this.toggleEdit(s);
+    setTimeout(() => (document.querySelector('.fp-dialog input') as HTMLInputElement | null)?.focus(), 30);
+  }
+  /** Fee (indexado) o precio de energía medio, en €/MWh, de los periodos con valor. */
+  feeMwh(s: ServicioListItem): number | null {
+    const v = this.periodos(s).map(r => r.energia).filter((x): x is number => !!x);
+    if (!v.length) return null;
+    return (v.reduce((a, b) => a + b, 0) / v.length) * 10; // c€/kWh → €/MWh
+  }
+  feeIgual(s: ServicioListItem): boolean { const v = this.periodos(s).map(r => r.energia).filter(x => !!x); return v.every(x => x === v[0]); }
+  margenMwh(s: ServicioListItem): number | null {
+    const mwh = this.consumoServicio(s) / 1000;
+    return mwh > 0 && s.ImporteBaseComisiones ? s.ImporteBaseComisiones / mwh : null;
+  }
+  fmtNum(v: number | null, d = 2): string { return v === null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  esEmpresa(nif: string | null | undefined): boolean { return /^[ABCDEFGHJNPQRSUVW]/i.test((nif ?? '').trim()); }
+  /** Documentación que pide un contrato según sea empresa o particular. Solo el contrato firmado tiene registro hoy. */
+  docs(s: ServicioListItem, c: ContratoClienteRow): { l: string; d: string; ok: boolean; firmado?: boolean }[] {
+    const nif = s.NIFTitularSuministro || c.NIF;
+    const base = this.esEmpresa(nif)
+      ? [{ l: 'CIF de la empresa', d: 'Tarjeta de identificación fiscal' }, { l: 'Escritura y poderes', d: 'Constitución y poderes del firmante' },
+         { l: 'DNI del administrador', d: 'Por las dos caras' }]
+      : [{ l: 'DNI o NIE del titular', d: 'Por las dos caras' }];
+    return [
+      ...base.map(x => ({ ...x, ok: false })),
+      { l: 'Titularidad de la cuenta', d: 'Certificado o recibo del banco', ok: false },
+      { l: 'Última factura', d: 'De la comercializadora anterior', ok: false },
+      { l: 'Contrato firmado', d: s.IdContratoFirmado ? 'PDF disponible' : 'Aún sin firmar', ok: !!s.IdContratoFirmado, firmado: true },
+    ];
+  }
+  docsOk(s: ServicioListItem, c: ContratoClienteRow): number { return this.docs(s, c).filter(d => d.ok).length; }
+  conKw(f: { kw: number | null }[]): boolean { return f.some(r => !!r.kw); }
+  fmtKw(v: number | null): string { return v ? `${v.toLocaleString('es-ES', { maximumFractionDigits: 3 })} kW` : '—'; }
+  pagoLabel(t: string | null | undefined): string {
+    const m: Record<string, string> = { D: 'Domiciliación', T: 'Transferencia', R: 'Recibo' };
+    return t ? (m[t.toUpperCase()] ?? t) : '—';
+  }
+  firmaLabel(f: string | null | undefined): string {
+    return ({ firmado: 'Firmado', pendiente: 'Pendiente de firma', expirado: 'Firma caducada', cancelado: 'Firma cancelada' } as Record<string, string>)[f ?? ''] ?? 'Sin firma';
+  }
+
+  /** Qué toca hacer con el contrato ahora, en una frase. */
+  siguiente(s: ServicioListItem, c: ContratoClienteRow): { t: string; d: string; tone: 'ok' | 'warn' | 'bad' | 'mute' } {
+    const e = (s.Estado ?? '').toUpperCase();
+    const dias = this.diasBaja(s);
+    if (c.TieneIncidencia) return { t: 'Tiene una incidencia abierta', d: 'Revísala en Incidencias para que el contrato pueda seguir.', tone: 'bad' };
+    if (c.EstadoFirma === 'expirado') return { t: 'La firma ha caducado', d: 'Hay que volver a enviar el contrato al cliente para que lo firme.', tone: 'bad' };
+    if (e === 'PARA_FIRMA' || c.EstadoFirma === 'pendiente') return { t: 'Esperando la firma del cliente', d: 'Cuando firme, el contrato pasará a tramitarse.', tone: 'warn' };
+    if (e === 'PARA_TRAMITAR') return { t: 'Listo para tramitar', d: 'Firmado. Falta enviarlo a la distribuidora.', tone: 'warn' };
+    if (e === 'PREVIO' || e === 'PARA_ESTUDIO') return { t: 'En estudio', d: 'Aún no se ha enviado a firma.', tone: 'warn' };
+    if (e === 'VALIDO' || e === 'CONFIRMADO') return { t: 'Validado, pendiente de activar', d: 'La distribuidora lo ha aceptado. Se activará en la fecha de inicio.', tone: 'ok' };
+    if (e === 'ACTIVO' || e === 'F' || e === 'A' || e === 'RENOVADO' || e === 'R') {
+      if (dias !== null && dias >= 0 && dias <= 60) return { t: `Vence en ${dias} días`, d: 'Buen momento para ofrecer la renovación.', tone: 'warn' };
+      return { t: 'Activo', d: s.FechaFin ? `En vigor hasta el ${fmtDate(s.FechaFin)}${s.Renovacion ? ', con renovación automática' : ''}.` : 'Contrato en vigor.', tone: 'ok' };
+    }
+    if (e === 'KO' || e === 'DESESTIMADO' || e === 'ANULADO' || e === 'RECHAZADO' || e === 'C') return { t: 'Rechazado', d: 'No llegó a activarse. Revisa las incidencias para saber el motivo.', tone: 'bad' };
+    if (e === 'BAJA' || e === 'FINALIZADO' || e === 'B') return { t: 'De baja', d: s.FechaFin ? `Terminó el ${fmtDate(s.FechaFin)}.` : 'El contrato ya no está en vigor.', tone: 'mute' };
+    return { t: estadoLabel(s.Estado), d: '', tone: 'mute' };
+  }
+
+  /** Pasos del contrato, de la creación a la baja. */
+  pasos(s: ServicioListItem, c: ContratoClienteRow): { l: string; f: string; on: boolean; now: boolean }[] {
+    const e = (s.Estado ?? '').toUpperCase();
+    const firmado = c.EstadoFirma === 'firmado' || ['PARA_TRAMITAR', 'VALIDO', 'CONFIRMADO', 'ACTIVO', 'RENOVADO', 'BAJA', 'FINALIZADO', 'F', 'A', 'R', 'B'].includes(e);
+    const activo = ['ACTIVO', 'RENOVADO', 'BAJA', 'FINALIZADO', 'F', 'A', 'R', 'B'].includes(e);
+    const fin = ['BAJA', 'FINALIZADO', 'B'].includes(e);
+    const out = [
+      { l: 'Creado', f: c.FechaCreacion ? fmtDate(c.FechaCreacion.slice(0, 10)) : '—', on: true, now: false },
+      { l: firmado ? 'Firmado' : this.firmaLabel(c.EstadoFirma), f: firmado ? '' : 'Pendiente', on: firmado, now: !firmado },
+      { l: 'Validado por la distribuidora', f: '', on: activo || ['VALIDO', 'CONFIRMADO'].includes(e), now: firmado && !activo && !['VALIDO', 'CONFIRMADO'].includes(e) },
+      { l: 'Inicio del suministro', f: s.FechaInicio ? fmtDate(s.FechaInicio) : 'Sin fecha', on: activo, now: ['VALIDO', 'CONFIRMADO'].includes(e) },
+      { l: fin ? 'Baja' : 'Fin de contrato', f: s.FechaFin ? fmtDate(s.FechaFin) : 'Sin fecha', on: fin, now: activo && !fin },
+    ];
+    if (['KO', 'DESESTIMADO', 'ANULADO', 'RECHAZADO', 'C'].includes(e)) return [out[0], { l: estadoLabel(s.Estado), f: s.FechaEstado ? fmtDate(s.FechaEstado) : '', on: true, now: true }];
+    return out;
+  }
+  diasBaja(s: ServicioListItem): number | null { return s.FechaFin ? calcDias(s.FechaFin) : null; }
+  readonly abs = Math.abs;
+  topPeriodo(rows: { p: string; consumo: number | null }[]): string {
+    const t = [...rows].sort((a, b) => (b.consumo ?? 0) - (a.consumo ?? 0))[0];
+    return t?.consumo ? t.p : '—';
+  }
+  readonly drawerCls = computed(() => this.mode() === 'pagina' ? 'contract-drawer cd-page'
+    : this.mode() === 'modal' ? 'contract-drawer cd-modal' : 'contract-drawer w-screen md:!w-[55vw] md:!max-w-3xl');
 
   private contractService  = inject(ContractService);
   private quixoticContracts = inject(QuixoticContractService);
@@ -91,6 +271,31 @@ export class ContractDetailDrawerComponent {
 
   // Tarjetas de servicio plegables: con varios servicios solo el primero arranca abierto.
   readonly openServicios = signal<ReadonlySet<number>>(new Set());
+
+  // ── Rediseño de la ficha: 3 versiones con selector (16-12-2026) ──
+  readonly dvs = [{ id: '1', l: 'Ficha' }, { id: '2', l: 'Pestañas' }, { id: '3', l: 'Tarjeta' }];
+  readonly dv = signal((() => { try { return localStorage.getItem('apolo-ficha-v') ?? '1'; } catch { return '1'; } })());
+  setDv(v: string): void { this.dv.set(v); try { localStorage.setItem('apolo-ficha-v', v); } catch { /* sin almacenamiento */ } }
+  readonly ddTabs = [{ k: 'tarifa', l: 'Tarifa y consumo' }, { k: 'datos', l: 'Datos' }, { k: 'doc', l: 'Contrato' }];
+  private readonly tabs = signal<Record<number, string>>({});
+  tabOf(id: number): string { return this.tabs()[id] ?? 'tarifa'; }
+  setTab(id: number, k: string): void { this.tabs.update(t => ({ ...t, [id]: k })); }
+  /** «4.26 MWh» → «4,26» y «MWh», para poner la cifra grande y la unidad pequeña. */
+  kwhV(n: number | null | undefined): string { const t = fmtKwh(n ?? 0); return t === '—' ? '—' : t.split(' ')[0].replace('.', ','); }
+  kwhU(n: number | null | undefined): string { const t = fmtKwh(n ?? 0); return t === '—' ? '' : t.split(' ')[1] ?? ''; }
+  ini(name: string | null | undefined): string {
+    const w = (name ?? '').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 1 && !/^(CC|PP|SL|SA|DE|LA|EL|Y)$/i.test(x));
+    return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
+  }
+  barPct(rows: { consumo: number | null }[], v: number | null): number {
+    const max = Math.max(0, ...rows.map(r => r.consumo ?? 0)); return max && v ? Math.max(2, (v / max) * 100) : 0;
+  }
+  /** Parte transcurrida de la vigencia, 0–100. */
+  vigPct(s: ServicioListItem): number {
+    const a = s.FechaInicio ? Date.parse(s.FechaInicio) : NaN, b = s.FechaFin ? Date.parse(s.FechaFin) : NaN;
+    if (isNaN(a) || isNaN(b) || b <= a) return 0;
+    return Math.min(100, Math.max(0, ((Date.now() - a) / (b - a)) * 100));
+  }
 
   isServicioOpen(id: number): boolean {
     return this.openServicios().has(id);
@@ -475,7 +680,7 @@ export class ContractDetailDrawerComponent {
   }
 
 
-  private loadFacturas(s: ServicioListItem): void {
+  loadFacturas(s: ServicioListItem): void {
     const cache = this.facturasCache();
     if (cache[s.Id] && cache[s.Id] !== 'error') return;
     this.facturasCache.set({ ...cache, [s.Id]: 'loading' });

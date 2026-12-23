@@ -1,79 +1,104 @@
-<div class="space-y-6">
-  <header class="space-y-1">
-    <div class="flex items-start gap-3">
-      <app-section-icon tool="mercado" class="mt-0.5" />
-      <div class="min-w-0">
-      <h1 class="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-foreground">Mercados</h1>
-      <p class="mt-1 text-sm text-muted-foreground">Cotizaciones spot y evolución reciente del mercado energético.</p>
+<!-- Mercado con la rejilla de líneas finas del Panel de control (21-12-2026) -->
+<div class="np mk2">
+  <div class="np-main">
+    @if (error()) { <p class="mk2-err">{{ error() }}</p> }
+
+    <!-- Cifras de cada mercado: también eligen la gráfica -->
+    <section class="np-kpis mk2-kpis" role="tablist" aria-label="Mercado">
+      @for (t of tiles(); track t.key) {
+        <button type="button" role="tab" class="np-kpi" [attr.aria-selected]="sel() === t.key" [class.is-on]="sel() === t.key" (click)="sel.set(t.key)">
+          <p class="np-lbl">{{ t.label }} <span>· {{ t.src }}</span></p>
+          @if (kpisLoading()) { <p class="np-num mk2-skel">—</p> } @else {
+            <p class="np-num">{{ n2(t.last) }} <small>{{ t.unit }}</small></p>
+          }
+          <p class="np-delta">
+            @if (t.ch != null) { <i [class.is-down]="t.ch < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.ch < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="t.ch < 0">{{ pc(t.ch) }}</b> }
+            frente al día anterior
+          </p>
+        </button>
+      }
+    </section>
+
+    <section class="np-cell np-area">
+      <div class="np-head">
+        <div>
+          <p class="np-big">{{ n2(cur().last) }} <small class="mk2-u">{{ cur().unit }}</small></p>
+          <p class="np-sub">{{ cur().label }} · últimos {{ range() }} días</p>
+          @if (stats(); as s) {
+            <p class="np-delta np-delta--l">@if (s.ch != null) { <i [class.is-down]="s.ch < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="s.ch < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="s.ch < 0">{{ pc(s.ch) }}</b> } desde el inicio del periodo</p>
+          }
+        </div>
+        <div class="np-gright">
+          <div class="np-seg" role="group" aria-label="Rango">
+            @for (r of ranges; track r) { <button type="button" [class.is-on]="range() === r" (click)="range.set(r)">{{ r }} días</button> }
+          </div>
+          @if (stats(); as s) { <p class="np-legend"><span><i class="np-lg1"></i>Precio diario</span><span><i class="np-lg2"></i>Media {{ n2(s.avg) }}</span></p> }
+        </div>
       </div>
-    </div>
-  </header>
-
-  @if (error()) {
-    <div class="rounded-lg border border-red-500/30 bg-red-500/5 text-red-700 px-4 py-3 text-sm">
-      {{ error() }}
-    </div>
-  }
-
-  <div class="relative space-y-4">
-
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <app-market-kpi-card
-        label="Gas"
-        subtitle="MIBGAS spot"
-        currentLabel="Último precio · hoy"
-        color="#b8730f" colorDark="#cc8c1c"
-        [loading]="kpisLoading()"
-        [spot]="gasSpot()" />
-      <app-market-kpi-card
-        label="Electricidad"
-        subtitle="OMIE spot"
-        currentLabel="Media del día · hoy"
-        color="#007a5a" colorDark="#16ad7c"
-        [loading]="kpisLoading()"
-        [spot]="electricitySpot()" />
-      <!-- CO2 oculto temporalmente por decisión de negocio (2026-09-07).
-           Los datos siguen llegando del backend; solo se oculta la tarjeta.
-           Para reactivar, descomentar este bloque. -->
-      <!--
-      <app-market-kpi-card
-        label="CO2"
-        subtitle="Precio EU ETS"
-        currentLabel="Último precio - Ayer"
-        [loading]="kpisLoading()"
-        [spot]="co2Spot()" />
-      -->
-
-      <app-market-kpi-card
-        label="Petróleo"
-        subtitle="Brent"
-        currentLabel="Último precio · ayer"
-        color="#4f6bed" colorDark="#6584e6"
-        [loading]="kpisLoading()"
-        [spot]="brentSpot()" />
+      @if (win().length) {
+        <app-nc-area [dates]="area().dates" [values]="area().values" [values2]="area().avg" [name]="cur().label" name2="Media" kind2="soft" [unit]="' ' + cur().unit" [zero]="false" [dec]="2" [h]="300" />
+      } @else {
+        <p class="np-empty mk2-none">Sin datos para este mercado.</p>
+      }
     </section>
 
-    <!-- Colores de mercado validados (dataviz validate_palette, ambos temas): banda de luminosidad,
-         croma, separación para daltonismo y contraste ≥ 3:1 sobre la tarjeta. -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <app-market-line-chart
-        title="Electricidad · OMIE"
-        subtitle="Precio spot diario · últimos 90 días"
-        legend="OMIE spot"
-        color="#007a5a"
-        colorDark="#16ad7c"
-        [loading]="electricityLoading()"
-        [series]="electricitySeries()" />
-      <app-market-line-chart
-        title="Gas · MIBGAS"
-        subtitle="Precio spot diario · últimos 90 días"
-        legend="MIBGAS spot"
-        [fromZero]="false"
-        color="#b8730f"
-        colorDark="#cc8c1c"
-        [loading]="gasLoading()"
-        [series]="gasSeries()" />
+    @if (stats(); as s) {
+    <section class="np-row2">
+      <div class="np-cell">
+        <div class="np-cellhead">
+          <span class="np-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 8v8M17 8v8"/></svg>Rango del periodo</span>
+          <span class="np-lbl">{{ range() }} días</span>
+        </div>
+        <p class="np-sentence">El precio de hoy está <b>{{ pc(s.vsAvg).replace('+', '').replace('−', '') }} {{ s.vsAvg < 0 ? 'por debajo' : 'por encima' }}</b> de la media del periodo.</p>
+        <div class="mk2-rng">
+          <div class="mk2-rng__bar"><i class="is-avg" [style.left.%]="s.avgPos"></i><i class="is-now" [style.left.%]="s.pos"></i></div>
+          <dl class="mk2-rng__l">
+            <div><dt>Mínimo</dt><dd>{{ n2(s.min) }}</dd></div>
+            <div><dt>Media</dt><dd>{{ n2(s.avg) }}</dd></div>
+            <div><dt>Hoy</dt><dd>{{ n2(s.last) }}</dd></div>
+            <div><dt>Máximo</dt><dd>{{ n2(s.max) }}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="np-cell">
+        <div class="np-cellhead">
+          <div><p class="np-lbl">Media semanal</p><p class="np-num">{{ n2(weekBars().values.at(-1)) }} <small>{{ cur().unit }} esta semana</small></p></div>
+        </div>
+        <app-nc-bars [dates]="weekBars().dates" [values]="weekBars().values" name="Media semanal" [h]="170" />
+      </div>
     </section>
-
+    }
   </div>
+
+  <aside class="np-side">
+    <section class="np-cell mk2-all">
+      <p class="np-lbl">Todos los mercados</p>
+      <ul>
+        @for (r of table(); track r.key) {
+          <li>
+            <button type="button" [class.is-on]="sel() === r.key" (click)="sel.set(r.key)">
+              <span class="mk2-all__n"><b>{{ r.label }}</b><small>{{ r.unit }}</small></span>
+              <span class="mk2-all__v">{{ n2(r.last) }}</span>
+            </button>
+            <div class="mk2-all__d">
+              @for (v of [r.d7, r.d30, r.d90]; track $index) {
+                <span><small>{{ ['7 d', '30 d', '90 d'][$index] }}</small><b [class.is-up]="(v ?? 0) > 0" [class.is-down]="(v ?? 0) < 0">{{ pc(v) }}</b></span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+    @if (stats(); as s) {
+    <section class="np-cell mk2-ext">
+      <p class="np-lbl">Días más caros</p>
+      <ol>@for (d of extremes().hi; track $index) { <li><span>{{ d.d }}</span><i><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
+    </section>
+    <section class="np-cell mk2-ext">
+      <p class="np-lbl">Días más baratos</p>
+      <ol class="is-lo">@for (d of extremes().lo; track $index) { <li><span>{{ d.d }}</span><i><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
+    </section>
+    }
+    @if (anyDemo()) { <p class="mk2-demo">Entorno local: los mercados sin datos del servidor se muestran con una serie de ejemplo.</p> }
+  </aside>
 </div>
