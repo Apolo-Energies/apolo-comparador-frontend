@@ -4,6 +4,15 @@ import {
 
 interface Pt { x: number; y: number; t: number; }
 
+function bounds(pts: Pt[]): { minX: number; maxX: number; minY: number; maxY: number } {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of pts) {
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 /**
  * Panel para firmar con el dedo, el ratón o un lápiz. Guarda los trazos (con tiempo)
  * para poder redibujar al cambiar de tamaño y exporta la firma como PNG transparente.
@@ -47,6 +56,7 @@ export class SignaturePad {
   private readonly wrap = viewChild.required<ElementRef<HTMLElement>>('wrap');
   private strokes: Pt[][] = [];
   private current: Pt[] | null = null;
+  private size = { w: 0, h: 0 };
   private ctx!: CanvasRenderingContext2D;
 
   constructor() {
@@ -60,13 +70,19 @@ export class SignaturePad {
     });
   }
 
-  /** Firma como PNG (fondo transparente) recortada a su contenido, o null si está vacía. */
+  /**
+   * Firma como PNG (fondo transparente) recortada a su contenido, o null si está vacía.
+   * Lo que se haya salido del recuadro al dibujar no se ve en pantalla y tampoco se exporta.
+   */
   toPng(): string | null {
     if (this.strokes.length === 0) return null;
     const pts = this.strokes.flat();
     const pad = 12;
-    const minX = Math.min(...pts.map(p => p.x)) - pad, maxX = Math.max(...pts.map(p => p.x)) + pad;
-    const minY = Math.min(...pts.map(p => p.y)) - pad, maxY = Math.max(...pts.map(p => p.y)) + pad;
+    const { clientWidth: w, clientHeight: h } = this.cv().nativeElement;
+    const b = bounds(pts);
+    const minX = Math.max(0, b.minX - pad), maxX = Math.min(w, b.maxX + pad);
+    const minY = Math.max(0, b.minY - pad), maxY = Math.min(h, b.maxY + pad);
+    if (maxX <= minX || maxY <= minY) return null;
     const scale = 2;
     const out = document.createElement('canvas');
     out.width = Math.ceil((maxX - minX) * scale);
@@ -139,7 +155,27 @@ export class SignaturePad {
     el.width = Math.round(el.clientWidth * dpr);
     el.height = Math.round(el.clientHeight * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.fitStrokes(el.clientWidth, el.clientHeight);
     this.redraw();
+  }
+
+  /** Si el panel encoge (p. ej. al girar el móvil), reduce la firma para que siga entera dentro. */
+  private fitStrokes(w: number, h: number): void {
+    const before = this.size;
+    this.size = { w, h };
+    if (this.current || this.strokes.length === 0 || w <= 0 || h <= 0 || (w >= before.w && h >= before.h)) return;
+    const b = bounds(this.strokes.flat());
+    // Solo cuenta lo que se veía: lo que ya estaba fuera del panel sigue fuera.
+    const left = Math.max(0, b.minX), top = Math.max(0, b.minY);
+    const width = Math.min(before.w, b.maxX) - left, height = Math.min(before.h, b.maxY) - top;
+    if (left + width <= w && top + height <= h) return;
+    const margin = 8;
+    const k = Math.min(1, (w - margin * 2) / Math.max(1, width), (h - margin * 2) / Math.max(1, height));
+    const dx = (w - width * k) / 2, dy = (h - height * k) / 2;
+    for (const p of this.strokes.flat()) {
+      p.x = (p.x - left) * k + dx;
+      p.y = (p.y - top) * k + dy;
+    }
   }
 
   private redraw(): void {
