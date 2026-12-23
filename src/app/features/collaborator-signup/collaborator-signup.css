@@ -34,6 +34,12 @@
 .su-input.su-invalid:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent); }
 .su-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
+/* La lista del select la pinta el navegador: sin esto usa fondo blanco con la letra clara del tema oscuro. */
+.su-select-native option {
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+}
+
 .su-error {
   margin-top: 0.375rem;
   font-size: 0.75rem;

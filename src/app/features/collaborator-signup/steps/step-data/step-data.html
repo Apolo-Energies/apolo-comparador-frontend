@@ -107,7 +107,7 @@
               <span class="tabular-nums">{{ phoneCode() }}</span>
               <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               <select formControlName="phoneCountry" aria-label="Prefijo del país" autocomplete="tel-country-code"
-                      class="absolute inset-0 size-full cursor-pointer opacity-0">
+                      class="su-select-native absolute inset-0 size-full cursor-pointer opacity-0">
                 @for (c of phoneCountries; track c.code) {
                   <option [value]="c.code">{{ c.name }} ({{ c.code }})</option>
                 }
