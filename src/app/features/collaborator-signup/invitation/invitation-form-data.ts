@@ -17,7 +17,8 @@ const FILE_FIELDS: Record<DocumentType, string> = {
 
 /**
  * multipart/form-data para POST collaborator-invitations/{token}/submit, con los mismos nombres
- * de campo que `contracts/create`. Email y tipo de contrato los pone el backend desde la invitación.
+ * de campo que `contracts/create`. El email lo pone el backend desde la invitación;
+ * ContractType solo se usa si la invitación no fija el tipo de alta.
  */
 export function buildSubmitFormData(d: SignupData, documents: UploadedDocument[]): FormData {
   const f = new FormData();
@@ -28,6 +29,7 @@ export function buildSubmitFormData(d: SignupData, documents: UploadedDocument[]
   const isCompany = d.personType === 'Company';
   const notification = d.notificationSameAsLegal ? d.legal : d.notification;
 
+  set('ContractType', isCompany ? 'company' : 'individual');
   set('Name', d.firstName);
   set('LastName', d.lastName);
   set('SecondLastName', d.secondLastName);
@@ -86,7 +88,7 @@ export function toSignupInvitation(inv: PublicInvitation): SignupInvitation {
   return {
     fullName:    inv.fullName?.trim() ?? '',
     email:       (inv.email ?? '').trim().toLowerCase(),
-    personType:  inv.personType === 'Company' ? 'Company' : 'Individual',
+    personType:  inv.personType === 'Company' || inv.personType === 'Individual' ? inv.personType : null,
     companyName: inv.companyName?.trim() || null,
     expiresAt:   inv.expiresAt,
   };
@@ -107,12 +109,12 @@ export function splitFullName(fullName: string): Pick<SignupData, 'firstName' | 
   };
 }
 
-/** Datos iniciales del formulario a partir de la invitación (email y tipo quedan fijados). */
+/** Datos iniciales del formulario a partir de la invitación (el email queda fijado; el tipo, si lo trae). */
 export function signupDataFromInvitation(inv: SignupInvitation): SignupData {
   return {
     ...emptySignupData(),
     ...splitFullName(inv.fullName),
-    personType: inv.personType,
+    personType: inv.personType ?? 'Individual',
     email: inv.email,
     companyName: inv.personType === 'Company' ? inv.companyName ?? '' : '',
   };

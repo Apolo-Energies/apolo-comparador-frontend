@@ -44,5 +44,6 @@ export function invitationExpiresSoon(row: CollaboratorInvitationRow): boolean {
 }
 
 export function personTypeLabel(row: CollaboratorInvitationRow): string {
+  if (!row.personType) return 'Por elegir';
   return row.personType === 'Company' ? 'Empresa' : 'Persona física';
 }

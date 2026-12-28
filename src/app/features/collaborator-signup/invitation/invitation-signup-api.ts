@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import type { SignupApi } from '../signup-api';
 import { SignupApiError } from '../signup-errors';
 import {
-  BlankContract, CorrectionUpload, GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult,
+  BlankContract, CorrectionUpload, GeneratedContract, OtpChannel, OtpPurpose, OtpSendResult, OtpVerifyResult, PersonType,
   SignPayload, SignResult, SignupData, SignupReview, SignupSession, SignupStart, UploadedDocument,
 } from '../signup.models';
 import { OtpRetryLater } from '../components/otp-port';
@@ -109,9 +109,9 @@ export class InvitationSignupApi implements SignupApi {
     }
   }
 
-  async blankContract(): Promise<BlankContract> {
+  async blankContract(personType: PersonType): Promise<BlankContract> {
     try {
-      const res = await firstValueFrom(this.invitations.blankContract(this.token));
+      const res = await firstValueFrom(this.invitations.blankContract(this.token, personType));
       if (!res.body) throw new Error('Respuesta vacía');
       return {
         pdf: res.body,
