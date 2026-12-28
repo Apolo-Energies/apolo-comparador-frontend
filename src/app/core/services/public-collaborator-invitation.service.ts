@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { InvitationSubmitResponse, PublicInvitation } from '../models/collaborator-invitation.model';
+import { InvitationPersonType, InvitationSubmitResponse, PublicInvitation } from '../models/collaborator-invitation.model';
 import { PublicCorrectionsResponse } from '../models/collaborator-review.model';
 
 /**
@@ -19,9 +19,11 @@ export class PublicCollaboratorInvitationService {
     return this.http.get<PublicInvitation>(`${this.base}/${encodeURIComponent(token)}`);
   }
 
-  /** Contrato vigente del tipo de la invitación, en blanco (PDF), para leerlo antes de empezar el alta. */
-  blankContract(token: string): Observable<HttpResponse<Blob>> {
-    return this.http.get(`${this.base}/${encodeURIComponent(token)}/contract`, { responseType: 'blob', observe: 'response' });
+  /** Contrato vigente del tipo de la invitación, en blanco (PDF), para leerlo antes de empezar el alta. `personType` solo cuenta si ella no lo fija. */
+  blankContract(token: string, personType: InvitationPersonType): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.base}/${encodeURIComponent(token)}/contract`, {
+      params: { personType }, responseType: 'blob', observe: 'response',
+    });
   }
 
   /** multipart/form-data con los mismos nombres de campo que `contracts/create`. */

@@ -31,7 +31,8 @@ export interface CollaboratorInvitationRow {
   id:          string;
   fullName:    string;
   email:       string;
-  personType:  InvitationPersonType;
+  /** null: por elegir (invitación creada desde HubSpot, lo decide el colaborador). */
+  personType:  InvitationPersonType | null;
   companyName: string | null;
   status:      InvitationStatus | string;
   createdAt:   string;
@@ -62,7 +63,8 @@ export interface CollaboratorInvitationQuery {
 export interface PublicInvitation {
   fullName:    string;
   email:       string;
-  personType:  InvitationPersonType;
+  /** null: por elegir (invitación creada desde HubSpot, lo decide el colaborador). */
+  personType:  InvitationPersonType | null;
   companyName: string | null;
   status:      InvitationStatus | string;
   expiresAt:   string;

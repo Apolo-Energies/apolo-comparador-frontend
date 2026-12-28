@@ -24,11 +24,13 @@ export class StepPreview {
   protected readonly error = signal<string | null>(null);
   protected readonly contract = signal<BlankContract | null>(null);
   protected readonly pageCount = signal(0);
-  /** Sin invitación (demo) se elige qué contrato ver; con invitación lo fija ella. */
+  /** Si la invitación no fija el tipo (o en demo), aquí se elige autónomo o empresa. */
   protected readonly personType = signal<PersonType>(this.store.invitation()?.personType ?? this.store.data().personType);
-  protected readonly typeLocked = computed(() => this.store.invitation() !== null);
+  protected readonly typeLocked = this.store.typeLocked;
 
   private url: string | null = null;
+  /** Al cambiar de tipo mientras se carga, solo cuenta la última petición. */
+  private loadId = 0;
   protected readonly downloadUrl = computed(() => {
     const c = this.contract();
     if (this.url) URL.revokeObjectURL(this.url);
@@ -42,17 +44,20 @@ export class StepPreview {
   }
 
   protected async load(): Promise<void> {
+    const id = ++this.loadId;
     this.loading.set(true);
     this.error.set(null);
     this.contract.set(null);
     this.pageCount.set(0);
     try {
-      this.contract.set(await this.api.blankContract(this.personType()));
+      const contract = await this.api.blankContract(this.personType());
+      if (id === this.loadId) this.contract.set(contract);
     } catch (e) {
+      if (id !== this.loadId) return;
       if (e instanceof SignupApiError && e.code === 'invitationGone') { this.store.blockWith('invalidInvitation'); return; }
       this.error.set(signupErrorMessage(e, 'No hemos podido cargar el contrato. Inténtalo de nuevo.'));
     } finally {
-      this.loading.set(false);
+      if (id === this.loadId) this.loading.set(false);
     }
   }
 

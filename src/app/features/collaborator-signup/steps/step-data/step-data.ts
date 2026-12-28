@@ -64,8 +64,9 @@ export class StepData {
     privacyAccepted: [false, Validators.requiredTrue],
   });
 
-  /** Con invitación, el email (ya verificado por el enlace) y el tipo de alta vienen fijados. */
+  /** Con invitación, el email (ya verificado por el enlace) viene fijado; el tipo de alta, solo si lo trae. */
   protected readonly invitation = this.store.invitation;
+  protected readonly typeLocked = this.store.typeLocked;
   protected readonly phoneCountries = PHONE_COUNTRIES;
   protected readonly phoneCode = signal('+34');
 
@@ -90,7 +91,7 @@ export class StepData {
   }
 
   protected setType(t: PersonType): void {
-    if (this.invitation()) return;
+    if (this.typeLocked()) return;
     this.form.controls.personType.setValue(t);
   }
 
