@@ -45,7 +45,8 @@ export type SignupBlock =
 export interface SignupInvitation {
   fullName:    string;
   email:       string;
-  personType:  PersonType;
+  /** null: la invitación no lo fija y lo elige el colaborador (invitaciones creadas desde HubSpot). */
+  personType:  PersonType | null;
   companyName: string | null;
   expiresAt:   string;
 }
