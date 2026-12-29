@@ -1,22 +1,19 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { AlertService, ButtonComponent, ComboboxComponent } from '@apolo-energies/ui';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AlertService, ComboboxComponent } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
-import { SipsInfoCardComponent } from './components/sips-info-card.component';
-import { DownloadIcon, SearchIcon, UiIconSource } from '@apolo-energies/icons';
 import { SipsService } from '../../../../core/services/sips.service';
 import { UserService } from '../../../../core/services/user.service';
 import { environment } from '../../../../../environments/environment';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { SipsRecipientController } from './sips-recipient.controller';
-import { SipsDonutChartComponent } from './components/donut-chart/donut-chart.component';
-import { SipsPowerChartComponent } from './components/power-chart/power-chart.component';
-import { SipsMonthlyChartComponent } from './components/monthly-chart/monthly-chart.component';
 import { SipsConsumo, SipsPs } from '../../../../core/models/sips.model';
 import { getMonthlyStackedChartData, MonthlyRowDatum } from '../../../../shared/utils/chart.utils';
 import { buildPeriodSummary, buildPowerData, buildTrend, parseCupsInput } from './sips-page.helpers';
+import { SipsChartComponent, SipsSerie } from '../../../../shared/ui/charts/sips-chart';
+import { saveBlob } from '../../../../core/helpers/download.utils';
+import { fmtInt, nfUpTo2 } from '../../../../core/helpers/format';
 
 // A partir de acá el backend genera el Excel en segundo plano y lo manda por correo.
 const MULTI_EXCEL_EMAIL_THRESHOLD = 30;
@@ -24,15 +21,9 @@ const MULTI_EXCEL_EMAIL_THRESHOLD = 30;
 @Component({
   selector: 'app-sips-page',
   standalone: true,
-  imports: [ComparatorHubNavComponent, 
-    ButtonComponent,
-    ComboboxComponent,
-    SipsInfoCardComponent,
-    SipsDonutChartComponent,
-    SipsPowerChartComponent,
-    SipsMonthlyChartComponent,
-  ],
+  imports: [ComboboxComponent, RouterLink, SipsChartComponent],
   templateUrl: './sips-page.html',
+  styleUrl: './sips-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SipsPageComponent {
@@ -54,15 +45,14 @@ export class SipsPageComponent {
 
   constructor() {
     if (this.isMaster()) this.recipient.loadUsers();
+    // ?cups= (p. ej. desde un contrato) deja el CUPS escrito, listo para consultar.
+    const fromLink = inject(ActivatedRoute).snapshot.queryParamMap.get('cups');
+    if (fromLink) this.cups.set(fromLink.trim().toUpperCase());
   }
 
   onRecipientChange(value: string | number): void {
     this.recipient.onRecipientChange(value);
   }
-
-  //readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon, size: 16 };
-  readonly downloadIcon: UiIconSource = { type: 'apolo', icon: DownloadIcon, size: 16 };
-  readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon, size: 16 };
 
   readonly cups = signal('');
   readonly loading = signal(false);
@@ -85,26 +75,52 @@ export class SipsPageComponent {
   private readonly rawPs = signal<SipsPs | null>(null);
   private readonly rawConsumos = signal<SipsConsumo[]>([]);
 
-  readonly mappedPs = computed(() => this.rawPs());
+  readonly ps = this.rawPs.asReadonly();
 
   private readonly periodSummary = computed(() => buildPeriodSummary(this.rawConsumos()));
-
-  readonly donutData = computed(() => this.periodSummary().periods);
-  readonly donutTotal = computed(() => `${this.periodSummary().totalFormatted.toLocaleString('es-ES')} kWh`);
   readonly trend = computed(() => buildTrend(this.rawConsumos()));
-
-  // aquí ya usas la función nueva con últimos 12 meses
-  readonly monthlyRows = computed<MonthlyRowDatum[]>(() =>
-    getMonthlyStackedChartData(this.rawConsumos())
-  );
-
+  /** Últimos 12 meses, apilados por periodo. */
+  readonly monthlyRows = computed<MonthlyRowDatum[]>(() => getMonthlyStackedChartData(this.rawConsumos()));
   readonly powerData = computed(() => {
     const ps = this.rawPs();
     return ps ? buildPowerData(ps) : [];
   });
 
-  readonly showCharts = computed(() => !!this.rawPs() && this.donutData().length > 0);
-  readonly hasData = computed(() => !!this.rawPs());
+  // ── Cifras del resultado ──
+  readonly anual = computed(() => this.periodSummary().totalFormatted);
+  readonly meses = computed(() => Math.min(12, this.monthlyRows().length));
+  readonly media = computed(() => (this.meses() ? this.anual() / this.meses() : 0));
+  readonly mesLabels = computed(() => this.monthlyRows().map(r => r.month));
+  readonly series = computed<SipsSerie[]>(() => (['P1', 'P2', 'P3', 'P4', 'P5', 'P6'] as const)
+    .map(k => ({ label: k, values: this.monthlyRows().map(r => r[k] ?? 0) }))
+    .filter(s => s.values.some(v => v > 0)));
+  readonly perLabels = computed(() => this.periodSummary().periods.map(d => d.label));
+  readonly perValues = computed(() => this.periodSummary().periods.map(d => d.value));
+  readonly perRows = computed(() => {
+    const t = this.anual() || 1;
+    return this.periodSummary().periods.map(d => ({ ...d, pct: Math.round((d.value / t) * 100) }));
+  });
+  readonly powRows = computed(() => {
+    const d = this.powerData();
+    const m = Math.max(...d.map(x => x.value), 0) || 1;
+    return d.map(x => ({ ...x, pct: Math.round((x.value / m) * 100) }));
+  });
+  readonly potMax = computed(() => {
+    const w = this.rawPs()?.potenciaMaximaBIEW;
+    return w ? `${this.nf2.format(w / 1000)} kW` : '—';
+  });
+
+  private readonly nf2 = nfUpTo2;
+  fmtN(v: number): string { return fmtInt(v); }
+  fmtKw(v: number | null | undefined): string { return v ? `${this.nf2.format(v)} kW` : '—'; }
+
+  /** Enter consulta si hay un solo CUPS; con varios deja escribir otra línea. Respeta el IME. */
+  onCupsEnter(ev: Event): void {
+    const e = ev as KeyboardEvent;
+    if (e.shiftKey || e.isComposing || e.keyCode === 229 || !this.isSingle()) return;
+    e.preventDefault();
+    this.onConsultar();
+  }
 
   onCupsInput(el: HTMLTextAreaElement): void {
     this.cups.set(el.value);
@@ -163,7 +179,7 @@ export class SipsPageComponent {
   }
 
   onExport(): void {
-    // Invocado desde la info-card de un CUPS ya consultado.
+    // Excel del CUPS ya consultado.
     const ps = this.rawPs();
     if (ps?.cups) this.exportSingle(ps.cups);
   }
@@ -216,12 +232,7 @@ export class SipsPageComponent {
   }
 
   private triggerDownload(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, filename);
   }
 
   onComparativa(): void {

@@ -24,6 +24,7 @@ import { ReviewPromptDialog } from '../review-prompt-dialog/review-prompt-dialog
   standalone: true,
   imports: [DatePipe, RouterLink, AlertComponent, DialogComponent, ReviewDocumentPreview, ReviewPromptDialog],
   templateUrl: './collaborator-review-detail-page.html',
+  styleUrls: ['../noche-legado.css', '../noche-legado-pg.css', './collaborator-review-detail-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollaboratorReviewDetailPage {

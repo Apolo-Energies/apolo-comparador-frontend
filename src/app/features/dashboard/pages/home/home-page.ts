@@ -1,513 +1,286 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { AuthService } from '@apolo-energies/auth';
-import { Observable } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
-import { getUserRoles } from '../../../../core/helpers/auth.utils';
-import { OpportunityCountsStore } from '../../../../core/services/opportunity-counts.store';
-import { ContractService } from '../../../../core/services/contract.service';
-import { TramitacionItem, TramitacionService } from '../../../../core/services/tramitacion.service';
-import { AutofacturaService } from '../../../../core/services/autofactura.service';
-import { CollaboratorScopeService } from '../../../../core/services/collaborator-scope.service';
-import { ContratoClienteRow, ContratosCards } from '../../../../core/models/contrato.model';
-import { PorMesResponse } from '../../../../core/models/autofactura.model';
+import { DashStatsService } from '../../../../core/services/dash-stats.service';
+import { ThemeService } from '../../../../core/services/theme.service';
+import { BrandModulesService } from '../../../../core/services/brand-modules.service';
+import { ContratoClienteRow } from '../../../../core/models/contrato.model';
 import { NavSectionsService } from '../../../../layout/nav-sections.service';
-import { HOME_URL } from '../../../../layout/layout.helpers';
-import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
+import { NcAreaComponent, NcBarsComponent, NcGaugeComponent } from '../../../../shared/ui/charts/noche-charts';
+import { fmtDayShort, fmtInt, nfDec1 } from '../../../../core/helpers/format';
+import { TablistDirective } from '../../../../shared/ui/tablist/tablist';
 
-/** Tarjeta de acceso directo: una herramienta del portal. */
-interface HomeTile {
-  key: ToolKey;
-  label: string;
-  description: string;
-  /** Trazos SVG (viewBox 24) del icono, los mismos que en el menú. */
-  icon: SafeHtml;
-  /** Color de la herramienta (variable CSS que cambia con el tema). */
-  color: string;
-  url: string;
-  qp?: Record<string, string>;
-  badge?: number;
-}
-
-/** Fila de "Requiere su acción": una incidencia o un contrato que espera la firma. */
-interface ActionRow {
-  id: string;
-  kind: 'incidencia' | 'firma';
-  title: string;
-  detail: string;
-  status: string;
-  /** danger = le toca al colaborador; warning = espera firma; muted = en manos de Apolo. */
-  tone: 'danger' | 'warning' | 'muted';
-  when: string;
-  qp: Record<string, string>;
-}
-
-/** Filas visibles en "Requiere su acción"; el resto, en "Ver todas". */
-const MAX_ACTIONS = 3;
-
-const rtf = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
-
-/** "hoy", "ayer", "hace 4 días", "hace 2 meses"; vacío si la fecha no es válida. */
-function ago(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return '';
-  const days = Math.round((t - Date.now()) / 86_400_000);
-  if (days > -45) return rtf.format(Math.min(days, 0), 'day');
-  return rtf.format(Math.round(days / 30), 'month');
-}
-
-/** Estado de un bloque del panel que carga de forma independiente. */
-type BlockState = 'loading' | 'ok' | 'error' | 'hidden';
-interface Block<T> { state: BlockState; data: T | null; }
-
-/** Entrada del menú → tarjeta. El orden es el del menú; Autofacturas solo está en el menú. */
-const TILE_BY_TITLE: Record<string, { key: ToolKey; description: string; url?: string }> = {
-  'Mercado':       { key: 'mercado',       description: 'Gráficas y análisis' },
-  'Resumen':       { key: 'resumen',       description: 'Su cartera de un vistazo' },
-  'Contratos':     { key: 'contratos',     description: 'Tabla y detalle' },
-  'Oportunidades': { key: 'oportunidades', description: 'Seguimiento y pérdidas', url: '/dashboard/analytics/opportunities' },
-  'Consulta SIPS': { key: 'sips',          description: 'Datos de un punto de suministro' },
-  'Soporte':       { key: 'soporte',       description: 'Vídeos, tickets y chatbot' },
-};
-
+const DAY = 86_400_000;
 const CONTRACTS_URL = '/dashboard/contratos/contratos';
+const RESUMEN_URL = '/dashboard/resumen';
+/** Estados de un contrato que aún no está activo ni de baja. */
+const CURSO = new Set(['PREVIO', 'PARA_ESTUDIO', 'PARA_FIRMA', 'PARA_TRAMITAR', 'CONFIRMADO', 'VALIDO']);
 
-/** Segmentos de "Cartera por estado", en el orden del ciclo de vida del contrato. */
-const ESTADOS: { key: keyof ContratosCards; label: string; estado: string; color: string }[] = [
-  // Un solo protagonista (el azul de la marca); ámbar para lo que espera una acción; las bajas, en neutro.
-  { key: 'estudios',     label: 'En estudio',    estado: 'para_estudio',  color: 'color-mix(in srgb, var(--color-primary) 30%, var(--color-card))' },
-  { key: 'paraFirma',    label: 'Para firma',    estado: 'para_firma',    color: 'color-mix(in srgb, var(--color-primary) 60%, var(--color-card))' },
-  { key: 'paraTramitar', label: 'Para tramitar', estado: 'para_tramitar', color: 'var(--color-warning)' },
-  { key: 'activos',      label: 'Activos',       estado: 'activo',        color: 'var(--color-primary)' },
-  { key: 'bajas',        label: 'Bajas',         estado: 'baja',          color: 'color-mix(in srgb, var(--color-muted-foreground) 45%, var(--color-card))' },
-];
+const est = (r: ContratoClienteRow) => (r.EstadoResumen ?? '').toUpperCase();
+const created = (r: ContratoClienteRow) => (r.FechaCreacion ? new Date(r.FechaCreacion).getTime() : NaN);
+const isBaja = (r: ContratoClienteRow) => est(r).includes('BAJA');
+/** Fecha de la baja: fin del contrato o, si no la tiene, su último movimiento. */
+const bajaAt = (r: ContratoClienteRow) => { const v = r.FechaFin ?? r.UltimoMovimiento; return v ? new Date(v).getTime() : NaN; };
+const kwhOf = (r: ContratoClienteRow) => r.ConsumoTotal || 0;
+const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+/** Variación en % frente al periodo anterior (100 si antes no había nada). */
+const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : a ? 100 : 0);
 
 // es-ES no separa los miles en números de 4 cifras (1638); 'always' da 1.638.
-// (El tipo de TS aún no admite 'always', aunque los navegadores sí: Baseline desde 2023.)
-const ALWAYS = { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions;
-const nf  = new Intl.NumberFormat('es-ES', ALWAYS);
-const eurf = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...ALWAYS });
+const nf1 = nfDec1;
 
-function ym(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
+type GrafId = 'consumo' | 'neto';
+type MedId = 'estados' | 'firma' | 'energia' | 'tarifas' | 'renov';
+const GRAFS: { id: GrafId; l: string }[] = [
+  { id: 'consumo', l: 'Altas y bajas' }, { id: 'neto', l: 'Crecimiento neto' },
+];
+/** Orden del medidor acordado con negocio (18-12-2026). */
+const MEDS: { id: MedId; l: string }[] = [
+  { id: 'estados', l: 'Estados' }, { id: 'firma', l: 'Firma' }, { id: 'energia', l: 'Luz y gas' },
+  { id: 'tarifas', l: 'Tarifas' }, { id: 'renov', l: 'Renovaciones' },
+];
+
+/** Colores del medidor, los del prototipo (panel-noche.ts), iguales en claro y en oscuro: con significado
+ *  donde lo hay (verde bien, ámbar pendiente, rojo mal) y distintos por categoría en el resto. En
+ *  hexadecimal porque el medidor es un canvas, que no lee variables CSS. */
+type ColKey = 'verde' | 'ambar' | 'naranja' | 'rojo' | 'azul' | 'violeta' | 'turquesa' | 'gris' | 'luz';
+const MED_COL: Record<ColKey, string> = { verde: '#22C55E', ambar: '#F59E0B', naranja: '#F97316', rojo: '#EF4444', azul: '#3B82F6', violeta: '#8B5CF6', turquesa: '#14B8A6', gris: '#71717A', luz: '#FACC15' };
+const COL_POR: Record<string, ColKey> = {
+  Luz: 'luz', Gas: 'azul',
+  Activos: 'verde', 'En curso': 'ambar', Bajas: 'rojo',
+  Firmados: 'verde', Pendientes: 'ambar', Caducados: 'rojo', Cancelados: 'gris',
+  'En 30 días': 'rojo', 'De 31 a 60 días': 'naranja', 'De 61 a 90 días': 'ambar', 'Más adelante': 'gris',
+  Otros: 'gris', Otras: 'gris', 'Sin tarifa': 'gris',
+};
+const COL_SERIE: ColKey[] = ['azul', 'violeta', 'turquesa', 'ambar'];
+
+interface MedPart { l: string; n: number; pct: number; k: ColKey }
 
 /**
- * Inicio del portal: panel de control (indicadores de la cartera) y, debajo, los accesos
- * directos. Las tarjetas salen del menú lateral (mismas reglas de rol, tenant y marca);
- * cada indicador usa un endpoint existente, que el backend ya filtra por delegación,
- * y un bloque que falla no rompe el resto.
+ * Panel de control (Inicio) con el diseño «noche»: tres cifras, gráfica de altas y bajas, resumen,
+ * estado de la cartera, «Requiere atención», medidor y altas diarias. Todo sale de la cartera que
+ * carga DashStatsService (compartida con Contratos); el periodo lo elige la barra superior.
+ * Sin el módulo de Contratos (rol o marca blanca) no se pide nada y se muestra un estado vacío.
  */
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, NcAreaComponent, NcBarsComponent, NcGaugeComponent, TablistDirective],
   templateUrl: './home-page.html',
-  styles: `
-    /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */
-    .hero {
-      background:
-        radial-gradient(60% 140% at 100% 0%, rgba(18, 175, 240, 0.55), transparent 60%),
-        linear-gradient(120deg, #052338 0%, #07507a 55%, #0a6fa3 100%);
-      box-shadow: 0 14px 30px -20px rgba(7, 80, 122, 0.8);
-    }
-    .hero-mark { opacity: 0.09; }
-    .hero-logo-chip { background: #fff; border-radius: 0.5rem; padding: 0.25rem 0.5rem; height: 2rem; }
-    /* Línea de la banda: solo tipografía; la cifra manda y el subrayado aparece al pasar. */
-    .hero-fact { display: inline-flex; align-items: baseline; gap: 0.375rem; color: inherit; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.5); }
-    .hero-fact:hover { color: #fff; text-decoration-line: underline; }
-    .hero-fact:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
-    .hero-fact__num { font-size: 18px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
-    .hero-fact__dot { align-self: center; width: 7px; height: 7px; border-radius: 9999px; background: #ff6b6b; box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.22); }
-    /* Atajos de la banda: uno sólido (la acción principal) y uno translúcido. */
-    .hero-btn {
-      display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding-inline: 0.875rem;
-      border-radius: 0.625rem; font-size: 13.5px; font-weight: 600; white-space: nowrap;
-      transition: background-color 150ms ease-out, translate 150ms ease-out;
-    }
-    .hero-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    .hero-btn:active { translate: 0 1px; }
-    .hero-btn--solid { background: #fff; color: #07507a; }
-    .hero-btn--solid:hover { background: rgba(255, 255, 255, 0.88); }
-    .hero-btn--ghost { color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
-    .hero-btn--ghost:hover { background: rgba(255, 255, 255, 0.18); }
-
-    /* Entrada coreografiada: banda, cartera, indicadores y accesos, escalonados. */
-    @media (prefers-reduced-motion: no-preference) {
-      .enter { animation: home-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
-      @keyframes home-rise { from { opacity: 0; translate: 0 10px; } }
-    }
-
-    /* Accesos directos: las 6 en una fila cuando caben; si no, 3 × 2 o 2 × 3. */
-    .accesos { container-type: inline-size; }
-    @container (min-width: 760px) {
-      .accesos-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    }
-
-
-    /* Requiere su acción: el color marca de quién es el siguiente paso (sin bordes de color). */
-    .acciones { background: var(--color-card); }
-    /* Insignia de oportunidades: neutra, para no chocar con el color del icono. */
-    .opp-count { background: var(--color-foreground); color: var(--color-card); }
-    .acciones-ok { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 14%, transparent); }
-    .accion { --tone: var(--color-muted-foreground); transition: background-color 150ms ease-out; }
-    .accion[data-tone='danger']  { --tone: var(--color-danger); }
-    .accion[data-tone='warning'] { --tone: var(--color-warning); }
-    .accion:hover { background: var(--color-muted); }
-    .accion-icon { color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
-    .accion-status { color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent); }
-    .kpi { container-type: inline-size; }
-
-    /* Indicador: tarjeta limpia; el color vive solo en el icono. */
-    .kpi-link {
-      background: var(--color-card);
-      border-color: var(--color-border);
-      transition: border-color 160ms ease-out, translate 160ms ease-out, box-shadow 160ms ease-out;
-    }
-    .kpi-link:hover {
-      border-color: color-mix(in srgb, var(--tone) 45%, var(--color-border));
-      box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.35);
-      translate: 0 -2px;
-    }
-    .kpi-chip { color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
-    .kpi-value { font-size: 30px; }
-
-    .cartera { background: var(--color-card); }
-    .donut-arc { transition: stroke-dasharray 700ms cubic-bezier(0.16, 1, 0.3, 1); }
-    @starting-style { .donut-arc { stroke-dasharray: 0 999; } }
-
-    /* Accesos directos: tarjeta limpia con el icono en el color de su herramienta (el mismo del menú). */
-    /* Accesos directos: tarjeta limpia; el color de la herramienta vive solo en el icono. */
-    .home-tile {
-      background: var(--color-card);
-      transition: border-color 160ms ease-out, translate 160ms ease-out, box-shadow 160ms ease-out;
-    }
-    .home-tile:hover, .home-tile:focus-visible {
-      border-color: color-mix(in srgb, var(--tc) 45%, var(--color-border));
-      box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.35);
-      translate: 0 -2px;
-    }
-    .home-tile:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
-    .home-tile__icon {
-      color: var(--tc);
-      background: color-mix(in srgb, var(--tc) 13%, transparent);
-      transition: scale 200ms cubic-bezier(0.16, 1, 0.3, 1), rotate 200ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .home-tile::before {
-      content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
-      background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tc) 16%, transparent), transparent 70%);
-      transition: opacity 200ms ease-out;
-    }
-    .home-tile:hover::before { opacity: 1; }
-    .home-tile:hover .home-tile__icon { scale: 1.08; rotate: -4deg; }
-    .home-tile__go { opacity: 0; translate: -3px 3px; transition: opacity 160ms ease-out, translate 160ms ease-out; }
-    .home-tile:hover .home-tile__go, .home-tile:focus-visible .home-tile__go { opacity: 1; translate: 0 0; color: var(--tc); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .kpi-link:hover, .home-tile:hover, .home-tile:focus-visible { translate: none; }
-      .donut-arc { transition: none; }
-      .home-tile:hover .home-tile__icon { scale: none; rotate: none; }
-    }
-  `,
+  styleUrl: './home-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
+  readonly stats = inject(DashStatsService);
   private readonly nav = inject(NavSectionsService);
-  private readonly auth = inject(AuthService);
-  private readonly counts = inject(OpportunityCountsStore);
-  private readonly sanitizer = inject(DomSanitizer);
-  private readonly contracts = inject(ContractService);
-  private readonly tramitacion = inject(TramitacionService);
-  private readonly autofacturas = inject(AutofacturaService);
-  /** "Ver como colaborador" del Master: los contratos siguen la selección, igual que en Resumen. */
-  readonly scope = inject(CollaboratorScopeService);
+  private readonly theme = inject(ThemeService);
+  private readonly brand = inject(BrandModulesService);
 
   readonly contractsUrl = CONTRACTS_URL;
-  readonly estados = ESTADOS;
+  readonly resumenUrl = RESUMEN_URL;
 
-  // Constantes propias (no vienen del usuario): se marcan como confiables para que
-  // el saneador de Angular no elimine los <path> del SVG.
-  private readonly icons = Object.fromEntries(
-    Object.entries(TOOL_ICONS).map(([k, v]) => [k, this.sanitizer.bypassSecurityTrustHtml(v.content)]),
-  ) as Record<ToolKey, SafeHtml>;
+  /** El menú ya aplica rol, tenant y módulos de la marca: si no hay Contratos, el Panel no tiene datos. */
+  readonly hasContracts = computed(() => this.nav.allows(CONTRACTS_URL));
+  readonly hasResumen = computed(() => this.nav.allows(RESUMEN_URL));
 
+  readonly loading = computed(() => this.stats.rows() === null);
+  readonly days = this.stats.days;
+  private readonly rows = computed(() => this.stats.rows() ?? []);
 
-  /** Logo sobre la banda azul: la versión blanca del tenant; un logo de marca blanca va sobre una pastilla clara. */
-  readonly heroLogo = computed(() => {
-    const src = this.nav.logoSrc();
-    if (!src) return null;
-    const tenant = src === environment.logoUrl || src === environment.logoOnLightUrl;
-    return tenant ? { src: environment.logoUrl, chip: false } : { src, chip: true };
-  });
-
-  /** Isotipo de fondo de la banda (solo Apolo). */
-  readonly heroMark = environment.features.userDetail ? '/apolo/isotipo_blanco.svg' : null;
-
-  private readonly toolTitles = computed(() => new Set(this.nav.tools().map(t => t.item.title)));
-  readonly hasContracts    = computed(() => this.toolTitles().has('Contratos'));
-  readonly hasAutofacturas = computed(() => this.toolTitles().has('Autofacturas'));
-  readonly altaUrl = computed(() => this.nav.tools().find(t => t.item.title === 'Alta rápida')?.url ?? null);
-  readonly comparadorUrl = computed(() => this.nav.tools().find(t => t.item.title === 'Comparador')?.url ?? null);
-
-  /** Nombre de pila para el saludo; sin nombre, el título es "Panel de control". */
-  readonly firstName = computed(() => {
-    const u = this.auth.currentUser();
-    const raw = (typeof u?.name === 'string' && u.name.trim()) || '';
-    return raw.split(/\s+/)[0] || null;
-  });
-
-  readonly today = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-
-  private readonly pending = computed(() => {
-    const b = this.counts.badges();
-    if (!b) return 0;
-    const roles = getUserRoles(this.auth.currentUser());
-    const isColaborador = (roles.includes('Colaborador') || roles.includes('Colaborador - Referenciador')) && !roles.includes('Master');
-    return (b.electricity ?? 0) + (isColaborador ? 0 : (b.gas ?? 0));
-  });
-
-  readonly tiles = computed<HomeTile[]>(() => {
-    const tiles: HomeTile[] = [];
-    for (const t of this.nav.tools()) {
-      const cfg = TILE_BY_TITLE[t.item.title];
-      if (t.url === HOME_URL || !cfg) continue;
-      tiles.push(this.tile(cfg.key, t.item.title, cfg.description, cfg.url ?? t.url,
-        cfg.key === 'oportunidades' ? this.pending() : undefined));
-    }
-    return tiles;
-  });
-
-  private tile(key: ToolKey, label: string, description: string, url: string, badge?: number, qp?: Record<string, string>): HomeTile {
-    return { key, label, description, icon: this.icons[key], color: toolColor(key), url, qp, badge };
-  }
-
-  // ── Panel de control ─────────────────────────────────────────────────────────
-  readonly cards       = signal<Block<ContratosCards>>({ state: 'loading', data: null });
-  readonly incidencias = signal<Block<TramitacionItem[]>>({ state: 'loading', data: null });
-  /** Primeros contratos para firma (los más antiguos), para "Requiere su acción". */
-  readonly firma       = signal<Block<ContratoClienteRow[]>>({ state: 'loading', data: null });
-
-  /** Lo que espera una acción: primero las incidencias que le tocan al colaborador, luego las firmas. */
-  readonly acciones = computed<ActionRow[]>(() => {
-    const inc = (this.incidencias().data ?? [])
-      .map(i => {
-        const suya = !i.registro || i.registro.resultado == null;
-        const motivo = i.registro?.motivo || i.registro?.documentacionNecesaria || i.informacionComplementaria || 'Incidencia en la tramitación';
-        const fecha = i.registro?.desde ?? i.fechaEstado;
-        return {
-          sort: (suya ? 0 : 1),
-          fecha: fecha ? Date.parse(fecha) || 0 : 0,
-          row: {
-            id: `i-${i.registro?.id ?? i.idServicio ?? i.idContratoQuixotic ?? i.cups}`,
-            kind: 'incidencia', title: i.clienteNombre || i.cups || 'Contrato sin nombre',
-            detail: motivo, status: suya ? 'Le toca a usted' : 'En revisión',
-            tone: suya ? 'danger' : 'muted', when: ago(fecha), qp: { tramitacion: '1' },
-          } satisfies ActionRow,
-        };
-      })
-      .sort((a, b) => a.sort - b.sort || a.fecha - b.fecha)
-      .map(x => x.row);
-    const fir = (this.firma().data ?? []).map(c => {
-      const caducada = c.EstadoFirma === 'expirado' || c.EstadoFirma === 'cancelado';
-      const enviada = c.EstadoFirma === 'pendiente';
-      return {
-        id: `f-${c.RowKey ?? c.IdCliente}`,
-        kind: 'firma', title: c.NombreComercialCliente || c.NombreCliente,
-        detail: caducada ? 'La firma ha caducado: vuelva a enviarla' : enviada ? 'Enviado a firma, falta que el cliente firme' : 'Listo para enviar a firma',
-        status: caducada ? 'Firma caducada' : enviada ? 'Esperando firma' : 'Sin enviar',
-        tone: caducada ? 'danger' : 'warning',
-        when: ago(c.UltimoMovimiento ?? c.FechaCreacion), qp: { estado: 'para_firma' },
-      } satisfies ActionRow;
-    });
-    // Sitio para las dos clases cuando hay de ambas.
-    const nInc = fir.length ? Math.min(inc.length, MAX_ACTIONS - 1) : inc.length;
-    return [...inc.slice(0, nInc), ...fir].slice(0, MAX_ACTIONS);
-  });
-
-  /** Estado combinado del bloque de acciones. */
-  readonly accionesState = computed<BlockState>(() => {
-    const a = this.incidencias().state, b = this.firma().state;
-    if (a === 'hidden' && b === 'hidden') return 'hidden';
-    if (a === 'loading' || b === 'loading') return 'loading';
-    if (a === 'error' && b === 'error') return 'error';
-    return 'ok';
-  });
-
-  /** Totales para el pie del bloque. */
-  readonly totalIncidencias = computed(() => this.incidencias().data?.length ?? 0);
-  readonly totalFirma = computed(() => this.cards().data?.paraFirma ?? this.firma().data?.length ?? 0);
-  readonly accionesParcial = computed(() => this.incidencias().state === 'error' || this.firma().state === 'error');
-  readonly facturas    = signal<Block<PorMesResponse>>({ state: 'loading', data: null });
-
-  /** Mes de las autofacturas mostradas, en texto ("noviembre de 2026"). */
-  readonly facturasMes = computed(() => {
-    const mes = this.facturas().data?.mes;
-    if (!mes) return '';
-    const [y, m] = mes.split('-').map(Number);
-    return new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
-  });
-
-  /** Reparto de la cartera por estado: segmentos con valor > 0 y porcentajes que suman 100. */
-  readonly cartera = computed(() => {
-    const d = this.cards().data;
-    if (!d) return { total: 0, segs: [] as { key: string; label: string; estado: string; color: string; value: number; pct: number }[] };
-    const rows = ESTADOS
-      .map(e => ({ ...e, value: (d[e.key] as number | null) ?? 0 }))
-      .filter(e => e.key !== 'estudios' || d.estudios != null);
-    const total = rows.reduce((a, r) => a + r.value, 0);
-    if (!total) return { total: 0, segs: rows.map(r => ({ ...r, pct: 0 })) };
-    // Porcentajes por mayor resto: siempre suman 100.
-    const raw = rows.map(r => (r.value / total) * 100);
-    const pcts = raw.map(Math.floor);
-    raw.map((v, i) => ({ i, rest: v - pcts[i] })).sort((a, b) => b.rest - a.rest)
-      .slice(0, 100 - pcts.reduce((a, v) => a + v, 0)).forEach(({ i }) => pcts[i]++);
-    return { total, segs: rows.map((r, i) => ({ ...r, pct: pcts[i] })) };
-  });
-
-  /** Arcos del anillo de cartera (circunferencia de r=80), con un hueco de 2 entre arcos. */
-  readonly donutC = 2 * Math.PI * 80;
-  readonly donut = computed(() => {
-    const { total, segs } = this.cartera();
-    if (!total) return [];
-    const C = this.donutC;
-    const live = segs.filter(s => s.value > 0);
-    const gap = live.length > 1 ? 2 : 0;
-    let acc = 0;
-    return live.map(s => {
-      const full = (s.value / total) * C;
-      const arc = { key: s.key, label: s.label, color: s.color, value: s.value, pct: s.pct, offset: acc, len: Math.max(full - gap, 1.5) };
-      acc += full;
-      return arc;
-    });
-  });
-
-  /** Foco de luz que sigue al puntero en las tarjetas de acceso. */
-  spotlight(e: PointerEvent): void {
-    const el = e.currentTarget as HTMLElement;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }
-
-  /** Pie de "Contratos activos": qué parte de la cartera son (sin bajas, que ya no cuentan). */
-  readonly activosFoot = computed(() => {
-    const d = this.cards().data;
-    if (!d) return '';
-    const vivos = (d.estudios ?? 0) + d.paraFirma + d.paraTramitar + d.activos;
-    if (!vivos) return 'En vigor ahora mismo';
-    return `${Math.round((d.activos / vivos) * 100)} % de su cartera viva`;
-  });
-
-  /** Leyenda: solo los estados con contratos; "<1" cuando el porcentaje redondea a 0. */
-  readonly leyenda = computed(() => this.cartera().segs
-    .filter(s => s.value > 0)
-    .map(s => ({ ...s, pctLabel: s.pct === 0 ? '<1' : String(s.pct) })));
-
-  /** Cifras de la frase de la banda (null = aún no han llegado o sin permiso). */
-  readonly hoy = computed(() => {
-    const c = this.cards(), inc = this.incidencias();
-    const firma = c.state === 'ok' && c.data ? c.data.paraFirma : null;
-    const n = inc.state === 'ok' && inc.data ? inc.data.length : null;
-    return firma == null && n == null ? null : { firma, inc: n };
-  });
-
-  readonly carteraLabel = computed(() => {
-    const c = this.cartera();
-    return `Cartera por estado: ${c.segs.map(s => `${s.label} ${this.fmt(s.value)} (${s.pct === 0 && s.value ? '<1' : s.pct} %)`).join(', ')}.`;
-  });
+  /** Isotipo de Apolo en el centro del medidor (no en otros tenants ni en marcas blancas). */
+  readonly iso = computed(() => (this.nav.isApolo && this.brand.brandId() === null
+    ? (this.theme.isDark() ? '/apolo/isotipo_blanco.svg' : '/apolo/Isotipo_Oscuro.svg')
+    : null));
 
   constructor() {
-    if (environment.features.opportunities) this.counts.ensureLoaded();
-
-    // Cada bloque se carga cuando el menú confirma que el usuario tiene esa herramienta.
-    let contractsLoaded = false;
-    let facturasLoaded = false;
-    effect(() => {
-      const contracts = this.hasContracts();
-      const facturas = this.hasAutofacturas();
-      untracked(() => {
-        if (contracts && !contractsLoaded) { contractsLoaded = true; this.loadCards(); this.loadIncidencias(); this.loadFirma(); }
-        if (!contracts) { this.cards.set({ state: 'hidden', data: null }); this.incidencias.set({ state: 'hidden', data: null }); this.firma.set({ state: 'hidden', data: null }); }
-        if (facturas && !facturasLoaded) { facturasLoaded = true; this.loadFacturas(); }
-        if (!facturas) this.facturas.set({ state: 'hidden', data: null });
-      });
-    });
-
-    // Todo el panel sigue al colaborador elegido (solo Master): recarga cada bloque.
-    let first = true;
-    effect(() => {
-      this.scope.selected();
-      if (first) { first = false; return; }
-      untracked(() => {
-        if (this.hasContracts()) { this.loadCards(); this.loadIncidencias(); this.loadFirma(); }
-        if (this.hasAutofacturas()) this.loadFacturas();
-      });
-    });
+    // La cartera se pide solo cuando el menú confirma que el usuario tiene Contratos.
+    effect(() => { if (this.hasContracts()) this.stats.ensure(); });
   }
 
-  loadCards(): void {
-    this.load(this.cards, this.contracts.getContratosCards(null, this.scope.selected()?.id));
-  }
+  retry(): void { this.stats.load(); }
 
-  loadIncidencias(): void {
-    this.load(this.incidencias, this.tramitacion.getIncidencias(undefined, this.scope.selected()?.id));
-  }
+  f(n: number): string { return fmtInt(n); }
+  p1(n: number): string { return `${nf1.format(Math.abs(n))} %`; }
+  abs1(n: number): string { return nf1.format(Math.abs(n)); }
 
-  loadFirma(): void {
-    this.load(this.firma, this.contracts.getContratos({
-      estado: 'para_firma', orderBy: 'FechaCreacion', limit: MAX_ACTIONS,
-      targetUserId: this.scope.selected()?.id,
-    }), r => r.data ?? []);
-  }
+  /** Días del periodo (de más antiguo a hoy) y ventanas actual / anterior. */
+  readonly serie = computed(() => {
+    const P = this.days(), today = startOfDay(Date.now());
+    const dates = Array.from({ length: P }, (_, i) => new Date(today - (P - 1 - i) * DAY));
+    return { dates, from: today - (P - 1) * DAY, prevFrom: today - (2 * P - 1) * DAY };
+  });
 
-  retryAcciones(): void {
-    if (this.incidencias().state === 'error') this.loadIncidencias();
-    if (this.firma().state === 'error') this.loadFirma();
+  private win(from: number, to: number): ContratoClienteRow[] {
+    return this.rows().filter(r => { const t = created(r); return t >= from && t < to; });
   }
-
-  retryBlock(block: 'cards' | 'incidencias' | 'facturas'): void {
-    if (block === 'cards') this.loadCards();
-    else if (block === 'incidencias') this.loadIncidencias();
-    else this.loadFacturas();
-  }
+  private readonly cur = computed(() => { const s = this.serie(); return this.win(s.from, Date.now() + DAY); });
+  private readonly prev = computed(() => { const s = this.serie(); return this.win(s.prevFrom, s.from); });
 
   /**
-   * Autofacturas del último mes cerrado: el mes en curso aún se está liquidando (lleva
-   * rectificativas sin compensar y puede salir en negativo). Si el mes cerrado no tiene
-   * ninguna, se usa el anterior a ese.
+   * Cifras de arriba: contratos activos este mes, su consumo y el consumo medio por contrato del periodo.
+   * «Activo este mes» = estado ACTIVO cuyo suministro empezó (FechaInicio) en el mes en curso.
    */
-  loadFacturas(): void {
-    const now = new Date();
-    const closed = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const before = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-    const target = this.scope.selected()?.id;
-    this.facturas.set({ state: 'loading', data: null });
-    this.autofacturas.getPorMes(ym(closed), target).subscribe({
-      next: r => {
-        if (r.autofacturas?.length) { this.facturas.set({ state: 'ok', data: r }); return; }
-        this.load(this.facturas, this.autofacturas.getPorMes(ym(before), target));
-      },
-      error: (e: { status?: number }) => this.facturas.set({ state: e?.status === 403 ? 'hidden' : 'error', data: null }),
-    });
+  readonly kpis = computed(() => {
+    const rs = this.rows(), now = new Date();
+    const m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), m1 = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+    const p0 = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+    const ini = (r: ContratoClienteRow) => (r.FechaInicio ? new Date(r.FechaInicio).getTime() : NaN);
+    const act = (a: number, b: number) => rs.filter(r => est(r) === 'ACTIVO' && ini(r) >= a && ini(r) < b);
+    const ac = act(m0, m1), ap = act(p0, m0);
+    const kwh = (x: ContratoClienteRow[]) => x.reduce((a, r) => a + kwhOf(r), 0);
+    const media = (x: ContratoClienteRow[]) => (x.length ? kwh(x) / x.length : 0);
+    const mc = media(this.cur()), mp = media(this.prev());
+    return [
+      { l: 'Contratos activos este mes', v: this.f(ac.length), d: pct(ac.length, ap.length), vs: 'frente al mes anterior' },
+      { l: 'Consumo activo este mes', v: `${nf1.format(kwh(ac) / 1000)} MWh`, d: pct(kwh(ac), kwh(ap)), vs: 'frente al mes anterior' },
+      { l: 'Consumo medio por contrato', v: `${this.f(mc)} kWh`, d: pct(mc, mp), vs: `frente a los ${this.days()} días anteriores` },
+    ];
+  });
+
+  /* ── Gráfica grande: pestañas en memoria ── */
+  readonly grafs = GRAFS;
+  readonly grafId = signal<GrafId>('consumo');
+
+  /** Suma acumulada al cierre de cada día del periodo de los sucesos [fecha, valor] que caen dentro. */
+  private accIn(ev: (readonly [number, number])[]): number[] {
+    const { dates, from } = this.serie();
+    const e = ev.filter(([t]) => !isNaN(t) && t >= from).sort((a, b) => a[0] - b[0]);
+    let i = 0, a = 0;
+    return dates.map(d => { const end = d.getTime() + DAY; while (i < e.length && e[i][0] < end) a += e[i++][1]; return a; });
   }
 
-  /** 403 = el rol no tiene ese dato: el bloque se oculta en vez de mostrar un error. */
-  private load<R, T>(target: WritableSignal<Block<T>>, src: Observable<R>, map: (r: R) => T = r => r as unknown as T): void {
-    target.set({ state: 'loading', data: null });
-    src.subscribe({
-      next: r => target.set({ state: 'ok', data: map(r) }),
-      error: (e: { status?: number }) => target.set({ state: e?.status === 403 ? 'hidden' : 'error', data: null }),
-    });
+  readonly graf = computed(() => {
+    const rs = this.rows(), P = this.days();
+    const { from, prevFrom } = this.serie();
+    const last = (v: number[]) => v[v.length - 1] ?? 0;
+    const inWin = (t: number) => t >= prevFrom && t < from;
+    const bajasPrev = rs.filter(r => isBaja(r) && inWin(bajaAt(r)));
+    const altasPrev = rs.filter(r => inWin(created(r)));
+    const vs = `frente a los ${P} días anteriores`;
+    if (this.grafId() === 'consumo') {
+      const v1 = this.accIn(rs.map(r => [created(r), kwhOf(r)] as const)).map(x => x / 1000);
+      const v2 = this.accIn(rs.filter(isBaja).map(r => [bajaAt(r), kwhOf(r)] as const)).map(x => x / 1000);
+      const net = last(v1) - last(v2);
+      const prevNet = (altasPrev.reduce((x, r) => x + kwhOf(r), 0) - bajasPrev.reduce((x, r) => x + kwhOf(r), 0)) / 1000;
+      return { v1, v2, unit: ' MWh', big: `${this.f(net)} MWh`,
+        sub: `Aumento neto de la cartera por consumo: ${this.f(last(v1))} MWh de altas y ${this.f(last(v2))} MWh de bajas`, d: pct(net, prevNet), vs };
+    }
+    const v1 = this.accIn(rs.map(r => [created(r), 1] as const));
+    const v2 = this.accIn(rs.filter(isBaja).map(r => [bajaAt(r), 1] as const));
+    const net = last(v1) - last(v2), prevNet = altasPrev.length - bajasPrev.length;
+    return { v1, v2, unit: '', big: `${net >= 0 ? '+' : ''}${this.f(net)}`,
+      sub: `Contratos netos: ${this.f(last(v1))} altas y ${this.f(last(v2))} bajas`, d: pct(net, prevNet), vs };
+  });
+
+  /** Altas (contratos) por día del periodo, hasta hoy. */
+  readonly altas = computed(() => {
+    const { dates, from } = this.serie();
+    const series = dates.map(() => 0);
+    for (const r of this.cur()) { const i = Math.floor((startOfDay(created(r)) - from) / DAY); if (i >= 0 && i < series.length) series[i]++; }
+    const iMax = series.reduce((b, v, i) => (v > series[b] ? i : b), 0);
+    const n = this.cur().length;
+    return { series, n, d: pct(n, this.prev().length), max: series[iMax] ?? 0,
+      maxDay: dates[iMax] ? fmtDayShort(dates[iMax]) : '' };
+  });
+
+  /** Barra de «Estado de la cartera»: activos, en curso y el resto. */
+  readonly estados = computed(() => {
+    const rs = this.rows(), total = rs.length;
+    const act = rs.filter(r => est(r) === 'ACTIVO').length, curso = rs.filter(r => CURSO.has(est(r))).length, otro = total - act - curso;
+    const pc = (n: number) => (total ? Math.round((n / total) * 100) : 0);
+    const parts = [
+      { l: 'Activos', n: act, pct: pc(act), c: 'var(--hp-seg1)' },
+      { l: 'En curso', n: curso, pct: pc(curso), c: 'var(--hp-seg2)' },
+      { l: 'Otros', n: otro, pct: pc(otro), c: 'var(--hp-seg3)' },
+    ];
+    return { total, parts, label: `Estado de la cartera: ${parts.map(p => `${p.l} ${p.pct} %`).join(', ')}` };
+  });
+
+  /* ── Medidor: pestañas en memoria ── */
+  readonly meds = MEDS;
+  readonly medId = signal<MedId>('estados');
+  readonly medName = computed(() => MEDS.find(m => m.id === this.medId())?.l ?? '');
+  readonly medColors = computed(() => this.med().parts.map(p => MED_COL[p.k]));
+  stepMed(d: number): void {
+    const i = MEDS.findIndex(m => m.id === this.medId());
+    this.medId.set(MEDS[(i + d + MEDS.length) % MEDS.length].id);
   }
 
-  fmt(n: number | null | undefined): string {
-    return n == null ? '—' : nf.format(n);
-  }
+  readonly consumo = computed(() => {
+    let luz = 0, gas = 0;
+    for (const r of this.rows()) { if ((r.TipoEnergia ?? 'luz') === 'gas') gas += kwhOf(r); else luz += kwhOf(r); }
+    return { luz, gas, mwh: (luz + gas) / 1000 };
+  });
 
-  eur(n: number | null | undefined): string {
-    return n == null ? '—' : eurf.format(n);
-  }
+  readonly med = computed(() => {
+    const rs = this.rows();
+    /** Reparte en tramos; con top > 0 deja los top mayores y junta el resto en «Otras». */
+    const split = (m: Map<string, number>, top = 0, otros = 'Otros', keep = false) => {
+      let e = [...m.entries()].filter(([, n]) => n > 0);
+      if (!keep) e.sort((a, b) => b[1] - a[1]);
+      if (top && e.length > top + 1) e = [...e.slice(0, top), [otros, e.slice(top).reduce((a, [, n]) => a + n, 0)]];
+      const t = e.reduce((a, [, n]) => a + n, 0) || 1;
+      let used = 0, j = 0;
+      const parts: MedPart[] = e.map(([l, n], i) => {
+        const p = i === e.length - 1 ? Math.max(0, 100 - used) : Math.round((n / t) * 100);
+        used += p;
+        return { l, n, pct: p, k: COL_POR[l] ?? COL_SERIE[j++ % COL_SERIE.length] };
+      });
+      return { parts, shares: e.map(([, n]) => n / t) };
+    };
+    const count = <T,>(xs: T[], key: (x: T) => string) => { const m = new Map<string, number>(); for (const x of xs) m.set(key(x), (m.get(key(x)) ?? 0) + 1); return m; };
+    const ordered = (m: Map<string, number>, ls: string[]) => new Map(ls.map(l => [l, m.get(l) ?? 0] as const));
+    switch (this.medId()) {
+      case 'estados': {
+        const k = (r: ContratoClienteRow) => (est(r) === 'ACTIVO' ? 'Activos' : CURSO.has(est(r)) ? 'En curso' : isBaja(r) ? 'Bajas' : 'Otros');
+        return { label: 'Contratos', value: this.f(rs.length), ...split(ordered(count(rs, k), ['Activos', 'En curso', 'Bajas', 'Otros'])), url: CONTRACTS_URL };
+      }
+      case 'firma': {
+        const env = rs.filter(r => r.EstadoFirma);
+        const lab: Record<string, string> = { firmado: 'Firmados', pendiente: 'Pendientes', expirado: 'Caducados', cancelado: 'Cancelados' };
+        const m = count(env, r => lab[r.EstadoFirma!] ?? 'Otros');
+        return { label: 'Enviados a firma', value: this.f(env.length), ...split(ordered(m, ['Firmados', 'Pendientes', 'Caducados', 'Cancelados'])), url: CONTRACTS_URL };
+      }
+      case 'tarifas': {
+        const porCliente = new Map<number, string>();
+        for (const r of rs) if (!porCliente.has(r.IdCliente) || r.Tarifa) porCliente.set(r.IdCliente, r.Tarifa?.trim() || 'Sin tarifa');
+        return { label: 'Clientes', value: this.f(porCliente.size), ...split(count([...porCliente.values()], t => t), 3, 'Otras'), url: CONTRACTS_URL };
+      }
+      case 'renov': {
+        const now = Date.now();
+        const k = (r: ContratoClienteRow) => {
+          const t = r.ProximoVencimiento ? new Date(r.ProximoVencimiento).getTime() : NaN;
+          if (isNaN(t) || t < now) return '';
+          const d = (t - now) / DAY;
+          return d <= 30 ? 'En 30 días' : d <= 60 ? 'De 31 a 60 días' : d <= 90 ? 'De 61 a 90 días' : 'Más adelante';
+        };
+        const m = count(rs.filter(r => k(r)), k);
+        const n = (m.get('En 30 días') ?? 0) + (m.get('De 31 a 60 días') ?? 0) + (m.get('De 61 a 90 días') ?? 0);
+        return { label: 'Renuevan en 90 días', value: this.f(n), ...split(ordered(m, ['En 30 días', 'De 31 a 60 días', 'De 61 a 90 días', 'Más adelante']), 0, '', true), url: CONTRACTS_URL };
+      }
+      default: {
+        const c = this.consumo();
+        return { label: 'Consumo anual', value: `${this.f(c.mwh)} MWh`, ...split(new Map([['Luz', c.luz], ['Gas', c.gas]])),
+          url: this.hasResumen() ? RESUMEN_URL : CONTRACTS_URL };
+      }
+    }
+  });
+
+  /**
+   * «Requiere atención»: cada fila lleva a Contratos con el filtro que acepta la página
+   * (?estado=, ?firma= y ?tramitacion=1 abre el panel de incidencias). Las cifras salen de DashStatsService.
+   */
+  readonly attn = computed(() => {
+    const c = this.stats.counts();
+    return [
+      { d: 'M4 6.5h16v11H4zM4 10h16', l: 'Firmas caducadas', n: c?.caducadas ?? 0, qp: { firma: 'expirado' } },
+      { d: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l2.5 2', l: 'Pendientes de firma', n: c?.porFirmar ?? 0, qp: { estado: 'para_firma', firma: 'pendiente' } },
+      { d: 'M6 20V4m0 1h11l-2.5 3.5L17 12H6', l: 'Para tramitar', n: c?.tramitar ?? 0, qp: { estado: 'para_tramitar' } },
+      { d: 'M12 4 2.8 19.5h18.4zM12 10v4M12 17h.01', l: 'Incidencias abiertas', n: c?.incidencias ?? 0, qp: { tramitacion: '1' } },
+      { d: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', l: 'Próximas renovaciones', n: c?.renovaciones ?? 0, qp: null },
+    ];
+  });
+
+  setGraf = (id: GrafId) => this.grafId.set(id);
+  setMed = (id: MedId) => this.medId.set(id);
 }

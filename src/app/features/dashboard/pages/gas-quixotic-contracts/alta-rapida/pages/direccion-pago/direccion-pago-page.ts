@@ -1,12 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { ContractService } from '../../../../../../../core/services/contract.service';
 import { formatIbanES } from '../../../../fast-discharge/utils/format.utils';
-
-const INPUT_CLS  = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all';
-const SELECT_CLS = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all cursor-pointer';
 
 const STREET_TYPES = [
   'Calle', 'Avenida', 'AGREGADO', 'ARROYO', 'AUTOPISTA', 'BAJADA',
@@ -18,8 +14,8 @@ const IBAN_ES_LENGTH = 24;
 
 @Component({
   selector: 'app-arg-direccion-pago-page',
-  imports: [ButtonComponent],
   templateUrl: './direccion-pago-page.html',
+  styleUrl: '../../../../fast-discharge/alta-campos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DireccionPagoPage {
@@ -28,8 +24,6 @@ export class DireccionPagoPage {
   private readonly contractService = inject(ContractService);
 
   readonly draft = this.store.draft;
-  readonly inputCls    = INPUT_CLS;
-  readonly selectCls   = SELECT_CLS;
   readonly streetTypes = STREET_TYPES;
 
   readonly loadingProvincia = signal(false);
@@ -40,6 +34,10 @@ export class DireccionPagoPage {
     const raw = this.draft().bankAccountNumber.replace(/\s/g, '');
     return raw && raw.length !== IBAN_ES_LENGTH ? 'IBAN inválido' : null;
   });
+
+  /** El error del IBAN se enseña al salir del campo o al intentar avanzar, no mientras se escribe. */
+  readonly ibanTouched   = signal(false);
+  readonly showIbanError = computed(() => this.ibanTouched() && !!this.ibanError());
 
   constructor() {
     const code = this.draft().billingAddressStateCode;
@@ -87,6 +85,7 @@ export class DireccionPagoPage {
   }
 
   next(): void {
+    this.ibanTouched.set(true);
     if (this.ibanError()) return;
     this.router.navigate(['/dashboard/gas/quixotic-contracts/new/suministro-contrato']);
   }

@@ -8,9 +8,7 @@ import { HttpResponse } from '@angular/common/http';
 import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { AlertComponent, AlertService, DialogComponent } from '@apolo-energies/ui';
 import { PaginatorComponent } from '@apolo-energies/table';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
-import { StatCardComponent, StatState } from '../../../../shared/ui/stat-card/stat-card';
-import { TabsComponent, TabOption } from '../../../../shared/ui/tabs/tabs';
+import { StatState } from '../../../../shared/ui/stat-card/stat-card';
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { CollaboratorContractsService } from '../../../../core/services/collaborator-contracts.service';
 import {
@@ -25,6 +23,7 @@ import {
 import { TermsNotificationsPanel } from './terms-notifications-panel/terms-notifications-panel';
 import { InvitationsPanel } from './invitations-panel/invitations-panel';
 import { InviteCollaboratorDialog } from './invite-collaborator-dialog/invite-collaborator-dialog';
+import { TabsComponent } from '../../../../shared/ui/tabs/tabs';
 
 type Tab = 'contracts' | 'invitations' | 'notifications';
 
@@ -39,10 +38,11 @@ const ZIP_CAP = 500;
   standalone: true,
   imports: [
     DatePipe, RouterLink, AlertComponent, DialogComponent, PaginatorComponent,
-    PageHeaderComponent, StatCardComponent, TabsComponent, TableSkeletonComponent, TermsNotificationsPanel,
-    InvitationsPanel, InviteCollaboratorDialog,
+    TableSkeletonComponent, TermsNotificationsPanel,
+    InvitationsPanel, InviteCollaboratorDialog, TabsComponent,
   ],
   templateUrl: './collaborator-contracts-page.html',
+  styleUrls: ['../collaborator-reviews/noche-legado.css', '../collaborator-reviews/noche-legado-pg.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollaboratorContractsPage {
@@ -50,7 +50,7 @@ export class CollaboratorContractsPage {
   private readonly alert = inject(AlertService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  protected readonly tabs: TabOption[] = [
+  protected readonly tabs: { value: string; label: string }[] = [
     { value: 'contracts',     label: 'Contratos' },
     { value: 'invitations',   label: 'Invitaciones' },
     { value: 'notifications', label: 'Avisos de cambios' },

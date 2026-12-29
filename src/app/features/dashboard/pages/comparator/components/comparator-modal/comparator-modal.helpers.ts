@@ -34,3 +34,9 @@ export function formatPctValue(value: number): string {
 export function formatPriceValue(value: number): string {
   return value.toFixed(6);
 }
+
+/** Tramo recorrido de un deslizador en %, para pintar su pista como ui-slider ("37.5%"). */
+export function rangePctValue(value: number, max: number, min = 0): string {
+  const v = Math.min(Math.max(Number(value) || 0, min), max);
+  return `${max > min ? ((v - min) / (max - min)) * 100 : 0}%`;
+}

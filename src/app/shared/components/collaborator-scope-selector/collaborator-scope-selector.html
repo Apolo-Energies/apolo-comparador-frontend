@@ -1,8 +1,11 @@
 <app-collaborator-dialog
   [open]="scope.dialogOpen()"
-  [loading]="scope.loading()"
-  [collaborators]="scope.options()"
+  [kind]="scope.mode()"
+  [loading]="scope.mode() === 'marca' ? scope.brandLoading() : scope.loading()"
+  [collaborators]="scope.mode() === 'marca' ? scope.brandOptions() : scope.options()"
   [selectedId]="scope.current()?.id ?? null"
   [busy]="viewAs.busy()"
+  [error]="scope.mode() === 'marca' ? scope.brandError() : scope.loadError()"
+  (retry)="scope.retry()"
   (select)="onSelect($event)"
   (close)="onClose()" />

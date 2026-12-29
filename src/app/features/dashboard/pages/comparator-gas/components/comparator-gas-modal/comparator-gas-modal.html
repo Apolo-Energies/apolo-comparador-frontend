@@ -1,409 +1,245 @@
-<ui-dialog
-  [open]="open()"
-  [closeable]="true"
-  maxWidth="max-w-2xl"
-  (openChange)="openChange.emit($event)"
->
+<!-- Ventana de resultado del gas: mismo marco que la de luz (<dialog class="dlg cm">, comparator-dialog*.css) -->
+<dialog #portalDialog class="dlg cm cmg" closedby="closerequest" aria-labelledby="cmg-title" (close)="onDialogClose()">
+  <button type="button" class="cm-x" aria-label="Cerrar" (click)="close()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
 
-  <!-- ── Body ───────────────────────────────────────────────────────────── -->
-  <div class="space-y-6 p-12">
+  <header class="cm-h">
+    <p class="cm-k">Comparativa de gas</p>
+    <h1 id="cmg-title">Tu comparativa de gas</h1>
+  </header>
 
-    <!-- Formulario -->
-    <div class="flex flex-col gap-5">
-      <div class="flex items-center justify-between">
-        <p class="text-lg font-semibold text-foreground">Tu comparativa de gas</p>
+  <!-- Formulario -->
+  <div class="cm-cfg">
+    @if (pricingInfo(); as p) {
+      <!-- Producto (único, solo lectura) y MIBGAS editable -->
+      <div class="cmg-two">
+        <div class="cmg-col">
+          <span class="cmg-flbl" id="cmg-product">Producto</span>
+          <div class="cmg-product" aria-labelledby="cmg-product">
+            <span>{{ p.productName }}</span>
+            <span class="cmg-badge">Indexado</span>
+          </div>
+        </div>
+
+        <div class="cmg-col">
+          <label class="cmg-flbl" for="cmg-mibgas">MIBGAS (€/MWh)</label>
+          <input id="cmg-mibgas" class="cm-inp" type="number" inputmode="decimal" placeholder="30"
+                 [value]="mibgasDisplay() === 0 ? '' : mibgasDisplay()"
+                 [attr.aria-describedby]="mibgasInfoLabel() ? 'cmg-mibgas-info' : null"
+                 (input)="onMibgasChange($any($event.target).value)" />
+          @if (mibgasInfoLabel(); as info) {
+            <p id="cmg-mibgas-info" class="cmg-info" [class.text-emerald-500]="info.tone === 'good'" [class.cmg-info--mute]="info.tone === 'info'" [class.text-amber-500]="info.tone === 'warn'">{{ info.text }}</p>
+          }
+        </div>
       </div>
 
-      @if (pricingInfo(); as p) {
-        <!-- Producto (readonly, único) + MIBGAS editable — labels e input con estilo homogéneo -->
-        <div class="grid grid-cols-2 gap-2 items-start">
-          <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-medium uppercase text-muted-foreground">Producto</span>
-            <div class="flex items-center gap-2 h-10 px-3 rounded-md border border-border bg-background">
-              <span class="text-sm font-medium text-foreground truncate">{{ p.productName }}</span>
-              <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary shrink-0">
-                Indexado
-              </span>
-            </div>
+      <!-- Deslizadores (mismo estilo Global que la luz) -->
+      <div class="cm-fees">
+        <div class="cm-fee">
+          <div class="cm-fee__h">
+            <label for="cmg-fijo">Término fijo <small>% sobre BOE</small></label>
+            <output class="cmg-val" for="cmg-fijo">
+              +{{ fijoMarginDisplay() }}%
+              @if (result(); as r) { <small>(+{{ formatEur(fijoMarginEurPeriodo()) }} · {{ r.dias }} días)</small> }
+            </output>
           </div>
+          <input id="cmg-fijo" class="cm-range" type="range" min="0" max="200" step="5"
+                 aria-describedby="cmg-fijo-hint"
+                 [style.--p]="rangePct(fijoMarginDisplay(), 200)"
+                 [value]="fijoMarginDisplay()" (input)="onFijoMarginChange(+$any($event.target).value)" />
+          <p class="cm-hint" id="cmg-fijo-hint">Partimos de 0% (precio BOE puro). Sube el margen viendo dónde puedes ganar sin perder al cliente.</p>
 
-          <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-medium uppercase text-muted-foreground">MIBGAS (€/MWh)</span>
-            <ui-input
-              type="number"
-              placeholder="30"
-              [value]="mibgasDisplay() === 0 ? '' : mibgasDisplay().toString()"
-              (valueChange)="onMibgasChange($event)"
-            />
-            @if (mibgasInfoLabel(); as info) {
-              <p class="text-[11px] leading-tight"
-                 [class.text-emerald-500]="info.tone === 'good'"
-                 [class.text-muted-foreground]="info.tone === 'info'"
-                 [class.text-amber-500]="info.tone === 'warn'">
-                {{ info.text }}
-              </p>
-            }
-          </div>
+          <!-- Cuatro cuadritos: desglose del fijo en € del periodo facturado, no por día -->
+          @if (result(); as r) {
+            <div class="cmg-mini">
+              <div>
+                <p class="cmg-mini__k">Precio BOE</p>
+                <p class="cmg-mini__v">{{ formatEur(p.precioFijoBoeDia * r.dias) }}</p>
+                <p class="cmg-mini__s">{{ r.dias }} días</p>
+              </div>
+              <div>
+                <p class="cmg-mini__k cmg-mini__k--on">Fee</p>
+                <p class="cmg-mini__v">+{{ formatEur(fijoMarginEurPeriodo()) }}</p>
+                <p class="cmg-mini__s">{{ r.dias }} días</p>
+              </div>
+              <div>
+                <p class="cmg-mini__k cmg-ok">Precio final</p>
+                <p class="cmg-mini__v cmg-ok">{{ formatEur(r.precioFijoOferta * r.dias) }}</p>
+                <p class="cmg-mini__s">{{ r.dias }} días</p>
+              </div>
+              <div>
+                <p class="cmg-mini__k">Fijo actual</p>
+                <p class="cmg-mini__v">{{ clientePrecioFijoDia() > 0 ? formatEur(clientePrecioFijoDia() * r.dias) : '—' }}</p>
+                <p class="cmg-mini__s">{{ r.dias }} días (cliente)</p>
+              </div>
+            </div>
+          }
         </div>
 
-        <!-- Sliders (mismo estilo Global del comparador de luz) -->
-        <div class="flex flex-col gap-4">
-          <!-- Margen fijo Apolo -->
-          <div class="flex flex-col gap-2">
-            <div class="flex justify-between items-center">
-              <span class="text-sm font-medium text-foreground">
-                Término fijo
-                <span class="text-xs font-normal text-muted-foreground ml-1">% sobre BOE</span>
-              </span>
-              <span class="text-sm font-mono font-semibold text-primary">
-                +{{ fijoMarginDisplay() }}%
-                @if (result(); as r) {
-                  <span class="text-xs font-normal text-muted-foreground ml-1">
-                    (+{{ formatEur(fijoMarginEurPeriodo()) }} · {{ r.dias }} días)
-                  </span>
-                }
-              </span>
-            </div>
-            <ui-slider
-              [value]="fijoMarginDisplay()"
-              [min]="0"
-              [max]="200"
-              [step]="5"
-              (valueChange)="onFijoMarginChange($event)"
-            />
-            <p class="text-xs text-muted-foreground">
-              Partimos de 0% (precio BOE puro). Sube el margen viendo dónde puedes ganar sin perder al cliente.
-            </p>
-
-            <!-- 4 cuadritos: desglose del fijo € del período (24d, 56d, etc.), no €/día -->
-            @if (pricingInfo(); as p) {
-              @if (result(); as r) {
-                <div class="grid grid-cols-4 gap-2 mt-2">
-                  <!-- Precio BOE (peaje regulado sin margen) del período -->
-                  <div class="p-2 rounded-md bg-card border border-border">
-                    <p class="text-[10px] uppercase tracking-wide text-muted-foreground">Precio BOE</p>
-                    <p class="text-sm font-mono font-semibold text-foreground">
-                      {{ formatEur(p.precioFijoBoeDia * r.dias) }}
-                    </p>
-                    <p class="text-[10px] text-muted-foreground">{{ r.dias }} días</p>
-                  </div>
-
-                  <!-- Fee (lo que Apolo suma al BOE) del período -->
-                  <div class="p-2 rounded-md bg-primary/5 border border-primary/30">
-                    <p class="text-[10px] uppercase tracking-wide text-primary">Fee</p>
-                    <p class="text-sm font-mono font-semibold text-primary">
-                      +{{ formatEur(fijoMarginEurPeriodo()) }}
-                    </p>
-                    <p class="text-[10px] text-muted-foreground">{{ r.dias }} días</p>
-                  </div>
-
-                  <!-- Precio final para el cliente (BOE + margen) del período -->
-                  <div class="p-2 rounded-md bg-emerald-500/5 border border-emerald-500/30">
-                    <p class="text-[10px] uppercase tracking-wide text-success">Precio final</p>
-                    <p class="text-sm font-mono font-semibold text-success">
-                      {{ formatEur(r.precioFijoOferta * r.dias) }}
-                    </p>
-                    <p class="text-[10px] text-muted-foreground">{{ r.dias }} días</p>
-                  </div>
-
-                  <!-- Precio fijo actual que paga el cliente hoy con su comercializadora -->
-                  <div class="p-2 rounded-md bg-card border border-border">
-                    <p class="text-[10px] uppercase tracking-wide text-muted-foreground">Fijo actual</p>
-                    <p class="text-sm font-mono font-semibold text-foreground">
-                      @if (clientePrecioFijoDia() > 0) {
-                        {{ formatEur(clientePrecioFijoDia() * r.dias) }}
-                      } @else {
-                        —
-                      }
-                    </p>
-                    <p class="text-[10px] text-muted-foreground">{{ r.dias }} días (cliente)</p>
-                  </div>
-                </div>
-              }
-            }
+        <div class="cm-fee">
+          <div class="cm-fee__h">
+            <label for="cmg-var">Término variable <small>€/MWh</small></label>
+            <output class="cmg-val" for="cmg-var">+{{ feeEnergiaEurMwh() }}</output>
           </div>
-
-          <!-- Término variable -->
-          <div class="flex flex-col gap-2">
-            <div class="flex justify-between items-center">
-              <span class="text-sm font-medium text-foreground">
-                Término variable
-                <span class="text-xs font-normal text-muted-foreground ml-1">€/MWh</span>
-              </span>
-              <span class="text-sm font-mono font-semibold text-primary">+{{ feeEnergiaEurMwh() }}</span>
-            </div>
-            <ui-slider
-              [value]="feeEnergiaEurMwh()"
-              [min]="0"
-              [max]="30"
-              [step]="1"
-              (valueChange)="onFeeEnergiaChange($event)"
-            />
-          </div>
+          <input id="cmg-var" class="cm-range" type="range" min="0" max="30" step="1"
+                 [style.--p]="rangePct(feeEnergiaEurMwh(), 30)"
+                 [value]="feeEnergiaEurMwh()" (input)="onFeeEnergiaChange(+$any($event.target).value)" />
         </div>
+      </div>
+    }
+  </div>
+
+  <!-- Estado: esperando consumo manual / error / resultado -->
+  @if (awaitingManualConsumption()) {
+    <div class="cmg-box cmg-manual">
+      <div class="cmg-manual__t">
+        <p class="cmg-warn-t">Consumo anual no detectado</p>
+        <p class="cmg-xs">
+          Esta factura no tiene consumo real en el periodo (lectura actual = lectura anterior) y SIPS no devolvió datos para este CUPS.
+          Introduce el consumo anual estimado del cliente para calcular la comparativa.
+        </p>
+      </div>
+
+      <div class="cmg-manual__row">
+        <div class="cmg-manual__f">
+          <label class="cmg-manual__l" for="cmg-kwh">Consumo anual estimado (kWh)</label>
+          <input id="cmg-kwh" class="cm-inp" type="number" min="1" step="100" inputmode="numeric"
+                 [placeholder]="suggestedManualKwh() ? suggestedManualKwh()!.toString() : 'Ej. 10000'"
+                 [value]="manualKwhInput() ?? ''"
+                 (input)="manualKwhInput.set($any($event.target).valueAsNumber || null)"
+                 (keydown.enter)="submitManualKwh()" />
+        </div>
+        <button type="button" class="cmg-go" [disabled]="!(manualKwhInput() ?? suggestedManualKwh())" (click)="submitManualKwh()">
+          Calcular con este consumo
+        </button>
+      </div>
+
+      @if (suggestedManualKwh(); as sug) {
+        <p class="cmg-sug">
+          💡 La factura indica tarifa <span>{{ ocrResult()?.contrato?.tarifa }}</span> —
+          sugerimos <span>{{ sug | number:'1.0-0' }}</span> kWh/año (mid-point del bracket CNMC).
+        </p>
       }
     </div>
+  } @else if (pricingError(); as err) {
+    <div class="cmg-box cmg-err" role="alert">
+      <p class="cmg-err__t">No se puede calcular ahora mismo</p>
+      <p class="cmg-xs">{{ err }}</p>
+    </div>
+  } @else if (result(); as r) {
 
-    <!-- Estado según hay resultado / esperando consumo manual / error / no compite -->
-    @if (awaitingManualConsumption()) {
-      <div class="rounded-lg border border-amber-500/40 bg-amber-500/5 p-5 space-y-4">
-        <div class="space-y-1">
-          <p class="text-sm font-semibold text-warning">Consumo anual no detectado</p>
-          <p class="text-xs text-muted-foreground">
-            Esta factura no tiene consumo real en el periodo (lectura actual = lectura anterior) y SIPS no devolvió datos para este CUPS.
-            Introduce el consumo anual estimado del cliente para calcular la comparativa.
-          </p>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-end gap-3">
-          <div class="flex-1 min-w-0">
-            <label class="text-xs text-muted-foreground block mb-1">Consumo anual estimado (kWh)</label>
-            <input type="number"
-                   min="1"
-                   step="100"
-                   class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                   [placeholder]="suggestedManualKwh() ? suggestedManualKwh()!.toString() : 'Ej. 10000'"
-                   [value]="manualKwhInput() ?? ''"
-                   (input)="manualKwhInput.set($any($event.target).valueAsNumber || null)"
-                   (keydown.enter)="submitManualKwh()" />
-          </div>
-          <button type="button"
-                  class="px-4 py-2 rounded-md bg-primary-button text-white text-sm font-semibold hover:bg-primary-button/90 disabled:opacity-50"
-                  [disabled]="!(manualKwhInput() ?? suggestedManualKwh())"
-                  (click)="submitManualKwh()">
-            Calcular con este consumo
-          </button>
-        </div>
-
-        @if (suggestedManualKwh(); as sug) {
-          <p class="text-[11px] text-muted-foreground">
-            💡 La factura indica tarifa <span class="font-mono">{{ ocrResult()?.contrato?.tarifa }}</span> —
-            sugerimos <span class="font-mono">{{ sug | number:'1.0-0' }}</span> kWh/año (mid-point del bracket CNMC).
-          </p>
+    <!-- Semáforo: verde, ámbar o rojo según la distancia entre el precio del cliente y el mínimo de Apolo -->
+    @if (ganabilidadInfo(); as g) {
+      <div class="cmg-box cmg-sem" [class.is-good]="g.tone === 'good'" [class.is-warn]="g.tone === 'warn'" [class.is-bad]="g.tone === 'bad'">
+        @if (g.tone === 'good') {
+          <svg class="cmg-sem__ic" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        } @else if (g.tone === 'warn') {
+          <svg class="cmg-sem__ic" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        } @else {
+          <svg class="cmg-sem__ic" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         }
-      </div>
-    } @else if (pricingError(); as err) {
-      <div class="rounded-lg border border-destructive/40 bg-destructive/10 p-6 text-center space-y-2">
-        <p class="text-sm font-medium text-destructive">No se puede calcular ahora mismo</p>
-        <p class="text-xs text-muted-foreground">{{ err }}</p>
-      </div>
-    } @else if (result(); as r) {
-
-      <!-- Semáforo de ganabilidad: verde/amarillo/rojo según gap entre precio cliente y mínimo Apolo -->
-      @if (ganabilidadInfo(); as g) {
-        <div class="p-4 rounded-lg border space-y-2"
-             [class.border-emerald-500/40]="g.tone === 'good'"
-             [class.bg-emerald-500/5]="g.tone === 'good'"
-             [class.border-amber-500/40]="g.tone === 'warn'"
-             [class.bg-amber-500/5]="g.tone === 'warn'"
-             [class.border-red-500/50]="g.tone === 'bad'"
-             [class.bg-red-500/10]="g.tone === 'bad'">
-          <div class="flex items-start gap-3">
-            <!-- Icono según tono -->
-            @if (g.tone === 'good') {
-              <svg class="h-5 w-5 text-success shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-              </svg>
-            } @else if (g.tone === 'warn') {
-              <svg class="h-5 w-5 text-warning shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-              </svg>
-            } @else {
-              <svg class="h-5 w-5 text-danger shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            }
-            <div class="flex-1">
-              <p class="text-sm font-semibold"
-                 [class.text-success]="g.tone === 'good'"
-                 [class.text-warning]="g.tone === 'warn'"
-                 [class.text-danger]="g.tone === 'bad'">
-                {{ g.title }}
-              </p>
-              <p class="text-xs text-muted-foreground mt-1">{{ g.detail }}</p>
-              <ul class="text-xs text-foreground mt-2 space-y-0.5 font-medium">
-                @for (s of g.strategy; track s) {
-                  <li>💡 {{ s }}</li>
-                }
-              </ul>
-            </div>
-          </div>
+        <div class="cmg-sem__b">
+          <p class="cmg-sem__t">{{ g.title }}</p>
+          <p class="cmg-xs cmg-sem__d">{{ g.detail }}</p>
+          <ul class="cmg-sem__l">
+            @for (s of g.strategy; track s) { <li>💡 {{ s }}</li> }
+          </ul>
         </div>
-      }
-
-      <!-- KPI cards de ahorro (solo cuando Apolo gana o empata) -->
-      @if (!apoloLoses()) {
-        <div class="grid grid-cols-2 gap-4">
-          <!-- Ahorro cliente -->
-          <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ahorro cliente</p>
-            <p class="text-xl font-bold text-foreground">{{ truncate(r.ahorroEstudio) }}€ al Mes</p>
-            <p class="text-xl font-bold text-success">{{ truncate(r.ahorroXAnio) }}€ al año</p>
-            <p class="text-sm text-success">+{{ r.ahorro_porcent }}% de ahorro</p>
-          </div>
-
-          <!-- Ganancia Apolo (Comisión) -->
-          <div class="p-4 rounded-lg bg-card border border-border">
-            <p class="text-sm font-medium text-foreground mb-1">Ganancia Apolo</p>
-            <p class="text-sm text-muted-foreground">Comisión</p>
-            <p class="text-xl font-bold"
-               [class.text-success]="r.gananciaApoloAnual > 0"
-               [class.text-muted-foreground]="r.gananciaApoloAnual === 0">
-              {{ formatEur(r.gananciaApoloAnual) }}
-            </p>
-            <p class="text-xs text-muted-foreground mt-1">Sube margen/fee para ganar más.</p>
-          </div>
-        </div>
-      }
-
-      <!-- Precios ofertados colapsable (mismo patrón visual que luz) -->
-      <div class="bg-card border border-border rounded-xl p-3 w-full transition-all duration-300">
-
-        <div class="flex items-center gap-3">
-          <lib-apolo-icons [icon]="lightningIcon" class="flex items-center shrink-0" />
-          <p class="flex-1 text-lg font-semibold text-foreground">Precios ofertados</p>
-          <button
-            class="h-8 w-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:bg-accent transition-colors"
-            (click)="periodosOpen.set(!periodosOpen())"
-          >
-            <span class="inline-block text-lg font-bold transition-transform duration-300"
-                  [class.rotate-180]="!periodosOpen()">–</span>
-          </button>
-        </div>
-
-        <div class="overflow-hidden transition-all duration-300"
-             [class.max-h-0]="!periodosOpen()"
-             [class.opacity-0]="!periodosOpen()"
-             [class.max-h-96]="periodosOpen()"
-             [class.opacity-100]="periodosOpen()"
-             [class.mt-2]="periodosOpen()">
-          <div class="grid grid-cols-2 gap-10 text-sm text-foreground pl-16">
-
-            <!-- Energía -->
-            <div class="space-y-3">
-              <p>
-                <span class="opacity-70">Energía:</span>
-                <span class="text-primary ml-1">{{ formatPrice(r.precioEnergiaOferta) }} €/kWh</span>
-              </p>
-              <p>
-                <span class="opacity-70">Consumo facturado:</span>
-                <span class="text-primary ml-1">{{ formatPrice(r.kwhTotal, 2) }} kWh</span>
-              </p>
-              @if (pricingInfo(); as p) {
-                <p>
-                  <span class="opacity-70">Tarifa aplicada:</span>
-                  <span class="text-primary ml-1">
-                    {{ p.bracketCode }}
-                    <span class="text-xs text-muted-foreground">
-                      ({{ p.bracketMinKwh | number:'1.0-0' }}–{{ p.bracketMaxKwh !== null ? (p.bracketMaxKwh | number:'1.0-0') : '∞' }} kWh/año)
-                    </span>
-                  </span>
-                </p>
-              }
-            </div>
-
-            <!-- Término fijo -->
-            <div class="space-y-3">
-              <p>
-                <span class="opacity-70">Término fijo:</span>
-                <span class="text-primary ml-1">{{ formatPrice(r.precioFijoOferta) }} €/día</span>
-              </p>
-              <p>
-                <span class="opacity-70">Días facturados:</span>
-                <span class="text-primary ml-1">{{ r.dias }}</span>
-              </p>
-              <p class="text-xs text-muted-foreground">
-                Desglose: <span class="text-foreground">{{ formatPrice(r.precioFijoBoeDia) }}</span> (BOE)
-                + <span class="text-foreground">{{ formatPrice(r.margenFijoDia) }}</span> (margen Apolo)
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <!-- Factura ACTUAL vs OFERTA (basado en los días REALES de la factura) -->
-      <div class="grid grid-cols-2 gap-4">
-        <div class="p-4 rounded-lg border border-border bg-card">
-          <p class="text-xs uppercase text-muted-foreground">Factura actual ({{ r.dias }} días)</p>
-          <p class="mt-1 text-xl font-semibold text-foreground tabular-nums">{{ formatEur(r.totalActual) }}</p>
-          <p class="text-[10px] text-muted-foreground mt-1">
-            período real de la factura del cliente
-          </p>
-        </div>
-        <div class="p-4 rounded-lg border border-primary/40 bg-primary/5">
-          <p class="text-xs uppercase text-primary">Factura con Apolo ({{ r.dias }} días)</p>
-          <p class="mt-1 text-xl font-semibold text-foreground tabular-nums">{{ formatEur(r.totalOferta) }}</p>
-          <p class="text-[10px] text-muted-foreground mt-1">
-            mismo período equivalente
-          </p>
-        </div>
-      </div>
-
-    } @else {
-      <!-- Empty state -->
-      <div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
-        <svg class="h-10 w-10 text-muted-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-        </svg>
-        <p class="text-sm text-muted-foreground">Calculando comparativa…</p>
       </div>
     }
 
-  </div>
+    <!-- Cifras de ahorro (solo cuando Apolo gana o empata) -->
+    @if (!apoloLoses()) {
+      <div class="cm-kpis cm-kpis--in">
+        <div><p class="cm-lbl">Comisión</p><p class="cm-num">{{ formatEur(r.gananciaApoloAnual) }}</p><p class="cm-sub">Sube margen o fee para ganar más</p></div>
+        <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
+        <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num is-up">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
+        <div><p class="cm-lbl">Ahorro</p><p class="cm-num is-up">{{ r.ahorro_porcent }} %</p><p class="cm-sub">frente a su factura</p></div>
+      </div>
+    }
 
-  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
-  <div class="comparator-modal__footer flex items-center justify-between gap-2 px-6 py-4 border-t border-border">
+    <!-- Precios ofertados, desplegable (mismo patrón que la luz del prototipo) -->
+    <div class="cmg-box cmg-pr">
+      <div class="cmg-pr__h">
+        <lib-apolo-icons [icon]="lightningIcon" class="cmg-pr__ic" />
+        <p class="cmg-pr__t" id="cmg-pr-t">Precios ofertados</p>
+        <button type="button" class="cmg-pr__tg" aria-controls="cmg-pr-b" aria-labelledby="cmg-pr-t"
+                [attr.aria-expanded]="periodosOpen()" (click)="periodosOpen.set(!periodosOpen())">
+          <span [class.is-closed]="!periodosOpen()" aria-hidden="true">–</span>
+        </button>
+      </div>
+
+      <div class="cmg-pr__b" id="cmg-pr-b" [class.is-open]="periodosOpen()" [attr.inert]="periodosOpen() ? null : ''">
+        <div class="cmg-pr__g">
+          <div>
+            <p><span class="cmg-o">Energía:</span> <span>{{ formatPrice(r.precioEnergiaOferta) }} €/kWh</span></p>
+            <p><span class="cmg-o">Consumo facturado:</span> <span>{{ formatPrice(r.kwhTotal, 2) }} kWh</span></p>
+            @if (pricingInfo(); as p) {
+              <p>
+                <span class="cmg-o">Tarifa aplicada:</span>
+                <span>
+                  {{ p.bracketCode }}
+                  <small>({{ p.bracketMinKwh | number:'1.0-0' }}–{{ p.bracketMaxKwh !== null ? (p.bracketMaxKwh | number:'1.0-0') : '∞' }} kWh/año)</small>
+                </span>
+              </p>
+            }
+          </div>
+          <div>
+            <p><span class="cmg-o">Término fijo:</span> <span>{{ formatPrice(r.precioFijoOferta) }} €/día</span></p>
+            <p><span class="cmg-o">Días facturados:</span> <span>{{ r.dias }}</span></p>
+            <p class="cmg-xs">
+              Desglose: <b>{{ formatPrice(r.precioFijoBoeDia) }}</b> (BOE)
+              + <b>{{ formatPrice(r.margenFijoDia) }}</b> (margen Apolo)
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Factura actual frente a la oferta, con los días reales de la factura -->
+    <div class="cm-kpis cm-kpis--in cm-kpis--2">
+      <div><p class="cm-lbl">Factura actual</p><p class="cm-num">{{ formatEur(r.totalActual) }}</p><p class="cm-sub">{{ r.dias }} días, periodo real de la factura</p></div>
+      <div><p class="cm-lbl">Factura con Apolo</p><p class="cm-num">{{ formatEur(r.totalOferta) }}</p><p class="cm-sub">mismo periodo equivalente</p></div>
+    </div>
+
+  } @else {
+    <div class="cmg-empty" role="status">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <p>Calculando comparativa…</p>
+    </div>
+  }
+
+  <!-- Botones siempre a la vista -->
+  <footer class="cm-foot">
     @if (showExcelButton()) {
       @if (downloadingType() === 'excel') {
-        <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 border border-border bg-card text-foreground text-sm font-semibold cursor-not-allowed opacity-80">
-          <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
-            <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/>
-          </svg>
+        <button type="button" disabled class="cm-busy">
+          <svg class="cm-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/><path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/></svg>
           Exportando…
         </button>
       } @else {
-        <ui-button
-          label="Exportar Excel"
-          variant="secondary"
-          size="md"
-          [leadingIcon]="excelIcon"
-          [disabled]="!result() || !!pricingError() || !!downloadingType()"
-          (click)="onDownload('excel')"
-        />
+        <button type="button" class="cm-b" [disabled]="!result() || !!pricingError() || !!downloadingType()" (click)="onDownload('excel')">
+          <lib-apolo-icons [icon]="excelIcon" /><span>Exportar Excel</span>
+        </button>
       }
     }
     @if (showContratarButton()) {
-      <ui-button
-        [label]="contratarButtonLabel()"
-        [variant]="contratarButtonVariant()"
-        size="md"
-        [disabled]="!result() || !!pricingError() || apoloLoses() || !!downloadingType()"
-        (click)="onContratar()"
-      />
+      <button type="button" class="cm-b" [class.cm-b--pri]="contratarButtonVariant() === 'default'"
+              [disabled]="!result() || !!pricingError() || apoloLoses() || !!downloadingType()" (click)="onContratar()">
+        <span>{{ contratarButtonLabel() }}</span>
+      </button>
     }
     @if (downloadingType() === 'pdf') {
-      <button disabled class="inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 bg-primary-button text-white text-sm font-semibold cursor-not-allowed opacity-80">
-        <svg class="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-          <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="white"/>
-        </svg>
+      <button type="button" disabled class="cm-busy cm-busy--pri">
+        <svg class="cm-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="white"/></svg>
         Descargando…
       </button>
     } @else {
-      <ui-button
-        [label]="pdfButtonLabel()"
-        [variant]="pdfButtonVariant()"
-        size="md"
-        [leadingIcon]="pdfIcon"
-        [disabled]="!result() || !!pricingError() || !!downloadingType()"
-        (click)="onDownload('pdf')"
-      />
+      <button type="button" class="cm-b" [class.cm-b--pri]="pdfButtonVariant() === 'default'"
+              [disabled]="!result() || !!pricingError() || !!downloadingType()" (click)="onDownload('pdf')">
+        <lib-apolo-icons [icon]="pdfIcon" /><span>{{ pdfButtonLabel() }}</span>
+      </button>
     }
-  </div>
-
-</ui-dialog>
+  </footer>
+</dialog>

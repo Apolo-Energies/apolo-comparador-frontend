@@ -16,6 +16,7 @@ const MESSAGE_MAX = 1000;
   standalone: true,
   imports: [DialogComponent],
   templateUrl: './invite-collaborator-dialog.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteCollaboratorDialog {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SupportTicketCategory, SupportTicketService } from '../../../../../../core/services/support-ticket.service';
 
@@ -16,12 +16,15 @@ const LIMITS = { subjectMin: 3, subjectMax: 150, descriptionMin: 10, description
   selector: 'app-support-ticket-form',
   standalone: true,
   templateUrl: './support-ticket-form.html',
+  styleUrl: './support-ticket-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SupportTicketFormComponent {
   private readonly service = inject(SupportTicketService);
 
   readonly limits = LIMITS;
+  /** Pide a la página de Soporte que muestre la ayuda. */
+  readonly help = output<void>();
   readonly categories: { value: SupportTicketCategory; label: string }[] = [
     { value: 'IncidenciaContrato', label: 'Incidencia de contrato' },
     { value: 'Comisiones',         label: 'Comisiones' },

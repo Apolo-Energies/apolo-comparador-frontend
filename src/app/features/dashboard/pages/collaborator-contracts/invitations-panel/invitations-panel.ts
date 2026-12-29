@@ -21,6 +21,7 @@ import {
   standalone: true,
   imports: [DatePipe, DialogComponent, PaginatorComponent, TableSkeletonComponent],
   templateUrl: './invitations-panel.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css', '../../collaborator-reviews/noche-legado-pg.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvitationsPanel {

@@ -1,0 +1,13 @@
+/* Barra superior: ajustes de los botones y menús sobre las .nt del catálogo (src/styles/portal.css). */
+
+/* Botones de la barra (.nt-btn del prototipo): iconos en gris y sin pasar a blanco puro al pasar el ratón */
+.nt-r > .btn, .nt-pop > .btn {
+  padding: 0 11px;
+  & svg { color: var(--ap-mute); }
+  &:hover:not(:disabled) { color: var(--ap-text); }
+  &.btn--static:hover { color: var(--ap-text2); }
+  &.btn--icon { padding: 0; }
+}
+.btn .nt-chev { width: 14px; height: 14px; }
+.nt .ap-menu { min-width: 180px; padding: 5px; border-radius: var(--ap-r-lg); }
+.nt .ap-menu :is(a, button) { justify-content: space-between; }

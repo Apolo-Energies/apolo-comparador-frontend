@@ -1,84 +1,69 @@
-<div class="flex items-center justify-center min-h-full px-4 py-8">
-  <div class="w-full max-w-xl bg-card border border-border rounded-lg shadow-xl px-8 py-8 space-y-6">
+<div class="fd-step">
+  <header class="fd-h">
+    <p class="fd-k">Paso 2 de 5</p>
+    <h1>Dirección y pago</h1>
+    <p>Dirección de facturación y cuenta para domiciliar los recibos.</p>
+  </header>
 
-    <div>
-      <p class="text-xl font-bold text-foreground">Dirección de facturación y pago</p>
-      <p class="text-sm text-muted-foreground">Todos estos campos son opcionales para esta prueba.</p>
+  <form class="fd-form" novalidate (submit)="$event.preventDefault(); next()">
+    <h2 class="fd-sec">Dirección de facturación</h2>
+    <div class="fd-grid">
+      <label class="field">
+        <span class="field__lbl">Tipo de vía</span>
+        <select class="inp" (change)="updateField('billingAddressStreetType', $any($event.target).value)">
+          <option value="" [selected]="!draft().billingAddressStreetType">Sin seleccionar</option>
+          @for (t of streetTypes; track t) {
+            <option [value]="t" [selected]="draft().billingAddressStreetType === t">{{ t }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__lbl">Calle</span>
+        <input class="inp" placeholder="Mayor" autocomplete="off"
+               [value]="draft().billingAddressStreet" (input)="updateField('billingAddressStreet', $any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field__lbl">Número</span>
+        <input class="inp" placeholder="10" autocomplete="off"
+               [value]="draft().billingAddressNumber" (input)="updateField('billingAddressNumber', $any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field__lbl">Código postal</span>
+        <input class="inp" placeholder="28001" maxlength="5" inputmode="numeric" autocomplete="off"
+               [value]="draft().billingAddressPostalCode" (input)="onCpChange($any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field__lbl">Ciudad</span>
+        <input class="inp" placeholder="Madrid" autocomplete="off"
+               [value]="draft().billingAddressCityName" (input)="updateField('billingAddressCityName', $any($event.target).value)" />
+      </label>
+      <div class="field">
+        <span class="field__lbl" id="fd-g-prov">Provincia</span>
+        <div class="fd-ro is-raise" role="status" aria-labelledby="fd-g-prov">
+          @if (loadingProvincia()) {
+            <span class="fd-mute">Buscando…</span>
+          } @else if (provinceName()) {
+            <span>{{ provinceName() }}</span>
+          } @else {
+            <span class="fd-mute">Introduce el CP</span>
+          }
+        </div>
+        @if (provinceError()) { <span class="field__err">{{ provinceError() }}</span> }
+      </div>
     </div>
 
-    <form (submit)="$event.preventDefault(); next()" class="space-y-5">
+    <h2 class="fd-sec">Datos bancarios</h2>
+    <label class="field">
+      <span class="field__lbl">IBAN</span>
+      <input class="inp" placeholder="ES83 0182 6517 7302 0197 5760" maxlength="29" autocomplete="off" spellcheck="false"
+             [attr.aria-invalid]="showIbanError() ? true : null"
+             [value]="draft().bankAccountNumber" (input)="onIbanInput($event)" (blur)="ibanTouched.set(true)" />
+      @if (showIbanError()) { <span class="field__err">{{ ibanError() }}</span> }
+    </label>
 
-      <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1">
-        Dirección de facturación
-      </p>
-
-      <div class="grid grid-cols-3 gap-4">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Tipo de vía</label>
-          <select [class]="selectCls" (change)="updateField('billingAddressStreetType', $any($event.target).value)">
-            <option value="" [selected]="!draft().billingAddressStreetType">Sin seleccionar</option>
-            @for (t of streetTypes; track t) {
-              <option [value]="t" [selected]="draft().billingAddressStreetType === t">{{ t }}</option>
-            }
-          </select>
-        </div>
-        <div class="flex flex-col gap-1 col-span-2">
-          <label class="text-sm font-medium text-muted-foreground">Calle</label>
-          <input [class]="inputCls" placeholder="Mayor"
-                 [value]="draft().billingAddressStreet" (input)="updateField('billingAddressStreet', $any($event.target).value)" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Número</label>
-          <input [class]="inputCls" placeholder="10"
-                 [value]="draft().billingAddressNumber" (input)="updateField('billingAddressNumber', $any($event.target).value)" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Código postal</label>
-          <input [class]="inputCls" placeholder="28001" maxlength="5"
-                 [value]="draft().billingAddressPostalCode" (input)="onCpChange($any($event.target).value)" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Ciudad</label>
-          <input [class]="inputCls" placeholder="Madrid"
-                 [value]="draft().billingAddressCityName" (input)="updateField('billingAddressCityName', $any($event.target).value)" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Provincia</label>
-          <div class="px-4 py-2.5 text-sm rounded-lg border bg-muted border-border text-foreground min-h-[2.6rem] flex items-center">
-            @if (loadingProvincia()) {
-              <span class="text-muted-foreground">Buscando...</span>
-            } @else if (provinceName()) {
-              <span>{{ provinceName() }}</span>
-            } @else {
-              <span class="text-muted-foreground">Introduce el CP</span>
-            }
-          </div>
-          @if (provinceError()) { <span class="text-danger text-xs">{{ provinceError() }}</span> }
-        </div>
-      </div>
-
-      <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground border-b border-border pb-1 pt-2">
-        Datos bancarios
-      </p>
-
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-muted-foreground">IBAN</label>
-        <input [class]="inputCls" placeholder="ES83 0182 6517 7302 0197 5760" maxlength="29"
-               [value]="draft().bankAccountNumber" (input)="onIbanInput($event)" />
-        @if (ibanError()) { <span class="text-danger text-xs">{{ ibanError() }}</span> }
-      </div>
-
-      <div class="border-t border-border pt-4 flex items-center justify-between">
-        <ui-button label="Volver" variant="outline" size="sm" type="button" (click)="back()" />
-        <ui-button label="Siguiente" size="sm" type="submit" [disabled]="!!ibanError()" />
-      </div>
-
-    </form>
-  </div>
+    <div class="fd-foot">
+      <button type="button" class="fd-btn" (click)="back()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+      <button type="submit" class="fd-btn fd-btn--pri" [disabled]="!!ibanError()">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </form>
 </div>

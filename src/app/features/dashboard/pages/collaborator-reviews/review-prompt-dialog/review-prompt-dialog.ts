@@ -10,8 +10,9 @@ import { DialogComponent } from '@apolo-energies/ui';
   standalone: true,
   imports: [DialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['../noche-legado.css', '../noche-legado-pg.css'],
   template: `
-    <ui-dialog [open]="open()" [closeable]="!busy()" maxWidth="max-w-lg" (openChange)="$event ? null : cancel()">
+    <ui-dialog class="pg-in" [open]="open()" [closeable]="!busy()" maxWidth="max-w-lg" (openChange)="$event ? null : cancel()">
       <form (submit)="$event.preventDefault(); confirm()" novalidate>
         <div class="border-b border-border px-6 pb-4 pt-5">
           <h3 class="pr-8 text-lg font-semibold text-foreground">{{ title() }}</h3>

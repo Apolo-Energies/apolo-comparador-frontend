@@ -1,0 +1,59 @@
+/* Ventana de resultado del comparador: zona de configuración (producto, OMIE / MIBGAS, fees y deslizadores).
+   Va aparte de comparator-dialog.css para no pasar del presupuesto de hoja por componente. */
+
+/* Configuración: producto, OMIE / MIBGAS y fees */
+.cm-cfg { display: flex; flex-direction: column; gap: 18px; padding: 20px 28px 22px; border-bottom: 1px solid var(--ap-line); }
+.cm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* Etiqueta y campos de ui-select / ui-input */
+.cm-flbl { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--ap-text2); }
+.cm-inp { width: 100%; height: 36px; padding: 8px 12px; border: 1px solid var(--ap-line2); border-radius: var(--ap-r); background: var(--ap-card); color: var(--ap-text); font: 14px var(--ap-font-ui); outline: none; transition: border-color .15s, box-shadow .15s; }
+.cm-inp::placeholder { color: var(--ap-soft); }
+.cm-inp:focus { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); }
+.cm-inp:disabled { opacity: .5; cursor: not-allowed; }
+.cm-sel { position: relative; display: flex; align-items: center; }
+.cm-sel select { appearance: none; padding-right: 32px; cursor: pointer; }
+.cm-sel svg { position: absolute; right: 12px; width: 14px; height: 14px; color: var(--ap-mute); stroke-width: 2; pointer-events: none; }
+.cm-omie { margin: -4px 0 0; font-size: 11px; color: var(--ap-mute); }
+.cm-hint { margin: 0; font-size: 12px; font-weight: 400; color: var(--ap-mute); }
+/* Aviso de precio fijo sin ajuste (borde y fondo ámbar como en el prototipo) */
+.cm-warn { padding: 12px; border: 1px solid color-mix(in srgb, var(--color-amber-500, #f59e0b) 40%, transparent); border-radius: var(--ap-r); background: color-mix(in srgb, var(--color-amber-500, #f59e0b) 5%, transparent); }
+.cm-warn p { margin: 0; font-size: 12px; color: var(--color-warning); }
+
+.cm-fees { display: flex; flex-direction: column; gap: 16px; }
+.cm-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--ap-line); }
+.cm-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 0 10px; border: 0; background: transparent; font: 500 13px var(--ap-font-ui); color: var(--ap-mute); cursor: pointer; }
+.cm-tab:hover { color: var(--ap-text); }
+.cm-tab[aria-selected="true"] { color: var(--ap-strong); }
+.cm-tab[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ap-strong); }
+.cm-tab:disabled { opacity: .5; cursor: not-allowed; }
+.cm-tab:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; border-radius: 2px; }
+.cm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ap-btn); }
+
+.cm-fee { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.cm-fee__h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; font: 500 14px var(--ap-font-ui); color: var(--ap-text); }
+legend.cm-fee__h { float: left; width: 100%; margin-bottom: 8px; }
+.cm-fee__h label { color: var(--ap-text); }
+.cm-fee__h small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--ap-mute); }
+.cm-val { font: 500 14px var(--ap-font-num); color: var(--ap-strong); }
+
+/* Deslizador con el aspecto de ui-slider: pista de 6 px rellena hasta --p y botón de 18 px */
+.cm-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; margin: 0; border-radius: 3px; outline: none; cursor: pointer; transition: opacity .2s;
+            background: linear-gradient(to right, var(--ap-strong) var(--p, 0%), var(--ap-line2) var(--p, 0%)); }
+.cm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ap-strong); border: 2px solid var(--ap-card); box-shadow: 0 0 0 1px var(--ap-strong); cursor: pointer; }
+.cm-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ap-strong); border: 2px solid var(--ap-card); box-shadow: 0 0 0 1px var(--ap-strong); cursor: pointer; }
+.cm-range:disabled { opacity: .4; cursor: not-allowed; }
+.cm-range:disabled::-webkit-slider-thumb { cursor: not-allowed; }
+.cm-range:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 4px; }
+
+.cm-pp { clear: both; display: flex; flex-direction: column; gap: 10px; }
+.cm-pp__r { display: grid; grid-template-columns: 28px minmax(0, 1fr) 36px; align-items: center; gap: 14px; }
+.cm-pp__p { font-size: var(--ap-fs-sm); font-weight: 500; color: var(--ap-text2); }
+.cm-pp__r .cm-val { text-align: right; }
+.cm-pp__r.is-mod :is(.cm-pp__p, .cm-val) { color: var(--ap-strong); font-weight: 600; }
+.cm-reset { align-self: flex-start; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--ap-mute); cursor: pointer; }
+.cm-reset:hover { color: var(--ap-text); }
+.cm-reset:disabled { opacity: .5; cursor: not-allowed; }
+.cm-reset:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; border-radius: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .cm-range { transition: none; } }
+

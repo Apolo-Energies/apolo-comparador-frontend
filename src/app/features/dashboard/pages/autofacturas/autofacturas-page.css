@@ -1,0 +1,106 @@
+/* Facturación (autofacturas): traducción de «.fx-*» y de las reglas de tabla de src/noche.css del prototipo.
+   Los grises, foco, verde y rojo salen de los tokens --ap-* (mismos valores que el prototipo). */
+.fx {
+  --tbl-pad: 24px;
+  margin: -8px calc(var(--ap-pad-x) * -1) -32px; min-height: calc(100dvh - var(--ap-top-h));
+  display: flex; flex-direction: column; font-family: var(--ap-font-ui); color: var(--ap-text);
+}
+.fx svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cifras */
+.fx-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fx .np-num.is-neg { color: var(--ap-red); }
+.fx .np-sub { margin-top: 6px; }
+@media (max-width: 1100px) {
+  .fx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-kpis .np-kpi:nth-child(3) { border-left: 0; }
+  .fx-kpis .np-kpi:nth-child(n+3) { border-top: 1px solid var(--ap-line); }
+}
+
+/* Barra de herramientas */
+.fx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--ap-line); }
+.fx-tools__r { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.fx-sync { font-size: 12px; color: var(--ap-mute); white-space: nowrap; }
+.fx-search { position: relative; display: flex; align-items: center; flex: 1 1 220px; max-width: 340px; height: var(--ap-h-ctl); border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); }
+.fx-search svg { width: 15px; height: 15px; margin-left: 10px; flex: none; color: var(--ap-mute); }
+.fx-search input { flex: 1; min-width: 0; height: 100%; padding: 0 10px 0 8px; border: 0; background: transparent; box-shadow: none; font: 13px var(--ap-font-ui); color: var(--ap-text); outline: none; }
+.fx-search input::placeholder { color: var(--ap-soft); }
+.fx-search:focus-within { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); }
+.fx-seg { display: inline-flex; height: var(--ap-h-ctl); padding: 2px; gap: 2px; border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); }
+.fx-seg button { height: 26px; padding: 0 10px; border: 0; border-radius: var(--ap-r-sm); background: transparent; color: var(--ap-mute); font: 400 13px var(--ap-font-ui); cursor: pointer; }
+.fx-seg button:hover { color: var(--ap-strong); }
+.fx-seg button.is-on { background: var(--ap-hover); color: var(--ap-text); }
+.fx-btn { display: inline-flex; align-items: center; gap: 7px; height: var(--ap-h-ctl); padding: 0 11px; border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); color: var(--ap-text2); font: 400 13px var(--ap-font-ui); cursor: pointer; white-space: nowrap; }
+.fx-btn svg { width: 15px; height: 15px; color: var(--ap-mute); }
+.fx-btn:hover, .fx-btn.is-on { background: var(--ap-hover); color: var(--ap-strong); }
+.fx-btn[aria-disabled="true"] { opacity: .7; cursor: wait; }
+.fx :is(.fx-btn, .fx-seg button, .fx-cal button):focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.fx-spin { animation: ap-spin 1s linear infinite; }
+
+/* Selector de mes */
+.fx-pop { position: relative; }
+.fx-mes { min-width: 170px; justify-content: space-between; }
+.fx-mes #af-mes-valor { display: inline-block; }
+.fx-mes #af-mes-valor::first-letter { text-transform: uppercase; }
+.fx-cal { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 264px; padding: 10px; border-radius: var(--ap-r-lg); border: 1px solid var(--ap-line2); background: var(--ap-raise); box-shadow: 0 12px 32px rgb(0 0 0 / .18); animation: fx-drop .18s cubic-bezier(.2, .7, .2, 1) both; }
+.fx-cal button { border-radius: var(--ap-r-sm); cursor: pointer; }
+.fx-cal__h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fx-cal__h button { width: 32px; height: var(--ap-h-ctl); display: grid; place-items: center; border: 0; background: transparent; color: var(--ap-mute); }
+.fx-cal__h button:hover { color: var(--ap-text); background: color-mix(in oklab, var(--ap-hover) 30%, transparent); }
+.fx-cal__h svg { width: 16px; height: 16px; }
+.fx-cal__h span { font-size: 14px; font-weight: 600; color: var(--ap-text); font-variant-numeric: tabular-nums; }
+.fx-cal__g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.fx-cal__g button { height: 36px; border: 0; background: transparent; color: var(--ap-text2); font: 400 14px var(--ap-font-ui); text-transform: capitalize; }
+.fx-cal__g button:hover { background: var(--ap-hover); color: var(--ap-strong); }
+.fx-cal__g button[aria-current="true"] { background: var(--ap-strong); color: var(--ap-bg); font-weight: 500; }
+.fx-cal__f { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ap-line); }
+.fx-cal__f button { padding: 0; border: 0; background: none; font: 500 12px var(--ap-font-ui); color: var(--ap-text); }
+.fx-cal__f button:hover { text-decoration: underline; }
+
+/* Avisos y estados */
+.fx-note { margin: 0; padding: 10px 24px; border-bottom: 1px solid var(--ap-line); font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+.fx-note .is-ok { color: var(--ap-green); }
+.fx-note .is-err { color: var(--ap-red); }
+.fx-empty { display: grid; gap: 4px; justify-items: center; margin: 0; padding: 64px 24px; text-align: center; }
+.fx-empty b { font-size: 14px; font-weight: 500; color: var(--ap-strong); }
+.fx-empty small { font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+.fx-err { padding: 10px 12px; border-radius: var(--ap-r); border: 1px solid color-mix(in srgb, var(--ap-red) 30%, transparent); background: color-mix(in srgb, var(--ap-red) 6%, transparent); color: var(--ap-red); font-size: 13px; }
+.fx-err--page { margin: 20px 24px; }
+.fx-muted { margin: 0; font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+
+/* Tabla (.tbl del prototipo, con las reglas globales de tabla que también le aplicaban) */
+.fx-scroll { overflow-x: auto; }
+.fx .tbl tbody tr:hover { background: var(--ap-card); }
+.fx .tbl tbody tr:hover td { color: var(--ap-text); }
+.fx .tbl td b { font-weight: 500; color: var(--ap-strong); }
+.fx .tbl--sub td { font-size: var(--ap-fs-md); }
+.fx .tbl-mono { color: var(--ap-mute); }
+.fx .tbl-num { color: var(--ap-text); }
+.fx .tbl-tot { color: var(--ap-strong); }
+.fx .tbl .is-neg { color: var(--ap-red); }
+.fx .tbl-date { font-family: var(--ap-font-num); }
+.fx .tbl-ava { background: linear-gradient(135deg, light-dark(#E4E4E7, #3A3A3E), light-dark(#F4F4F5, #1C1C1F)); }
+.fx .tbl-ico { color: var(--ap-soft); }
+.fx .tbl-ico:disabled { opacity: 1; cursor: default; }
+.fx .tbl-det > td { padding: 4px 24px 18px; }
+.fx .tbl-det .fx-muted { padding: 10px 0; }
+.tbl-tag { margin-right: 6px; padding: 1px 5px; border-radius: var(--ap-r-sm); border: 1px solid var(--ap-line2); font: 500 10px var(--ap-font-ui); color: var(--ap-text); }
+.tbl-chev { display: inline-grid; place-items: center; width: 22px; height: 28px; margin-left: 4px; color: var(--ap-soft); }
+.tbl-chev svg { width: 14px; height: 14px; transition: transform .2s ease; }
+.tbl-chev.is-open svg { transform: rotate(180deg); }
+.fx .tbl tbody tr:hover .tbl-chev { color: var(--ap-text); }
+
+/* Paginador (app-pager) dentro de Facturación */
+.fx ::ng-deep app-pager .pager { padding: 16px 24px; color: var(--ap-mute); border-top: 0; }
+.fx ::ng-deep app-pager .pager__btn { border: 1px solid transparent; border-radius: var(--ap-r); color: var(--ap-mute); }
+.fx ::ng-deep app-pager .pager__btn:hover:not(:disabled) { background: var(--ap-hover); color: var(--ap-strong); }
+.fx ::ng-deep app-pager .pager__btn[aria-current] { background: var(--ap-hover); color: var(--ap-strong); border-color: var(--ap-line2); }
+.fx ::ng-deep app-pager .pager__strong { color: var(--ap-strong); }
+.fx ::ng-deep app-pager .pager__size select { border-radius: var(--ap-r); border-color: var(--ap-line2); background: var(--ap-card); color: var(--ap-text); }
+.fx ::ng-deep app-pager .pager__size select:focus { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); outline: none; }
+
+@keyframes fx-drop { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fx-cal, .fx-spin { animation: none; }
+  .tbl-chev svg { transition: none; }
+}

@@ -1,0 +1,29 @@
+/* Revisión del alta de gas: misma estructura que el prototipo (secciones con rejilla de dos columnas). */
+.gr-done { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0 16px; text-align: center; }
+.gr-done p { margin: 0; }
+.gr-done__ic { display: grid; padding: 16px; border-radius: 50%; background: light-dark(oklch(96.2% .044 156.743), oklch(39.3% .095 152.535 / .4)); }
+.gr-done__ic svg { width: 40px; height: 40px; fill: none; stroke: light-dark(oklch(62.7% .194 149.214), #3DD68C); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gr-done__t { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--ap-text); }
+.gr-done__s { font-size: 14px; color: var(--ap-mute); }
+
+.gr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 14px; }
+.gr-grid--ids { row-gap: 8px; }
+.gr-grid > div { min-width: 0; }
+.gr-grid p { margin: 0; overflow-wrap: anywhere; }
+.gr-grid p:first-child { font-size: 12px; color: var(--ap-mute); }
+.gr-grid p + p { font-weight: 500; color: var(--ap-text); }
+.gr-grid p.is-xs { font-size: 12px; }
+.gr-grid .is-full { grid-column: 1 / -1; }
+
+.gr-warn { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 1px solid oklch(87.9% .169 91.605 / .5); border-radius: var(--ap-r);
+  background: light-dark(oklch(98.7% .022 95.277), oklch(41.4% .112 45.904 / .2)); }
+.gr-warn p { margin: 0; font-size: var(--ap-fs-sm); font-weight: 500; color: light-dark(oklch(55.5% .163 48.998), #F59E0B); }
+.gr-warn ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: disc inside; }
+.gr-warn li { font-size: 12px; color: light-dark(oklch(47.3% .137 46.201), #F59E0B); }
+
+.gr-err { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border: 1px solid oklch(80.8% .114 19.571 / .5); border-radius: var(--ap-r);
+  background: light-dark(oklch(97.1% .013 17.38), oklch(39.6% .141 25.723 / .2)); font-size: 12px; color: light-dark(oklch(57.7% .245 27.325), var(--ap-red)); }
+.gr-err p { margin: 0; }
+.gr-err__t { font-size: 14px; font-weight: 600; color: light-dark(oklch(50.5% .213 27.518), var(--ap-red)); }
+.gr-err summary { cursor: pointer; }
+.gr-err pre { margin: 8px 0 0; padding: 8px; white-space: pre-wrap; font: 11px var(--ap-font-ui); color: var(--ap-text); background: var(--ap-card); border: 1px solid var(--ap-line); border-radius: var(--ap-r-sm); }

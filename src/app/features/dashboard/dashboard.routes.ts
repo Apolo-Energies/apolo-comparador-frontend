@@ -46,20 +46,21 @@ export const DASHBOARD_ROUTES: Routes = [
       },
 
       // All roles. `brandModule`: lo valida featureGuard contra los módulos de la marca blanca.
-      // Paso previo: elegir luz o gas antes del comparador / SIPS (como Alta rápida).
+      // Comparador y Consulta SIPS van directos a la herramienta: el cambio Luz / Gas está dentro.
+      // Las rutas antiguas con el paso previo redirigen (?herramienta=sips era la consulta SIPS).
       {
         path: 'comparador',
-        canActivate: [featureGuard],
-        data: { brandModule: 'comparator' },
-        loadComponent: () =>
-          import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
+        pathMatch: 'full',
+        redirectTo: ({ queryParams }) => queryParams['herramienta'] === 'sips' ? '/dashboard/sips' : '/dashboard/comparator',
       },
+      { path: 'consulta-sips', redirectTo: 'sips', pathMatch: 'full' },
+      // Historial de comparaciones dentro del Comparador: mismo acceso que Analítica › Historial.
       {
-        path: 'consulta-sips',
-        canActivate: [featureGuard],
-        data: { brandModule: 'sips', herramienta: 'sips' },
+        path: 'comparator/historial',
+        canActivate: [permissionGuard, featureGuard],
+        data: { roles: ['Master', 'Colaborador', 'Colaborador - Referenciador'], brandModule: 'history' },
         loadComponent: () =>
-          import('./pages/comparator-choose/comparator-choose-page').then(m => m.ComparatorChoosePage),
+          import('./pages/comparator-history/comparator-history-page').then(m => m.ComparatorHistoryPage),
       },
       { path: 'comparator',          component: Comparator, canActivate: [featureGuard], data: { brandModule: 'comparator' } },
       {

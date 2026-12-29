@@ -20,6 +20,7 @@ const PAGE_SIZE = 50;
   standalone: true,
   imports: [Dialog],
   templateUrl: './tramitacion-panel.html',
+  styleUrl: './tramitacion-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TramitacionPanelComponent {

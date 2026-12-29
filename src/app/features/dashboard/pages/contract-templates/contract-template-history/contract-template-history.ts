@@ -12,6 +12,7 @@ import { ContractTemplate } from '../../../../../core/models/contract-template.m
   imports: [DialogComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contract-template-history.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css'],
 })
 export class ContractTemplateHistoryComponent {
   readonly open = input<boolean>(false);

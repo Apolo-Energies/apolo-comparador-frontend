@@ -1,19 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { GasSipsService } from '../../../../../../../core/services/gas-sips.service';
 import { GasSipsPs } from '../../../../../../../core/models/gas-sips.model';
-
-const INPUT_CLS = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all';
 
 // CUPS estándar: ES + 16 dígitos + 2 letras de control (+ 2 letras opcionales de punto secundario/gas).
 const CUPS_REGEX = /^ES\d{16}[A-Z]{2}([A-Z]{2})?$/i;
 
 @Component({
   selector: 'app-arg-suministro-contrato-page',
-  imports: [ButtonComponent],
   templateUrl: './suministro-contrato-page.html',
+  styleUrls: ['./suministro-contrato-page.css', '../../../../fast-discharge/alta-campos.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuministroContratoPage {
@@ -22,7 +19,6 @@ export class SuministroContratoPage {
   private readonly gasSips = inject(GasSipsService);
 
   readonly draft = this.store.draft;
-  readonly inputCls = INPUT_CLS;
   readonly submitted = signal(false);
 
   readonly validating      = signal(false);

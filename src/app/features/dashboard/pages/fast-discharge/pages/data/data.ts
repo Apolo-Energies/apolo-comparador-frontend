@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { Person, PersonType } from '../../models/person.model';
 import { ContractService } from '../../../../../../core/services/contract.service';
@@ -9,13 +8,13 @@ import { EeMunicipio } from '../../../../../../core/models/energy-expert.model';
 import { formatIbanES } from '../../utils/format.utils';
 import { DataLocationController } from './data-location.controller';
 import { IbanVerificationController } from './data-iban.controller';
-import { INPUT_CLS, NUMBER_CLS, PHONE_COUNTRIES, SELECT_CLS, computeDataErrors, detectBicFromIban, splitPhone } from './data.helpers';
+import { PHONE_COUNTRIES, computeDataErrors, detectBicFromIban, splitPhone } from './data.helpers';
 
 @Component({
   selector: 'app-fd-data',
-  imports: [ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data.html',
+  styleUrls: ['./data.css', '../../alta-campos.css'],
 })
 export class DataPage {
   private readonly router                  = inject(Router);
@@ -68,9 +67,6 @@ export class DataPage {
   readonly filteredMunicipios = this.location.filteredMunicipios;
 
   readonly phoneCountries = PHONE_COUNTRIES;
-  readonly inputCls        = INPUT_CLS;
-  readonly selectCls       = SELECT_CLS;
-  readonly numberCls       = NUMBER_CLS;
 
   constructor() {
     const person = this.store.person();
@@ -205,6 +201,12 @@ export class DataPage {
 
   onVerifyIbanClick(): void {
     this.ibanVerification.verify(this.iban(), this.bic(), this.nombreTitular());
+  }
+
+  /** Sale del alta sin guardar: el siguiente alta empieza de cero. */
+  cancel(): void {
+    this.store.reset();
+    this.router.navigate(['/dashboard']);
   }
 
   onSubmit(): void {

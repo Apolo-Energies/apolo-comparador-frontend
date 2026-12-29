@@ -1,0 +1,53 @@
+// Contratos: tabla «Apolo» y vacío (valores del prototipo).
+// ── Tabla «Apolo» ──
+.ct-t {
+  width: 100%; border-collapse: collapse;
+  th, td { padding: 12px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  th { font: 500 var(--ap-fs-sm) var(--ap-font-ui); color: var(--ap-mute); background: var(--ap-bg); border-bottom: 1px solid var(--ap-line); }
+  td { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ap-line); color: var(--ap-text2); font-size: var(--ap-fs-md); vertical-align: middle; }
+  :is(th, td):first-child { padding-left: 24px; }
+  .r { text-align: right; }
+  .ct-ck { width: 40px; padding-right: 0; }
+  tbody tr { cursor: pointer; transition: background-color .12s;
+    &:hover, &[aria-selected="true"] { background: var(--ap-raise); }
+    &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { transition: none; } }
+  @media (max-width: 1360px) { :is(th, td):not(.ct-ck) { padding-left: 7px; padding-right: 7px; } .ct-mono { letter-spacing: -.02em; } }
+}
+.ct-chk {
+  appearance: none; width: 15px; height: 15px; margin: 0; border-radius: 4px; border: 1px solid var(--ap-line2); background: var(--ap-card);
+  display: inline-grid; place-items: center; cursor: pointer; vertical-align: middle;
+  &:checked, &:indeterminate { background: var(--ap-strong); border-color: var(--ap-strong); }
+  &:checked::after { content: ''; width: 8px; height: 4px; border-left: 1.6px solid var(--ap-bg); border-bottom: 1.6px solid var(--ap-bg); transform: translateY(-1px) rotate(-45deg); }
+  &:indeterminate::after { content: ''; width: 7px; height: 1.6px; background: var(--ap-bg); }
+  &:disabled { cursor: default; }
+  &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+}
+.ct-cli { display: flex; align-items: center; min-width: 150px;
+  b { font-weight: 400; color: var(--ap-strong); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } }
+.ct-mono { font: var(--ap-fs-xs) ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ap-mute); }
+.ct-g { max-width: 13rem; color: var(--ap-mute); }
+/* Etiqueta de estado: .st del catálogo; aquí solo el contador «+N». */
+.st em { font: 600 11px var(--ap-font-num); font-style: normal; padding: 0 6px; border-radius: 999px; background: var(--ap-raise); color: var(--ap-mute); }
+.ct-firma {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ap-text2);
+  svg { width: 15px; height: 15px; flex: none; stroke-width: 1.8; color: var(--ap-soft); }
+  &[data-t="ok"] svg { color: var(--ap-st-ok); }
+  &[data-t="wait"] svg { color: var(--ap-st-warn); }
+  &[data-t="ko"] svg { color: var(--ap-st-err); }
+}
+.ct-tipo { display: inline-flex; align-items: center; gap: 6px; color: var(--ap-text2);
+  svg { width: 16px; height: 16px; color: var(--ap-luz); }
+  &.is-gas svg { color: var(--ap-gas); } }
+.ct-date { font: 500 13px var(--ap-font-num); color: var(--ap-text2); font-variant-numeric: tabular-nums; }
+.ct-t .ct-go { padding-left: 0; padding-right: 20px; text-align: right;
+  svg { width: 14px; height: 14px; color: var(--ap-soft); vertical-align: middle; } }
+.ct-t tbody tr:hover .ct-go svg { color: var(--ap-text); }
+
+// Vacío
+.ct-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 56px 24px; text-align: center;
+  p { margin: 0; font: 600 15px var(--ap-font-num); color: var(--ap-strong); }
+  small { font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+  .ct-clear { margin-top: 10px; }
+}

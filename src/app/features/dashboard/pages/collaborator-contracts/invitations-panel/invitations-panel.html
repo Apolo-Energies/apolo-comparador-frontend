@@ -1,4 +1,4 @@
-<div class="space-y-5">
+<div class="pg-in space-y-5">
   <!-- Filtros -->
   <div class="flex flex-col gap-3">
     <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar invitaciones por estado">
@@ -139,7 +139,7 @@
 </div>
 
 <!-- Confirmar revocación -->
-<ui-dialog [open]="!!confirmRevoke()" [closeable]="!busyId()" maxWidth="max-w-md" (openChange)="$event ? null : closeRevoke()">
+<ui-dialog class="pg-in" [open]="!!confirmRevoke()" [closeable]="!busyId()" maxWidth="max-w-md" (openChange)="$event ? null : closeRevoke()">
   @if (confirmRevoke(); as row) {
     <div class="p-6">
       <h3 class="pr-8 text-lg font-semibold text-foreground">Revocar invitación</h3>

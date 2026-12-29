@@ -1,0 +1,92 @@
+/* Lo propio de la ventana del gas (.cmg); el marco (.cm*) viene de comparator-dialog*.css.
+   Traducido del marcado del prototipo con las reglas de noche.css que lo pintaban:
+   recuadros planos de 10 px con línea fina (.cmg …border), text-primary = texto, font-mono = misma letra con cifras tabulares. */
+.cmg .cm-cfg { border-bottom: 0; }
+
+/* Producto y MIBGAS */
+.cmg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.cmg-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cmg-flbl { font-size: 12px; font-weight: 500; text-transform: uppercase; color: var(--ap-mute); }
+.cmg-product { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); }
+.cmg-product > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--ap-text); }
+.cmg-badge { flex: none; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ap-btn) 20%, transparent); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--ap-text); }
+.cmg-info { font-size: 11px; line-height: 1.25; }
+.cmg-info--mute { color: var(--ap-mute); }
+
+/* Cifras de los deslizadores */
+.cmg-val { font: 600 14px var(--ap-font-ui); font-variant-numeric: tabular-nums; color: var(--ap-text); }
+.cmg-val small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--ap-mute); }
+.cmg-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.cmg-mini > div { min-width: 0; padding: 8px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); }
+.cmg-mini__k { font-size: 10px; text-transform: uppercase; letter-spacing: .025em; color: var(--ap-mute); }
+.cmg-mini__k--on { color: var(--ap-text); }
+.cmg-mini__v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ap-text); }
+.cmg-mini__s { font-size: 10px; color: var(--ap-mute); }
+.cmg-mini .cmg-ok { color: var(--ap-green); }
+
+/* Recuadros de estado y de precios: planos, 10 px, línea fina */
+.cmg-box { border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); }
+.cmg-xs { font-size: 12px; color: var(--ap-mute); }
+
+.cmg-manual { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.cmg-manual__t { display: flex; flex-direction: column; gap: 4px; }
+.cmg-warn-t { font-size: 14px; font-weight: 600; color: var(--color-warning); }
+.cmg-manual__row { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.cmg-manual__f { flex: 1; min-width: 0; width: 100%; }
+.cmg-manual__l { display: block; margin-bottom: 4px; font-size: 12px; color: var(--ap-text2); }
+.cmg-go { padding: 8px 16px; border: 0; border-radius: var(--ap-r-sm); background: var(--ap-btn); color: var(--ap-btn-t); font: 600 14px/20px var(--ap-font-ui); cursor: pointer; }
+.cmg-go:hover:not(:disabled) { background: var(--ap-btn-h); }
+.cmg-go:disabled { background: var(--ap-raise); color: var(--ap-soft); opacity: .5; cursor: default; }
+.cmg-go:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.cmg-sug { font-size: 11px; color: var(--ap-mute); }
+.cmg-sug span { font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) {
+  .cmg-manual__row { flex-direction: row; }
+  .cmg-manual__f { width: auto; }
+}
+
+.cmg-err { display: flex; flex-direction: column; gap: 8px; padding: 24px; text-align: center; }
+.cmg-err__t { font-size: 14px; font-weight: 500; color: light-dark(#B3261E, #DC2626); }
+
+/* Semáforo */
+.cmg-sem { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
+.cmg-sem__ic { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.cmg-sem__b { flex: 1; min-width: 0; }
+.cmg-sem__t { font-size: 14px; font-weight: 600; }
+.cmg-sem.is-good :is(.cmg-sem__ic, .cmg-sem__t) { color: var(--ap-green); }
+.cmg-sem.is-warn :is(.cmg-sem__ic, .cmg-sem__t) { color: var(--color-warning); }
+.cmg-sem.is-bad :is(.cmg-sem__ic, .cmg-sem__t) { color: var(--ap-red); }
+.cmg-sem__d { margin-top: 4px; }
+.cmg-sem__l { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; font-weight: 500; color: var(--ap-text); }
+
+/* Precios ofertados */
+.cmg-pr { padding: 12px; }
+.cmg-pr__h { display: flex; align-items: center; gap: 12px; }
+.cmg-pr__ic { display: flex; align-items: center; flex: none; }
+.cmg-pr__t { flex: 1; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--ap-text); }
+.cmg-pr__tg { display: flex; align-items: center; justify-content: center; width: 32px; height: var(--ap-h-ctl); padding: 0; border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); background: transparent; color: var(--ap-mute); cursor: pointer; transition: background-color .15s; }
+.cmg-pr__tg:hover { background: var(--ap-hover); }
+.cmg-pr__tg:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.cmg-pr__tg span { display: inline-block; font-size: 18px; line-height: 28px; font-weight: 700; transition: transform .3s; }
+.cmg-pr__tg span.is-closed { transform: rotate(180deg); }
+.cmg-pr__b { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .3s, opacity .3s, margin .3s; }
+.cmg-pr__b.is-open { max-height: 24rem; opacity: 1; margin-top: 8px; }
+.cmg-pr__g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding-left: 64px; font-size: 14px; color: var(--ap-text); }
+.cmg-pr__g > div { display: flex; flex-direction: column; gap: 12px; }
+.cmg-pr__g .cmg-o { opacity: .7; }
+.cmg-pr__g .cmg-o + span { margin-left: 4px; }
+.cmg-pr__g small { font-size: 12px; color: var(--ap-mute); }
+.cmg-pr__g b { font-weight: 400; color: var(--ap-text); }
+
+/* Calculando */
+.cmg-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 0; text-align: center; }
+.cmg-empty svg { width: 40px; height: 40px; color: color-mix(in srgb, var(--ap-mute) 40%, transparent); }
+.cmg-empty p { font-size: 14px; color: var(--ap-mute); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cmg-pr__b, .cmg-pr__tg, .cmg-pr__tg span { transition: none; }
+}
+@media (max-width: 640px) {
+  .cmg-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmg-pr__g { grid-template-columns: 1fr; gap: 12px; padding-left: 0; }
+}

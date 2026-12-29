@@ -1,335 +1,166 @@
-<div class="mx-auto flex w-full max-w-[1180px] flex-col gap-5 pb-6">
-  <!-- Bienvenida: banda de la marca con el resumen de lo que pide atención hoy. -->
-  <header class="hero enter relative overflow-hidden rounded-2xl px-6 py-5 md:px-8" style="--i: 0">
-    @if (heroMark) {
-      <img [src]="heroMark" alt="" class="hero-mark pointer-events-none absolute -right-6 -top-10 h-[220px] w-auto select-none" aria-hidden="true" />
-    }
-    <div class="relative flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-      <div class="min-w-0">
-        @if (heroLogo(); as logo) {
-          <img [src]="logo.src" alt="" class="mb-3 h-7 w-auto max-w-[200px] object-contain object-left"
-               [class.hero-logo-chip]="logo.chip" />
-        }
-        <h1 class="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-white text-balance">
-          @if (firstName(); as name) { Hola, {{ name }} } @else { Panel de control }
-        </h1>
-        <!-- Lo que pide atención hoy: una línea limpia; cada cifra lleva a su listado. -->
-        @if (hoy(); as h) {
-          <ul class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-white/75" role="list" aria-label="Pendiente hoy">
-            @if (h.firma != null) {
-              <li>
-                <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="hero-fact">
-                  <b class="hero-fact__num">{{ fmt(h.firma) }}</b> {{ h.firma === 1 ? 'pendiente' : 'pendientes' }} de firma
-                </a>
-              </li>
-            }
-            @if (h.inc != null) {
-              <li class="flex items-center gap-x-5">
-                @if (h.firma != null) { <span class="h-4 w-px bg-white/25" aria-hidden="true"></span> }
-                <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: '1' }" class="hero-fact">
-                  @if (h.inc) { <i class="hero-fact__dot" aria-hidden="true"></i> }
-                  <b class="hero-fact__num">{{ fmt(h.inc) }}</b> {{ h.inc === 1 ? 'incidencia abierta' : 'incidencias abiertas' }}
-                </a>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="mt-1 text-[14px] text-white/80">Bienvenido al portal de colaboradores.</p>
-        }
-      </div>
-      <!-- Fecha y los dos atajos del día a día: comparar una factura y dar un alta. -->
-      <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
-        <p class="text-[13px] font-medium text-white/70 first-letter:uppercase">{{ today }}</p>
-        @if (comparadorUrl() || altaUrl()) {
-          <nav class="flex flex-wrap gap-2" aria-label="Atajos">
-            @if (comparadorUrl(); as cmp) {
-              <a [routerLink]="cmp" class="hero-btn hero-btn--ghost">
-                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg>
-                Comparar factura
-              </a>
-            }
-            @if (altaUrl(); as alta) {
-              <a [routerLink]="alta" class="hero-btn hero-btn--solid">
-                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Nueva alta
-              </a>
-            }
-          </nav>
-        }
-      </div>
+@if (!hasContracts()) {
+  <!-- Sin el módulo de Contratos (rol o marca blanca): no hay cartera que resumir. -->
+  <div class="pg">
+    <div class="pg-empty pg-grow">
+      <b>Su panel aún no tiene datos</b>
+      <p>Las cifras del panel salen de los contratos, y su cuenta no tiene acceso a Contratos. Use el menú lateral para ir a sus herramientas.</p>
     </div>
-  </header>
-
-  <!-- Panel de control: los 4 indicadores en una fila; debajo, la cartera y lo que requiere acción.
-       Un bloque oculto (sin permiso) no deja hueco. -->
-  @if (cards().state !== 'hidden' || facturas().state !== 'hidden' || incidencias().state !== 'hidden') {
-    <section aria-labelledby="home-kpis" class="flex flex-col gap-3">
-      <h2 id="home-kpis" class="enter -mb-0.5 text-[15px] font-semibold text-foreground" style="--i: 1">De un vistazo</h2>
-      <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4" role="list">
-        @if (cards().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="2">
-            <ng-container *ngTemplateOutlet="kpi; context: {
-              label: 'Contratos activos', state: cards().state, retry: 'cards',
-              value: fmt(cards().data?.activos),
-              foot: activosFoot(),
-              url: contractsUrl, qp: { estado: 'activo' }, tone: 'var(--color-primary)', kind: 'activos' }" />
-          </li>
-          <li class="kpi enter" [style.--i]="3">
-            <ng-container *ngTemplateOutlet="kpi; context: {
-              label: 'Pendientes de firma', state: cards().state, retry: 'cards',
-              value: fmt(cards().data?.paraFirma),
-              foot: cards().data?.paraTramitar ? fmt(cards().data?.paraTramitar) + ' más para tramitar' : 'Esperan la firma del cliente',
-              url: contractsUrl, qp: { estado: 'para_firma' }, tone: 'var(--color-warning)', kind: 'firma' }" />
-          </li>
-        }
-        @if (facturas().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="4">
-            <ng-container *ngTemplateOutlet="kpi; context: {
-              label: 'Autofacturas', state: facturas().state, retry: 'facturas',
-              value: eur(facturas().data?.total),
-              foot: fmt(facturas().data?.autofacturas?.length) + (facturas().data?.autofacturas?.length === 1 ? ' autofactura' : ' autofacturas') + ' · ' + facturasMes(),
-              url: '/dashboard/autofacturas', qp: null, tone: 'var(--tool-autofacturas)', kind: 'facturas' }" />
-          </li>
-        }
-        @if (incidencias().state !== 'hidden') {
-          <li class="kpi enter" [style.--i]="5">
-            <ng-container *ngTemplateOutlet="kpi; context: {
-              label: 'Incidencias', state: incidencias().state, retry: 'incidencias',
-              value: fmt(incidencias().data?.length),
-              foot: incidencias().data?.length ? 'Abiertas, requieren atención' : 'Sin incidencias abiertas',
-              url: contractsUrl, qp: { tramitacion: '1' },
-              tone: incidencias().data?.length ? 'var(--color-danger)' : 'var(--color-muted-foreground)', kind: 'incidencias' }" />
-          </li>
-        }
-      </ul>
-    </section>
-  }
-
-  @if (cards().state !== 'hidden' || accionesState() !== 'hidden') {
-    <div class="-mt-2 grid gap-3 lg:grid-cols-2">
-      @if (cards().state !== 'hidden') {
-        <section aria-labelledby="home-cartera" style="--i: 6" class="enter cartera relative flex flex-col overflow-hidden rounded-2xl border border-border p-5">
-          <div class="relative mb-3 flex items-baseline justify-between gap-3">
-            <h2 id="home-cartera" class="text-[15px] font-semibold text-foreground">Cartera por estado</h2>
+  </div>
+} @else if (stats.noDelegation()) {
+  <div class="pg">
+    <div class="pg-empty pg-grow">
+      <b>No tiene una delegación asignada</b>
+      <p>Contacte con un administrador para que le asigne una delegación y pueda ver sus contratos.</p>
+    </div>
+  </div>
+} @else if (stats.error()) {
+  <div class="pg">
+    <div class="pg-empty pg-grow" role="alert">
+      <b>No se pudieron cargar las cifras del panel</b>
+      <p>Compruebe la conexión e inténtelo de nuevo.</p>
+      <button type="button" class="btn" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else {
+  <div class="np" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+    <div class="np-main">
+      <!-- Tres cifras -->
+      <section class="np-kpis" aria-label="Cifras del mes">
+        @for (k of kpis(); track k.l) {
+          <div class="np-kpi">
+            <p class="np-lbl">{{ k.l }}</p>
+            <p class="np-num">{{ k.v }}</p>
+            <ng-container *ngTemplateOutlet="delta; context: { d: k.d, vs: k.vs }" />
           </div>
-          @switch (cards().state) {
-            @case ('loading') {
-              <div class="flex items-center gap-6">
-                <div class="size-[168px] shrink-0 animate-pulse rounded-full bg-muted"></div>
-                <div class="flex flex-1 flex-col gap-3">@for (i of [1, 2, 3, 4, 5]; track i) { <div class="h-4 animate-pulse rounded bg-muted"></div> }</div>
+        }
+      </section>
+
+      <!-- Gráfica grande: altas y bajas acumuladas -->
+      <section class="np-cell np-area" aria-label="Evolución de la cartera">
+        <div class="np-head">
+          <div>
+            <p class="np-big">{{ graf().big }}</p>
+            <p class="np-sub">{{ graf().sub }}</p>
+            <ng-container *ngTemplateOutlet="delta; context: { d: graf().d, vs: graf().vs }" />
+          </div>
+          <div class="hp-gright">
+            <div class="seg hp-tabs" role="tablist" appTablist aria-label="Qué muestra la gráfica">
+              @for (o of grafs; track o.id) {
+                <button type="button" role="tab" [id]="'hp-graf-' + o.id" [attr.aria-selected]="grafId() === o.id"
+                        [attr.tabindex]="grafId() === o.id ? 0 : -1" (click)="setGraf(o.id)">{{ o.l }}</button>
+              }
+            </div>
+            <p class="hp-lines"><span><i class="hp-l1"></i>Altas</span><span><i class="hp-l2"></i>Bajas</span></p>
+          </div>
+        </div>
+        <div role="tabpanel" [attr.aria-labelledby]="'hp-graf-' + grafId()">
+          <app-nc-area [dates]="serie().dates" [values]="graf().v1" name="Altas" [values2]="graf().v2" name2="Bajas"
+                       kind2="down" [unit]="graf().unit" [h]="250" />
+        </div>
+      </section>
+
+      <!-- Resumen en una frase + estado de la cartera -->
+      <section class="np-row2">
+        <div class="np-cell">
+          <div class="np-cellhead">
+            <span class="np-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Resumen</span>
+            @if (hasResumen()) {
+              <a class="np-link" [routerLink]="resumenUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V6.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9z"/></svg>Ver resumen</a>
+            }
+          </div>
+          <p class="hp-sentence">Las altas {{ altas().d >= 0 ? 'han subido' : 'han bajado' }} un <b>{{ abs1(altas().d) }} % en estos {{ days() }} días</b> frente al periodo anterior.</p>
+        </div>
+        <div class="np-cell">
+          <div class="np-cellhead">
+            <div><p class="np-lbl">Estado de la cartera</p><p class="np-num">{{ f(estados().total) }} <small>contratos</small></p></div>
+            <a class="np-link" [routerLink]="contractsUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>Ver contratos</a>
+          </div>
+          <div class="hp-stack" role="img" [attr.aria-label]="estados().label">
+            @for (s of estados().parts; track s.l) {
+              <div class="hp-stack__p" [style.flex-grow]="s.n || 0.0001">
+                <span class="hp-stack__pct" aria-hidden="true">{{ s.pct }} %</span>
+                <i class="hp-stack__bar" [style.background]="s.c"></i>
               </div>
             }
-            @case ('error') {
-              <p class="text-sm text-danger">No se pudieron cargar los contratos.
-                <button type="button" class="ml-1 font-medium text-primary underline-offset-4 hover:underline" (click)="loadCards()">Reintentar</button>
-              </p>
-            }
-            @default {
-              @if (cartera().total) {
-                <div class="relative flex flex-1 flex-wrap content-center items-center gap-x-6 gap-y-4">
-                  <div class="relative size-[168px] shrink-0">
-                    <svg viewBox="0 0 200 200" class="donut size-full -rotate-90" role="img" [attr.aria-label]="carteraLabel()">
-                      <circle cx="100" cy="100" r="80" fill="none" stroke="var(--color-muted)" stroke-width="22" />
-                      @for (a of donut(); track a.key) {
-                        <circle class="donut-arc" cx="100" cy="100" r="80" fill="none" [attr.stroke]="a.color" stroke-width="22"
-                                [attr.stroke-dasharray]="a.len + ' ' + donutC" [attr.stroke-dashoffset]="-a.offset"><title>{{ a.label }}: {{ fmt(a.value) }} ({{ a.pct }} %)</title></circle>
-                      }
-                    </svg>
-                    <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                      <span class="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{{ fmt(cartera().total) }}</span>
-                      <span class="mt-1 text-xs text-muted-foreground">contratos</span>
-                    </div>
-                  </div>
-                  <ul class="flex min-w-[150px] flex-1 flex-col gap-0.5" role="list">
-                    @for (s of leyenda(); track s.key) {
-                      <li>
-                        <a [routerLink]="contractsUrl" [queryParams]="{ estado: s.estado }"
-                           class="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
-                          <i class="size-2.5 shrink-0 rounded-[3px]" [style.background]="s.color" aria-hidden="true"></i>
-                          <span class="flex-1 text-muted-foreground">{{ s.label }}</span>
-                          <span class="font-semibold tabular-nums text-foreground">{{ fmt(s.value) }}</span>
-                          <span class="w-10 text-right tabular-nums text-muted-foreground">{{ s.pctLabel }} %</span>
-                        </a>
-                      </li>
-                    }
-                  </ul>
-                </div>
-              } @else {
-                <p class="text-sm text-muted-foreground">
-                  @if (scope.selected(); as sel) {
-                    {{ sel.name }} todavía no tiene contratos.
-                  } @else {
-                    Todavía no hay contratos en su cartera.
-                  }
-                  @if (!scope.selected() && altaUrl(); as alta) {
-                    <a [routerLink]="alta" class="ml-1 font-medium text-primary underline-offset-4 hover:underline">Dar de alta el primero</a>
-                  }
-                </p>
-              }
-            }
-          }
-          @if (cards().state === 'ok' && cartera().total) {
-            <div class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-3 text-[13px] font-medium">
-              <a [routerLink]="contractsUrl" class="text-primary underline-offset-4 hover:underline">Ver todos los contratos</a>
-              <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'activo' }" class="text-primary underline-offset-4 hover:underline">Ver activos</a>
-            </div>
-          }
-        </section>
-      }
-
-      @if (accionesState() !== 'hidden') {
-        <section aria-labelledby="home-acciones" style="--i: 7" class="enter acciones flex flex-col rounded-2xl border border-border p-5">
-          <div class="mb-2 flex items-center justify-between gap-3">
-            <h2 id="home-acciones" class="flex items-center gap-2 text-[15px] font-semibold text-foreground">
-              Requiere su acción
-            </h2>
           </div>
-          @switch (accionesState()) {
-            @case ('loading') {
-              <ul class="flex flex-col gap-1" role="list" aria-busy="true">
-                @for (i of [1, 2, 3, 4]; track i) {
-                  <li class="flex items-center gap-3 px-2.5 py-2">
-                    <span class="size-8 shrink-0 animate-pulse rounded-lg bg-muted"></span>
-                    <span class="flex flex-1 flex-col gap-1.5"><span class="h-3.5 w-2/5 animate-pulse rounded bg-muted"></span><span class="h-3 w-3/4 animate-pulse rounded bg-muted"></span></span>
-                  </li>
-                }
-              </ul>
-            }
-            @case ('error') {
-              <p class="text-sm text-danger">No se pudieron cargar las tareas pendientes.
-                <button type="button" class="ml-1 font-medium text-primary underline-offset-4 hover:underline" (click)="retryAcciones()">Reintentar</button>
-              </p>
-            }
-            @default {
-              @if (acciones().length) {
-                <ul class="-mx-2.5 flex flex-col" role="list">
-                  @for (r of acciones(); track r.id) {
-                    <li>
-                      <a [routerLink]="contractsUrl" [queryParams]="r.qp" [attr.data-tone]="r.tone"
-                         class="accion group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2.5 py-2 focus-visible:outline-2 focus-visible:outline-primary">
-                        <span class="accion-icon flex size-8 items-center justify-center rounded-lg" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" class="size-[17px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            @if (r.kind === 'incidencia') { <path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/> }
-                            @else { <path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/> }
-                          </svg>
-                        </span>
-                        <span class="min-w-0">
-                          <span class="block truncate text-[13.5px] font-medium text-foreground">{{ r.title }}</span>
-                          <span class="block truncate text-[12.5px] text-muted-foreground" [title]="r.detail">{{ r.detail }}</span>
-                        </span>
-                        <span class="flex flex-col items-end gap-0.5">
-                          <span class="accion-status whitespace-nowrap rounded-full px-2 text-[11.5px] font-medium leading-5">{{ r.status }}</span>
-                          @if (r.when) { <span class="whitespace-nowrap text-[11.5px] text-muted-foreground first-letter:uppercase">{{ r.when }}</span> }
-                        </span>
-                      </a>
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <div class="flex flex-1 items-center gap-3.5 py-4">
-                  <span class="acciones-ok flex size-11 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                  </span>
-                  <p class="text-[13.5px] text-muted-foreground"><span class="block text-[15px] font-semibold text-foreground">Todo al día</span>
-                    No hay incidencias ni contratos esperando la firma.</p>
-                </div>
-              }
-              @if (accionesParcial()) {
-                <p class="mt-2 text-[12.5px] text-danger">Una parte no se pudo cargar.
-                  <button type="button" class="ml-1 font-medium text-primary underline-offset-4 hover:underline" (click)="retryAcciones()">Reintentar</button>
-                </p>
-              }
-              @if (totalIncidencias() || totalFirma()) {
-                <div class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-3 text-[13px] font-medium">
-                  @if (totalIncidencias()) {
-                    <a [routerLink]="contractsUrl" [queryParams]="{ tramitacion: '1' }" class="text-primary underline-offset-4 hover:underline">Ver incidencias ({{ fmt(totalIncidencias()) }})</a>
-                  }
-                  @if (totalFirma()) {
-                    <a [routerLink]="contractsUrl" [queryParams]="{ estado: 'para_firma' }" class="text-primary underline-offset-4 hover:underline">Ver pendientes de firma ({{ fmt(totalFirma()) }})</a>
-                  }
-                </div>
-              }
-            }
-          }
-        </section>
-      }
+          <ul class="np-legend hp-legend">
+            @for (s of estados().parts; track s.l) { <li><i [style.background]="s.c"></i>{{ s.l }}</li> }
+          </ul>
+        </div>
+      </section>
     </div>
-  }
 
-  <!-- Accesos directos: todas las herramientas, al final del panel. -->
-  <section aria-labelledby="home-accesos" class="accesos">
-    <h2 id="home-accesos" class="enter mb-2.5 text-[15px] font-semibold text-foreground" style="--i: 8">Accesos directos</h2>
-    @if (tiles().length === 0) {
-      <p class="rounded-[10px] border border-dashed border-border px-6 py-8 text-center text-sm text-muted-foreground">
-        Su usuario todavía no tiene herramientas asignadas. Contacte con su gestor de Apolo.
-      </p>
-    } @else {
-      <ul class="accesos-grid grid grid-cols-2 gap-3 sm:grid-cols-3" role="list">
-        @for (t of tiles(); track t.key) {
-          <li class="enter" [style.--i]="8 + $index * 0.5">
-            <a [routerLink]="t.url" [queryParams]="t.qp" (pointermove)="spotlight($event)"
-               class="home-tile group relative flex h-full min-h-[132px] flex-col items-center justify-start gap-1.5 overflow-hidden rounded-xl border border-border px-2.5 pb-3.5 pt-4 text-center"
-               [style.--tc]="t.color">
-              <svg class="home-tile__go absolute right-3 top-3 size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-              <span class="home-tile__icon relative mb-1.5 flex size-[52px] items-center justify-center rounded-xl">
-                <svg viewBox="0 0 24 24" class="size-[26px]" fill="none" stroke="currentColor" stroke-width="1.5"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="t.icon"></svg>
-                @if (t.badge) {
-                  <span class="opp-count absolute -right-3 -top-2 ring-2 ring-card min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 tabular-nums"
-                        [attr.aria-label]="t.badge + ' oportunidades pendientes'">{{ fmt(t.badge) }}</span>
-                }
-              </span>
-              <span class="relative text-[15px] font-semibold leading-tight text-foreground">{{ t.label }}</span>
-              <span class="home-tile__desc relative line-clamp-2 text-[12.5px] leading-snug text-muted-foreground text-balance" [title]="t.description">{{ t.description }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-    }
-  </section>
+    <aside class="np-side" aria-label="Pendientes y reparto">
+      <!-- Requiere atención -->
+      <section class="np-cell np-attn">
+        <h2 class="np-lbl">Requiere atención</h2>
+        <ul>
+          @for (a of attn(); track a.l) {
+            <li>
+              <a [routerLink]="contractsUrl" [queryParams]="a.qp">
+                <svg class="np-attn__ic" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.d"/></svg>
+                <span class="np-attn__t">{{ a.l }}</span>
+                <b class="count">{{ f(a.n) }}</b>
+                <svg class="np-attn__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
 
-</div>
-
-<!-- Indicador del panel. Con datos, toda la celda lleva al detalle; con error, ofrece reintentar. -->
-<ng-template #kpi let-label="label" let-state="state" let-value="value" let-foot="foot" let-url="url" let-qp="qp" let-tone="tone" let-retry="retry" let-kind="kind">
-  @if (state === 'ok') {
-    <a [routerLink]="url" [queryParams]="qp" [style.--tone]="tone"
-       class="kpi-link group flex h-full flex-col rounded-2xl border px-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-      <article class="flex h-full flex-col">
-        <h3 class="flex items-center gap-2.5 text-[13px] font-medium text-muted-foreground">
-          <span class="kpi-chip flex size-8 shrink-0 items-center justify-center rounded-lg" [style.--tone]="tone" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              @switch (kind) {
-                @case ('activos')     { <circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/> }
-                @case ('firma')       { <path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/> }
-                @case ('facturas')    { <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/> }
-                @default              { <path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/> }
+      <!-- Medidor: estados, firma, luz y gas, tarifas y renovaciones -->
+      <section class="np-cell hp-gauge" aria-label="Reparto de la cartera">
+        <div class="hp-gnav">
+          <button type="button" class="hp-gnav__b" aria-label="Reparto anterior" (click)="stepMed(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="hp-gnav__m">
+            <p class="hp-gnav__t" aria-live="polite">{{ medName() }}</p>
+            <div class="hp-gnav__dots" role="tablist" appTablist aria-label="Qué muestra el medidor">
+              @for (o of meds; track o.id) {
+                <button type="button" role="tab" [id]="'hp-med-' + o.id" [attr.aria-label]="o.l" [attr.aria-selected]="medId() === o.id"
+                        [attr.tabindex]="medId() === o.id ? 0 : -1" (click)="setMed(o.id)"></button>
               }
-            </svg>
-          </span>{{ label }}
-        </h3>
-        <p class="kpi-value mt-2.5 font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{{ value }}</p>
-        <p class="mt-auto flex items-center justify-between gap-2 pt-2 text-[12.5px] text-muted-foreground">
-          <span class="min-w-0 truncate">{{ foot }}</span>
-          <svg class="size-4 shrink-0 -translate-x-1 opacity-0 transition-[translate,opacity] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </p>
-      </article>
-    </a>
-  } @else {
-    <article class="flex h-full flex-col rounded-2xl border border-border bg-card px-5 py-4" [attr.aria-busy]="state === 'loading'">
-      <h3 class="flex items-center gap-2.5 text-[13px] font-medium text-muted-foreground">
-        <span class="size-8 shrink-0 rounded-lg bg-muted" aria-hidden="true"></span>{{ label }}
-      </h3>
-      @if (state === 'loading') {
-        <div class="mt-3 h-[34px] w-24 animate-pulse rounded bg-muted"></div>
-        <div class="mt-4 h-3 w-32 animate-pulse rounded bg-muted"></div>
-      } @else {
-        <p class="mt-2 text-sm text-danger">No se pudo cargar.</p>
-        <button type="button" (click)="retryBlock(retry)"
-                class="mt-1 self-start text-[13px] font-medium text-primary underline-offset-4 hover:underline">Reintentar</button>
-      }
-    </article>
-  }
+            </div>
+          </div>
+          <button type="button" class="hp-gnav__b" aria-label="Reparto siguiente" (click)="stepMed(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div role="tabpanel" [attr.aria-labelledby]="'hp-med-' + medId()">
+          <app-nc-gauge [value]="1" [parts]="med().shares" [colors]="medColors()" [size]="230">
+            <div class="hp-gauge__c">
+              @if (iso(); as src) {
+                <img class="hp-iso" [src]="src" alt="" width="26" height="26" />
+              }
+              <p class="np-sub">{{ med().label }}</p>
+              <p class="hp-gauge__v">{{ med().value }}</p>
+            </div>
+          </app-nc-gauge>
+          <ul class="hp-gleg">
+            @for (p of med().parts; track p.l; let i = $index) {
+              <li><i [style.background]="medColors()[i]"></i><span>{{ p.l }}</span><b>{{ p.pct }} %</b></li>
+            }
+          </ul>
+          <a class="hp-more" [routerLink]="med().url">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Altas diarias, a todo el ancho y hasta hoy -->
+    <section class="np-cell np-full" aria-label="Altas diarias">
+      <div class="np-head">
+        <div><p class="np-big">{{ f(altas().n) }}</p><p class="np-sub">Altas en los últimos {{ days() }} días</p></div>
+        <div class="hp-peak">
+          <p>Máximo <b>{{ f(altas().max) }}</b> el <b>{{ altas().maxDay }}</b></p>
+          <ng-container *ngTemplateOutlet="delta; context: { d: altas().d, vs: 'frente a los ' + days() + ' días anteriores' }" />
+        </div>
+      </div>
+      <app-nc-bars [dates]="serie().dates" [values]="altas().series" name="Altas" [h]="250" />
+    </section>
+  </div>
+}
+
+<!-- Variación frente al periodo anterior: flecha y cifra en verde (sube) o rojo (baja). -->
+<ng-template #delta let-d="d" let-vs="vs">
+  <p class="np-delta">
+    <i [class.is-down]="d < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="d < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i>
+    <b [class.is-down]="d < 0"><span class="sr-only">{{ d < 0 ? 'Baja' : 'Sube' }} </span>{{ p1(d) }}</b> {{ vs }}
+  </p>
 </ng-template>

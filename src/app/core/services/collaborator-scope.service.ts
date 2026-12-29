@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpBackend, HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
-import { from, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, from, map, of, switchMap, throwError } from 'rxjs';
 import { UserService } from './user.service';
 import { ViewAsService } from './view-as.service';
 import { environment } from '../../../environments/environment';
 import type { UserPaged } from '../models/user.model';
+import type { BrandSummary, BrandUser } from '../models/brand.model';
 
 export interface CollaboratorOption {
   id:     string;
@@ -32,13 +33,24 @@ export class CollaboratorScopeService {
   private readonly userService = inject(UserService);
   private readonly viewAs      = inject(ViewAsService);
   private readonly messages    = inject(MessageService);
+  private readonly http        = inject(HttpClient);
   private readonly rawHttp     = new HttpClient(inject(HttpBackend));
 
   readonly options    = signal<CollaboratorOption[]>([]);
   readonly loading    = signal(false);
+  /** La última carga de la lista de colaboradores falló (el diálogo lo dice y ofrece reintentar). */
+  readonly loadError  = signal(false);
   readonly selected   = signal<CollaboratorOption | null>(null);
   readonly dialogOpen = signal(false);
   private  loaded     = false;
+
+  /** Qué lista enseña la ventana: colaboradores o marcas blancas (desde el recuadro «Ver como»). */
+  readonly mode         = signal<'colaborador' | 'marca'>('colaborador');
+  /** Una opción por marca con administrador: elegirla abre la vista con la cuenta de ese administrador. */
+  readonly brandOptions = signal<CollaboratorOption[]>([]);
+  readonly brandLoading = signal(false);
+  readonly brandError   = signal(false);
+  private  brandsLoaded = false;
 
   /** Colaborador que se está viendo (null = cuenta del Master, todos). */
   readonly current = computed<CollaboratorOption | null>(() => {
@@ -47,9 +59,15 @@ export class CollaboratorScopeService {
     return this.options().find(o => o.id === t.id) ?? { id: t.id, name: t.name, email: t.email };
   });
 
-  openDialog(): void {
-    this.loadOptions();
+  openDialog(mode: 'colaborador' | 'marca' = 'colaborador'): void {
+    this.mode.set(mode);
+    if (mode === 'marca') this.loadBrands(); else this.loadOptions();
     this.dialogOpen.set(true);
+  }
+
+  /** Botón «Reintentar» del diálogo: vuelve a pedir la lista del modo abierto. */
+  retry(): void {
+    if (this.mode() === 'marca') this.loadBrands(); else this.loadOptions();
   }
 
   closeDialog(): void {
@@ -83,6 +101,7 @@ export class CollaboratorScopeService {
   private loadOptions(): void {
     if (this.loaded || this.loading()) return;
     this.loading.set(true);
+    this.loadError.set(false);
     this.fetchUsers().subscribe({
       next: res => {
         this.options.set(res.items.map(u => ({ id: u.id, name: u.fullName, email: u.email, parent: u.parentFullName })));
@@ -91,9 +110,45 @@ export class CollaboratorScopeService {
       },
       error: () => {
         this.loading.set(false);
-        this.messages.add({ key: 'view-as', severity: 'error', summary: 'No se pudo cargar la lista de colaboradores', detail: 'Inténtalo de nuevo en unos segundos.', life: 5000 });
+        this.loadError.set(true);
       },
     });
+  }
+
+  /** Marcas blancas (GET /brand) con su administrador (GET /brand/{id}/user); las que no tienen administrador no se pueden ver y no salen. */
+  private loadBrands(): void {
+    if (this.brandsLoaded || this.brandLoading()) return;
+    this.brandLoading.set(true);
+    this.brandError.set(false);
+    const base = `${environment.apiUrl}/brand`;
+    this.asMaster<BrandSummary[]>(base).pipe(
+      switchMap(brands => brands.length ? forkJoin(brands.map(b =>
+        this.asMaster<BrandUser>(`${base}/${b.id}/user`).pipe(
+          map(u => ({ b, u })),
+        ))) : of([])),
+    ).subscribe({
+      next: rows => {
+        this.brandOptions.set(rows
+          .filter(r => !!r.u?.id)
+          .sort((a, z) => a.b.name.localeCompare(z.b.name, 'es'))
+          .map(({ b, u }) => ({ id: u.id, name: b.name, email: u.email, parent: u.fullName })));
+        this.brandLoading.set(false);
+        this.brandsLoaded = true;
+      },
+      error: () => {
+        this.brandLoading.set(false);
+        this.brandError.set(true);
+      },
+    });
+  }
+
+  /** GET con el token del Master aunque haya una vista abierta; un 404 (marca sin administrador) se toma como null. */
+  private asMaster<T>(url: string): Observable<T> {
+    const req = (headers?: HttpHeaders) => this.rawHttp.get<T>(url, { headers }).pipe(
+      catchError(err => err?.status === 404 ? of(null as T) : throwError(() => err)),
+    );
+    if (!this.viewAs.active()) return this.http.get<T>(url).pipe(catchError(err => err?.status === 404 ? of(null as T) : throwError(() => err)));
+    return from(this.viewAs.freshMasterToken()).pipe(switchMap(master => req(new HttpHeaders({ Authorization: `Bearer ${master}` }))));
   }
 
   /** Dentro de una vista el token es del colaborador: la lista se pide con el del Master. */

@@ -1,0 +1,15 @@
+/* Formulario de autoconsumo dentro del paso «Producto y precio» (estructura del prototipo) */
+.ac { display: flex; flex-direction: column; gap: 24px; }
+.ac-bars { display: flex; gap: 8px; }
+.ac-bars i { flex: 1; height: 4px; border-radius: 999px; background: var(--ap-raise); }
+.ac-bars i.is-on { background: var(--ap-btn); }
+.ac-n { margin: -16px 0 0; font-size: 12px; color: var(--ap-mute); }
+.ac-t { margin: 0 0 8px; font: 600 14px var(--ap-font-ui); letter-spacing: 0; color: var(--ap-text); }
+.ac-box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--ap-line); border-radius: var(--ap-r); background: var(--ap-card); }
+.ac-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 14px 16px; }
+.ac-selw { position: relative; display: block; }
+.ac-selw::after { content: ''; position: absolute; right: 12px; top: 12px; width: 14px; height: 14px; pointer-events: none; background: var(--ap-mute);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ac-selw > select { appearance: none; padding: 0 32px 0 12px; }
+.ac-nav { display: flex; justify-content: space-between; }
+@media (max-width: 640px) { .ac-grid { grid-template-columns: 1fr; } }

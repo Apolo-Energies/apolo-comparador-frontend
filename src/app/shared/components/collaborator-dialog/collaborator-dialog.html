@@ -10,12 +10,18 @@
 
       <header class="flex items-center justify-between gap-4 px-6 py-4 border-b border-border/60">
         <div class="min-w-0">
-          <h2 id="collab-dialog-title" class="text-base font-semibold text-foreground leading-tight">Ver como colaborador</h2>
+          <h2 id="collab-dialog-title" class="text-base font-semibold text-foreground leading-tight">{{ kind() === 'marca' ? 'Ver como marca blanca' : 'Ver como colaborador' }}</h2>
           <p class="text-xs text-muted-foreground mt-0.5" style="font-variant-numeric: tabular-nums;">
             @if (busy()) {
               <span role="status">Abriendo el portal con sus datos…</span>
+            } @else if (error()) {
+              {{ kind() === 'marca' ? 'Lista de marcas blancas no disponible' : 'Lista de colaboradores no disponible' }}
             } @else {
-              {{ collaborators().length }} colaboradores · al elegir uno verás todo el portal con sus datos, en solo lectura
+              @if (kind() === 'marca') {
+                {{ collaborators().length }} marcas blancas · al elegir una verás el portal como su administrador, en solo lectura
+              } @else {
+                {{ collaborators().length }} colaboradores · al elegir uno verás todo el portal con sus datos, en solo lectura
+              }
             }
           </p>
         </div>
@@ -39,7 +45,7 @@
           <input
             #searchInput
             type="text"
-            placeholder="Buscar por nombre, email o empresa…"
+            [placeholder]="kind() === 'marca' ? 'Buscar por marca, administrador o email…' : 'Buscar por nombre, email o empresa…'"
             [value]="query()"
             (input)="onQueryInput($event)"
             class="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />
@@ -58,7 +64,13 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-6">
-        @if (loading()) {
+        @if (error() && !loading()) {
+          <div class="flex flex-col items-center justify-center py-12 gap-2 text-center" role="alert">
+            <p class="text-sm font-medium text-foreground">{{ kind() === 'marca' ? 'No se pudo cargar la lista de marcas blancas' : 'No se pudo cargar la lista de colaboradores' }}</p>
+            <p class="text-sm text-muted-foreground">Compruebe la conexión e inténtelo de nuevo.</p>
+            <button type="button" class="btn mt-3" (click)="retry.emit()">Reintentar</button>
+          </div>
+        } @else if (loading()) {
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             @for (_ of [1,2,3,4,5,6,7,8,9]; track _) {
               <div class="h-[52px] rounded-lg bg-muted/30 animate-pulse"></div>
@@ -92,7 +104,7 @@
                 </svg>
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm font-medium truncate">Todos los colaboradores</span>
+                <span class="block text-sm font-medium truncate">{{ kind() === 'marca' ? 'Sin marca blanca' : 'Todos los colaboradores' }}</span>
                 <span class="block text-xs truncate" [class.opacity-80]="isTodosSelected()" [class.text-muted-foreground]="!isTodosSelected()">Tu cuenta de Master</span>
               </span>
               @if (isTodosSelected()) {
@@ -136,7 +148,11 @@
                   <circle cx="11" cy="11" r="7"/>
                   <path d="m21 21-4.3-4.3"/>
                 </svg>
-                <p class="text-sm">No hay coincidencias para <span class="font-medium text-foreground">"{{ query() }}"</span>.</p>
+                @if (query()) {
+                  <p class="text-sm">No hay coincidencias para <span class="font-medium text-foreground">"{{ query() }}"</span>.</p>
+                } @else {
+                  <p class="text-sm">{{ kind() === 'marca' ? 'No hay marcas blancas con administrador asignado.' : 'No hay colaboradores.' }}</p>
+                }
               </div>
             }
           </div>

@@ -1,0 +1,19 @@
+/* Fuentes del portal: Geist (texto) y Space Grotesk (títulos y cifras).
+   Las dos se piden con display=swap (styles.css). Mientras llegan, el texto sale en una
+   fuente del sistema ajustada a sus medidas, para que al cambiar no se mueva nada. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 107.5%;
+  ascent-override: 91%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}

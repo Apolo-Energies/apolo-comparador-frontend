@@ -1,4 +1,4 @@
-import { AccountHubNavComponent } from '../../../../shared/components/account-hub-nav/account-hub-nav';
+import { AccountPgNavComponent } from '../../../../shared/components/account-pg-nav/account-pg-nav';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
   Component, computed, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
@@ -23,8 +23,9 @@ interface SubUserRow extends SubUser {
 @Component({
   selector: 'app-sub-user-commissions',
   standalone: true,
-  imports: [AccountHubNavComponent, DataTableComponent, AlertComponent, FormsModule, ApoloIcons, TableSkeletonComponent],
+  imports: [AccountPgNavComponent, DataTableComponent, AlertComponent, FormsModule, ApoloIcons, TableSkeletonComponent],
   templateUrl: './sub-user-commissions-page.html',
+  styleUrl: './sub-user-commissions-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SubUserCommissionsPage implements AfterViewInit {

@@ -27,7 +27,7 @@ export class BrandThemeController {
   constructor(private readonly deps: BrandThemeDeps) {}
 
   // true hasta resolver si hay marca o no — evita el flash del logo del
-  // tenant por defecto en colaboradores de marca blanca (ver logoSrc en Layout).
+  // tenant por defecto en colaboradores de marca blanca (ver brandLogo en Layout).
   readonly loading = signal(true);
   readonly logoUrl = signal<string | null>(null);
 

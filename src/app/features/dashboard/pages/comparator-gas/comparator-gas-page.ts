@@ -1,11 +1,11 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '@apolo-energies/auth';
 import { ApoloGasPricing, ComparatorGasService } from '../../../../core/services/comparator-gas.service';
 import { GasSipsService } from '../../../../core/services/gas-sips.service';
 import { UserService } from '../../../../core/services/user.service';
-import { ComparatorUploadComponent } from '../comparator/components/comparator-upload/comparator-upload';
+import { ComparatorEntryComponent } from '../comparator/components/comparator-entry/comparator-entry';
+import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { ComparatorGasModalComponent } from './components/comparator-gas-modal/comparator-gas-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
@@ -21,8 +21,8 @@ import { getUserRoles } from '../../../../core/helpers/auth.utils';
 @Component({
   selector: 'app-comparator-gas',
   standalone: true,
-  imports: [ComparatorHubNavComponent, 
-    ComparatorUploadComponent,
+  imports: [
+    ComparatorEntryComponent,
     ComparatorGasModalComponent,
     LoadingOverlayComponent,
     BrandLoaderComponent,
@@ -36,6 +36,7 @@ export class ComparatorGas {
   private readonly sipsService = inject(GasSipsService);
   private readonly userService = inject(UserService);
   private readonly platformId  = inject(PLATFORM_ID);
+  private readonly brandModules = inject(BrandModulesService);
 
   readonly isApolo   = environment.clientName === 'apolo';
   readonly loading         = signal(false);
@@ -74,6 +75,10 @@ export class ComparatorGas {
 
   readonly currentUser = this.auth.currentUser;
   readonly isMaster    = computed(() => getUserRoles(this.currentUser()).includes('Master'));
+  /** Pestaña «Historial»: mismo acceso que la ruta comparator/historial (roles + módulo de la marca). */
+  readonly canSeeHistory = computed(() =>
+    getUserRoles(this.currentUser()).some(r => ['Master', 'Colaborador', 'Colaborador - Referenciador'].includes(r))
+    && this.brandModules.brandAllows('history'));
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;

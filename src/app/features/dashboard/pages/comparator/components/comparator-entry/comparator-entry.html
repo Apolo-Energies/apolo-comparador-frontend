@@ -1,0 +1,105 @@
+<div class="pg cvc">
+  <section class="cvc-form" aria-labelledby="cvc-title">
+    <nav class="cx-tabs" aria-label="Comparador">
+      <a class="is-on" [routerLink]="energy() === 'gas' ? gasRoute : luzRoute" aria-current="page">Comparar</a>
+      @if (showHistory()) { <a [routerLink]="historyRoute">Historial</a> }
+    </nav>
+
+    <header>
+      <h1 id="cvc-title" class="cvc-title">Compara la factura del cliente</h1>
+    </header>
+
+    @if (gasAvailable()) {
+      <div class="field cvc-row">
+        <span class="cvc-lbl" id="cvc-supply">Suministro</span>
+        <nav class="seg cvc-seg" aria-labelledby="cvc-supply">
+          <a [routerLink]="luzRoute" [attr.aria-current]="energy() === 'luz' ? 'page' : null">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz
+          </a>
+          <a [routerLink]="gasRoute" [attr.aria-current]="energy() === 'gas' ? 'page' : null">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas
+          </a>
+        </nav>
+      </div>
+    }
+
+    @if (showUserSelector()) {
+      <div class="field">
+        <span class="cvc-lbl">Colaborador</span>
+        @if (usersLoading()) {
+          <span class="cvc-skel" role="status" aria-label="Cargando colaboradores"></span>
+        } @else {
+          <ui-combobox placeholder="Para quién es la comparación" [options]="usersAsOptions()" [value]="userId()" (valueChange)="onUser($event)" />
+        }
+      </div>
+    }
+
+    <div class="field">
+      <span class="cvc-lbl" id="cvc-invoice">Factura</span>
+      @if (tile(); as t) {
+        <div class="cvc-file" [class.is-err]="state() === 'error'">
+          <div class="cvc-file__h">
+            <span class="cvc-file__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+            <span class="cvc-file__n">
+              <b>{{ t.name }}</b>
+              <small aria-live="polite">
+                @switch (state()) {
+                  @case ('up') { {{ t.size }} · Subiendo… {{ prog() }} % }
+                  @case ('ok') { {{ t.size }} · {{ loading() ? 'Leyendo la factura…' : 'Lista para comparar' }} }
+                  @case ('error') { {{ err() }} Prueba con otro archivo. }
+                }
+              </small>
+            </span>
+            <button type="button" class="cvc-lnk" [disabled]="loading()" (click)="clear()">{{ state() === 'up' ? 'Cancelar' : 'Cambiar' }}</button>
+          </div>
+          <div class="cvc-file__bar" [class.is-read]="loading()"><i [style.width.%]="state() === 'up' ? prog() : 100"></i></div>
+        </div>
+      } @else {
+        <label class="cvc-drop" [class.is-over]="drag()"
+               (dragover)="onDragOver($event)" (dragleave)="drag.set(false)" (drop)="onDrop($event)">
+          <input type="file" [accept]="accept" aria-labelledby="cvc-invoice" aria-describedby="cvc-invoice-hint" (change)="pick($event)" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <b>Arrastra aquí la factura o <u>elige un archivo</u></b>
+          <small id="cvc-invoice-hint">PDF o foto. Mejor la factura completa, con todas sus páginas.</small>
+        </label>
+      }
+    </div>
+
+    <!-- Avisos propios de cada comparador (p. ej. el error de lectura del gas) -->
+    <ng-content />
+
+    <div class="cvc-foot">
+      @if (file() && needsUser()) { <span class="field__hint">Elige el colaborador para continuar.</span> }
+      <button type="button" class="cvc-go" [disabled]="!canCompare()" [attr.aria-busy]="loading()" (click)="go()">
+        {{ loading() ? 'Leyendo la factura…' : 'Comparar factura' }}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <nav class="cvc-tools" aria-label="Otras herramientas">
+      @if (showMultiple()) { <a routerLink="/dashboard/comparator-multiple">Comparativas múltiples</a> }
+      <a [routerLink]="sipsRoute()">Consulta SIPS</a>
+    </nav>
+  </section>
+
+  <aside class="cvc-prev" aria-label="Vista previa del resultado">
+    <p class="cvc-prev__k" aria-live="polite">{{ previewLabel() }}</p>
+    <div class="cvc-prev__card" [class.is-ready]="!!file()" [class.is-reading]="loading()" aria-hidden="true">
+      <div class="cvc-prev__h">
+        <div><small>{{ file() ? 'Factura' : 'Titular' }}</small><b>{{ file()?.name ?? 'Nombre del cliente' }}</b></div>
+        <div><small>Factura actual</small><b>— €</b></div>
+      </div>
+      <div class="cvc-prev__k4">
+        <div><small>Tu comisión</small><b>— €</b></div>
+        <div><small>Ahorro al mes</small><b class="up">— €</b></div>
+        <div><small>Ahorro al año</small><b class="up">— €</b></div>
+        <div><small>Ahorro</small><b class="up">— %</b></div>
+      </div>
+      <div class="cvc-prev__t">
+        <p><span>Periodo</span><span>Energía</span><span>Potencia</span></p>
+        @for (p of ['P1', 'P2', 'P3']; track p) { <p><span>{{ p }}</span><i></i><i></i></p> }
+      </div>
+    </div>
+    <p class="cvc-prev__n">Después eliges la tarifa y el fee y descargas la propuesta en PDF o Excel.</p>
+  </aside>
+</div>

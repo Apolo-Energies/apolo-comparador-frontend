@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent, InputFieldComponent } from '@apolo-energies/ui';
 import { SipsService } from '../../../../../../core/services/sips.service';
 import { SipsPs } from '../../../../../../core/models/sips.model';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
@@ -10,9 +9,9 @@ import { SupplyPointLocationController } from './supply-point-location.controlle
 
 @Component({
   selector: 'app-fd-supply-point',
-  imports: [ButtonComponent, InputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './supply-point.html',
+  styleUrls: ['./supply-point.css', '../../alta-campos.css'],
 })
 export class SupplyPointPage {
   private readonly router          = inject(Router);

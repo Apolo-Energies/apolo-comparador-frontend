@@ -19,9 +19,10 @@ interface Loaded { blob: Blob; url: string; kind: PreviewKind; }
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
+  styleUrls: ['../noche-legado.css', '../noche-legado-pg.css'],
   template: `
     @let d = document();
-    <div class="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+    <div class="pg-in flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm">
       <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold text-foreground">{{ d?.label || 'Vista previa' }}</p>

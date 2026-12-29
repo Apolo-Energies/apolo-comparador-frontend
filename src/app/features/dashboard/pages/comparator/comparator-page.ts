@@ -1,7 +1,5 @@
-import { ComparatorHubNavComponent } from '../../../../shared/components/comparator-hub-nav/comparator-hub-nav';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { ComparatorService } from '../../../../core/services/comparator.service';
@@ -9,7 +7,8 @@ import { CommissionService } from '../../../../core/services/commission.service'
 import { UserService } from '../../../../core/services/user.service';
 import { SubUsersService } from '../../../../core/services/sub-users.service';
 import { SipsService } from '../../../../core/services/sips.service';
-import { ComparatorUploadComponent } from './components/comparator-upload/comparator-upload';
+import { BrandModulesService } from '../../../../core/services/brand-modules.service';
+import { ComparatorEntryComponent } from './components/comparator-entry/comparator-entry';
 import { ComparatorModalComponent } from './components/comparator-modal/comparator-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { ComparadorFormValue } from '../../../../core/models/comparator.model';
@@ -20,10 +19,12 @@ import { environment } from '../../../../../environments/environment';
 import { ComparisonController } from './comparator-comparison.controller';
 import { buildProductsByTariff, shortIsoDate } from './comparator.helpers';
 
+const HISTORY_ROLES = ['Master', 'Colaborador', 'Colaborador - Referenciador'];
+
 @Component({
   selector: 'app-comparator',
   standalone: true,
-  imports: [ComparatorHubNavComponent, ComparatorUploadComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent, RouterLink],
+  imports: [ComparatorEntryComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent],
   templateUrl: './comparator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,11 +35,14 @@ export class Comparator {
   private userService       = inject(UserService);
   private subUsersService   = inject(SubUsersService);
   private sipsService       = inject(SipsService);
+  private brandModules      = inject(BrandModulesService);
   private platformId        = inject(PLATFORM_ID);
 
   // ── state ──────────────────────────────────────────────────────────────────
 
   readonly isApolo        = environment.clientName === 'apolo';
+  /** Conmutador Luz / Gas de la entrada: el gas solo existe en Apolo. */
+  readonly gasAvailable   = environment.features.userDetail;
   readonly usersLoading   = signal(false);
   readonly users          = signal<ComparadorUser[]>([]);
   readonly subUserPoolPct = signal<number | null>(null);
@@ -58,6 +62,11 @@ export class Comparator {
 
   readonly isComercial = computed(() =>
     getUserRoles(this.currentUser()).includes('Comercial')
+  );
+
+  /** Pestaña «Historial»: mismo acceso que la ruta comparator/historial (roles + módulo de la marca). */
+  readonly canSeeHistory = computed(() =>
+    getUserRoles(this.currentUser()).some(r => HISTORY_ROLES.includes(r)) && this.brandModules.brandAllows('history')
   );
 
   // ── static config ──────────────────────────────────────────────────────────

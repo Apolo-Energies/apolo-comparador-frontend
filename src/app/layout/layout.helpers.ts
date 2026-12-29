@@ -1,4 +1,4 @@
-import { SidebarChildItem, SidebarSection } from '@apolo-energies/sidebar';
+import { NavChildItem, NavSection } from './nav.types';
 import { TOOL_ICONS, ToolKey } from './nav-icons';
 import { environment } from '../../environments/environment';
 import { ROLE_PERMISSIONS } from './layout.constants';
@@ -46,14 +46,14 @@ export const HOME_URL = '/dashboard/inicio';
  * Facturación, Colaborador, Analítica, Mis clientes y Consultas SIPS ya no tienen entrada
  * propia; sus rutas siguen existiendo. Los ajustes de administración viven dentro de "Cuenta".
  */
-export function buildSidebarSections(params: BuildSidebarSectionsParams): SidebarSection[] {
+export function buildSidebarSections(params: BuildSidebarSectionsParams): NavSection[] {
   const { roles, isApolo, userId, isSubUser, brandAllows, isBrandOwner, hasBrand, hasApiCredential, hasQuickAction } = params;
   const isColaborador = (roles.includes('Colaborador') || roles.includes('Colaborador - Referenciador')) && !roles.includes('Master');
   const hasContracts = isApolo && environment.features.contracts && brandAllows('contracts');
   // Mismo icono y color que la tarjeta del Inicio (ver nav-icons.ts y .tool-ic en styles.css).
   const icon = (k: ToolKey) => ({ type: 'apolo' as const, icon: TOOL_ICONS[k], size: 20, strokeWidth: 1.6, className: `tool-ic tool-ic--${k}` });
 
-  const ajustesChildren: SidebarChildItem[] = isColaborador && isApolo
+  const ajustesChildren: NavChildItem[] = isColaborador && isApolo
     ? [
         ...(!isBrandOwner && brandAllows('userDetail') ? [
           { title: 'Comerciales', url: '/dashboard/settings/my-comercials',       access: ['settings.colaborador:view'] },
@@ -81,15 +81,15 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
       ];
 
   // "Cuenta" agrupa el perfil y los ajustes: así ningún ajuste de administración se queda sin acceso.
-  const cuentaChildren: SidebarChildItem[] = [
+  const cuentaChildren: NavChildItem[] = [
     ...(isApolo && userId && !isSubUser ? [{ title: 'Mi perfil', url: `/dashboard/settings/users/${userId}` }] : []),
     ...ajustesChildren.map(c => ({ ...c, access: c.access ?? ['settings:view'] })),
   ];
 
-  // Comparador y Consulta SIPS son herramientas separadas, cada una con su paso previo Luz / Gas
-  // (el gas solo existe en Apolo: en el resto se va directo a luz).
-  const comparadorUrl = environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator';
-  const sipsUrl = environment.features.userDetail ? '/dashboard/consulta-sips' : '/dashboard/sips';
+  // Comparador y Consulta SIPS son herramientas separadas y van directas a luz: el cambio
+  // Luz / Gas está dentro de cada una (el gas solo existe en Apolo).
+  const comparadorUrl = '/dashboard/comparator';
+  const sipsUrl = '/dashboard/sips';
 
   return [
     {
@@ -136,7 +136,7 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
           { title: 'Consulta SIPS', icon: icon('sips'), url: sipsUrl, access: ['sips:view'] },
         ] : []),
         ...(hasQuickAction ? [
-          { title: 'Alta rápida', icon: icon('alta'), url: '/dashboard/fast-discharge/select-type' },
+          { title: 'Alta rápida', icon: icon('alta'), url: '/dashboard/fast-discharge/data' },
         ] : []),
       ],
     },
@@ -161,11 +161,11 @@ export function buildSidebarSections(params: BuildSidebarSectionsParams): Sideba
 
 // Builds the sidebar sections/items for Layout, gated by tenant
 // (Apolo vs. Coexpal/Renova) and role (Colaborador vs. the rest).
-function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): SidebarSection[] {
+function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): NavSection[] {
   const { roles, isApolo, userId, isSubUser, brandAllows, isBrandOwner, hasBrand, hasApiCredential } = params;
   const isColaborador = (roles.includes('Colaborador') || roles.includes('Colaborador - Referenciador')) && !roles.includes('Master');
 
-  const ajustesChildren: SidebarChildItem[] = isColaborador && isApolo
+  const ajustesChildren: NavChildItem[] = isColaborador && isApolo
     ? [
         // El admin de marca blanca solo gestiona "Mis colaboradores" — Comerciales/Comisiones
         // son del colaborador individual, no del dueño de la marca.
@@ -208,13 +208,13 @@ function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): Sidebar
         ] : []),
       ];
 
-  const analiticaChildren: SidebarChildItem[] = [
+  const analiticaChildren: NavChildItem[] = [
     ...(brandAllows('history')    ? [{ title: 'Historial',    url: '/dashboard/analytics/history',    access: ['analytics.history:view'] }] : []),
     ...(brandAllows('statistics') ? [{ title: 'Estadísticas', url: '/dashboard/analytics/statistics', access: ['analytics.statistics:view'] }] : []),
     ...(brandAllows('reports')    ? [{ title: 'Reportes',     url: '/dashboard/analytics/reports',    access: ['analytics.statistics:view'] }] : []),
   ];
 
-  const sections: SidebarSection[] = [
+  const sections: NavSection[] = [
     // APOLO ENERGIES > Facturación es Master-only (comparte analytics:view con Analítica).
     ...(isApolo && !isColaborador ? [{
       section: 'APOLO ENERGIES',
@@ -297,7 +297,7 @@ function buildSidebarSectionsLegacy(params: BuildSidebarSectionsParams): Sidebar
         ...(brandAllows('comparator') ? [{
           title: 'Comparador',
           icon: { type: 'apolo' as const, icon: ArrowDownBoxIcon, size: 20 },
-          url: environment.features.userDetail ? '/dashboard/comparador' : '/dashboard/comparator',
+          url: '/dashboard/comparator',
           access: ['comparator:view'],
         }] : []),
         ...(environment.features.myClients && brandAllows('myClients') ? [{

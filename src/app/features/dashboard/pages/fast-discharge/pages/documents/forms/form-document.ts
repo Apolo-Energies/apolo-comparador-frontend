@@ -7,8 +7,8 @@ interface DocDef {
 }
 
 const DOC_LABELS: Record<DocumentKey, string> = {
-  dni_front:           'DNI (Anverso)',
-  dni_back:            'DNI (Reverso)',
+  dni_front:           'DNI (anverso)',
+  dni_back:            'DNI (reverso)',
   factura_estudio:     'Factura para estudio',
   bank:                'Justificante bancario',
   escrituras_poderes:  'Escrituras / Poderes',
@@ -21,6 +21,7 @@ const DOC_LABELS: Record<DocumentKey, string> = {
   selector: 'app-form-document',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './form-document.html',
+  styleUrls: ['./form-document.css', '../../../alta-bloques.css'],
 })
 export class FormDocumentComponent {
   readonly isCompany = input(false);

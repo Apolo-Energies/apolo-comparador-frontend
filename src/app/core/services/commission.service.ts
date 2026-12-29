@@ -47,10 +47,6 @@ export class CommissionService {
     return this.http.get<CommissionPaged>(`${environment.apiUrl}/commission`, { params });
   }
 
-  getAllCommissions() {
-    return this.http.get<{ result: CommissionRow[] }>(`${environment.apiUrl}/commission/all`);
-  }
-
   create(data: CreateCommissionRequest) {
     return this.http.post<{ result: CommissionRow }>(`${environment.apiUrl}/commission/create`, data);
   }

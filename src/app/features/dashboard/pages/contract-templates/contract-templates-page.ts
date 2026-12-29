@@ -3,9 +3,10 @@ import {
   Component, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AlertComponent, AlertService, ButtonComponent } from '@apolo-energies/ui';
-import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { ApoloIcons, NoteIcon, StarIcon, UiIconSource } from '@apolo-energies/icons';
+import { DataTableComponent, TableColumn } from '@apolo-energies/table';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { ContractTemplateService } from '../../../../core/services/contract-template.service';
@@ -19,11 +20,12 @@ import { typeLabel as resolveTypeLabel } from './contract-templates-page.helpers
   selector: 'app-contract-templates-page',
   standalone: true,
   imports: [
-    DataTableComponent, ButtonComponent, AlertComponent,
+    RouterLink, DataTableComponent, ButtonComponent, AlertComponent,
     ApoloIcons, TableSkeletonComponent,
     ContractTemplateFormComponent, ContractTemplateHistoryComponent, NotifyCollaboratorsDialogComponent,
   ],
   templateUrl: './contract-templates-page.html',
+  styleUrls: ['../collaborator-reviews/noche-legado.css', '../collaborator-reviews/noche-legado-pg.css', './contract-templates-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContractTemplatesPageComponent implements AfterViewInit {

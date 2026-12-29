@@ -1,11 +1,14 @@
-import { DonutDatum, TrendData } from './components/donut-chart/donut-chart.component';
-import { PowerBarDatum } from './components/power-chart/power-chart.component';
 import { SipsConsumo, SipsPs } from '../../../../core/models/sips.model';
 import { PERIODS } from '../../../../shared/constants/period';
 
 // Format español: ES + 16 dígitos + 2 alfanuméricos (con sufijo opcional de control).
 // Lo dejamos amplio para no rechazar CUPS válidos atípicos; el backend valida realmente.
 const CUPS_PATTERN = /^ES[0-9]{16}[A-Z0-9]{2}[A-Z0-9]{0,2}$/i;
+
+/** Cifra de un periodo (P1…P6): consumo en kWh o potencia en kW. */
+export interface PeriodDatum { label: string; value: number; }
+/** Variación del último semestre frente al anterior. */
+export interface TrendData { percent: number; trend: 'up' | 'down' | 'equal'; }
 
 export interface ParsedCups {
   valid:   string[];
@@ -35,12 +38,12 @@ function wToKwh(wh: number): number {
   return wh / 1000;
 }
 
-export function buildPeriodSummary(consumos: SipsConsumo[]): { periods: DonutDatum[]; totalFormatted: number } {
+export function buildPeriodSummary(consumos: SipsConsumo[]): { periods: PeriodDatum[]; totalFormatted: number } {
   const last12 = [...consumos]
     .sort((a, b) => a.fechaInicio.localeCompare(b.fechaInicio))
     .slice(-12);
 
-  const periods: DonutDatum[] = PERIODS.map(p => ({
+  const periods: PeriodDatum[] = PERIODS.map(p => ({
     label: p,
     value: Math.round(last12.reduce((s, c) => s + wToKwh((c[`energia${p}`] as number) || 0), 0)),
   })).filter(d => d.value > 0);
@@ -73,7 +76,7 @@ export function buildTrend(consumos: SipsConsumo[]): TrendData | null {
   };
 }
 
-export function buildPowerData(ps: SipsPs): PowerBarDatum[] {
+export function buildPowerData(ps: SipsPs): PeriodDatum[] {
   return PERIODS.map(p => ({
     label: p,
     value: (ps[`potenciaContratada${p}`] as number) || 0,

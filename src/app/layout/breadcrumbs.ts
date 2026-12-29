@@ -10,9 +10,9 @@ export interface Crumb {
   queryParams?: Record<string, string>;
 }
 
-const ALTA = '/dashboard/fast-discharge/select-type';
-const COMPARADOR = '/dashboard/comparador';
-const CONSULTA_SIPS = '/dashboard/consulta-sips';
+const ALTA = '/dashboard/fast-discharge/data';
+const COMPARADOR = '/dashboard/comparator';
+const CONSULTA_SIPS = '/dashboard/sips';
 
 const ALTA_STEPS: Record<string, string> = {
   data: 'Datos del cliente',
@@ -58,7 +58,7 @@ export function buildCrumbs(url: string, ownUserId: string | null, hasChooser: b
     case 'consulta-sips':
       return [{ label: 'Consulta SIPS' }];
     case 'comparator':
-      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : 'Luz' }];
+      return [cmp, { label: seg[1] === 'gas' ? 'Gas' : seg[1] === 'historial' ? 'Historial' : 'Luz' }];
     case 'comparator-multiple':
       return [cmp, { label: 'Comparativas múltiples' }];
     case 'sips':

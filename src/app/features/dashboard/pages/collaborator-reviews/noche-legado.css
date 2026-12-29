@@ -1,0 +1,60 @@
+/* Reglas comunes del prototipo (noche.css) para el marcado heredado de develop en Alta colaboradores:
+   paleta fría a gris, campos, botones principales, títulos y tablas genéricas. Cada componente la incluye
+   en su styleUrl (queda encapsulada). Valores del prototipo donde el token del catálogo no coincide. */
+:host {
+  --color-blue-50: oklch(98.5% 0 0); --color-blue-200: oklch(92% 0.004 286.32); --color-blue-300: oklch(87.1% 0.006 286.286);
+  --color-blue-400: oklch(70.5% 0.015 286.067); --color-blue-500: oklch(55.2% 0.016 285.938); --color-blue-700: oklch(37% 0.013 285.805);
+  --color-blue-900: oklch(21% 0.006 285.885); --color-slate-300: oklch(87.1% 0.006 286.286); --color-slate-500: oklch(55.2% 0.016 285.938);
+}
+:is(.bg-card, .bg-background) { background-color: var(--ap-card); }
+.bg-white { background-color: var(--ap-card); }
+:is(.shadow, .shadow-sm, .shadow-md, .shadow-lg) { box-shadow: none; }
+:is(h1, h2) { color: var(--ap-strong); }
+:is(h1, h2, h3) { font-family: var(--ap-font-num); letter-spacing: -0.01em; }
+label { color: var(--ap-text2); }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  background-color: var(--ap-card); border-color: var(--ap-line2); color: var(--ap-text); border-radius: var(--ap-r); font-family: var(--ap-font-ui); }
+:is(input, select, textarea)::placeholder { color: var(--ap-soft); }
+:is(input, select, textarea):focus { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); outline: none; }
+:is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ap-btn); }
+
+.text-primary { color: var(--ap-text); }
+.border-primary { border-color: var(--ap-focus); }
+:is(.bg-primary, .bg-primary-button) { background-color: var(--ap-btn); color: var(--ap-btn-t); }
+:is(.bg-primary, .bg-primary-button):not(:disabled):hover { background-color: var(--ap-btn-h); }
+:is(.bg-primary-button, .bg-primary.text-white):disabled { background-color: var(--ap-raise); color: var(--ap-soft); }
+
+/* Tablas: cabecera gris de 12,5 px sin mayúsculas, filas de 13,5 px con 14 px de aire, líneas finas. */
+table:not(.tbl) { border-collapse: collapse; font-family: var(--ap-font-ui); font-variant-numeric: tabular-nums; }
+table:not(.tbl) > thead, table:not(.tbl) > thead > tr { background: transparent; }
+table:not(.tbl) > thead > tr > th {
+  padding: 12px 10px; font: 500 var(--ap-fs-sm) var(--ap-font-ui); color: var(--ap-mute); text-transform: none; letter-spacing: 0;
+  text-align: left; white-space: nowrap; background: transparent; border-top: 0; border-bottom: 1px solid var(--ap-line); }
+table:not(.tbl) > tbody > tr { background: transparent; border-color: var(--ap-line); transition: background-color .12s; }
+table:not(.tbl) > tbody > tr:hover { background: var(--ap-raise); }
+table:not(.tbl) > tbody > tr:hover > td { color: var(--ap-text); }
+table:not(.tbl) > tbody > tr > td {
+  padding: 14px 10px; font-size: var(--ap-fs-md); color: var(--ap-text2); text-align: left; border-top: 0; border-bottom: 1px solid var(--ap-line); vertical-align: middle; }
+table:not(.tbl) > tbody > tr:last-child > td { border-bottom: 0; }
+table:not(.tbl) > :is(thead, tbody) > tr > :is(th, td) { border-left: 0; border-right: 0; }
+table:not(.tbl) > :is(thead, tbody) > tr > :is(th, td):first-child { padding-left: var(--tbl-pad, 16px); }
+table:not(.tbl) > :is(thead, tbody) > tr > :is(th, td):last-child { padding-right: var(--tbl-pad, 16px); }
+table :is(td, th):is(.text-right, .num, .r) { text-align: right; }
+table:not(.tbl) > :is(thead, tbody) > tr > :is(th, td).text-right > :is(div, span).flex { justify-content: flex-end; }
+table:not(.tbl) > :is(thead, tbody) > tr > :is(th, td) > :is(div, span).justify-center { justify-content: flex-start; }
+table td :is(b, strong, .font-medium, .font-semibold) { color: var(--ap-strong); font-weight: 500; }
+table :is(.rounded-full, .rounded-md, .rounded)[class*="px-"] { border-radius: var(--ap-r-sm); }
+table input[type="checkbox"] { accent-color: var(--ap-strong); width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) { table:not(.tbl) > tbody > tr { transition: none; } }
+
+/* Campos de las piezas de librería (lib-paginator, ui-input, ui-select): la misma regla común del prototipo. */
+:host ::ng-deep :is(lib-paginator, ui-input, ui-select) :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  background-color: var(--ap-card); border-color: var(--ap-line2); color: var(--ap-text); border-radius: var(--ap-r); font-family: var(--ap-font-ui); }
+:host ::ng-deep :is(lib-paginator, ui-input, ui-select) :is(input, select)::placeholder { color: var(--ap-soft); }
+:host ::ng-deep :is(lib-paginator, ui-input, ui-select) :is(input, select):focus { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); outline: none; }
+:host ::ng-deep :is(ui-input, ui-select) label { color: var(--ap-text2); }
+/* ui-button principal (azul en la librería): el botón principal del portal. */
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled) { background-color: var(--ap-btn); color: var(--ap-btn-t); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled):hover { background-color: var(--ap-btn-h); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:disabled { background-color: var(--ap-raise); color: var(--ap-soft); }

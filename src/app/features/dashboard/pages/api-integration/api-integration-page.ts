@@ -16,6 +16,7 @@ import { PartnerDocsService } from '../../../../core/services/partner-docs.servi
   standalone: true,
   imports: [ButtonComponent, InputFieldComponent],
   templateUrl: './api-integration-page.html',
+  styleUrl: './api-integration-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApiIntegrationPage {

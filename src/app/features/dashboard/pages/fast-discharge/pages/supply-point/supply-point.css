@@ -1,0 +1,6 @@
+/* Aviso cuando el SIPS no valida el CUPS (fd-note--warn del prototipo) */
+/* Aviso del CUPS */
+.fd-note { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--ap-line2); border-radius: var(--ap-r); font-size: var(--ap-fs-sm); line-height: 18px; color: var(--ap-text);
+  & p { margin: 0; } }
+.fd-note--warn { border-color: color-mix(in srgb, var(--ap-st-warn) 45%, transparent); background: color-mix(in srgb, var(--ap-st-warn) 8%, transparent);
+  & p:first-child { font-weight: 600; color: var(--ap-strong); } }

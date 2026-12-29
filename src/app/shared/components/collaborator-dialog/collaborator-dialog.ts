@@ -22,15 +22,20 @@ import { CollaboratorOption } from '../../../core/services/collaborator-scope.se
 })
 export class CollaboratorDialogComponent {
   readonly open          = input<boolean>(false);
+  /** 'marca': la lista son marcas blancas (nombre de la marca, y su administrador como detalle). */
+  readonly kind          = input<'colaborador' | 'marca'>('colaborador');
   readonly collaborators = input<CollaboratorOption[]>([]);
   readonly loading       = input<boolean>(false);
   /** null → "Todos" está seleccionado. */
   readonly selectedId    = input<string | null>(null);
   /** Abriendo la vista del colaborador elegido: la lista no admite otro clic. */
   readonly busy          = input<boolean>(false);
+  /** La lista no se pudo cargar: se dice en el diálogo (no como lista vacía) y se ofrece reintentar. */
+  readonly error         = input<boolean>(false);
 
   readonly select = output<CollaboratorOption | null>();
   readonly close  = output<void>();
+  readonly retry  = output<void>();
 
   readonly query = signal('');
 

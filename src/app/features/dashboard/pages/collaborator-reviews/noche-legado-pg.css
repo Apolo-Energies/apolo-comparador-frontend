@@ -1,0 +1,44 @@
+/* Piezas del prototipo dentro de una página .pg (noche.css, «Páginas con el nuevo diseño»).
+   En las páginas cuelgan de .pg; en los hijos que el prototipo pinta dentro de .pg, de .pg-in. */
+.pg { --tbl-pad: 28px; }
+.pg-body { --tbl-pad: 16px; }
+:is(.pg, .pg-in) :is(.pg-flat, lib-data-table > div) { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+/* Etiquetas de estado antiguas (rounded-full + ring/bg de color): pastilla gris de 6 px con punto de color */
+:is(.pg, .pg-in) :is(span, div).rounded-full:is(.ring-1, [class*="bg-success"], [class*="bg-warning"], [class*="bg-danger"], [class*="bg-primary"], [class*="bg-muted"], [class*="bg-green"], [class*="bg-red"], [class*="bg-amber"], [class*="bg-blue"], [class*="bg-purple"]):not(:empty)[class*="px-"],
+:is(.pg, .pg-in) .pg-st {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 8px; border-radius: var(--ap-r-sm); border: 1px solid var(--ap-line2);
+  background: var(--ap-hover); color: var(--ap-text); box-shadow: none; font: 400 12px var(--ap-font-ui); white-space: nowrap; }
+:is(.pg, .pg-in) :is(span, div).rounded-full:is(.ring-1, [class*="bg-"]):not(:empty)[class*="px-"]::before,
+:is(.pg, .pg-in) .pg-st::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ap-st-off); }
+:is(.pg, .pg-in) :is(span, div).rounded-full[class*="px-"]:is([class*="success"], [class*="green"])::before, :is(.pg, .pg-in) .pg-st:is([class*="success"], [class*="green"], [data-tone="success"])::before { background: var(--ap-st-ok); }
+:is(.pg, .pg-in) :is(span, div).rounded-full[class*="px-"]:is([class*="warning"], [class*="amber"], [class*="yellow"])::before, :is(.pg, .pg-in) .pg-st:is([class*="warning"], [class*="amber"], [data-tone="warning"])::before { background: var(--ap-st-warn); }
+:is(.pg, .pg-in) :is(span, div).rounded-full[class*="px-"]:is([class*="danger"], [class*="red"])::before, :is(.pg, .pg-in) .pg-st:is([class*="danger"], [class*="red"], [data-tone="danger"])::before { background: var(--ap-st-err); }
+:is(.pg, .pg-in) :is(span, div).rounded-full[class*="px-"]:is([class*="primary"], [class*="blue"], [class*="info"])::before, :is(.pg, .pg-in) .pg-st:is([class*="primary"], [class*="blue"], [class*="info"], [data-tone="info"])::before { background: var(--ap-st-info); }
+:is(.pg, .pg-in) :is(span, div).rounded-full[class*="px-"] > svg { display: none; }
+
+/* Botones antiguos de borde y principales: como los del Panel (32 px, 8 px) */
+:is(.pg, .pg-in) :is(a, button)[class*="rounded-lg"][class*="border-border"][class*="h-"]:not(.pg-ico) {
+  height: var(--ap-h-ctl); border-radius: var(--ap-r); font: 400 13px var(--ap-font-ui); background: var(--ap-card); border-color: var(--ap-line2); color: var(--ap-text2); }
+:is(.pg, .pg-in) :is(a, button)[class*="rounded-lg"][class*="border-border"][class*="h-"]:not(.pg-ico):hover { background: var(--ap-hover); color: var(--ap-strong); }
+:is(.pg, .pg-in) :is(a, button)[class*="bg-primary-button"][class*="h-"] { height: var(--ap-h-ctl); border-radius: var(--ap-r); font: 500 13px var(--ap-font-ui); }
+:is(.pg, .pg-in) .pg-tools :is(select, input:not([type="checkbox"]):not([type="radio"])) { height: var(--ap-h-ctl); border-radius: var(--ap-r); font-size: 13px; }
+.pg-act :is(button, a) { min-height: 32px; }
+
+/* Piezas propias del prototipo */
+.pg-search { position: relative; display: flex; align-items: center; flex: 1 1 220px; max-width: 360px; height: var(--ap-h-ctl); border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); }
+.pg-search svg { width: 15px; height: 15px; margin-left: 10px; flex: none; fill: none; stroke: var(--ap-mute); stroke-width: 1.8; stroke-linecap: round; }
+.pg-search input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]) { flex: 1; min-width: 0; height: 100%; padding: 0 10px 0 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; font: 13px var(--ap-font-ui); color: var(--ap-text); outline: none; }
+.pg-search:focus-within { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); }
+.pg-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px var(--ap-pad-x); border-bottom: 1px solid var(--ap-line); }
+.pg-chips button { height: 28px; padding: 0 12px; border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); color: var(--ap-text2); font: 400 var(--ap-fs-sm) var(--ap-font-ui); cursor: pointer; }
+.pg-chips button:hover { background: var(--ap-hover); color: var(--ap-strong); }
+.pg-chips button.is-on { background: var(--ap-hover); color: var(--ap-strong); border-color: var(--ap-line2); box-shadow: inset 0 0 0 1px var(--ap-line2); font-weight: 500; }
+.pg-ico { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); color: var(--ap-mute); cursor: pointer; }
+.pg-ico:hover { background: var(--ap-hover); color: var(--ap-strong); }
+.pg-ico svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fx-btn { display: inline-flex; align-items: center; gap: 7px; height: var(--ap-h-ctl); padding: 0 11px; border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); color: var(--ap-text2); font: 400 13px var(--ap-font-ui); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.fx-btn svg { width: 15px; height: 15px; color: var(--ap-mute); }
+.fx-btn:hover, .fx-btn.is-on { background: var(--ap-hover); color: var(--ap-strong); }
+.fx-note { margin: 0; padding: 10px 24px; border-bottom: 1px solid var(--ap-line); font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+:is(.pg-search, .pg-chips button, .pg-ico, .fx-btn):focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }

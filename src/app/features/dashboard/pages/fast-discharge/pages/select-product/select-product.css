@@ -1,0 +1,57 @@
+/* Trámites: opción con casilla */
+.fd-opts { max-width: 880px; }
+.fd-opt { height: 44px; min-height: 0; padding: 0 14px; }
+.fd-opt.is-on { color: var(--ap-strong); }
+.fd-opt:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.fd-check { flex: none; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--ap-line2); display: grid; place-items: center; }
+.fd-check svg { width: 12px; height: 12px; stroke: transparent; stroke-width: 2.6; }
+.fd-opt.is-on .fd-check { background: var(--ap-strong); border-color: var(--ap-strong); }
+.fd-opt.is-on .fd-check svg { stroke: var(--ap-bg); }
+.fd-err-up { display: block; margin-top: -8px; }
+
+/* Desplegable con flecha propia (como ui-select) */
+.fd-selw { position: relative; display: block; }
+.fd-selw::after { content: ''; position: absolute; right: 12px; top: 12px; width: 14px; height: 14px; pointer-events: none; background: var(--ap-mute);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fd-selw > select { appearance: none; padding: 0 32px 0 12px; }
+
+/* Fee: deslizador con su valor */
+.fd-fee { display: flex; flex-direction: column; gap: 4px; }
+.fd-fee > div { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ap-mute); }
+.fd-fee > div:first-child { font-size: 14px; font-weight: 500; color: var(--ap-text); }
+.fd-fee b { font-size: 14px; font-weight: 700; color: var(--ap-strong); }
+.fd-fee input { appearance: none; width: 100%; height: 4px; margin: 0; border-radius: 4px; outline: none; cursor: pointer;
+  background: linear-gradient(to right, var(--ap-strong) var(--v), var(--ap-line2) var(--v)); }
+.fd-fee input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ap-strong); border: 2px solid var(--ap-card); box-shadow: 0 0 0 1px var(--ap-strong); cursor: pointer; }
+.fd-fee input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ap-strong); border: 2px solid var(--ap-card); box-shadow: 0 0 0 1px var(--ap-strong); cursor: pointer; }
+.fd-fee input:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 4px; }
+
+/* Precios resultantes */
+.fd-ptab { border: 1px solid var(--ap-line); border-radius: var(--ap-r); overflow: auto; }
+.fd-ptab:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.fd-ptab table { width: 100%; border-collapse: collapse; font-size: var(--ap-fs-sm); }
+.fd-ptab th { padding: 8px 12px; text-align: left; font-weight: 600; color: var(--ap-mute); }
+.fd-ptab th span { font-weight: 400; }
+.fd-ptab td { padding: 8px 12px; border-top: 1px solid var(--ap-line); color: var(--ap-text); }
+.fd-ptab .r { text-align: right; }
+.fd-ptab .is-b { font-weight: 600; }
+.fd-ptab .is-m { color: var(--ap-mute); }
+.fd-ptab .is-s { color: var(--ap-strong); }
+.fd-ptab td.is-s { font-weight: 500; }
+
+/* Lo que supone: dos tarjetas y el resumen de consumo */
+.fd-res { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.fd-card { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border: 1px solid var(--ap-line); border-radius: var(--ap-r); background: var(--ap-card); }
+.fd-card p { margin: 0; }
+.fd-card__l { font-size: var(--ap-fs-sm); font-weight: 500; color: var(--ap-mute); }
+.fd-card__v { display: flex; align-items: flex-end; gap: 6px; }
+.fd-card__v b { font: 500 26px/32px var(--ap-font-num); color: var(--ap-strong); }
+.fd-card__v span { margin-bottom: 2px; font-size: 14px; color: var(--ap-mute); }
+.fd-card__s { font-size: 14px; font-weight: 600; color: var(--ap-text); }
+.fd-card__n { font-size: 12px; color: var(--ap-mute); }
+.fd-sum { display: flex; gap: 12px; }
+.fd-sum > div { flex: 1; padding: 10px 14px; border: 1px solid var(--ap-line); border-radius: var(--ap-r); font-size: 14px; }
+.fd-sum p { margin: 0; }
+.fd-sum p:first-child { font-size: 12px; color: var(--ap-mute); }
+.fd-sum b { font-weight: 600; color: var(--ap-text); }
+.fd-sum i { font-size: 12px; color: var(--ap-mute); }

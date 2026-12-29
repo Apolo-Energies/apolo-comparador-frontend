@@ -1,47 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { getUserRoles } from '../../../../../../../core/helpers/auth.utils';
-
-const INPUT_CLS  = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all';
-const SELECT_CLS = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all cursor-pointer';
-const PHONE_SELECT_CLS = 'shrink-0 px-2 py-2.5 text-sm rounded-l-lg border border-r-0 bg-card border-border text-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all cursor-pointer';
-const PHONE_NUMBER_CLS = 'flex-1 min-w-0 px-4 py-2.5 text-sm rounded-r-lg border bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all';
-
-// Mismo catálogo/patrón de teléfono que fast-discharge/pages/data/data.ts.
-const PHONE_COUNTRIES = [
-  { code: '+34',  flag: '🇪🇸', name: 'España'     },
-  { code: '+591', flag: '🇧🇴', name: 'Bolivia'     },
-  { code: '+52',  flag: '🇲🇽', name: 'México'      },
-  { code: '+54',  flag: '🇦🇷', name: 'Argentina'   },
-  { code: '+57',  flag: '🇨🇴', name: 'Colombia'    },
-  { code: '+56',  flag: '🇨🇱', name: 'Chile'       },
-  { code: '+51',  flag: '🇵🇪', name: 'Perú'        },
-  { code: '+58',  flag: '🇻🇪', name: 'Venezuela'   },
-  { code: '+593', flag: '🇪🇨', name: 'Ecuador'     },
-  { code: '+1',   flag: '🇺🇸', name: 'EE.UU.'      },
-  { code: '+44',  flag: '🇬🇧', name: 'Reino Unido' },
-  { code: '+351', flag: '🇵🇹', name: 'Portugal'    },
-  { code: '+212', flag: '🇲🇦', name: 'Marruecos'   },
-];
-
-const PHONE_SPLIT_CODES = PHONE_COUNTRIES
-  .slice()
-  .sort((a, b) => b.code.length - a.code.length);
-
-function splitPhone(phone: string): { code: string; local: string } {
-  const match = PHONE_SPLIT_CODES.find(c => phone.startsWith(c.code));
-  return match
-    ? { code: match.code, local: phone.slice(match.code.length) }
-    : { code: '+34', local: phone };
-}
+import { PHONE_COUNTRIES, splitPhone } from '../../../../fast-discharge/pages/data/data.helpers';
 
 @Component({
   selector: 'app-arg-cliente-page',
-  imports: [ButtonComponent],
   templateUrl: './cliente-page.html',
+  styleUrl: '../../../../fast-discharge/alta-campos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientePage {
@@ -54,10 +21,6 @@ export class ClientePage {
   readonly isMaster = computed(() => getUserRoles(this.auth.currentUser()).includes('Master'));
 
   readonly draft = this.store.draft;
-  readonly inputCls  = INPUT_CLS;
-  readonly selectCls = SELECT_CLS;
-  readonly phoneSelectCls = PHONE_SELECT_CLS;
-  readonly phoneNumberCls = PHONE_NUMBER_CLS;
   readonly phoneCountries = PHONE_COUNTRIES;
 
   private readonly initialPhone = splitPhone(this.store.draft().phoneNumber);

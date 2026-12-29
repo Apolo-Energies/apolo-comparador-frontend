@@ -1,0 +1,38 @@
+/* Revisión del alta de luz: cifras y bloques con la rejilla de la ficha del prototipo (fp-kpis, fp-cell--2, fp-dl). */
+.fd-kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ap-line); }
+.fd-kp > div { min-width: 0; padding: 20px var(--ap-pad-x); }
+.fd-kp > div + div { border-left: 1px solid var(--ap-line); }
+.fd-kp .np-num small { margin-left: 4px; font-size: var(--ap-fs-sm); letter-spacing: 0; }
+.fd-num--t { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-sub { margin: 2px 0 0; font-size: 12px; color: var(--ap-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.fd-rdl .fd-cell__h { height: 18px; margin-bottom: 8px; }
+.fd-rdl dl { margin: 8px 0 18px; }
+.fd-rdl dl > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 40px; border-top: 1px solid var(--ap-line); font-size: 13px; line-height: 18px; }
+.fd-rdl dl > div:first-child { border-top: 0; }
+.fd-rdl dt { flex: none; color: var(--ap-mute); }
+.fd-rdl dd { margin: 0; min-width: 0; text-align: right; color: var(--ap-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-empty { margin: 10px 0 0; font-size: 13px; color: var(--ap-mute); }
+
+.fd-act { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 6px 0 0; }
+.fd-date { width: 200px; }
+.fd-hint { margin: 0; font-size: 12px; color: var(--ap-mute); }
+
+@media (max-width: 1180px) {
+  .fd-kp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fd-kp > div:nth-child(3) { border-left: 0; }
+  .fd-kp > div:nth-child(n + 3) { border-top: 1px solid var(--ap-line); }
+  .fd-pair { grid-template-columns: 1fr; }
+}
+
+/* Ventana de estado del envío (fd-modal / fd-dialog del prototipo) */
+.fd-state-dlg { width: min(420px, calc(100vw - 48px)); border-radius: var(--ap-r-xl); box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
+.fd-state-dlg::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur(2px); }
+.fd-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px 28px; text-align: center; }
+.fd-state h2 { margin: 8px 0 0; font: 500 18px/24px var(--ap-font-num); color: var(--ap-strong); }
+.fd-state p { margin: 0; font-size: 13px; color: var(--ap-text2); }
+.fd-big-ok { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ap-st-ok); }
+.fd-big-ok svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fd-spin { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ap-line2); border-top-color: var(--ap-strong); animation: ap-spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .fd-spin { animation-duration: 2.4s; } }

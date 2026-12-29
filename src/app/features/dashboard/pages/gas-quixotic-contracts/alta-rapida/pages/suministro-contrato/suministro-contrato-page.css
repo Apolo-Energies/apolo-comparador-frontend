@@ -1,0 +1,5 @@
+/* Avisos del alta de gas (colores de Tailwind del prototipo: ámbar y rojo, con su variante oscura) */
+.fd-gnote { margin-top: 4px; padding: 8px 12px; border: 1px solid; border-radius: var(--ap-r); font-size: 12px;
+  & p { margin: 0; } & p + p { margin-top: 2px; } & b { font-weight: 600; } }
+.fd-gnote--warn { border-color: oklch(92.4% .12 95.746); background: light-dark(oklch(98.7% .022 95.277), oklch(41.4% .112 45.904 / .2)); color: light-dark(oklch(55.5% .163 48.998), #F59E0B); }
+.fd-gnote--err { border-color: oklch(88.5% .062 18.334); background: light-dark(oklch(97.1% .013 17.38), oklch(39.6% .141 25.723 / .2)); color: light-dark(oklch(50.5% .213 27.518), var(--ap-red)); }
