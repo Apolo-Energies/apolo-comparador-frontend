@@ -1,5 +1,3 @@
-import { LucideIconData, Users, FileText, MapPin, SlidersHorizontal } from 'lucide-angular';
-
 export interface CrmVideo {
   title:       string;
   description: string;
@@ -18,9 +16,7 @@ export interface SupportTopic {
   /** Etiqueta corta del switch (ej. "Tarifas Luz" en vez de "Tarifas De Luz"). */
   switchLabel:   string;
   tag:           string;
-  icon:          LucideIconData;
   videos?:       CrmVideo[];
-  excelPreview?: true;
   /** Muestra las tarifas activas de Apolo (BD) en vez de vídeos. */
   tariffs?:      'luz' | 'gas';
 }
@@ -64,23 +60,20 @@ export const SUPPORT_TOPICS: SupportTopic[] = [
     title:       'CRM',
     switchLabel: 'CRM',
     tag:         'Aprende a usar el CRM y todo su potencial',
-    icon:        Users,
     videos:      CRM_VIDEOS,
   },
   {
-    key:          'luz',
-    title:        'Tarifas de luz',
-    switchLabel:  'Tarifas Luz',
-    tag:          'Productos de luz activos en Apolo',
-    icon:         FileText,
-    tariffs:      'luz',
+    key:         'luz',
+    title:       'Tarifas de luz',
+    switchLabel: 'Tarifas Luz',
+    tag:         'Productos de luz activos en Apolo',
+    tariffs:     'luz',
   },
   {
     key:         'gas',
     title:       'Tarifas de gas',
     switchLabel: 'Tarifas Gas',
     tag:         'Productos de gas activos en Apolo',
-    icon:        MapPin,
     tariffs:     'gas',
   },
   {
@@ -88,7 +81,6 @@ export const SUPPORT_TOPICS: SupportTopic[] = [
     title:       'Comparador',
     switchLabel: 'Comparador',
     tag:         'Cómo usar el comparador',
-    icon:        SlidersHorizontal,
     videos: [
       {
         title:       'Comparador',
@@ -129,4 +121,21 @@ export const TARIFF_PROVIDER_ID = 1;
 export function youtubeThumbnail(url: string): string {
   const id = url.split('/').pop()?.split('?')[0] ?? '';
   return `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
+}
+
+/** Una URL de embed sin id es un vídeo que aún no está grabado. */
+export function hasVideoId(url: string): boolean {
+  return !!url.split('/').pop()?.split('?')[0];
+}
+
+const TOPIC_ICONS: Record<string, string> = {
+  crm:        'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  luz:        'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
+  gas:        'M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z',
+  comparador: 'M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4',
+};
+
+/** Trazo SVG (viewBox 24) del icono de cada tema. */
+export function topicIconPath(key: string): string {
+  return TOPIC_ICONS[key] ?? 'M12 3v18M3 12h18';
 }

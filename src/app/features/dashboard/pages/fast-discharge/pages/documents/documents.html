@@ -1,13 +1,14 @@
 <ui-alert />
 
 <div class="fd-step">
-<header class="fd-h">
-  <p class="fd-k">Paso 4 de 5</p>
-  <h1>Documentación</h1>
-  <p>Sube los documentos del titular. Valen PDF o foto (JPG, PNG o WEBP).</p>
-</header>
-  <section class="fp-cell">
-    <div class="fp-h"><p class="fp-lbl">Documentos del titular</p><span>{{ progress() }} % completado</span></div>
+  <header class="fd-h">
+    <p class="fd-k">Paso 4 de 5</p>
+    <h1>Documentación</h1>
+    <p>Sube los documentos del titular. Valen PDF o foto (JPG, PNG o WEBP).</p>
+  </header>
+
+  <section class="fd-cell" aria-labelledby="fd-docs-t">
+    <div class="fd-cell__h"><h2 id="fd-docs-t">Documentos del titular</h2><span>{{ progress() }} % completado</span></div>
     <app-form-document [isCompany]="isCompany()" [documents]="documents()" (fileSelect)="onFileSelect($event)" />
   </section>
   <div class="fd-foot">

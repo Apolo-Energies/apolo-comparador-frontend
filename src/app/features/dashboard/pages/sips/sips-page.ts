@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, isDevMode, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { SipsChartComponent, SIPS_PAL, SipsSerie } from './components/sips-chart/sips-chart';
-import { NocheToneService } from '../../../../layout/noche-tone.service';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertService, ComboboxComponent } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
-import { DownloadIcon, SearchIcon, UiIconSource } from '@apolo-energies/icons';
 import { SipsService } from '../../../../core/services/sips.service';
 import { UserService } from '../../../../core/services/user.service';
 import { environment } from '../../../../../environments/environment';
@@ -14,6 +11,9 @@ import { SipsRecipientController } from './sips-recipient.controller';
 import { SipsConsumo, SipsPs } from '../../../../core/models/sips.model';
 import { getMonthlyStackedChartData, MonthlyRowDatum } from '../../../../shared/utils/chart.utils';
 import { buildPeriodSummary, buildPowerData, buildTrend, parseCupsInput } from './sips-page.helpers';
+import { SipsChartComponent, SipsSerie } from '../../../../shared/ui/charts/sips-chart';
+import { saveBlob } from '../../../../core/helpers/download.utils';
+import { fmtInt, nfUpTo2 } from '../../../../core/helpers/format';
 
 // A partir de acá el backend genera el Excel en segundo plano y lo manda por correo.
 const MULTI_EXCEL_EMAIL_THRESHOLD = 30;
@@ -23,7 +23,7 @@ const MULTI_EXCEL_EMAIL_THRESHOLD = 30;
   standalone: true,
   imports: [ComboboxComponent, RouterLink, SipsChartComponent],
   templateUrl: './sips-page.html',
-  styleUrl: './sips-page.scss',
+  styleUrl: './sips-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SipsPageComponent {
@@ -45,15 +45,14 @@ export class SipsPageComponent {
 
   constructor() {
     if (this.isMaster()) this.recipient.loadUsers();
+    // ?cups= (p. ej. desde un contrato) deja el CUPS escrito, listo para consultar.
+    const fromLink = inject(ActivatedRoute).snapshot.queryParamMap.get('cups');
+    if (fromLink) this.cups.set(fromLink.trim().toUpperCase());
   }
 
   onRecipientChange(value: string | number): void {
     this.recipient.onRecipientChange(value);
   }
-
-  //readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon, size: 16 };
-  readonly downloadIcon: UiIconSource = { type: 'apolo', icon: DownloadIcon, size: 16 };
-  readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon, size: 16 };
 
   readonly cups = signal('');
   readonly loading = signal(false);
@@ -76,86 +75,52 @@ export class SipsPageComponent {
   private readonly rawPs = signal<SipsPs | null>(null);
   private readonly rawConsumos = signal<SipsConsumo[]>([]);
 
-  readonly mappedPs = computed(() => this.rawPs());
+  readonly ps = this.rawPs.asReadonly();
 
   private readonly periodSummary = computed(() => buildPeriodSummary(this.rawConsumos()));
-
-  readonly donutData = computed(() => this.periodSummary().periods);
-  readonly donutTotal = computed(() => `${this.periodSummary().totalFormatted.toLocaleString('es-ES')} kWh`);
   readonly trend = computed(() => buildTrend(this.rawConsumos()));
-
-  // aquí ya usas la función nueva con últimos 12 meses
-  readonly monthlyRows = computed<MonthlyRowDatum[]>(() =>
-    getMonthlyStackedChartData(this.rawConsumos())
-  );
-
+  /** Últimos 12 meses, apilados por periodo. */
+  readonly monthlyRows = computed<MonthlyRowDatum[]>(() => getMonthlyStackedChartData(this.rawConsumos()));
   readonly powerData = computed(() => {
     const ps = this.rawPs();
     return ps ? buildPowerData(ps) : [];
   });
 
-  readonly showCharts = computed(() => !!this.rawPs() && this.donutData().length > 0);
-
-  // ── Rediseño (16-12-2026): tres versiones de resultados con selector ──
-  readonly ps = this.rawPs.asReadonly();
-  private readonly tone = inject(NocheToneService).tone;
-  get colors(): string[] { return SIPS_PAL[this.tone()].per; }
-  readonly svs = [{ id: '1', l: 'Ficha' }, { id: '2', l: 'Panel' }, { id: '3', l: 'Pestañas' }];
-  readonly sv = signal((() => { try { return localStorage.getItem('apolo-sips-v') ?? '1'; } catch { return '1'; } })());
-  setSv(v: string): void { this.sv.set(v); try { localStorage.setItem('apolo-sips-v', v); } catch { /* sin almacenamiento */ } }
-  readonly tabs = [{ id: 'resumen', l: 'Resumen' }, { id: 'consumo', l: 'Consumo' }, { id: 'potencia', l: 'Potencias' }, { id: 'datos', l: 'Datos' }];
-  readonly tab = signal('resumen');
-  private readonly nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
-  private readonly nf2 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
-  fmtN(v: number): string { return this.nf.format(Math.round(v)); }
-  fmtKw(v: number | null | undefined): string { return v ? `${this.nf2.format(v)} kW` : '—'; }
-  periodIdx(l: string): number { return Math.max(0, Number(l.replace('P', '')) - 1); }
+  // ── Cifras del resultado ──
+  readonly anual = computed(() => this.periodSummary().totalFormatted);
+  readonly meses = computed(() => Math.min(12, this.monthlyRows().length));
+  readonly media = computed(() => (this.meses() ? this.anual() / this.meses() : 0));
   readonly mesLabels = computed(() => this.monthlyRows().map(r => r.month));
   readonly series = computed<SipsSerie[]>(() => (['P1', 'P2', 'P3', 'P4', 'P5', 'P6'] as const)
     .map(k => ({ label: k, values: this.monthlyRows().map(r => r[k] ?? 0) }))
     .filter(s => s.values.some(v => v > 0)));
-  readonly anual = computed(() => this.periodSummary().totalFormatted);
-  readonly meses = computed(() => Math.min(12, this.monthlyRows().length));
-  readonly media = computed(() => this.meses() ? this.anual() / this.meses() : 0);
-  readonly perLabels = computed(() => this.donutData().map(d => d.label));
-  readonly perValues = computed(() => this.donutData().map(d => d.value));
-  readonly perRows = computed(() => { const t = this.anual() || 1; return this.donutData().map(d => ({ ...d, pct: Math.round(d.value / t * 100) })); });
-  readonly powRows = computed(() => { const d = this.powerData(); const m = Math.max(...d.map(x => x.value), 0) || 1; return d.map(x => ({ ...x, pct: Math.round(x.value / m * 100) })); });
-  readonly potMax = computed(() => { const w = this.rawPs()?.potenciaMaximaBIEW; return w ? `${this.nf2.format(w / 1000)} kW` : '—'; });
+  readonly perLabels = computed(() => this.periodSummary().periods.map(d => d.label));
+  readonly perValues = computed(() => this.periodSummary().periods.map(d => d.value));
+  readonly perRows = computed(() => {
+    const t = this.anual() || 1;
+    return this.periodSummary().periods.map(d => ({ ...d, pct: Math.round((d.value / t) * 100) }));
+  });
+  readonly powRows = computed(() => {
+    const d = this.powerData();
+    const m = Math.max(...d.map(x => x.value), 0) || 1;
+    return d.map(x => ({ ...x, pct: Math.round((x.value / m) * 100) }));
+  });
+  readonly potMax = computed(() => {
+    const w = this.rawPs()?.potenciaMaximaBIEW;
+    return w ? `${this.nf2.format(w / 1000)} kW` : '—';
+  });
 
-  /** En esta copia local (21-12-2026): un CUPS de ejemplo que no llama a SIPS. ?demo=1 lo abre ya consultado. */
-  static readonly DEMO_CUPS = 'ES0021000007824612DD';
-  readonly demoOn = isDevMode();
-  private readonly _demo = (() => {
-    if (!isDevMode() || typeof location === 'undefined' || !new URLSearchParams(location.search).has('demo')) return;
-    queueMicrotask(() => { this.cups.set(SipsPageComponent.DEMO_CUPS); this.loadDemo(); });
-  })();
-  private readonly _fromLink = (() => {
-    if (typeof location === 'undefined') return;
-    const c = new URLSearchParams(location.search).get('cups');
-    if (c) queueMicrotask(() => this.cups.set(c));
-  })();
-  useDemoCups(): void { this.cups.set(SipsPageComponent.DEMO_CUPS); this.error.set(null); }
-  private loadDemo(): void {
-    const cups = SipsPageComponent.DEMO_CUPS;
-    this.cups.set(cups);
-    this.rawPs.set({
-      cups, codigoPostalPS: '46100', municipioPS: 'Burjassot', codigoProvinciaPS: '46',
-      nombreEmpresaDistribuidora: 'I-DE REDES ELÉCTRICAS INTELIGENTES', codigoTarifaATREnVigor: '2.0TD',
-      codigoTensionV: '230', potenciaMaximaBIEW: 6928,
-      potenciaContratadaP1: 5.75, potenciaContratadaP2: 5.75, potenciaContratadaP3: 0,
-      potenciaContratadaP4: 0, potenciaContratadaP5: 0, potenciaContratadaP6: 0,
-    });
-    const base = [310, 280, 295, 260, 240, 300, 380, 410, 330, 270, 285, 350, 320, 290];
-    this.rawConsumos.set(base.map((k, i) => {
-      const d = new Date(2025, i, 1); const f = new Date(2025, i + 1, 0);
-      const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-      return { cups, fechaInicio: iso(d), fechaFin: iso(f),
-        energiaP1: k * 260, energiaP2: k * 250, energiaP3: k * 490, energiaP4: 0, energiaP5: 0, energiaP6: 0,
-        potenciaP1: 0, potenciaP2: 0, potenciaP3: 0, potenciaP4: 0, potenciaP5: 0, potenciaP6: 0 };
-    }));
+  private readonly nf2 = nfUpTo2;
+  fmtN(v: number): string { return fmtInt(v); }
+  fmtKw(v: number | null | undefined): string { return v ? `${this.nf2.format(v)} kW` : '—'; }
+
+  /** Enter consulta si hay un solo CUPS; con varios deja escribir otra línea. Respeta el IME. */
+  onCupsEnter(ev: Event): void {
+    const e = ev as KeyboardEvent;
+    if (e.shiftKey || e.isComposing || e.keyCode === 229 || !this.isSingle()) return;
+    e.preventDefault();
+    this.onConsultar();
   }
-  readonly hasData = computed(() => !!this.rawPs());
 
   onCupsInput(el: HTMLTextAreaElement): void {
     this.cups.set(el.value);
@@ -178,11 +143,6 @@ export class SipsPageComponent {
     this.loading.set(true);
     this.globalLoading.start();
     this.error.set(null);
-
-    if (this.demoOn && cups === SipsPageComponent.DEMO_CUPS) {
-      setTimeout(() => { this.loadDemo(); this.loading.set(false); this.globalLoading.stop(); }, 1400);
-      return;
-    }
 
     this.sipsService.getByCups(cups).subscribe({
       next: ({ ps, consumos }) => {
@@ -219,7 +179,7 @@ export class SipsPageComponent {
   }
 
   onExport(): void {
-    // Invocado desde la info-card de un CUPS ya consultado.
+    // Excel del CUPS ya consultado.
     const ps = this.rawPs();
     if (ps?.cups) this.exportSingle(ps.cups);
   }
@@ -272,12 +232,7 @@ export class SipsPageComponent {
   }
 
   private triggerDownload(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, filename);
   }
 
   onComparativa(): void {
@@ -289,7 +244,6 @@ export class SipsPageComponent {
   }
 
   onClear(): void {
-    this.tab.set('resumen');
     this.cups.set('');
     this.rawPs.set(null);
     this.rawConsumos.set([]);

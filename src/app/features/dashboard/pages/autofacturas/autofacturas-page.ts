@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PillTone } from '../../../../shared/ui/pill/pill';
 import { PagerComponent } from '../../../../shared/ui/pager/pager';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '@apolo-energies/auth';
@@ -17,20 +16,22 @@ import {
   Impuesto,
   EstadoSincronizacion,
 } from '../../../../core/models/autofactura.model';
+import { saveBlob } from '../../../../core/helpers/download.utils';
+import { PopoverDirective } from '../../../../shared/ui/popover/popover';
 
 type Vista = 'mes' | 'colaborador';
 
 @Component({
   selector: 'app-autofacturas-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, PagerComponent],
+  imports: [CommonModule, FormsModule, PagerComponent, PopoverDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './autofacturas-page.html',
+  styleUrl: './autofacturas-page.css',
 })
 export class AutofacturasPageComponent implements OnInit {
   private readonly service = inject(AutofacturaService);
   private readonly auth    = inject(AuthService);
-  private readonly host    = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Master ve todas (con buscador y vista por colaborador); el resto solo las suyas ("Mis autofacturas"). */
@@ -42,14 +43,7 @@ export class AutofacturasPageComponent implements OnInit {
   protected readonly busqueda  = signal<string>('');
   /** Paginación en cliente (las filas del mes ya vienen completas). */
   protected readonly pagina    = signal(1);
-  protected readonly tamPagina = signal(15);
-  private readonly ajusteFilas = effect((onCleanup) => {
-    const el = this.tablaScroll()?.nativeElement;
-    if (!el) return;
-    const ro = new ResizeObserver(() => this.ajustarFilas());
-    ro.observe(el);
-    onCleanup(() => ro.disconnect());
-  });
+  protected readonly tamPagina = signal(10);
   protected readonly loading   = signal(false);
   protected readonly error     = signal<string | null>(null);
   protected readonly generadoEn = signal<string | null>(null);
@@ -217,17 +211,6 @@ export class AutofacturasPageComponent implements OnInit {
     this.cerrarCalendario(trigger);
   }
 
-  /** Cierra el calendario al pulsar fuera de él (light dismiss). */
-  @HostListener('document:pointerdown', ['$event'])
-  protected onDocPointerDown(ev: PointerEvent): void {
-    if (!this.calAbierto()) return;
-    const cal = this.host.nativeElement.querySelector('#af-cal');
-    const trigger = this.host.nativeElement.querySelector('[aria-controls="af-cal"]');
-    const t = ev.target as Node;
-    if (cal?.contains(t) || trigger?.contains(t)) return;
-    this.calAbierto.set(false);
-  }
-
   // ── Impuesto: IVA 21% (EE) o IGIC 7% para colaboradores de Canarias (spec 006) ──
   /** "IVA 21%" / "IGIC 7%". Sin dato (respuesta antigua) ⇒ IVA 21%. */
   protected impuestoTxt(x: { impuesto?: Impuesto; impuestoPct?: number } | null | undefined): string {
@@ -353,24 +336,11 @@ export class AutofacturasPageComponent implements OnInit {
   protected paginaMes(): AutofacturaFila[] { return this.trozo(this.filasPorMes()); }
   protected paginaColab(): DelegacionIndex[] { return this.trozo(this.delegacionesFiltradas()); }
 
-  /** Si la persona elige un tamaño en "Filas", se respeta; si no, se calcula para que quepa sin scroll. */
-  private tamManual = false;
-  protected cambiarTam(n: number, manual = false): void {
-    if (manual) this.tamManual = true;
+  /** Filas por página elegidas en el pie de la tabla. */
+  protected cambiarTam(n: number): void {
     if (n === this.tamPagina()) return;
     this.tamPagina.set(n);
     this.pagina.set(1);
-  }
-
-  /** Filas que caben en el alto disponible de la tabla (escritorio), para que no haya scroll. */
-  private readonly tablaScroll = viewChild<ElementRef<HTMLElement>>('tablaScroll');
-  private ajustarFilas(): void {
-    const el = this.tablaScroll()?.nativeElement;
-    if (!el || this.tamManual || !window.matchMedia('(min-width: 1024px)').matches) return;
-    const thead = el.querySelector('thead')?.getBoundingClientRect().height ?? 44;
-    const fila = el.querySelector<HTMLElement>('tbody > tr:not(.ui-table__detail)')?.getBoundingClientRect().height || 57;
-    const caben = Math.floor((el.clientHeight - thead - 1) / fila);
-    if (caben >= 3) this.cambiarTam(caben);
   }
 
   protected delegacionesFiltradas(): DelegacionIndex[] {
@@ -430,12 +400,7 @@ export class AutofacturasPageComponent implements OnInit {
     this.descargandoId.set(af.idAutoFactura);
     this.service.downloadPdf(af.idAutoFactura).subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `Autofactura_${af.referencia || af.idAutoFactura}.pdf`;
-        link.click();
-        URL.revokeObjectURL(url);
+        saveBlob(blob, `Autofactura_${af.referencia || af.idAutoFactura}.pdf`);
         this.descargandoId.set(null);
       },
       error: (err: HttpErrorResponse) => {
@@ -466,7 +431,7 @@ export class AutofacturasPageComponent implements OnInit {
   }
 
   /** Cobrada = verde (ok), Emitida = azul (informativo), Simulada y otros = gris. */
-  protected estadoTone(e: string): PillTone {
+  protected estadoTone(e: string): 'success' | 'info' | 'neutral' {
     switch ((e || '').toUpperCase()) {
       case 'C': return 'success';
       case 'E': return 'info';

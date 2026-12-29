@@ -1,0 +1,14 @@
+/* Integración API: marcado de develop con las reglas comunes del prototipo (títulos, campo, botón principal y enlace en gris). */
+:host {
+  --color-blue-500: oklch(55.2% 0.016 285.938);
+}
+.bg-card { background-color: var(--ap-card); }
+:is(h1, h2) { color: var(--ap-strong); }
+:is(h1, h2) { font-family: var(--ap-font-num); letter-spacing: -0.01em; }
+:host ::ng-deep ui-input label { color: var(--ap-text2); }
+:host ::ng-deep ui-input input { background-color: var(--ap-card); border-color: var(--ap-line2); color: var(--ap-text); border-radius: var(--ap-r); font-family: var(--ap-font-ui); }
+:host ::ng-deep ui-input input::placeholder { color: var(--ap-soft); }
+:host ::ng-deep ui-input input:focus { border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); outline: none; }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled) { background-color: var(--ap-btn); color: var(--ap-btn-t); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled):hover { background-color: var(--ap-btn-h); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:disabled { background-color: var(--ap-raise); color: var(--ap-soft); }

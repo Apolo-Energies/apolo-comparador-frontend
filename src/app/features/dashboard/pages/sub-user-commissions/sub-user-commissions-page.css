@@ -1,0 +1,5 @@
+/* Comisiones de comerciales: tabla y campo con el aspecto del prototipo. */
+/* Campo de comisión (.pe-in del prototipo, con la regla común de campos encima). */
+.pe-in { height: 28px; padding: 0 6px; border: 1px solid var(--ap-line2); border-radius: var(--ap-r); background: var(--ap-card); font: 500 13px var(--ap-font-num); color: var(--ap-text); }
+.pe-in::placeholder { color: var(--ap-soft); }
+.pe-in:focus { outline: none; border-color: var(--ap-focus); box-shadow: 0 0 0 3px var(--ap-ring); }

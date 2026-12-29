@@ -1,4 +1,4 @@
-import { AccountHubNavComponent } from '../../../../shared/components/account-hub-nav/account-hub-nav';
+import { AccountPgNavComponent } from '../../../../shared/components/account-pg-nav/account-pg-nav';
 import {
   AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef,
   Component, inject, signal, TemplateRef, ViewChild, PLATFORM_ID,
@@ -16,12 +16,13 @@ import { TableSkeletonComponent } from '../../../../shared/components/table-skel
 @Component({
   selector: 'app-my-commercials',
   standalone: true,
-  imports: [AccountHubNavComponent, 
+  imports: [AccountPgNavComponent,
     DataTableComponent, ButtonComponent, AlertComponent,
     UserActionsMenuComponent, TableSkeletonComponent,
     AddCommercialModalComponent,
   ],
   templateUrl: './my-commercials-page.html',
+  styleUrl: './my-commercials-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyComercialsPage implements AfterViewInit {

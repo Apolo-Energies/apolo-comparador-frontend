@@ -15,7 +15,7 @@
   <div class="flex items-center gap-3">
 
     <!-- Editar -->
-    <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+    <button type="button" class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
       (click)="onEdit(row)">
       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -26,7 +26,7 @@
     </button>
 
     <!-- Ver PDF -->
-    <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-blue-400 transition-colors"
+    <button type="button" class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-zinc-400 transition-colors"
       (click)="onViewPdf(row)">
       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -39,7 +39,7 @@
     </button>
 
     <!-- Avisar a los colaboradores (informativo) -->
-    <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary-button transition-colors"
+    <button type="button" class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary-button transition-colors"
       title="Enviar a los colaboradores un aviso informativo de los cambios de esta versión"
       (click)="onNotify(row)">
       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
@@ -51,14 +51,14 @@
     </button>
 
     <!-- Historial -->
-    <button class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+    <button type="button" class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       (click)="onHistory(row)">
       <lib-apolo-icons [icon]="noteIcon" class="flex items-center" />
       Historial
     </button>
 
     <!-- Activar / Desactivar -->
-    <button class="inline-flex items-center gap-1 text-xs transition-colors"
+    <button type="button" class="inline-flex items-center gap-1 text-xs transition-colors"
       [class.text-red-400]="row.isActive"
       [class.hover:text-red-300]="row.isActive"
       [class.text-green-400]="!row.isActive"

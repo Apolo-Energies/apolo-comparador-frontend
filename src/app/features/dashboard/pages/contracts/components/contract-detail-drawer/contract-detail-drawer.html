@@ -1,111 +1,36 @@
-<ng-template #body>
-  @if (client(); as c) {
-    @if (mode() === 'pagina' && c.Origen !== 'quixotic') {
-      <ng-container [ngTemplateOutlet]="fichaPage" [ngTemplateOutletContext]="{ $implicit: c }" />
-    } @else {
-    <!-- ===================== CABECERA (3 versiones) ===================== -->
-    <div class="dd" [attr.data-v]="dv()" [class.dd--wide]="wide()" [attr.data-mode]="mode()">
-    @if (wide()) {
+@if (client(); as c) {
+  @if (c.Origen === 'quixotic') {
+    <!-- Gas (Quixotic): la ficha clásica a página completa (dd-page del prototipo); los datos vienen en la propia fila -->
+    <div class="dd">
       <div class="dd-top">
-        @if (mode() === 'pagina') {
-          <button type="button" class="dd-back" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
-        } @else {
-          <span class="dd-eyebrow">Ficha del servicio</span>
-        }
+        <button type="button" class="dd-back" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
         <div class="dd-nav">
           @if (pos()) { <span>{{ pos() }}</span> }
           <button type="button" class="dd-arrow" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button type="button" class="dd-arrow" [disabled]="!hasNext()" (click)="next.emit()" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-          @if (mode() !== 'pagina') { <button type="button" class="dd-x" (click)="closeDrawer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button> }
         </div>
       </div>
       <aside class="dd-aside">
-        <div class="dd-h3__card">
+        <div class="dd-card">
           <span class="dd-eyebrow">Cliente</span>
-          <h2 class="dd-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h2>
+          <h1 class="dd-name" tabindex="-1">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
           <p class="dd-sub"><span class="dd-mono">{{ c.NIF || '—' }}</span></p>
-          <div class="dd-h3__big"><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
-          <div class="dd-h3__ests">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
+          <div class="dd-big"><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
+          <div class="dd-ests">@for (e of estadoEntries(c); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
         </div>
         <div class="dd-dates">
           <div><span>Fecha de inicio</span><b>{{ c.FechaInicio ? fmtDate(c.FechaInicio) : 'Sin fecha' }}</b></div>
           <div><span>Fecha de baja</span><b>{{ c.FechaFin ? fmtDate(c.FechaFin) : 'Sin fecha' }}</b></div>
         </div>
-        <dl class="dd-facts2">
-          @if (mode() !== 'pagina') { <div><dt>Servicios</dt><dd>{{ c.NumServicios }}</dd></div> }
+        <dl class="dd-facts">
           <div><dt>Próximo vencimiento</dt><dd>{{ fmtDate(c.ProximoVencimiento) }}</dd></div>
           <div><dt>Último movimiento</dt><dd>{{ fmtDate(c.UltimoMovimiento) }}</dd></div>
           <div><dt>Comercial</dt><dd>{{ c.NombreComercialCliente || '—' }}</dd></div>
           <div><dt>Colaborador</dt><dd>{{ c.NombreDelegacion || '—' }}</dd></div>
         </dl>
       </aside>
-    } @else {
-    @switch (dv()) {
-      @case ('2') {
-        <header class="dd-h2">
-          <div class="dd-h2__row">
-            <div class="dd-h2__ico" aria-hidden="true">{{ ini(c.RazonSocialCliente || c.NombreCliente) }}</div>
-            <div class="dd-h2__id">
-              <h2 class="dd-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h2>
-              <p class="dd-sub"><span class="dd-mono">{{ c.NIF || '—' }}</span>@if (c.NombreComercialCliente) {<i class="dd-sep"></i>{{ c.NombreComercialCliente }}}</p>
-            </div>
-            <button type="button" class="dd-x" (click)="closeDrawer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-          </div>
-          <div class="dd-strip">
-            <div><span>Estado</span><b class="dd-strip__est">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</b></div>
-            <div><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
-            <div><span>Servicios</span><b>{{ c.NumServicios }}</b></div>
-            <div><span>Vencimiento</span><b>{{ fmtDate(c.ProximoVencimiento) }}</b></div>
-          </div>
-        </header>
-      }
-      @case ('3') {
-        <header class="dd-h3">
-          <div class="dd-h3__card">
-            <div class="dd-h3__top"><span class="dd-eyebrow">Cliente · {{ c.NumServicios }} {{ c.NumServicios === 1 ? 'servicio' : 'servicios' }}</span><button type="button" class="dd-x" (click)="closeDrawer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-            <h2 class="dd-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h2>
-            <p class="dd-sub"><span class="dd-mono">{{ c.NIF || '—' }}</span>@if (c.NombreComercialCliente) {<i class="dd-sep"></i>Comercial {{ c.NombreComercialCliente }}}</p>
-            <div class="dd-h3__foot">
-              <div class="dd-h3__big"><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
-              <div class="dd-h3__ests">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
-            </div>
-          </div>
-        </header>
-      }
-      @default {
-        <header class="dd-h1">
-          <div class="dd-h1__top"><span class="dd-eyebrow">Ficha de cliente</span><button type="button" class="dd-x" (click)="closeDrawer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-          <h2 class="dd-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h2>
-          <p class="dd-sub"><span class="dd-mono">{{ c.NIF || '—' }}</span>@if (c.NombreComercialCliente) {<i class="dd-sep"></i>Comercial: <b>{{ c.NombreComercialCliente }}</b>}</p>
-          <div class="dd-h1__ests">@for (e of estadoEntries(c.EstadoBreakdown); track e.estado) {<span class="dd-est" [attr.data-tone]="toneOf(estadoCls(e.estado))"><i></i>{{ e.count > 1 ? e.count + ' · ' : '' }}{{ estadoLabel(e.estado) }}</span>}</div>
-        </header>
-        <div class="dd-kpis">
-          <div><span>Consumo anual</span><b>{{ kwhV(c.ConsumoTotal) }}<small>{{ kwhU(c.ConsumoTotal) }}</small></b></div>
-          <div><span>Servicios</span><b>{{ c.NumServicios }}</b></div>
-          <div><span>Próximo vencimiento</span><b class="is-date">{{ fmtDate(c.ProximoVencimiento) }}</b></div>
-          <div><span>Último movimiento</span><b class="is-date">{{ fmtDate(c.UltimoMovimiento) }}</b></div>
-        </div>
-      }
-    }
 
-    }
-    @if (wide()) {
-      <div class="dd-wtabs" role="tablist">
-        @for (t of wTabs; track t.k) {
-          <button type="button" role="tab" [class.on]="wtab() === t.k" [attr.aria-selected]="wtab() === t.k" (click)="wtab.set(t.k)">{{ t.l }}</button>
-        }
-      </div>
-    }
-    @if (mode() !== 'pagina') {
-    <div class="dd-sec">
-      <h3>{{ c.Origen === 'quixotic' ? 'Contrato de gas' : 'Servicios' }}</h3>
-      @if (c.Origen !== 'quixotic') { <span>{{ services().length }}</span> }
-    </div>
-    }
-
-    <section class="px-6 pb-8">
-      @if (c.Origen === 'quixotic') {
-        <!-- Gas (Quixotic): sin servicios de EE ni anexos; los datos vienen en la propia fila. Las incidencias las registra Operaciones aquí. -->
+      <section class="dd-body">
         <div class="rounded-xl border border-border bg-card p-4">
           <div class="flex items-center gap-2 mb-4">
             <app-energy-pill tipo="Gas" />
@@ -113,42 +38,19 @@
           </div>
           <dl class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="col-span-2 md:col-span-3">
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">CUPS</dt>
+              <dt class="dd-k">CUPS</dt>
               <dd class="text-sm text-foreground font-mono break-all">{{ c.CUPS[0] || '—' }}</dd>
             </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Tarifa</dt>
-              <dd class="text-sm text-foreground">{{ c.Tarifa || '—' }}</dd>
-            </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Producto</dt>
-              <dd class="text-sm text-foreground">{{ c.Producto || '—' }}</dd>
-            </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Consumo anual</dt>
-              <dd class="text-sm text-foreground font-mono">{{ fmtKwh(c.ConsumoTotal) }}</dd>
-            </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Inicio</dt>
-              <dd class="text-sm text-foreground">{{ fmtDate(c.FechaInicio) }}</dd>
-            </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Fin</dt>
-              <dd class="text-sm text-foreground">{{ fmtDate(c.FechaFin) }}</dd>
-            </div>
-            <div>
-              <dt class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">Colaborador</dt>
-              <dd class="text-sm text-foreground">{{ c.NombreDelegacion || '—' }}</dd>
-            </div>
+            <div><dt class="dd-k">Tarifa</dt><dd class="text-sm text-foreground">{{ c.Tarifa || '—' }}</dd></div>
+            <div><dt class="dd-k">Producto</dt><dd class="text-sm text-foreground">{{ c.Producto || '—' }}</dd></div>
+            <div><dt class="dd-k">Consumo anual</dt><dd class="text-sm text-foreground font-mono">{{ fmtKwh(c.ConsumoTotal) }}</dd></div>
+            <div><dt class="dd-k">Inicio</dt><dd class="text-sm text-foreground">{{ fmtDate(c.FechaInicio) }}</dd></div>
+            <div><dt class="dd-k">Fin</dt><dd class="text-sm text-foreground">{{ fmtDate(c.FechaFin) }}</dd></div>
+            <div><dt class="dd-k">Colaborador</dt><dd class="text-sm text-foreground">{{ c.NombreDelegacion || '—' }}</dd></div>
           </dl>
           <div class="mt-5 pt-4 border-t border-border flex justify-end">
-            <button
-              type="button"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-foreground hover:bg-accent transition-colors duration-200 disabled:opacity-50 disabled:cursor-wait"
-              [disabled]="downloadingGas() || !c.IdContratoQuixotic"
-              (click)="downloadContratoGas(c)"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <button type="button" class="dd-sbtn" [disabled]="downloadingGas() || !c.IdContratoQuixotic" (click)="downloadContratoGas(c)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
               {{ downloadingGas() ? 'Descargando…' : 'Descargar contrato' }}
             </button>
           </div>
@@ -162,89 +64,58 @@
                   <p class="text-sm font-semibold text-foreground">Incidencias</p>
                   <p class="text-xs text-muted-foreground mt-0.5">El colaborador las verá en Contratos → Incidencias y podrá subir lo que falte.</p>
                 </div>
-                <button type="button" (click)="openGasForm()"
-                        class="shrink-0 text-xs font-semibold px-3 py-2 rounded-lg bg-primary text-white hover:bg-primary/90">
-                  Registrar incidencia
-                </button>
+                <button type="button" class="dd-pri shrink-0" (click)="openGasForm()">Registrar incidencia</button>
               </div>
             } @else {
-              <div class="space-y-4">
+              <form class="space-y-4" (ngSubmit)="submitGasIncidencia(c)">
                 <p class="text-sm font-semibold text-foreground">Nueva incidencia de gas</p>
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-xs font-medium text-foreground/80">Tipo</span>
-                  <select class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                          [ngModel]="gasTipo()" (ngModelChange)="gasTipo.set($event)">
-                    @for (t of gasTipos; track t) {
-                      <option [value]="t">{{ faltaTipoLabels[t] }}</option>
-                    }
+                <label class="dd-field"><span>Tipo</span>
+                  <select name="gasTipo" [ngModel]="gasTipo()" (ngModelChange)="gasTipo.set($event)">
+                    @for (t of gasTipos; track t) { <option [value]="t">{{ faltaTipoLabels[t] }}</option> }
                   </select>
                 </label>
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-xs font-medium text-foreground/80">Motivo</span>
-                  <textarea rows="3"
-                            class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                            placeholder="Ej.: Quixotic no puede activar el contrato porque el CUPS no coincide con el de la factura."
+                <label class="dd-field"><span>Motivo</span>
+                  <textarea name="gasMotivo" rows="3" placeholder="Ej.: Quixotic no puede activar el contrato porque el CUPS no coincide con el de la factura."
                             [ngModel]="gasMotivo()" (ngModelChange)="gasMotivo.set($event)"></textarea>
                 </label>
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-xs font-medium text-foreground/80">
-                    Documento que falta <span class="text-muted-foreground font-normal">(opcional)</span>
-                  </span>
-                  <input type="text"
-                         class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                         placeholder="Ej.: última factura de gas"
-                         [ngModel]="gasDocumento()" (ngModelChange)="gasDocumento.set($event)" />
+                <label class="dd-field"><span>Documento que falta <small>(opcional)</small></span>
+                  <input name="gasDoc" type="text" placeholder="Ej.: última factura de gas" [ngModel]="gasDocumento()" (ngModelChange)="gasDocumento.set($event)" />
                 </label>
                 <div class="flex items-center justify-end gap-2">
-                  <button type="button" (click)="gasFormOpen.set(false)" [disabled]="gasSubmitting()"
-                          class="text-xs font-medium px-3 py-2 rounded-lg text-foreground/80 hover:text-foreground hover:bg-accent">Cancelar</button>
-                  <button type="button" (click)="submitGasIncidencia(c)" [disabled]="gasSubmitting()"
-                          class="text-xs font-semibold px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-50">
-                    {{ gasSubmitting() ? 'Enviando…' : 'Registrar incidencia' }}
-                  </button>
+                  <button type="button" class="dd-ghost" (click)="gasFormOpen.set(false)" [disabled]="gasSubmitting()">Cancelar</button>
+                  <button type="submit" class="dd-pri" [disabled]="gasSubmitting()">{{ gasSubmitting() ? 'Enviando…' : 'Registrar incidencia' }}</button>
                 </div>
-              </div>
+              </form>
             }
           </div>
         }
-        <!-- Facturas del contrato de gas (Quixotic) -->
-        <div class="rounded-xl border border-border bg-card p-4 mt-4">
-          <p class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-3">Facturas</p>
+
+        <div class="dd-fx rounded-xl border border-border bg-card p-4 mt-4" [class.has-t]="!loadingGasInvoices() && !gasInvoicesError() && gasInvoices().length > 0">
+          <p class="dd-k mb-3">Facturas</p>
           @if (loadingGasInvoices()) {
             <p class="text-[11px] text-muted-foreground">Cargando facturas…</p>
           } @else if (gasInvoicesError()) {
-            <p class="text-[11px] text-red-400">No se pudieron cargar las facturas.</p>
+            <p class="text-[11px] dd-err" role="alert">No se pudieron cargar las facturas.</p>
           } @else if (gasInvoices().length === 0) {
             <p class="text-[11px] text-muted-foreground">Sin facturas para este contrato.</p>
           } @else {
-            <div class="overflow-x-auto">
-              <table class="w-full text-[11px]">
-                <thead class="text-muted-foreground">
-                  <tr>
-                    <th class="text-left font-medium py-1 pr-2">Nº</th>
-                    <th class="text-left font-medium py-1 px-2">Emisión</th>
-                    <th class="text-left font-medium py-1 px-2">Periodo</th>
-                    <th class="text-left font-medium py-1 px-2">Estado</th>
-                    <th class="text-right font-medium py-1 px-2">Importe</th>
-                    <th class="text-right font-medium py-1 pl-2">PDF</th>
-                  </tr>
-                </thead>
-                <tbody class="text-foreground">
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Facturas del contrato de gas">
+              <table class="dd-t">
+                <thead><tr>
+                  <th scope="col">Nº</th><th scope="col">Emisión</th><th scope="col">Periodo</th><th scope="col">Estado</th>
+                  <th scope="col" class="r">Importe</th><th scope="col" class="r">PDF</th>
+                </tr></thead>
+                <tbody>
                   @for (f of gasInvoices(); track f.id) {
-                    <tr class="border-t border-border/60">
-                      <td class="py-1.5 pr-2 font-mono">{{ f.legalDocumentNumber || '—' }}</td>
-                      <td class="py-1.5 px-2">{{ fmtDate(f.issuedDate) }}</td>
-                      <td class="py-1.5 px-2">{{ fmtDate(f.billingPeriodFrom) }} – {{ fmtDate(f.billingPeriodTo) }}</td>
-                      <td class="py-1.5 px-2">{{ f.invoiceStatus || '—' }}</td>
-                      <td class="py-1.5 px-2 text-right font-mono">
-                        @if (f.totalAmount !== null) { {{ f.totalAmount | number:'1.2-2' }} € } @else { — }
-                      </td>
-                      <td class="py-1.5 pl-2 text-right">
+                    <tr>
+                      <td>{{ f.legalDocumentNumber || '—' }}</td>
+                      <td>{{ fmtDate(f.issuedDate) }}</td>
+                      <td>{{ fmtDate(f.billingPeriodFrom) }} – {{ fmtDate(f.billingPeriodTo) }}</td>
+                      <td>{{ f.invoiceStatus || '—' }}</td>
+                      <td class="r">@if (f.totalAmount !== null) { {{ f.totalAmount | number:'1.2-2' }} € } @else { — }</td>
+                      <td class="r">
                         @if (f.pdfDocumentId) {
-                          <button type="button"
-                                  class="text-primary hover:underline font-semibold disabled:opacity-50"
-                                  [disabled]="downloadingInvoiceId() === f.id"
-                                  (click)="downloadInvoiceGas(f)">
+                          <button type="button" class="dd-lnk" [disabled]="downloadingInvoiceId() === f.id" (click)="downloadInvoiceGas(f)">
                             {{ downloadingInvoiceId() === f.id ? 'Descargando…' : 'Descargar' }}
                           </button>
                         } @else { — }
@@ -256,882 +127,245 @@
             </div>
           }
         </div>
-      } @else if (loading()) {
-        <div class="flex items-center justify-center py-10">
-          <app-brand-loader
-            [inline]="true"
-            [visible]="true"
-            [showBackdrop]="false"
-            [showWordmark]="false"
-            [showBar]="false"
-            [showDescription]="false"
-            [showMicrocopy]="false"
-            title="Cargando servicios…"
-            [size]="64"
-          />
+      </section>
+    </div>
+  } @else {
+    <div class="fp">
+      <div class="fp-top">
+        <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
+        @if (services().length > 1) {
+          <!-- Develop: un cliente puede tener varios puntos de suministro; se elige cuál se ve -->
+          <div class="fp-seg" role="group" aria-label="Punto de suministro">
+            @for (x of services(); track x.Id; let i = $index) {
+              <button type="button" [attr.aria-pressed]="svcIdx() === i" (click)="pickSvc(i)">{{ x.CUPS || 'Servicio ' + (i + 1) }}</button>
+            }
+          </div>
+        }
+        <div class="fp-nav">
+          @if (pos()) { <span>{{ pos() }}</span> }
+          <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="fp-ic" [disabled]="!hasNext()" (click)="next.emit()" aria-label="Contrato siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
-      } @else if (services().length === 0) {
-        <div
-          class="rounded-xl border-2 border-dashed border-border px-6 py-10 text-center"
-        >
-          <p class="text-sm font-medium text-foreground/80">Sin servicios asociados</p>
-          <p class="text-xs text-muted-foreground mt-1">
-            No se encontraron servicios para este cliente.
-          </p>
-        </div>
-      } @else {
-        <ol class="flex flex-col gap-4">
-          @for (s of services(); track trackByServicioId($index, s)) {
-            <li class="dd-svc" [class.is-open]="mode() === 'pagina' || isServicioOpen(s.Id)">
-              @let precios = periodos(s);
-              @let open = mode() === 'pagina' || isServicioOpen(s.Id);
+      </div>
 
-              <!-- Cabecera plegable del servicio -->
-              <button type="button" class="dd-svc__h" [attr.aria-expanded]="open" (click)="mode() !== 'pagina' && toggleServicio(s.Id)">
-                <span class="dd-svc__ico" [attr.data-gas]="c.TipoEnergia === 'gas' ? '1' : null" aria-hidden="true">
-                  @if (c.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 10 8.5 8 9 5c1.5 1.5 2.5 2.5 3-2z"/></svg> }
-                  @else { <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> }
-                </span>
-                <span class="dd-svc__id">
-                  <b class="dd-mono">{{ s.CUPS || '—' }}</b>
-                  <small>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</small>
-                </span>
-                <span class="dd-est" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
-                @if (mode() !== 'pagina') { <svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg> }
+      @if (svc(); as s) {
+        @let nx = siguiente(s, c);
+        @let f = periodos(s);
+        <!-- Cabecera «Con cifras»: identidad a la izquierda y tres cifras clave a la derecha -->
+        <header class="fp-head">
+          <div class="fp-head__id">
+            <div>
+              <div class="fp-hd4__n"><h1 class="fp-name" tabindex="-1">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
+                <span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
+              <p class="fp-sub"><span class="fp-strong">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }}</p>
+            </div>
+          </div>
+          <div class="fp-hd4__r">
+            <div><small>Consumo anual</small><b>{{ fmtKwh(consumoServicio(s)) }}</b></div>
+            <div><small>Margen anual</small><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
+            <div><small>Fin del contrato</small><b>{{ fdate(s.FechaFin) }}</b></div>
+            <div class="fp-acts">
+              @if (isEditableEstado(s.Estado)) {
+                <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="openEdit(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button>
+              }
+              @if (canRenovar(s)) {
+                <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button>
+              }
+              @if (s.IdContratoFirmado) {
+                <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button>
+              }
+            </div>
+          </div>
+        </header>
+
+        <div class="fp-side">
+          <nav class="fp-vtabs" role="tablist" aria-orientation="vertical" appTablist aria-label="Apartados del contrato">
+            @for (t of ptabs; track t.k) {
+              <button type="button" role="tab" [id]="'fp-tab-' + t.k" aria-controls="fp-panel"
+                      [attr.aria-selected]="ptab() === t.k" [attr.tabindex]="ptab() === t.k ? 0 : -1" (click)="goTab(t.k, s)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
+                <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
               </button>
+            }
+          </nav>
 
-              @if (open) {
-                <div class="dd-svc__b">
-                @switch (bodyV()) {
-                  @case ('w') {
-                    <div class="dd-dates dd-dates--svc">
-                      <div><span>Fecha de inicio</span><b>{{ s.FechaInicio ? fmtDate(s.FechaInicio) : 'Sin fecha' }}</b></div>
-                      <div><span>Fecha de baja</span><b>{{ s.FechaFin ? fmtDate(s.FechaFin) : 'Sin fecha' }}</b></div>
-                      @if (diasBaja(s) !== null) { <div><span>{{ diasBaja(s)! >= 0 ? 'Quedan' : 'De baja hace' }}</span><b>{{ abs(diasBaja(s)!) }} días</b></div> }
-                    </div>
-                    @switch (wtab()) {
-                      @case ('consumos') {
-                        <div class="dd-wk">
-                          <div><span>Consumo anual</span><b>{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></b></div>
-                          <div><span>Periodo con más consumo</span><b>{{ topPeriodo(precios) }}</b></div>
-                          <div><span>Tarifa de acceso</span><b>{{ s.Tarifa || '—' }}</b></div>
-                        </div>
-                        @if (precios.length > 0) {
-                          <div class="dd-bars">
-                            @for (r of precios; track r.p) {
-                              <div class="dd-bar"><span class="dd-p">{{ r.p }}</span><div class="dd-bar__t"><i [style.width.%]="barPct(precios, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div>
-                            }
-                          </div>
-                        } @else { <p class="dd-empty">Sin consumos por periodo.</p> }
-                      }
-                      @case ('precios') {
-                        <div class="dd-blk__h dd-pad"><h4>{{ s.NombreOfertaCTF || 'Tarifa' }}</h4><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
-                        @if (precios.length > 0) {
-                          <table class="dd-pt">
-                            <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }}<small>c€/kWh</small></th><th>Potencia<small>c€/kW·día</small></th></tr></thead>
-                            <tbody>
-                              @for (r of precios; track r.p) {
-                                <tr><td><span class="dd-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td></tr>
-                              }
-                            </tbody>
-                          </table>
-                        } @else { <p class="dd-empty">Sin precios informados.</p> }
-                      }
-                      @case ('comisiones') {
-                        <div class="dd-com">
-                          <span>Comisión estimada (margen sin IVA)</span>
-                          <b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b>
-                          <p>Calculada sobre un consumo anual de {{ fmtKwh(consumoServicio(s)) }} con la tarifa {{ s.NombreOfertaCTF || '—' }}.</p>
-                        </div>
-                        <dl class="dd-dl">
-                          <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-                          <div><dt>Delegación</dt><dd>{{ s.NombreDelegacion || '—' }}</dd></div>
-                        </dl>
-                      }
-                      @case ('facturas') {
-                        @let fx = facturasCache()[s.Id];
-                        @if (fx === 'loading') { <p class="dd-empty">Cargando facturas…</p> }
-                        @else if (fx === 'error') { <p class="dd-empty">No se pudieron cargar las facturas.</p> }
-                        @else if (fx === undefined) {
-                          <div class="dd-fx0"><p>Las facturas se consultan al momento.</p><button type="button" class="dd-btn" (click)="loadFacturas(s)">Ver facturas</button></div>
-                        } @else if (fx.length === 0) { <p class="dd-empty">Sin facturas para este contrato.</p> }
-                        @else {
-                          <table class="dd-pt dd-fx">
-                            <thead><tr><th>Nº</th><th>Emisión</th><th>Periodo</th><th>Consumo</th><th>Importe</th><th></th></tr></thead>
-                            <tbody>
-                              @for (f of fx; track f.id) {
-                                <tr><td class="dd-mono">{{ f.numero || '—' }}</td><td>{{ fmtDate(f.fechaEmision) }}</td><td>{{ fmtDate(f.fechaInicio) }} – {{ fmtDate(f.fechaFin) }}</td>
-                                  <td>{{ f.consumoKwh !== null ? fmtKwh(f.consumoKwh) : '—' }}</td><td>{{ f.importe !== null ? fmtEuros(f.importe) : '—' }}</td>
-                                  <td>@if (f.idArchivo) { <button type="button" class="dd-lnk" (click)="downloadFactura(f.idArchivo)">PDF</button> }</td></tr>
-                              }
-                            </tbody>
-                          </table>
-                        }
-                      }
-                      @default {
-                        <div class="dd-facts">
-                          <div><span>Estado</span><b>{{ estadoLabel(s.Estado) }}</b></div>
-                          <div><span>Fecha de estado</span><b>{{ fmtDate(s.FechaEstado) }}</b></div>
-                          <div><span>Renovación</span><b>{{ s.Renovacion ? 'Sí' : 'No' }}</b></div>
-                        </div>
-                        <dl class="dd-dl">
-                          <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
-                          <div><dt>Cuenta de domiciliación</dt><dd class="dd-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
-                          <div class="w2"><dt>Dirección fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
-                          <div class="w2"><dt>Dirección de suministro</dt><dd [title]="s.DireccionSuministro || ''">{{ localizacion(s) }}</dd></div>
-                        </dl>
-                        <div class="dd-extra__d dd-doc">
-                          <span>Contrato firmado</span>
-                          @if (s.IdContratoFirmado) {
-                            <button type="button" class="dd-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar PDF' }}</button>
-                          } @else { <em>No disponible</em> }
-                        </div>
-                      }
-                    }
-                  }
-                  @case ('2') {
-                    <div class="dd-tabs" role="tablist">
-                      @for (t of ddTabs; track t.k) {
-                        <button type="button" role="tab" [class.on]="tabOf(s.Id) === t.k" [attr.aria-selected]="tabOf(s.Id) === t.k" (click)="setTab(s.Id, t.k)">{{ t.l }}</button>
-                      }
-                    </div>
-                    @switch (tabOf(s.Id)) {
-                      @case ('datos') { <dl class="dd-dl">
-                    <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
-                    <div><dt>Cuenta de domiciliación</dt><dd class="dd-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
-                    <div class="w2"><dt>Dirección fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
-                    <div class="w2"><dt>Suministro</dt><dd [title]="s.DireccionSuministro || ''">{{ localizacion(s) }}</dd></div>
-                    <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-                    <div><dt>Delegación</dt><dd>{{ s.NombreDelegacion || '—' }}</dd></div>
-                  </dl> }
-                      @case ('doc') {
-                        <div class="dd-facts">
-                          <div><span>Fecha de estado</span><b>{{ fmtDate(s.FechaEstado) }}</b></div>
-                          <div><span>Vigencia</span><b>{{ fmtDate(s.FechaInicio) }} – {{ fmtDate(s.FechaFin) }}</b></div>
-                          <div><span>Renovación</span><b>{{ s.Renovacion ? 'Sí' : 'No' }}</b></div>
-                        </div>
-                        <div class="dd-extra">
-                    <div class="dd-extra__c"><span>Comisión (margen sin IVA)</span><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
-                    <div class="dd-extra__d">
-                      <span>Contrato firmado</span>
-                      @if (s.IdContratoFirmado) {
-                        <button type="button" class="dd-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar PDF' }}
-                        </button>
-                      } @else { <em>No disponible</em> }
-                    </div>
-                  </div>
-                      }
-                      @default { @if (precios.length > 0) {
-                    <table class="dd-pt">
-                      <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }}<small>c€/kWh</small></th><th>Potencia<small>c€/kW·día</small></th><th>Consumo<small>anual</small></th></tr></thead>
+          <div class="fp-side__c" id="fp-panel" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'fp-tab-' + ptab()">
+            @switch (ptab()) {
+              @case ('producto') {
+                <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="prodTpl" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="margenTpl" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+                <section class="fp-cell">
+                  <div class="fp-h"><h2 class="fp-lbl">Precios por periodo</h2><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
+                  @if (f.length) {
+                    <table class="fp-t">
+                      <thead><tr><th scope="col">Periodo</th><th scope="col">{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }} <small>c€/kWh</small></th><th scope="col">{{ esIndexado(s) ? 'Fee' : 'Energía' }} <small>€/MWh</small></th><th scope="col">Potencia <small>c€/kW·día</small></th></tr></thead>
                       <tbody>
-                        @for (r of precios; track r.p) {
-                          <tr><td><span class="dd-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td><td>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</td></tr>
+                        @for (r of f; track r.p) {
+                          <tr><td><span class="fp-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ r.energia ? fmtNum(r.energia * 10) : '—' }}</td><td>{{ fmtPrecio(r.potencia) }}</td></tr>
                         }
                       </tbody>
-                      <tfoot><tr><td colspan="3">Consumo total</td><td>{{ fmtKwh(consumoServicio(s)) }}</td></tr></tfoot>
                     </table>
-                  } @else { <p class="dd-empty">Sin precios informados.</p> } }
-                    }
-                  }
-                  @case ('3') {
-                    @if (s.FechaInicio || s.FechaFin) {
-                    <div class="dd-vig">
-                      <div class="dd-vig__l"><span>Inicio</span><b>{{ fmtDate(s.FechaInicio) }}</b></div>
-                      <div class="dd-vig__bar"><i [style.width.%]="vigPct(s)"></i><em [style.left.%]="vigPct(s)"></em></div>
-                      <div class="dd-vig__l r"><span>Fin</span><b>{{ fmtDate(s.FechaFin) }}</b></div>
-                    </div>
-                    }
-                    @if (precios.length > 0) {
-                      <div class="dd-tiles">
-                        @for (r of precios; track r.p) {
-                          <div class="dd-tile" [class.is-off]="!r.consumo">
-                            <span class="dd-p">{{ r.p }}</span>
-                            <b>{{ r.consumo ? kwhV(r.consumo) : '—' }}<small>{{ r.consumo ? kwhU(r.consumo) : '' }}</small></b>
-                            <dl><div><dt>{{ esIndexado(s) ? 'Fee' : 'Energía' }}</dt><dd>{{ fmtPrecio(r.energia) }}</dd></div><div><dt>Potencia</dt><dd>{{ fmtPrecio(r.potencia) }}</dd></div></dl>
-                          </div>
-                        }
-                      </div>
-                      <p class="dd-note">Energía en c€/kWh · Potencia en c€/kW·día · Total {{ fmtKwh(consumoServicio(s)) }} al año</p>
-                    } @else { <p class="dd-empty">Sin precios informados.</p> }
-                    <dl class="dd-dl">
-                    <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
-                    <div><dt>Cuenta de domiciliación</dt><dd class="dd-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
-                    <div class="w2"><dt>Dirección fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
-                    <div class="w2"><dt>Suministro</dt><dd [title]="s.DireccionSuministro || ''">{{ localizacion(s) }}</dd></div>
-                    <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-                    <div><dt>Delegación</dt><dd>{{ s.NombreDelegacion || '—' }}</dd></div>
-                  </dl>
-                    <div class="dd-extra">
-                    <div class="dd-extra__c"><span>Comisión (margen sin IVA)</span><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
-                    <div class="dd-extra__d">
-                      <span>Contrato firmado</span>
-                      @if (s.IdContratoFirmado) {
-                        <button type="button" class="dd-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar PDF' }}
-                        </button>
-                      } @else { <em>No disponible</em> }
-                    </div>
+                  } @else { <p class="fp-empty">Sin precios informados.</p> }
+                </section>
+              }
+              @case ('cliente') {
+                <section class="fp-cell fp-cell--2">
+                  <div class="fp-dl">
+                    <h2 class="fp-lbl">Cliente</h2>
+                    <dl>
+                      <div><dt>Razón social o nombre</dt><dd>{{ c.RazonSocialCliente || c.NombreCliente || '—' }}</dd></div>
+                      <div><dt>NIF / CIF</dt><dd>{{ c.NIF || '—' }}</dd></div>
+                      <div><dt>Tipo</dt><dd>{{ esEmpresa(c.NIF) ? 'Empresa' : 'Particular' }}</dd></div>
+                    </dl>
+                    <h2 class="fp-lbl">Facturación</h2>
+                    <dl>
+                      <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
+                      <div><dt>Forma de pago</dt><dd>{{ pagoLabel(s.TipoPagoFacturas) }}</dd></div>
+                      <div><dt>Cuenta</dt><dd>{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
+                    </dl>
                   </div>
-                  }
-                  @default {
-                    <div class="dd-blk">
-                      <div class="dd-blk__h"><h4>Consumo por periodo</h4><span>{{ fmtKwh(consumoServicio(s)) }} al año</span></div>
-                      @if (precios.length > 0) {
-                        <div class="dd-bars">
-                          @for (r of precios; track r.p) {
-                            <div class="dd-bar"><span class="dd-p">{{ r.p }}</span><div class="dd-bar__t"><i [style.width.%]="barPct(precios, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div>
-                          }
-                        </div>
-                      }
-                    </div>
-                    <div class="dd-blk">
-                      <div class="dd-blk__h"><h4>Precios</h4><span>{{ esIndexado(s) ? 'Fee sobre índice' : 'Precio fijo' }}</span></div>
-                      @if (precios.length > 0) {
-                    <table class="dd-pt">
-                      <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }}<small>c€/kWh</small></th><th>Potencia<small>c€/kW·día</small></th><th>Consumo<small>anual</small></th></tr></thead>
+                  <div class="fp-dl">
+                    <h2 class="fp-lbl">Dirección fiscal</h2>
+                    <dl>
+                      <div><dt>Dirección</dt><dd [title]="s.DireccionCliente || ''">{{ s.DireccionCliente || '—' }}</dd></div>
+                      <div><dt>Población</dt><dd>{{ junta(s.CPCliente, s.PoblacionCliente) }}</dd></div>
+                      <div><dt>Provincia</dt><dd>{{ s.ProvinciaCliente || '—' }}</dd></div>
+                    </dl>
+                    <h2 class="fp-lbl">Equipo</h2>
+                    <dl>
+                      <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
+                      <div><dt>Colaborador</dt><dd>{{ s.NombreDelegacion || c.NombreDelegacion || '—' }}</dd></div>
+                      <div><dt>Contrato firmado</dt><dd>@if (s.IdContratoFirmado) { <button type="button" class="fp-lnk" (click)="downloadContratoFirmado(s)">Descargar PDF</button> } @else { No disponible }</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              }
+              @case ('punto') {
+                <section class="fp-cell fp-cell--2">
+                  <div class="fp-dl">
+                    <h2 class="fp-lbl">Punto de suministro</h2>
+                    <p class="fp-big">{{ s.CUPS || '—' }}</p>
+                    <dl>
+                      <div><dt>Tipo</dt><dd>{{ c.TipoEnergia === 'gas' ? 'Gas' : 'Luz' }}</dd></div>
+                      <div><dt>Nombre del punto</dt><dd [title]="s.NombreSuministro || ''">{{ s.NombreSuministro || '—' }}</dd></div>
+                      <div><dt>Dirección</dt><dd [title]="s.DireccionSuministro || ''">{{ s.DireccionSuministro || '—' }}</dd></div>
+                      <div><dt>Población</dt><dd>{{ junta(s.CPSuministro, s.PoblacionSuministro) }}</dd></div>
+                      <div><dt>Provincia</dt><dd>{{ s.ProvinciaSuministro || '—' }}</dd></div>
+                    </dl>
+                  </div>
+                  <div class="fp-dl">
+                    <h2 class="fp-lbl">Consumo anual</h2>
+                    <p class="fp-big">{{ fmtKwh(consumoServicio(s)) }}</p>
+                    <dl>
+                      <div><dt>Tarifa de acceso</dt><dd>{{ s.Tarifa || '—' }}</dd></div>
+                      <div><dt>Periodo con más consumo</dt><dd>{{ topPeriodo(f) }}</dd></div>
+                      <div><dt>Titular del punto</dt><dd [title]="s.RazonSocialTitularSuministro || ''">{{ s.RazonSocialTitularSuministro || '—' }}</dd></div>
+                      <div><dt>NIF del titular</dt><dd>{{ s.NIFTitularSuministro || '—' }}</dd></div>
+                      <div><dt>Potencia contratada</dt><dd [title]="potLinea(f)">{{ potLinea(f) }}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+                <section class="fp-cell">
+                  <div class="fp-h"><h2 class="fp-lbl">Consumo anual por periodo</h2><span>{{ fmtKwh(consumoServicio(s)) }} en total</span></div>
+                  @if (f.length) {
+                    <table class="fp-t">
+                      <thead><tr><th scope="col">Periodo</th><th scope="col" class="fp-t__bar">Consumo anual</th><th scope="col">Peso</th>@if (conKw(f)) { <th scope="col">Potencia contratada</th> }</tr></thead>
                       <tbody>
-                        @for (r of precios; track r.p) {
-                          <tr><td><span class="dd-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td><td>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</td></tr>
-                        }
-                      </tbody>
-                      <tfoot><tr><td colspan="3">Consumo total</td><td>{{ fmtKwh(consumoServicio(s)) }}</td></tr></tfoot>
-                    </table>
-                  } @else { <p class="dd-empty">Sin precios informados.</p> }
-                    </div>
-                    <div class="dd-blk">
-                      <div class="dd-blk__h"><h4>Datos del contrato</h4><span>Estado desde {{ fmtDate(s.FechaEstado) }}</span></div>
-                      <dl class="dd-dl">
-                    <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
-                    <div><dt>Cuenta de domiciliación</dt><dd class="dd-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
-                    <div class="w2"><dt>Dirección fiscal</dt><dd>{{ direccionFiscal(s) }}</dd></div>
-                    <div class="w2"><dt>Suministro</dt><dd [title]="s.DireccionSuministro || ''">{{ localizacion(s) }}</dd></div>
-                    <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-                    <div><dt>Delegación</dt><dd>{{ s.NombreDelegacion || '—' }}</dd></div>
-                  </dl>
-                    </div>
-                    <div class="dd-extra">
-                    <div class="dd-extra__c"><span>Comisión (margen sin IVA)</span><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
-                    <div class="dd-extra__d">
-                      <span>Contrato firmado</span>
-                      @if (s.IdContratoFirmado) {
-                        <button type="button" class="dd-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar PDF' }}
-                        </button>
-                      } @else { <em>No disponible</em> }
-                    </div>
-                  </div>
-                  }
-                }
-                </div>
-
-                <!-- Acciones -->
-                <div class="px-4 py-2 border-t border-border flex flex-wrap items-center justify-end gap-1">
-                  @if (isEditableEstado(s.Estado)) {
-                    <button type="button"
-                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-warning bg-amber-500/10 hover:bg-amber-500/20"
-                            (click)="toggleEdit(s)"
-                            title="Editar datos antes de firma">
-                      ✎ Editar
-                    </button>
-                  }
-                  @if (canRenovar(s)) {
-                    <button type="button"
-                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-primary bg-blue-500/10 hover:bg-blue-500/20"
-                            (click)="renovar(s)"
-                            title="Renovar en el comparador con datos precargados">
-                      Renovar
-                    </button>
-                  }
-                  @if (!wide()) {
-                  <button type="button"
-                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors"
-                          [class]="expandedFacturas() === s.Id
-                            ? 'text-white bg-primary border-primary'
-                            : 'text-foreground bg-card border-ring/40 hover:bg-accent hover:border-ring'"
-                          [attr.aria-expanded]="expandedFacturas() === s.Id"
-                          [attr.aria-controls]="'facturas-' + s.Id"
-                          (click)="toggleFacturas(s)">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-                    Facturas
-                  </button>
-                  }
-                  <button type="button"
-                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors"
-                          [class]="expandedIncidencias() === s.Id
-                            ? 'text-white bg-danger border-danger'
-                            : 'text-danger bg-danger/5 border-danger/40 hover:bg-danger/10 hover:border-danger'"
-                          [attr.aria-expanded]="expandedIncidencias() === s.Id"
-                          [attr.aria-controls]="'incidencias-' + s.Id"
-                          (click)="toggleIncidencias(s.Id)">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-                    Incidencias
-                  </button>
-                </div>
-
-              <ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" />
-              }
-            </li>
-          }
-        </ol>
-      }
-    </section>
-    </div>
-    }
-  }
-</ng-template>
-<!-- ═══════════ Ficha del contrato como página: 3 versiones (18-12-2026) ═══════════ -->
-<ng-template #fichaPage let-c>
-  <div class="fp" [attr.data-pv]="pv()">
-    <div class="fp-top">
-      <button type="button" class="fp-btn" (click)="closeDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver a contratos</button>
-      <div class="fp-nav">
-        @if (pos()) { <span>{{ pos() }}</span> }
-        <button type="button" class="fp-ic" [disabled]="!hasPrev()" (click)="prev.emit()" aria-label="Contrato anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button type="button" class="fp-ic" [disabled]="!hasNext()" (click)="next.emit()" aria-label="Contrato siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
-
-    @if (svc(); as s) {
-      @let nx = siguiente(s, c);
-      @let filas = filasP(s);
-      @switch (pv()) {
-        <!-- 1 · Resumen: todo en una sola vista, sin pestañas -->
-        @case ('1') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
-          <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-grid">
-            <div class="fp-col">
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
-            </div>
-            <aside class="fp-col fp-col--side">
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
-            </aside>
-          </div>
-        }
-        <!-- 2 · Pestañas: cabecera y cifras fijas, el detalle en cuatro pestañas -->
-        <!-- Lateral · 1: menú a la izquierda con un dato en cada apartado -->
-        @case ('l1') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-side">
-            <nav class="fp-vtabs" role="tablist">
-              @for (t of ptabs; track t.k) {
-                <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
-                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
-                </button>
-              }
-            </nav>
-            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
-          </div>
-        }
-        <!-- Lateral · 2: el cliente y las acciones viven en el menú; a la derecha, cifras y contenido -->
-        @case ('l2') {
-          <div class="fp-side fp-side--tall">
-            <nav class="fp-vtabs fp-vtabs--head" role="tablist">
-              <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c, v: true }" />
-              <div class="fp-vtabs__list">
-                @for (t of ptabs; track t.k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
-                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
-                </button>
-                }
-              </div>
-            </nav>
-            <div class="fp-side__c">
-              <ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" />
-            </div>
-          </div>
-        }
-        <!-- Lateral · 3: menú por grupos, con semáforo de lo que está completo -->
-        @case ('l3') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-side">
-            <nav class="fp-vtabs fp-vtabs--grp" role="tablist">
-              @for (g of pgrupos; track g.l) {
-                <p class="fp-vtabs__g">{{ g.l }}</p>
-                @for (k of g.k; track k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === k" [attr.aria-selected]="ptab() === k" (click)="goTab(k, s)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[k]"/></svg>
-                    <span><b>{{ tabL(k) }}</b></span>
-                    @if (k === 'docs') { <em class="fp-tabs__n">{{ docsOk(s, c) }}/{{ docs(s, c).length }}</em> }
-                    <i class="fp-dot" [attr.data-tone]="tabTone(k, s, c)" aria-hidden="true"></i>
-                  </button>
-                }
-              }
-            </nav>
-            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
-          </div>
-        }
-        <!-- Lateral · 4: contenido a la izquierda; cifras y menú en la columna derecha -->
-        @case ('l4') {
-          <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-          <div class="fp-side fp-side--r">
-            <div class="fp-side__c"><ng-container [ngTemplateOutlet]="fpTab" [ngTemplateOutletContext]="{ $implicit: s, c: c, nx: nx, f: filas, full: true }" /></div>
-            <aside class="fp-rcol">
-              <nav class="fp-vtabs" role="tablist">
-                @for (t of ptabs; track t.k) {
-                  <button type="button" role="tab" [class.is-on]="ptab() === t.k" [attr.aria-selected]="ptab() === t.k" (click)="goTab(t.k, s)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="ptabIc[t.k]"/></svg>
-                  <span><b>{{ t.l }}</b><small>{{ tabMeta(t.k, s, c) }}</small></span>
-                </button>
-                }
-              </nav>
-            </aside>
-          </div>
-        }
-        <!-- 3 · Expediente: a la izquierda quién y en qué punto está; a la derecha todos los datos -->
-        @default {
-          <div class="fp-exp">
-            <aside class="fp-exp__l">
-              <ng-container [ngTemplateOutlet]="fpHead" [ngTemplateOutletContext]="{ $implicit: s, c: c, v: true }" />
-              <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s }" />
-              <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: false }" /></section>
-            </aside>
-            <div class="fp-exp__r">
-              <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: filas }" /></section>
-              <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section>
-              <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section>
-              <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section>
-            </div>
-          </div>
-        }
-      }
-      @if (editingServicioId() === s.Id) {
-        <div class="fp-modal" (click)="submittingEdit() ? null : cancelEdit()">
-          <div class="fp-dialog" role="dialog" aria-modal="true" aria-labelledby="fp-dlg-t" (click)="$event.stopPropagation()" (keydown.escape)="cancelEdit()">
-            <header class="fp-dialog__h">
-              <div>
-                <h2 id="fp-dlg-t">Editar datos del contrato</h2>
-                <p>{{ c.RazonSocialCliente || c.NombreCliente }} · {{ s.CUPS || '—' }}</p>
-              </div>
-              <button type="button" class="fp-ic" aria-label="Cerrar" (click)="cancelEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-            </header>
-            <div class="fp-dialog__b">
-              <label class="fp-field"><span>Email de facturación</span>
-                <input type="email" placeholder="cliente@correo.com" autofocus [ngModel]="editEmailFacturacion()" (ngModelChange)="editEmailFacturacion.set($event)" />
-              </label>
-              <label class="fp-field"><span>Cuenta de domiciliación (IBAN)</span>
-                <input type="text" placeholder="ES91 2100 0418 4502 0005 1332" [ngModel]="editIban()" (ngModelChange)="editIban.set($event)" />
-              </label>
-              <p class="fp-dialog__note">Se pueden cambiar mientras el contrato esté pendiente de firma. Las potencias, los precios y la dirección se cambian en el sistema de la comercializadora.</p>
-            </div>
-            <footer class="fp-dialog__f">
-              <button type="button" class="fp-btn" [disabled]="submittingEdit()" (click)="cancelEdit()">Cancelar</button>
-              <button type="button" class="fp-btn fp-btn--pri" [disabled]="submittingEdit()" (click)="submitEdit(s)">{{ submittingEdit() ? 'Guardando…' : 'Guardar cambios' }}</button>
-            </footer>
-          </div>
-        </div>
-      }
-      @if (ptab() !== 'incid') { <div class="fp-panels"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
-    } @else {
-      <p class="fp-empty">{{ loading() ? 'Cargando el contrato…' : 'No hay datos de este contrato.' }}</p>
-    }
-  </div>
-</ng-template>
-
-<!-- Cabecera: cliente, CUPS, estado y acciones -->
-<ng-template #fpHead let-s let-c="c" let-v="v">
-@switch (v ? 'h1' : hv()) {
-  @case ('h2') {
-  <!-- 2 · Con datos: nombre y estado arriba, fila de datos con su etiqueta -->
-  <header class="fp-head fp-hd2">
-    <div class="fp-hd2__top">
-      <div class="fp-head__id"><div><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1></div><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
-      <div class="fp-acts">
-      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
-      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
-      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
-    </div>
-    </div>
-    <dl class="fp-hd2__dl">
-      <div><dt>CUPS</dt><dd class="fp-mono">{{ s.CUPS || '—' }}</dd></div>
-      <div><dt>NIF / CIF</dt><dd class="fp-mono">{{ c.NIF || '—' }}</dd></div>
-      <div><dt>Producto</dt><dd>{{ s.NombreOfertaCTF || '—' }}</dd></div>
-      <div><dt>Tarifa</dt><dd>{{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</dd></div>
-      <div><dt>Vigencia</dt><dd>{{ fdate(s.FechaInicio) }} – {{ fdate(s.FechaFin) }}</dd></div>
-      <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-    </dl>
-  </header>
-  }
-  @case ('h3') {
-  <!-- 3 · Destacado: iniciales grandes, estado bajo el nombre y datos en etiquetas -->
-  <header class="fp-head fp-hd3">
-    <div class="fp-head__id">
-      <div>
-        <p class="fp-hd3__k">{{ c.TipoEnergia === 'gas' ? 'Contrato de gas' : 'Contrato de luz' }} · {{ esEmpresa(c.NIF) ? 'Empresa' : 'Particular' }}</p>
-        <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
-        <div class="fp-chips">
-          <span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
-          <span class="fp-chip fp-mono">{{ s.CUPS || '—' }}</span>
-          <span class="fp-chip fp-mono">{{ c.NIF || '—' }}</span>
-          <span class="fp-chip">{{ s.NombreOfertaCTF || 'Sin producto' }} · {{ s.Tarifa || '—' }}</span>
-        </div>
-      </div>
-    </div>
-    <div class="fp-acts">
-      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
-      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
-      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
-    </div>
-  </header>
-  }
-  @case ('h4') {
-  <!-- 4 · Con cifras: identidad a la izquierda y tres cifras clave a la derecha -->
-  <header class="fp-head fp-hd4">
-    <div class="fp-head__id">
-      <div>
-        <div class="fp-hd4__n"><h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1><span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span></div>
-        <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }}</p>
-      </div>
-    </div>
-    <div class="fp-hd4__r">
-      <div><small>Consumo anual</small><b>{{ fmtKwh(consumoServicio(s)) }}</b></div>
-      <div><small>Margen anual</small><b>{{ fmtEuros(s.ImporteBaseComisiones) }}</b></div>
-      <div><small>Fin del contrato</small><b>{{ fdate(s.FechaFin) }}</b></div>
-      <div class="fp-acts">
-      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
-      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
-      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
-    </div>
-    </div>
-  </header>
-  }
-  @default {
-  <header class="fp-head" [class.fp-head--v]="v">
-    <div class="fp-head__id">
-      
-      <div>
-        <h1 class="fp-name">{{ c.RazonSocialCliente || c.NombreCliente || 'Sin cliente' }}</h1>
-        <p class="fp-sub"><span class="fp-mono">{{ s.CUPS || '—' }}</span><i></i>{{ c.NIF || '—' }}<i></i>{{ s.NombreOfertaCTF || 'Sin tarifa' }} · {{ s.Tarifa || '—' }} · {{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</p>
-      </div>
-      <span class="fp-pill" [attr.data-tone]="toneOf(estadoCls(s.Estado))"><i></i>{{ estadoLabel(s.Estado) }}</span>
-    </div>
-    <div class="fp-acts">
-      @if (isEditableEstado(s.Estado)) { <button type="button" class="fp-btn" [class.is-on]="editingServicioId() === s.Id" (click)="fpPanel('edit', s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar</button> }
-      @if (canRenovar(s)) { <button type="button" class="fp-btn" (click)="renovar(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Renovar</button> }
-      @if (s.IdContratoFirmado) { <button type="button" class="fp-btn" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Contrato PDF' }}</button> }
-    </div>
-  </header>
-  }
-}
-</ng-template>
-
-<!-- Qué toca hacer ahora -->
-<ng-template #fpNext let-nx let-s="s" let-big="big">
-  <div class="fp-next" [class.fp-next--big]="big" [attr.data-tone]="nx.tone">
-    <i aria-hidden="true"></i>
-    <div>@if (big) { <small class="fp-lbl">Estado del contrato · {{ estadoLabel(s.Estado) }}</small> }<b>{{ nx.t }}</b>@if (nx.d) { <span>{{ nx.d }}</span> }</div>
-    @if (diasBaja(s) !== null && s.FechaInicio) {
-      <div class="fp-vig" [attr.title]="'Vigencia ' + fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin)">
-        <span>{{ fmtDate(s.FechaInicio) }}</span><div class="fp-vig__t"><i [style.width.%]="vigPct(s)"></i></div><span>{{ fmtDate(s.FechaFin) }}</span>
-      </div>
-    }
-  </div>
-</ng-template>
-
-<!-- Cuatro cifras -->
-<ng-template #fpKpis let-s let-c="c">
-  <section class="fp-kpis">
-    <div><p class="fp-lbl">Consumo anual</p><p class="fp-num">{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></p><p class="fp-note">Más consumo en {{ topPeriodo(periodos(s)) }}</p></div>
-    <div><p class="fp-lbl">Margen anual</p><p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}</p><p class="fp-note">{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh · ' : '' }}sin IVA</p></div>
-    <div><p class="fp-lbl">{{ diasBaja(s) !== null && diasBaja(s)! < 0 ? 'De baja hace' : 'Quedan' }}</p><p class="fp-num">{{ diasBaja(s) !== null ? abs(diasBaja(s)!) : '—' }}<small>{{ diasBaja(s) !== null ? 'días' : '' }}</small></p><p class="fp-note">Fin {{ s.FechaFin ? fmtDate(s.FechaFin) : 'sin fecha' }}{{ s.Renovacion ? ' · se renueva' : '' }}</p></div>
-    <div><p class="fp-lbl">Firma</p><p class="fp-num fp-num--t">{{ firmaLabel(c.EstadoFirma) }}</p><p class="fp-note">Estado desde {{ fmtDate(s.FechaEstado) }}</p></div>
-  </section>
-</ng-template>
-
-<!-- Periodos: consumo, potencia contratada y precios en una tabla -->
-<ng-template #fpPer let-s let-f="f">
-  <div class="fp-h"><p class="fp-lbl">Consumo y precios por periodo</p><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
-  @if (f.length) {
-    <table class="fp-t">
-      <thead><tr><th>Periodo</th><th class="fp-t__bar">Consumo anual</th>@if (conKw(f)) { <th>Potencia contratada</th> }<th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }} <small>c€/kWh</small></th><th>Potencia <small>c€/kW·día</small></th></tr></thead>
-      <tbody>
-        @for (r of f; track r.p) {
-          <tr>
-            <td><span class="fp-p">{{ r.p }}</span></td>
-            <td class="fp-t__bar"><div class="fp-bar"><div class="fp-bar__t"><i [style.width.%]="barPct(f, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div></td>
-            @if (conKw(f)) { <td>{{ fmtKw(r.kw) }}</td> }<td>{{ fmtPrecio(r.energia) }}</td><td>{{ fmtPrecio(r.potencia) }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  } @else { <p class="fp-empty">Sin consumos ni precios por periodo.</p> }
-</ng-template>
-
-<!-- Cliente, facturación y equipo -->
-<ng-template #fpCli let-s let-c="c">
-  <div class="fp-dl">
-    <p class="fp-lbl">Cliente</p>
-    <dl>
-      <div><dt>Razón social o nombre</dt><dd>{{ c.RazonSocialCliente || c.NombreCliente || '—' }}</dd></div>
-      <div><dt>NIF / CIF</dt><dd class="fp-mono">{{ c.NIF || '—' }}</dd></div>
-      <div><dt>Tipo</dt><dd>{{ esEmpresa(c.NIF) ? 'Empresa' : 'Particular' }}</dd></div>
-    </dl>
-    <p class="fp-lbl">Facturación</p>
-    <dl>
-      <div><dt>Email de facturación</dt><dd [title]="s.EmailFacturacion || ''">{{ s.EmailFacturacion || '—' }}</dd></div>
-      <div><dt>Forma de pago</dt><dd>{{ pagoLabel(s.TipoPagoFacturas) }}</dd></div>
-      <div><dt>Cuenta</dt><dd class="fp-mono">{{ s.CodigoCuentaDomiciliacion || '—' }}</dd></div>
-    </dl>
-  </div>
-  <div class="fp-dl">
-    <p class="fp-lbl">Dirección fiscal</p>
-    <dl>
-      <div><dt>Dirección</dt><dd [title]="s.DireccionCliente || ''">{{ s.DireccionCliente || '—' }}</dd></div>
-      <div><dt>Población</dt><dd>{{ junta(s.CPCliente, s.PoblacionCliente) }}</dd></div>
-      <div><dt>Provincia</dt><dd>{{ s.ProvinciaCliente || '—' }}</dd></div>
-    </dl>
-    <p class="fp-lbl">Equipo</p>
-    <dl>
-      <div><dt>Comercial</dt><dd>{{ s.NombreComercial || '—' }}</dd></div>
-      <div><dt>Colaborador</dt><dd>{{ s.NombreDelegacion || c.NombreDelegacion || '—' }}</dd></div>
-      <div><dt>Contrato firmado</dt><dd>@if (s.IdContratoFirmado) { <button type="button" class="fp-lnk" (click)="downloadContratoFirmado(s)">Descargar PDF</button> } @else { No disponible }</dd></div>
-    </dl>
-  </div>
-</ng-template>
-
-<!-- Facturas -->
-<ng-template #fpFact let-s>
-  @let fx = facturasCache()[s.Id];
-  <div class="fp-h"><p class="fp-lbl">Facturas</p>@if (fx === undefined) { <button type="button" class="fp-btn" (click)="loadFacturas(s)">Ver facturas</button> }</div>
-  @if (fx === 'loading') { <p class="fp-empty">Cargando facturas…</p> }
-  @else if (fx === 'error') { <p class="fp-empty">No se pudieron cargar las facturas.</p> }
-  @else if (fx === undefined) { <p class="fp-empty">Se consultan al momento a la comercializadora.</p> }
-  @else if (fx.length === 0) { <p class="fp-empty">Sin facturas para este contrato.</p> }
-  @else {
-    <table class="fp-t">
-      <thead><tr><th>Nº</th><th>Emisión</th><th>Periodo</th><th>Consumo</th><th>Importe</th><th></th></tr></thead>
-      <tbody>
-        @for (x of fx; track x.id) {
-          <tr><td class="fp-mono">{{ x.numero || '—' }}</td><td>{{ fmtDate(x.fechaEmision) }}</td><td>{{ fmtDate(x.fechaInicio) }} – {{ fmtDate(x.fechaFin) }}</td>
-            <td>{{ x.consumoKwh !== null ? fmtKwh(x.consumoKwh) : '—' }}</td><td>{{ x.importe !== null ? fmtEuros(x.importe) : '—' }}</td>
-            <td>@if (x.idArchivo) { <button type="button" class="fp-lnk" (click)="downloadFactura(x.idArchivo)">PDF</button> }</td></tr>
-        }
-      </tbody>
-    </table>
-  }
-</ng-template>
-
-<!-- Recorrido: de la creación a la baja -->
-<ng-template #fpPasos let-s let-c="c" let-h="h">
-  <ol class="fp-pasos" [class.fp-pasos--h]="h">
-    @for (p of pasos(s, c); track p.l) {
-      <li [class.is-on]="p.on" [class.is-now]="p.now"><i aria-hidden="true"></i><b>{{ p.l }}</b>@if (p.f) { <span>{{ p.f }}</span> }</li>
-    }
-  </ol>
-</ng-template>
-
-
-<!-- Edición antes de firma e incidencias de un servicio: compartido por la ficha clásica y la ficha como página -->
-<ng-template #svcPanels let-s>
-              <!-- Sección expandida: EDICIÓN ANTES DE FIRMA -->
-              @if (editingServicioId() === s.Id && mode() !== 'pagina') {
-                <div class="px-4 py-3 border-t border-border bg-amber-500/5">
-                  <div class="flex items-center justify-between mb-3">
-                    <p class="text-[11px] font-semibold text-warning uppercase tracking-wider">
-                      Editar datos antes de firma
-                    </p>
-                    <span class="text-[10px] text-muted-foreground">
-                      Estado: Pendiente
-                    </span>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="flex flex-col gap-1">
-                      <span class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-                        Email de facturación
-                      </span>
-                      <input type="email"
-                             class="bg-card border border-border rounded-md px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-                             placeholder="cliente@correo.com"
-                             [ngModel]="editEmailFacturacion()"
-                             (ngModelChange)="editEmailFacturacion.set($event)" />
-                    </label>
-                    <label class="flex flex-col gap-1">
-                      <span class="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-                        IBAN (cuenta domiciliación)
-                      </span>
-                      <input type="text"
-                             class="bg-card border border-border rounded-md px-2 py-1.5 text-xs text-foreground font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-                             placeholder="ES91 2100 0418 4502 0005 1332"
-                             [ngModel]="editIban()"
-                             (ngModelChange)="editIban.set($event)" />
-                    </label>
-                  </div>
-                  <p class="text-[10px] text-muted-foreground mt-3">
-                    ⓘ Otros campos (potencias, precios, dirección) requieren editar el contrato
-                    directamente en el sistema Energy Expert.
-                  </p>
-                  <div class="flex items-center justify-end gap-2 mt-3">
-                    <button type="button"
-                            class="text-[11px] text-muted-foreground hover:text-foreground"
-                            (click)="cancelEdit()"
-                            [disabled]="submittingEdit()">
-                      Cancelar
-                    </button>
-                    <button type="button"
-                            class="text-[11px] font-semibold px-3 py-1 rounded-md bg-amber-500 text-black hover:bg-amber-400 disabled:opacity-50"
-                            (click)="submitEdit(s)"
-                            [disabled]="submittingEdit()">
-                      {{ submittingEdit() ? 'Guardando…' : 'Guardar cambios' }}
-                    </button>
-                  </div>
-                </div>
-              }
-
-              <!-- Sección expandida: FACTURAS -->
-              @if (expandedFacturas() === s.Id) {
-                <div [id]="'facturas-' + s.Id" class="scroll-mt-36 px-4 py-3 border-t border-border bg-card">
-                  @let facturas = facturasCache()[s.Id];
-                  @if (facturas === 'loading') {
-                    <p class="text-xs text-muted-foreground">Cargando facturas…</p>
-                  } @else if (facturas === 'error') {
-                    <p class="text-xs text-danger">No se pudieron cargar las facturas.</p>
-                  } @else if (!facturas || facturas.length === 0) {
-                    <p class="text-xs text-muted-foreground">Sin facturas para este contrato.</p>
-                  } @else {
-                    <table class="w-full text-[11px]">
-                      <thead class="text-muted-foreground">
-                        <tr>
-                          <th class="text-left font-medium py-1">Nº</th>
-                          <th class="text-left font-medium py-1">Emisión</th>
-                          <th class="text-left font-medium py-1">Periodo</th>
-                          <th class="text-right font-medium py-1">Consumo</th>
-                          <th class="text-right font-medium py-1">Importe</th>
-                          <th class="text-right font-medium py-1">PDF</th>
-                        </tr>
-                      </thead>
-                      <tbody class="text-foreground/80">
-                        @for (f of facturas; track f.id) {
-                          <tr class="border-t border-border">
-                            <td class="py-1 font-mono">{{ f.numero || '—' }}</td>
-                            <td class="py-1">{{ fmtDate(f.fechaEmision) }}</td>
-                            <td class="py-1">{{ fmtDate(f.fechaInicio) }} – {{ fmtDate(f.fechaFin) }}</td>
-                            <td class="py-1 text-right font-mono">
-                              @if (f.consumoKwh !== null) { {{ fmtKwh(f.consumoKwh) }} } @else { — }
-                            </td>
-                            <td class="py-1 text-right font-mono">
-                              @if (f.importe !== null) { {{ f.importe | number:'1.2-2' }} € } @else { — }
-                            </td>
-                            <td class="py-1 text-right">
-                              @if (f.idArchivo) {
-                                <button type="button"
-                                        class="text-primary-button hover:underline font-semibold"
-                                        (click)="downloadFactura(f.idArchivo)">
-                                  Descargar
-                                </button>
-                              } @else { — }
-                            </td>
+                        @for (r of f; track r.p) {
+                          <tr>
+                            <td><span class="fp-p">{{ r.p }}</span></td>
+                            <td class="fp-t__bar"><div class="fp-bar"><div class="fp-bar__t"><i [style.width.%]="barPct(f, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div></td>
+                            <td>{{ r.consumo && consumoServicio(s) ? fmtNum(r.consumo / consumoServicio(s) * 100, 0) + ' %' : '—' }}</td>
+                            @if (conKw(f)) { <td>{{ fmtKw(r.kw) }}</td> }
                           </tr>
                         }
                       </tbody>
                     </table>
-                  }
-                </div>
+                  } @else { <p class="fp-empty">Sin consumos por periodo.</p> }
+                </section>
               }
-
-              <!-- Sección expandida: INCIDENCIAS -->
-              @if (expandedIncidencias() === s.Id) {
-                <div [id]="'incidencias-' + s.Id" class="scroll-mt-36 px-4 py-3 border-t border-border bg-card">
-                  @let incs = incidenciasCache()[s.Id];
+              @case ('docs') {
+                <!-- Solo lo que devuelve el backend: hoy, el contrato firmado. -->
+                <section class="fp-cell">
+                  <div class="fp-h"><h2 class="fp-lbl">Documentación</h2><span>{{ s.IdContratoFirmado ? 1 : 0 }} de 1</span></div>
+                  <ul class="fp-docs">
+                    <li [class.is-ok]="!!s.IdContratoFirmado">
+                      <i aria-hidden="true">@if (s.IdContratoFirmado) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>
+                      <div><b>Contrato firmado</b><span>{{ s.IdContratoFirmado ? 'PDF disponible' : 'Aún sin firmar' }}</span></div>
+                      @if (s.IdContratoFirmado) {
+                        <button type="button" class="fp-lnk" [disabled]="downloadingFirmado() === s.Id" (click)="downloadContratoFirmado(s)">{{ downloadingFirmado() === s.Id ? 'Descargando…' : 'Descargar' }}</button>
+                      } @else { <em>Falta</em> }
+                    </li>
+                  </ul>
+                </section>
+              }
+              @case ('facturas') {
+                @let fx = facturasCache()[s.Id];
+                <section class="fp-cell">
+                  <div class="fp-h"><h2 class="fp-lbl">Facturas</h2>
+                    @if (fx === undefined) { <button type="button" class="fp-btn" (click)="loadFacturas(s)">Ver facturas</button> }</div>
+                  @if (fx === 'loading') { <p class="fp-empty">Cargando facturas…</p> }
+                  @else if (fx === 'error') { <p class="fp-empty" role="alert">No se pudieron cargar las facturas.</p> }
+                  @else if (fx === undefined) { <p class="fp-empty">Se consultan al momento a la comercializadora.</p> }
+                  @else if (fx.length === 0) { <p class="fp-empty">Sin facturas para este contrato.</p> }
+                  @else {
+                    <div class="fp-scroll" tabindex="0" role="region" aria-label="Facturas del contrato">
+                      <table class="fp-t">
+                        <thead><tr><th scope="col">Nº</th><th scope="col">Emisión</th><th scope="col">Periodo</th><th scope="col">Consumo</th><th scope="col">Importe</th><th scope="col"><span class="sr-only">PDF</span></th></tr></thead>
+                        <tbody>
+                          @for (x of fx; track x.id) {
+                            <tr><td>{{ x.numero || '—' }}</td><td>{{ fmtDate(x.fechaEmision) }}</td><td>{{ fmtDate(x.fechaInicio) }} – {{ fmtDate(x.fechaFin) }}</td>
+                              <td>{{ x.consumoKwh !== null ? fmtKwh(x.consumoKwh) : '—' }}</td><td>{{ x.importe !== null ? fmtEuros(x.importe) : '—' }}</td>
+                              <td>@if (x.idArchivo) { <button type="button" class="fp-lnk" (click)="downloadFactura(x.idArchivo)">PDF</button> }</td></tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                </section>
+              }
+              @case ('incid') {
+                @let incs = incidenciasCache()[s.Id];
+                <div class="fp-inc">
                   <div class="flex items-center justify-between mb-2">
-                    <p class="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
-                      Incidencias
-                    </p>
+                    <h2 class="fp-inc__t">Incidencias</h2>
                     @if (incidenceFormFor() !== s.Id) {
-                      <button type="button"
-                              class="text-[11px] font-semibold px-2.5 py-1 rounded-md border border-red-500/50 text-danger bg-red-500/10 hover:bg-red-500/20"
-                              (click)="openIncidenceForm(s.Id)">
-                        + Reportar incidencia
-                      </button>
+                      <button type="button" class="fp-btn" (click)="openIncidenceForm(s.Id)">+ Reportar incidencia</button>
                     }
                   </div>
-
                   @if (incidenceFormFor() === s.Id) {
-                    <div class="rounded-xl border border-border bg-card p-4 mb-3 space-y-4">
+                    <form class="fp-inc__form" (ngSubmit)="submitIncidence(s.Id)">
                       <div>
                         <p class="text-sm font-semibold text-foreground">Nueva incidencia</p>
-                        <p class="text-xs text-muted-foreground mt-0.5">
-                          Cuéntanos qué necesitas sobre el suministro {{ s.CUPS }}. El equipo de operaciones lo revisará y te avisará de cualquier cambio.
-                        </p>
+                        <p class="text-xs text-muted-foreground mt-0.5">Cuéntanos qué necesitas sobre el suministro {{ s.CUPS }}. El equipo de operaciones lo revisará y te avisará de cualquier cambio.</p>
                       </div>
-
-                      <label class="flex flex-col gap-1.5">
-                        <span class="text-xs font-medium text-foreground/80">¿Qué tipo de incidencia es?</span>
-                        <select class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                                [ngModel]="newIncidenceType()"
-                                (ngModelChange)="newIncidenceType.set($event)">
-                          <optgroup label="Cambios en el contrato">
-                            @for (t of incidenceChangeTypes; track t) {
-                              <option [value]="t">{{ incidenceTypeLabels[t] }}</option>
-                            }
-                          </optgroup>
-                          <optgroup label="Problemas">
-                            @for (t of incidenceProblemTypes; track t) {
-                              <option [value]="t">{{ incidenceTypeLabels[t] }}</option>
-                            }
-                          </optgroup>
+                      <label class="dd-field"><span>¿Qué tipo de incidencia es?</span>
+                        <select name="incType" [ngModel]="newIncidenceType()" (ngModelChange)="newIncidenceType.set($event)">
+                          <optgroup label="Cambios en el contrato">@for (t of incidenceChangeTypes; track t) { <option [value]="t">{{ incidenceTypeLabels[t] }}</option> }</optgroup>
+                          <optgroup label="Problemas">@for (t of incidenceProblemTypes; track t) { <option [value]="t">{{ incidenceTypeLabels[t] }}</option> }</optgroup>
                           @if (isMaster()) {
-                            <optgroup label="Trámite pendiente (lo verá el colaborador)">
-                              @for (t of faltaTipos; track t) {
-                                <option [value]="'tram:' + t">{{ faltaTipoLabels[t] }}</option>
-                              }
-                            </optgroup>
+                            <optgroup label="Trámite pendiente (lo verá el colaborador)">@for (t of faltaTipos; track t) { <option [value]="'tram:' + t">{{ faltaTipoLabels[t] }}</option> }</optgroup>
                           }
                         </select>
                       </label>
-
-                      <label class="flex flex-col gap-1.5">
-                        <span class="text-xs font-medium text-foreground/80">
-                          {{ isFaltaType() ? 'Motivo' : 'Descripción' }}
-                        </span>
-                        <textarea rows="4"
-                                  class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                                  [placeholder]="incidenceHint()"
-                                  [ngModel]="newIncidenceDescription()"
-                                  (ngModelChange)="newIncidenceDescription.set($event)"></textarea>
+                      <label class="dd-field"><span>{{ isFaltaType() ? 'Motivo' : 'Descripción' }}</span>
+                        <textarea name="incDesc" rows="4" [placeholder]="incidenceHint()" [ngModel]="newIncidenceDescription()" (ngModelChange)="newIncidenceDescription.set($event)"></textarea>
                       </label>
-
                       @if (isFaltaType()) {
-                        <label class="flex flex-col gap-1.5">
-                          <span class="text-xs font-medium text-foreground/80">
-                            Documento que falta <span class="text-muted-foreground font-normal">(opcional)</span>
-                          </span>
-                          <input type="text"
-                                 class="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40"
-                                 placeholder="Ej.: copia del DNI del titular"
-                                 [ngModel]="faltaDocumentacion()" (ngModelChange)="faltaDocumentacion.set($event)" />
+                        <label class="dd-field"><span>Documento que falta <small>(opcional)</small></span>
+                          <input name="incDoc" type="text" placeholder="Ej.: copia del DNI del titular" [ngModel]="faltaDocumentacion()" (ngModelChange)="faltaDocumentacion.set($event)" />
                         </label>
                       }
-
                       <div class="flex items-center justify-end gap-2 pt-1">
-                        <button type="button"
-                                class="text-xs font-medium px-3 py-2 rounded-lg text-foreground/80 hover:text-foreground hover:bg-accent"
-                                (click)="cancelIncidenceForm()"
-                                [disabled]="submittingIncidence()">Cancelar</button>
-                        <button type="button"
-                                class="text-xs font-semibold px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
-                                (click)="submitIncidence(s.Id)"
-                                [disabled]="submittingIncidence()">
-                          {{ submittingIncidence() ? 'Enviando…' : (isFaltaType() ? 'Registrar trámite' : 'Crear incidencia') }}
-                        </button>
+                        <button type="button" class="dd-ghost" (click)="cancelIncidenceForm()" [disabled]="submittingIncidence()">Cancelar</button>
+                        <button type="submit" class="dd-pri" [disabled]="submittingIncidence()">{{ submittingIncidence() ? 'Enviando…' : (isFaltaType() ? 'Registrar trámite' : 'Crear incidencia') }}</button>
                       </div>
-                    </div>
+                    </form>
                   }
-
-                  @if (incs === 'loading') {
+                  @if (incs === 'loading' || incs === undefined) {
                     <p class="text-xs text-muted-foreground">Cargando…</p>
                   } @else if (incs === 'error') {
-                    <p class="text-xs text-danger">No se pudieron cargar las incidencias.</p>
-                  } @else if (!incs || incs.length === 0) {
+                    <p class="text-xs dd-err" role="alert">No se pudieron cargar las incidencias.</p>
+                  } @else if (incs.length === 0) {
                     <p class="text-xs text-muted-foreground">Este suministro no tiene incidencias abiertas.</p>
                   } @else {
                     <ul class="space-y-2">
@@ -1140,29 +374,17 @@
                           <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                               <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                  {{ incidenceTypeLabels[inc.type] || inc.type }}
-                                </span>
-                                <app-pill [tone]="inc.status === 'Resuelta' ? 'success' : inc.status === 'EnTramite' ? 'warning' : 'danger'">
-                                  {{ incidenceStatusLabels[inc.status] }}
-                                </app-pill>
+                                <span class="fp-inc__k">{{ incidenceTypeLabels[inc.type] || inc.type }}</span>
+                                <app-pill [tone]="inc.status === 'Resuelta' ? 'success' : inc.status === 'EnTramite' ? 'warning' : 'danger'">{{ incidenceStatusLabels[inc.status] }}</app-pill>
                               </div>
                               <p class="text-xs text-foreground mt-1 whitespace-pre-wrap">{{ inc.description }}</p>
-                              <p class="text-[10px] text-muted-foreground mt-1">
-                                {{ inc.createdByName || inc.createdByUserId }} · {{ fmtDate(inc.createdAt) }}
-                              </p>
+                              <p class="text-[10px] text-muted-foreground mt-1">{{ inc.createdByName || inc.createdByUserId }} · {{ fmtDate(inc.createdAt) }}</p>
                               @if (inc.resolutionNote) {
-                                <p class="text-[11px] text-success mt-1 border-l-2 border-green-500 pl-2">
-                                  Resolución: {{ inc.resolutionNote }}
-                                </p>
+                                <p class="text-[11px] text-success mt-1 border-l-2 border-green-500 pl-2">Resolución: {{ inc.resolutionNote }}</p>
                               }
                             </div>
                             @if (isMaster() && inc.status !== 'Resuelta') {
-                              <button type="button"
-                                      class="text-[11px] font-semibold text-primary-button hover:underline shrink-0"
-                                      (click)="closeIncidence(inc)">
-                                Cerrar
-                              </button>
+                              <button type="button" class="fp-inc__x shrink-0" (click)="closeIncidence(inc)">Cerrar</button>
                             }
                           </div>
                         </li>
@@ -1170,67 +392,50 @@
                     </ul>
                   }
                 </div>
-}
-</ng-template>
-
-@if (mode() === 'fila' || mode() === 'pagina') {
-  <div class="dd-inline" [class.dd-page]="mode() === 'pagina'"><ng-container [ngTemplateOutlet]="body" /></div>
-} @else {
-  <p-drawer
-    [position]="mode() === 'lateral' ? 'right' : 'full'"
-    [visible]="visible()"
-    (visibleChange)="onVisibleChange($event)"
-    [styleClass]="drawerCls()"
-    [dismissible]="true"
-    [showCloseIcon]="false"
-    [modal]="mode() === 'lateral'"
-    [closeOnEscape]="true"
-  >
-    <ng-container [ngTemplateOutlet]="body" />
-  </p-drawer>
-}
-
-<!-- Modal: Cerrar incidencia -->
-<p-dialog
-  [visible]="!!closeIncidenceTarget()"
-  (visibleChange)="$event ? null : cancelCloseIncidence()"
-  [modal]="true"
-  [closable]="!submittingCloseIncidence()"
-  [style]="{ width: '32rem' }"
-  header="Cerrar incidencia">
-  <div class="space-y-3">
-    <p class="text-xs text-muted-foreground">
-      Estás cerrando <span class="font-medium text-foreground">{{ closeIncidenceTarget()?.title }}</span>.
-      Añade una nota de resolución si quieres dejar constancia del motivo o la acción tomada.
-    </p>
-    <label class="block text-xs text-muted-foreground">Nota de resolución (opcional)</label>
-    <textarea
-      rows="3"
-      [ngModel]="closeIncidenceNote()"
-      (ngModelChange)="closeIncidenceNote.set($event)"
-      class="w-full px-3 py-2 border border-border rounded-md text-sm bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary-button/40 resize-none"
-      placeholder="Ej.: Reclamación resuelta con la comercializadora."></textarea>
-    <div class="flex justify-end gap-2 pt-2 border-t border-border">
-      <button type="button"
-              class="px-3 py-1.5 text-sm rounded-md border border-border text-foreground/80 hover:bg-accent disabled:opacity-50"
-              [disabled]="submittingCloseIncidence()"
-              (click)="cancelCloseIncidence()">Cancelar</button>
-      <button type="button"
-              class="px-3 py-1.5 text-sm rounded-md bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
-              [disabled]="submittingCloseIncidence()"
-              (click)="confirmCloseIncidence()">
-        {{ submittingCloseIncidence() ? 'Cerrando…' : 'Cerrar incidencia' }}
-      </button>
+              }
+              @default {
+                <div class="fp-next" [attr.data-tone]="nx.tone">
+                  <i aria-hidden="true"></i>
+                  <div><small class="fp-lbl">Estado del contrato · {{ estadoLabel(s.Estado) }}</small><b>{{ nx.t }}</b>@if (nx.d) { <span>{{ nx.d }}</span> }</div>
+                  @if (diasBaja(s) !== null && s.FechaInicio) {
+                    <div class="fp-vig" [attr.title]="'Vigencia ' + fmtDate(s.FechaInicio) + ' – ' + fmtDate(s.FechaFin)">
+                      <span>{{ fmtDate(s.FechaInicio) }}</span>
+                      <div class="fp-vig__t" role="progressbar" aria-label="Vigencia transcurrida" [attr.aria-valuenow]="vigPct(s).toFixed(0)" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="vigPct(s)"></i></div>
+                      <span>{{ fmtDate(s.FechaFin) }}</span>
+                    </div>
+                  }
+                </div>
+                <section class="fp-kpis" aria-label="Cifras del contrato">
+                  <div><p class="fp-lbl">Consumo anual</p><p class="fp-num">{{ kwhV(consumoServicio(s)) }}<small>{{ kwhU(consumoServicio(s)) }}</small></p><p class="fp-note">Más consumo en {{ topPeriodo(f) }}</p></div>
+                  <div><p class="fp-lbl">Margen anual</p><p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}</p><p class="fp-note">{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh · ' : '' }}sin IVA</p></div>
+                  <div><p class="fp-lbl">{{ diasBaja(s) !== null && diasBaja(s)! < 0 ? 'De baja hace' : 'Quedan' }}</p><p class="fp-num">{{ diasBaja(s) !== null ? abs(diasBaja(s)!) : '—' }}<small>{{ diasBaja(s) !== null ? 'días' : '' }}</small></p><p class="fp-note">Fin {{ s.FechaFin ? fmtDate(s.FechaFin) : 'sin fecha' }}{{ s.Renovacion ? ' · se renueva' : '' }}</p></div>
+                  <div><p class="fp-lbl">Firma</p><p class="fp-num fp-num--t">{{ firmaLabel(c.EstadoFirma) }}</p><p class="fp-note">Estado desde {{ fmtDate(s.FechaEstado) }}</p></div>
+                </section>
+                <section class="fp-cell">
+                  <h2 class="fp-lbl">Recorrido del contrato</h2>
+                  <ol class="fp-pasos">
+                    @for (p of pasos(s, c); track p.l) {
+                      <li [class.is-on]="p.on" [class.is-now]="p.now" [attr.aria-current]="p.now ? 'step' : null"><i aria-hidden="true"></i><b>{{ p.l }}</b>@if (p.f) { <span>{{ p.f }}</span> }</li>
+                    }
+                  </ol>
+                </section>
+                <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="prodTpl" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="margenTpl" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
+              }
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="fp-empty fp-empty--page">{{ loading() ? 'Cargando el contrato…' : 'No hay datos de este contrato.' }}</p>
+      }
     </div>
-  </div>
-</p-dialog>
+  }
+}
 
-
-<!-- Producto contratado y fee -->
-<ng-template #fpProd let-s>
+<!-- Producto contratado -->
+<ng-template #prodTpl let-s>
   <div class="fp-dl">
-    <p class="fp-lbl">Producto contratado</p>
-    <p class="fp-prod">{{ s.NombreOfertaCTF || 'Sin producto' }}</p>
+    <h2 class="fp-lbl">Producto contratado</h2>
+    <p class="fp-big">{{ s.NombreOfertaCTF || 'Sin producto' }}</p>
     <dl>
       <div><dt>Tipo de precio</dt><dd>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }}</dd></div>
       <div><dt>Tarifa de acceso</dt><dd>{{ s.Tarifa || '—' }}</dd></div>
@@ -1241,10 +446,10 @@
 </ng-template>
 
 <!-- Margen que genera -->
-<ng-template #fpMargen let-s>
+<ng-template #margenTpl let-s>
   <div class="fp-dl">
-    <p class="fp-lbl">Margen que genera</p>
-    <p class="fp-num">{{ fmtEuros(s.ImporteBaseComisiones) }}<small>al año, sin IVA</small></p>
+    <h2 class="fp-lbl">Margen que genera</h2>
+    <p class="fp-big">{{ fmtEuros(s.ImporteBaseComisiones) }}<small>al año, sin IVA</small></p>
     <dl>
       <div><dt>Por MWh</dt><dd>{{ margenMwh(s) !== null ? fmtNum(margenMwh(s)) + ' €/MWh' : '—' }}</dd></div>
       <div><dt>Al mes</dt><dd>{{ s.ImporteBaseComisiones ? fmtEuros(s.ImporteBaseComisiones / 12) : '—' }}</dd></div>
@@ -1254,105 +459,49 @@
   </div>
 </ng-template>
 
-<!-- Documentación del contrato -->
-<ng-template #fpDocs let-s let-c="c" let-wide="wide">
-  <div class="fp-h"><p class="fp-lbl">Documentación</p><span>{{ docsOk(s, c) }} de {{ docs(s, c).length }}</span></div>
-  <ul class="fp-docs" [class.fp-docs--w]="wide">
-    @for (d of docs(s, c); track d.l) {
-      <li [class.is-ok]="d.ok">
-        <i aria-hidden="true">@if (d.ok) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>
-        <div><b>{{ d.l }}</b><span>{{ d.d }}</span></div>
-        @if (d.firmado && d.ok) { <button type="button" class="fp-lnk" (click)="downloadContratoFirmado(s)">Descargar</button> }
-        @else { <em>{{ d.ok ? 'Subido' : 'Falta' }}</em> }
-      </li>
-    }
-  </ul>
-</ng-template>
-
-<!-- Contenido de cada pestaña, compartido por las variantes -->
-<ng-template #fpTab let-s let-c="c" let-nx="nx" let-f="f" let-full="full">
-  @switch (ptab()) {
-    @case ('suministro') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPer" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section> }
-    @case ('docs') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpDocs" [ngTemplateOutletContext]="{ $implicit: s, c: c, wide: true }" /></section> }
-    @case ('punto') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpPunto" [ngTemplateOutletContext]="{ $implicit: s, c: c, f: f }" /></section>
-      <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpConsumos" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section>
-    }
-    @case ('cliente') { <section class="fp-cell fp-cell--2"><ng-container [ngTemplateOutlet]="fpCli" [ngTemplateOutletContext]="{ $implicit: s, c: c }" /></section> }
-    @case ('incid') { <div class="fp-panels fp-panels--tab"><ng-container [ngTemplateOutlet]="svcPanels" [ngTemplateOutletContext]="{ $implicit: s }" /></div> }
-    @case ('facturas') { <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpFact" [ngTemplateOutletContext]="{ $implicit: s }" /></section> }
-    @case ('producto') { <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
-      <section class="fp-cell"><ng-container [ngTemplateOutlet]="fpPrecios" [ngTemplateOutletContext]="{ $implicit: s, f: f }" /></section>
-    }
-    @default {
-      @if (full) {
-        <ng-container [ngTemplateOutlet]="fpNext" [ngTemplateOutletContext]="{ $implicit: nx, s: s, big: true }" />
-        <ng-container [ngTemplateOutlet]="fpKpis" [ngTemplateOutletContext]="{ $implicit: s, c: c }" />
-        <section class="fp-cell"><p class="fp-lbl">Recorrido del contrato</p><ng-container [ngTemplateOutlet]="fpPasos" [ngTemplateOutletContext]="{ $implicit: s, c: c, h: true }" /></section>
-        <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
-      } @else {
-        <section class="fp-cell fp-cell--2"><div><ng-container [ngTemplateOutlet]="fpProd" [ngTemplateOutletContext]="{ $implicit: s }" /></div><div><ng-container [ngTemplateOutlet]="fpMargen" [ngTemplateOutletContext]="{ $implicit: s }" /></div></section>
-      }
-    }
+<!-- Editar datos antes de la firma (ventana del prototipo, con <dialog>) -->
+<dialog #editDlg class="fp-dialog" aria-labelledby="fp-edit-t" closedby="any" (cancel)="onEditCancel($event)" (close)="cancelEdit()">
+  @if (editSvc(); as s) {
+    <form (ngSubmit)="submitEdit(s)">
+      <header class="fp-dialog__h">
+        <div>
+          <h2 id="fp-edit-t">Editar datos del contrato</h2>
+          <p>{{ client()?.RazonSocialCliente || client()?.NombreCliente }} · {{ s.CUPS || '—' }}</p>
+        </div>
+        <button type="button" class="fp-ic" aria-label="Cerrar" [disabled]="submittingEdit()" (click)="cancelEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="fp-dialog__b">
+        <label class="fp-field"><span>Email de facturación</span>
+          <input type="email" name="editEmail" autocomplete="email" placeholder="cliente@correo.com" [ngModel]="editEmailFacturacion()" (ngModelChange)="editEmailFacturacion.set($event)" />
+        </label>
+        <label class="fp-field"><span>Cuenta de domiciliación (IBAN)</span>
+          <input type="text" name="editIban" autocomplete="off" spellcheck="false" placeholder="ES91 2100 0418 4502 0005 1332" [ngModel]="editIban()" (ngModelChange)="editIban.set($event)" />
+        </label>
+        <p class="fp-dialog__note">Se pueden cambiar mientras el contrato esté pendiente de firma. Las potencias, los precios y la dirección se cambian en el sistema de la comercializadora.</p>
+      </div>
+      <footer class="fp-dialog__f">
+        <button type="button" class="fp-btn" [disabled]="submittingEdit()" (click)="cancelEdit()">Cancelar</button>
+        <button type="submit" class="fp-btn fp-btn--pri" [disabled]="submittingEdit()">{{ submittingEdit() ? 'Guardando…' : 'Guardar cambios' }}</button>
+      </footer>
+    </form>
   }
-</ng-template>
+</dialog>
 
-<!-- Datos del punto de suministro -->
-<ng-template #fpPunto let-s let-c="c" let-f="f">
-  <div class="fp-dl">
-    <p class="fp-lbl">Punto de suministro</p>
-    <p class="fp-prod fp-mono">{{ s.CUPS || '—' }}</p>
-    <dl>
-      <div><dt>Tipo</dt><dd>{{ c.TipoEnergia === 'gas' ? 'Gas' : 'Luz' }}</dd></div>
-      <div><dt>Nombre del punto</dt><dd [title]="s.NombreSuministro || ''">{{ s.NombreSuministro || '—' }}</dd></div>
-      <div><dt>Dirección</dt><dd [title]="s.DireccionSuministro || ''">{{ s.DireccionSuministro || '—' }}</dd></div>
-      <div><dt>Población</dt><dd>{{ junta(s.CPSuministro, s.PoblacionSuministro) }}</dd></div>
-      <div><dt>Provincia</dt><dd>{{ s.ProvinciaSuministro || '—' }}</dd></div>
-    </dl>
+<!-- Cerrar incidencia (Master) -->
+<p-dialog [visible]="!!closeIncidenceTarget()" (visibleChange)="$event ? null : cancelCloseIncidence()" [modal]="true"
+          [closable]="!submittingCloseIncidence()" [style]="{ width: '32rem' }" header="Cerrar incidencia">
+  <div class="space-y-3">
+    <p class="text-xs text-muted-foreground">
+      Estás cerrando <span class="font-medium text-foreground">{{ closeIncidenceTarget()?.title }}</span>.
+      Añade una nota de resolución si quieres dejar constancia del motivo o la acción tomada.
+    </p>
+    <label class="dd-field"><span class="dd-field__m">Nota de resolución (opcional)</span>
+      <textarea rows="3" class="resize-none" [ngModel]="closeIncidenceNote()" (ngModelChange)="closeIncidenceNote.set($event)"
+                placeholder="Ej.: Reclamación resuelta con la comercializadora."></textarea>
+    </label>
+    <div class="flex justify-end gap-2 pt-2 border-t border-border">
+      <button type="button" class="dd-dbtn" [disabled]="submittingCloseIncidence()" (click)="cancelCloseIncidence()">Cancelar</button>
+      <button type="button" class="dd-dbtn dd-dbtn--pri" [disabled]="submittingCloseIncidence()" (click)="confirmCloseIncidence()">{{ submittingCloseIncidence() ? 'Cerrando…' : 'Cerrar incidencia' }}</button>
+    </div>
   </div>
-  <div class="fp-dl">
-    <p class="fp-lbl">Consumo anual</p>
-    <p class="fp-num">{{ fmtKwh(consumoServicio(s)) }}</p>
-    <dl>
-      <div><dt>Tarifa de acceso</dt><dd>{{ s.Tarifa || '—' }}</dd></div>
-      <div><dt>Periodo con más consumo</dt><dd>{{ topPeriodo(periodos(s)) }}</dd></div>
-      <div><dt>Titular del punto</dt><dd [title]="s.RazonSocialTitularSuministro || ''">{{ s.RazonSocialTitularSuministro || '—' }}</dd></div>
-      <div><dt>NIF del titular</dt><dd class="fp-mono">{{ s.NIFTitularSuministro || '—' }}</dd></div>
-      <div><dt>Potencia contratada</dt><dd [title]="potLinea(f)">{{ potLinea(f) }}</dd></div>
-    </dl>
-  </div>
-</ng-template>
-
-<!-- Precios por periodo (pestaña Producto, precios y margen) -->
-<ng-template #fpPrecios let-s let-f="f">
-  <div class="fp-h"><p class="fp-lbl">Precios por periodo</p><span>{{ tipoPrecioLabel(s.TipoPrecioOfertaCTF) }} · {{ s.Tarifa || '—' }}</span></div>
-  @if (f.length) {
-    <table class="fp-t">
-      <thead><tr><th>Periodo</th><th>{{ esIndexado(s) ? 'Fee s/ índice' : 'Energía' }} <small>c€/kWh</small></th><th>{{ esIndexado(s) ? 'Fee' : 'Energía' }} <small>€/MWh</small></th><th>Potencia <small>c€/kW·día</small></th></tr></thead>
-      <tbody>
-        @for (r of f; track r.p) {
-          <tr><td><span class="fp-p">{{ r.p }}</span></td><td>{{ fmtPrecio(r.energia) }}</td><td>{{ r.energia ? fmtNum(r.energia * 10) : '—' }}</td><td>{{ fmtPrecio(r.potencia) }}</td></tr>
-        }
-      </tbody>
-    </table>
-  } @else { <p class="fp-empty">Sin precios informados.</p> }
-</ng-template>
-
-<!-- Consumos por periodo (pestaña Punto de suministro) -->
-<ng-template #fpConsumos let-s let-f="f">
-  <div class="fp-h"><p class="fp-lbl">Consumo anual por periodo</p><span>{{ fmtKwh(consumoServicio(s)) }} en total</span></div>
-  @if (f.length) {
-    <table class="fp-t">
-      <thead><tr><th>Periodo</th><th class="fp-t__bar">Consumo anual</th><th>Peso</th>@if (conKw(f)) { <th>Potencia contratada</th> }</tr></thead>
-      <tbody>
-        @for (r of f; track r.p) {
-          <tr>
-            <td><span class="fp-p">{{ r.p }}</span></td>
-            <td class="fp-t__bar"><div class="fp-bar"><div class="fp-bar__t"><i [style.width.%]="barPct(f, r.consumo)"></i></div><b>{{ r.consumo ? fmtKwh(r.consumo) : '—' }}</b></div></td>
-            <td>{{ r.consumo && consumoServicio(s) ? fmtNum(r.consumo / consumoServicio(s) * 100, 0) + ' %' : '—' }}</td>
-            @if (conKw(f)) { <td>{{ fmtKw(r.kw) }}</td> }
-          </tr>
-        }
-      </tbody>
-    </table>
-  } @else { <p class="fp-empty">Sin consumos por periodo.</p> }
-</ng-template>
+</p-dialog>

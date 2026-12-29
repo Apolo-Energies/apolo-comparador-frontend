@@ -1,44 +1,37 @@
 import { ActivatedRoute } from '@angular/router';
-import { TabOption } from '../../../../shared/ui/tabs/tabs';
 import { SupportTicketFormComponent } from './components/support-ticket-form/support-ticket-form';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
+import { SupportTariffsComponent } from './components/support-tariffs/support-tariffs';
+import { SupportAssistantComponent } from './components/support-assistant/support-assistant';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ApoloIcons, chevronDownIcon, InfoIcon, SearchIcon, XIcon, UiIconSource } from '@apolo-energies/icons';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LucideAngularModule, X } from 'lucide-angular';
 import { environment } from '../../../../../environments/environment';
 import { ProviderService } from '../../../../core/services/provider.service';
-import { SupportTopic, SUPPORT_TOPICS, SUPPORT_FAQS, WHATSAPP_NUMBERS, TARIFF_PROVIDER_ID, youtubeThumbnail } from './support-page.helpers';
-import { Provider, Product, Tariff } from '../../../../core/models/provider.model';
-import { GasApoloProductService } from '../../../../core/services/gas-apolo-product.service';
+import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
+import { SupportTopic, SUPPORT_TOPICS, SUPPORT_FAQS, WHATSAPP_NUMBERS, TARIFF_PROVIDER_ID, youtubeThumbnail, hasVideoId, topicIconPath } from './support-page.helpers';
+import { TariffPreviewController } from './tariff-preview.controller';
+import { ApoloIcons, InfoIcon, UiIconSource } from '@apolo-energies/icons';
+import { TablistDirective } from '../../../../shared/ui/tablist/tablist';
+
+type Section = 'videos' | 'ticket' | 'chatbot';
+const SECTIONS: readonly Section[] = ['videos', 'ticket', 'chatbot'];
 
 @Component({
   selector: 'app-support-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './support-page.html',
-  styleUrl: './support-page.scss',
-  imports: [SupportTicketFormComponent, ApoloIcons, LucideAngularModule],
+  styleUrl: './support-page.css',
+  imports: [SupportTicketFormComponent, SupportTariffsComponent, SupportAssistantComponent, BrandLoaderComponent, ApoloIcons, TablistDirective],
 })
 export class SupportPageComponent {
   private sanitizer       = inject(DomSanitizer);
   private route           = inject(ActivatedRoute);
   private providerService = inject(ProviderService);
 
-  readonly topics     = SUPPORT_TOPICS;
-  readonly faqs       = SUPPORT_FAQS;
-  readonly infoIcon:   UiIconSource = { type: 'apolo', icon: InfoIcon,         size: 12 };
-  readonly closeIcon:  UiIconSource = { type: 'apolo', icon: XIcon,            size: 14 };
-  readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon,       size: 16 };
-  readonly chevronIcon: UiIconSource = { type: 'apolo', icon: chevronDownIcon, size: 16 };
-  readonly chevronLeftIcon  = ChevronLeft;
-  readonly chevronRightIcon = ChevronRight;
-  readonly reelPrevIcon     = ChevronUp;
-  readonly reelNextIcon     = ChevronDown;
-  readonly closeReelIcon    = X;
+  readonly topics = SUPPORT_TOPICS;
+  readonly faqs   = SUPPORT_FAQS;
 
-  @ViewChild('videoScroller') private videoScroller?: ElementRef<HTMLElement>;
-
-  readonly searchQuery = signal('');
+  readonly searchQuery  = signal('');
   readonly openFaqIndex = signal<number | null>(0);
 
   readonly filteredCardTopics = computed(() => {
@@ -62,114 +55,38 @@ export class SupportPageComponent {
   }
 
   readonly isApolo     = environment.clientName === 'apolo';
+  readonly infoIcon: UiIconSource = { type: 'apolo', icon: InfoIcon, size: 12 };
   readonly whatsappUrl = `https://wa.me/${WHATSAPP_NUMBERS[environment.clientName] ?? ''}`;
 
-  /** 'home' = Estado A (buscador + cards + FAQ); si no, key del topic abierto (Estado B). */
-  readonly activeTab        = signal('home');
+  /** 'home' = portada de Ayuda (buscador, temas y preguntas); si no, key del tema abierto. */
+  readonly activeTab = signal('home');
 
   /** Pestañas de Soporte. Admite ?seccion=ticket|chatbot|videos para enlazar directo. */
-  readonly sectionTabs: TabOption[] = [
+  readonly sectionTabs: { value: Section; label: string }[] = [
     { value: 'videos',  label: 'Ayuda' },
     { value: 'ticket',  label: 'Abrir ticket' },
     { value: 'chatbot', label: 'Asistente' },
   ];
-  readonly section = signal<string>(
-    ['videos', 'ticket', 'chatbot'].includes(this.route.snapshot.queryParamMap.get('seccion') ?? '')
-      ? this.route.snapshot.queryParamMap.get('seccion')!
-      : 'videos',
-  );
+  readonly section = signal<Section>(this.initialSection());
+
   readonly selected          = signal<SupportTopic | null>(null);
   readonly currentVideoIndex = signal(0);
-  readonly expanded          = signal(false);
   readonly reelOpen          = signal(false);
   private touchStartY?: number;
 
-  // Tarifas activas de Apolo (21-12-2026): se leen de la BD (provider/tariffs), no de un PDF.
-  private readonly gasProducts = inject(GasApoloProductService);
-  readonly provider     = signal<Provider | null>(null);
-  readonly tariffsError = signal(false);
-  readonly gasMargins   = signal<Record<number, number>>({});
-  readonly tariffCode   = signal('');
-  readonly downloading  = signal<'' | 'pdf' | 'excel'>('');
+  private readonly reelDlg    = viewChild<ElementRef<HTMLDialogElement>>('reelDlg');
+  private readonly previewDlg = viewChild<ElementRef<HTMLDialogElement>>('previewDlg');
 
-  /** Tarifas de acceso del tema abierto con solo sus productos activos. */
-  readonly tariffGroups = computed(() => {
-    const kind = this.selected()?.tariffs;
-    const prov = this.provider();
-    if (!kind || !prov) return [] as { code: string; tariff: Tariff; products: Product[] }[];
-    return prov.tariffs
-      .filter(t => (kind === 'gas') === /^GAS|^RL/i.test(t.code))
-      .map(t => ({ code: t.code, tariff: t, products: t.products.filter(p => p.isAvailable) }))
-      .filter(g => g.products.length > 0);
+  // Vista previa del tarifario de luz en PDF (estado y blobs en el controlador).
+  private readonly tariffPreview = new TariffPreviewController({
+    providerService: this.providerService,
+    sanitizer:       this.sanitizer,
   });
-  readonly activeGroup = computed(() => {
-    const gs = this.tariffGroups();
-    return gs.find(g => g.code === this.tariffCode()) ?? gs[0] ?? null;
-  });
-  readonly shownProducts = computed(() => this.activeGroup()?.products ?? []);
-  readonly periodList = computed(() => {
-    const g = this.activeGroup();
-    const n = Math.max(0, ...(g?.products.map(p => p.periods.length) ?? [0]));
-    return Array.from({ length: n }, (_, i) => 'P' + (i + 1));
-  });
-  readonly boePowers = computed(() => {
-    const per = this.activeGroup()?.tariff.boePowers?.[0]?.periods ?? [];
-    return [...per].sort((a, b) => a.period.localeCompare(b.period));
-  });
-  readonly activeCount = computed(() => this.tariffGroups().reduce((n, g) => n + g.products.length, 0));
-  readonly productNames = computed(() => new Set(this.tariffGroups().flatMap(g => g.products.map(p => p.name))).size);
-
-  energy(p: Product, per: string): number | null { return p.periods.find(x => x.period === per)?.value ?? null; }
-  hasOwnPower(p: Product): boolean { return (p.powerPeriods ?? []).some(x => x.value > 0); }
-  power(p: Product, per: string): number | null { return p.powerPeriods?.find(x => x.period === per)?.value ?? null; }
-  fmt(v: number | null, d = 6): string { return v === null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  ownPowerText(p: Product): string { return (p.powerPeriods ?? []).filter(x => x.value > 0).map(x => `${x.period} ${this.fmt(x.value)}`).join(' · '); }
-  shownCount(t: string): number { return this.activeGroup()?.products.filter(p => (p.type as string) === t).length ?? 0; }
-  /** Productos de la tarifa elegida, separados en Fijo, Indexado y Mixto. */
-  readonly typeGroups = computed(() => {
-    const ps = this.activeGroup()?.products ?? [];
-    return [
-      { type: 'Fixed',   label: 'Fijo',     hint: 'El precio de la energía no cambia durante el contrato.' },
-      { type: 'Indexed', label: 'Indexado', hint: 'El precio sigue al mercado mayorista (OMIE) cada hora.' },
-      { type: 'Mixed',   label: 'Mixto',    hint: 'Una parte a precio fijo y otra indexada al mercado.' },
-    ].map(g => ({ ...g, products: ps.filter(p => (p.type as string) === g.type) }));
-  });
-  gasMargin(p: Product): string {
-    const m = this.gasMargins()[p.id] ?? (p as Product & { margin?: number }).margin;
-    return m ? this.fmt(m, 2) + ' €/MWh' : '—';
-  }
-  typeLabel(t: string): string { return t === 'Indexed' ? 'Indexado' : t === 'Fixed' ? 'Fijo' : t === 'Mixed' ? 'Mixto' : t; }
-  fees(p: Product): string {
-    const e = p.supportsFeeEnergia, w = p.supportsFeePotencia;
-    return e && w ? 'Energía y potencia' : e ? 'Energía' : w ? 'Potencia' : 'Sin fee';
-  }
-
-  private loadTariffs(): void {
-    if (this.provider()) return;
-    this.tariffsError.set(false);
-    this.providerService.getByUser().subscribe({
-      next: p => this.provider.set(p),
-      error: () => this.tariffsError.set(true),
-    });
-    this.gasProducts.list().subscribe({
-      next: list => this.gasMargins.set(Object.fromEntries(list.map(g => [g.productId, g.marginEurPerMwh]))),
-      error: () => {},
-    });
-  }
-
-  download(kind: 'pdf' | 'excel'): void {
-    if (this.downloading()) return;
-    this.downloading.set(kind);
-    const req = kind === 'pdf' ? this.providerService.downloadTariffPdf(TARIFF_PROVIDER_ID) : this.providerService.downloadExcel(TARIFF_PROVIDER_ID);
-    req.subscribe({
-      next: blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = kind === 'pdf' ? 'tarifas-luz-apolo.pdf' : 'tarifas-luz-apolo.xlsx'; a.click();
-        URL.revokeObjectURL(url); this.downloading.set('');
-      },
-      error: () => this.downloading.set(''),
-    });
-  }
+  readonly previewLoading = this.tariffPreview.previewLoading;
+  readonly previewError   = this.tariffPreview.previewError;
+  readonly pdfUrl         = this.tariffPreview.pdfUrl;
+  /** Vista previa a pantalla completa o en ventana. */
+  readonly expanded = signal(false);
 
   readonly totalVideos = computed(() => this.selected()?.videos?.length ?? 0);
 
@@ -179,38 +96,64 @@ export class SupportPageComponent {
     return topic.videos[this.currentVideoIndex()] ?? null;
   });
 
+  private initialSection(): Section {
+    const q = this.route.snapshot.queryParamMap.get('seccion') as Section | null;
+    return q && SECTIONS.includes(q) ? q : 'videos';
+  }
+
+  showSection(s: Section): void {
+    this.section.set(s);
+  }
+
   safeUrl(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
-  hasVideo(url: string): boolean { return !!(url.split('/').pop()?.split('?')[0]); }
-  topicIcon(key: string): string {
-    return ({
-      crm: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-      luz: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
-      gas: 'M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z',
-      comparador: 'M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4',
-    } as Record<string, string>)[key] ?? 'M12 3v18M3 12h18';
-  }
+  thumbnail(url: string): string { return youtubeThumbnail(url); }
+  hasVideo(url: string): boolean { return hasVideoId(url); }
+  topicIcon(key: string): string { return topicIconPath(key); }
 
-  thumbnail(url: string): string {
-    return youtubeThumbnail(url);
+  topicMeta(topic: SupportTopic): string {
+    if (topic.tariffs) return 'Precios y productos activos';
+    const n = topic.videos?.length ?? 0;
+    return `${n} ${n === 1 ? 'vídeo' : 'vídeos'}`;
   }
 
   selectTopic(topic: SupportTopic): void {
     this.activeTab.set(topic.key);
     this.selected.set(topic);
     this.currentVideoIndex.set(0);
-    this.expanded.set(false);
-    if (topic.tariffs) this.loadTariffs();
-    const main = document.querySelector('main');
-    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   goHome(): void {
     this.activeTab.set('home');
     this.selected.set(null);
     this.currentVideoIndex.set(0);
+  }
+
+  isActiveTab(key: string): boolean {
+    return this.activeTab() === key;
+  }
+
+  // ── Vista previa del PDF ──────────────────────────────────────────────
+  openPreview(): void {
+    this.expanded.set(false);
+    this.tariffPreview.revoke();
+    this.tariffPreview.clearError();
+    this.tariffPreview.load(TARIFF_PROVIDER_ID);
+    this.previewDlg()?.nativeElement.showModal();
+  }
+
+  closePreview(): void {
+    this.previewDlg()?.nativeElement.close();
+  }
+
+  /** Al cerrar la ventana (botón, Esc o clic fuera) se libera el PDF. */
+  onPreviewClosed(): void {
+    this.tariffPreview.revoke();
+    this.tariffPreview.clearError();
+    this.tariffPreview.clearExcelBlob();
     this.expanded.set(false);
   }
 
@@ -218,20 +161,23 @@ export class SupportPageComponent {
     this.expanded.update(v => !v);
   }
 
-  isActiveTab(key: string): boolean {
-    return this.activeTab() === key;
+  downloadExcel(): void {
+    this.tariffPreview.downloadExcel();
   }
 
-  scrollVideos(direction: number): void {
-    this.videoScroller?.nativeElement.scrollBy({ left: direction * 320, behavior: 'smooth' });
-  }
-
+  // ── Vídeos ────────────────────────────────────────────────────────────
   openReel(index: number): void {
     this.currentVideoIndex.set(index);
     this.reelOpen.set(true);
+    this.reelDlg()?.nativeElement.showModal();
   }
 
   closeReel(): void {
+    this.reelDlg()?.nativeElement.close();
+  }
+
+  /** Se dispara también con Esc: así el iframe se quita y el vídeo deja de sonar. */
+  onReelClosed(): void {
     this.reelOpen.set(false);
   }
 
@@ -247,9 +193,9 @@ export class SupportPageComponent {
     this.currentVideoIndex.update(i => (i - 1 + total) % total);
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.reelOpen()) this.closeReel();
+  onReelKey(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') { event.preventDefault(); this.nextReel(); }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') { event.preventDefault(); this.prevReel(); }
   }
 
   onReelTouchStart(event: TouchEvent): void {
@@ -263,5 +209,4 @@ export class SupportPageComponent {
     if (Math.abs(deltaY) < 50) return;
     if (deltaY < 0) this.nextReel(); else this.prevReel();
   }
-
 }

@@ -16,6 +16,7 @@ const LIMITS = { subjectMin: 3, subjectMax: 150, descriptionMin: 10, description
   selector: 'app-support-ticket-form',
   standalone: true,
   templateUrl: './support-ticket-form.html',
+  styleUrl: './support-ticket-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SupportTicketFormComponent {

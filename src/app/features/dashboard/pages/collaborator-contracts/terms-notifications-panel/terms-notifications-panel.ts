@@ -17,6 +17,7 @@ const NEUTRAL = 'bg-muted text-muted-foreground ring-border';
   standalone: true,
   imports: [DatePipe, RouterLink, DialogComponent, PaginatorComponent, TableSkeletonComponent],
   templateUrl: './terms-notifications-panel.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css', '../../collaborator-reviews/noche-legado-pg.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TermsNotificationsPanel {

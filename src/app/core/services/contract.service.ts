@@ -35,18 +35,6 @@ export class ContractService {
     return this.http.get(`${environment.apiUrl}/contracts/${contractId}/preview`, { responseType: 'blob' });
   }
 
-  requestSignature(userId: string): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/contracts/request-signature`, { userId });
-  }
-
-  validateContract(contractId: string): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/contracts/${contractId}/validate`, {});
-  }
-
-  rejectContract(contractId: string, reason: string): Observable<void> {
-    return this.http.post<void>(`${environment.apiUrl}/contracts/${contractId}/reject`, { reason });
-  }
-
   sendContract(contractId: string): Observable<void> {
     return this.http.post<void>(`${environment.apiUrl}/contracts/${contractId}/send`, {});
   }
@@ -105,14 +93,6 @@ export class ContractService {
     return this.http.get<EeTown[]>(
       `${environment.apiUrl}/energy-expert/provinces`,
       { params: new HttpParams().set('idProvincia', idProvincia).set('limit', '100') },
-    );
-  }
-
-  getTowns(idProvincia: string): Observable<EeTown[]> {
-    return this.http.post<EeTown[]>(
-      `${environment.apiUrl}/energy-expert/towns`,
-      {},
-      { params: new HttpParams().set('idProvincia', idProvincia).set('limit', '500') },
     );
   }
 

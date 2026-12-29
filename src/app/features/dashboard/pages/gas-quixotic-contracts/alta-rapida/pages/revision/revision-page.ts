@@ -4,6 +4,7 @@ import { AlertComponent, AlertService } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { AltaRapidaGasService } from '../../../../../../../core/services/alta-rapida-gas.service';
+import { DashStatsService } from '../../../../../../../core/services/dash-stats.service';
 import { AltaRapidaGasErrorBody, AltaRapidaGasRequest } from '../../../../../../../core/models/alta-rapida-gas.model';
 import { getUserRoles } from '../../../../../../../core/helpers/auth.utils';
 
@@ -11,6 +12,7 @@ import { getUserRoles } from '../../../../../../../core/helpers/auth.utils';
   selector: 'app-arg-revision-page',
   imports: [AlertComponent],
   templateUrl: './revision-page.html',
+  styleUrl: './revision-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RevisionPage {
@@ -18,6 +20,7 @@ export class RevisionPage {
   private readonly store   = inject(AltaRapidaGasStore);
   private readonly service = inject(AltaRapidaGasService);
   private readonly alertService = inject(AlertService);
+  private readonly dashStats = inject(DashStatsService);
   private readonly auth = inject(AuthService);
 
   /** Master vuelve al listado; el resto de roles llega desde "Alta Rápida" del
@@ -85,6 +88,7 @@ export class RevisionPage {
       next: res => {
         this.sending.set(false);
         this.store.setResult(res);
+        this.dashStats.invalidate();
         this.alertService.show('Alta rápida de gas completada correctamente', 'success');
       },
       error: err => {

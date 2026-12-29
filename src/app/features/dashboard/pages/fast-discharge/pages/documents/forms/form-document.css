@@ -1,0 +1,16 @@
+/* Lista de documentos en dos columnas con líneas finas (la de la ficha del prototipo). */
+.fd-docs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.fd-docs li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ap-line); }
+.fd-docs li:nth-child(-n + 2) { border-top: 0; }
+.fd-docs li > i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px dashed var(--ap-line2); display: grid; place-items: center; }
+.fd-docs li.is-ok > i { border: 0; background: var(--ap-st-ok); color: #fff; }
+.fd-docs li > i svg { width: 11px; height: 11px; stroke-width: 2.4; }
+.fd-docs li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fd-docs b { font-weight: 500; font-size: 13px; color: var(--ap-text); }
+.fd-docs li > div > span { font-size: 12px; color: var(--ap-mute); overflow-wrap: anywhere; }
+.fd-docs label { flex: none; cursor: pointer; }
+.fd-docs label:focus-within { outline: 2px solid var(--ap-focus); outline-offset: 2px; border-radius: var(--ap-r-sm); }
+@media (max-width: 640px) {
+  .fd-docs { grid-template-columns: 1fr; }
+  .fd-docs li:nth-child(2) { border-top: 1px solid var(--ap-line); }
+}

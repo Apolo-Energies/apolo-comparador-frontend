@@ -1,0 +1,97 @@
+/* Ventana de resultado del comparador (luz y gas), sobre <dialog class="dlg cm">.
+   La comparten app-comparator-modal (variante 'portal') y app-comparator-gas-modal.
+   Traducida de las reglas .cm* del prototipo (noche.css) y del marco de ui-dialog que las envolvía
+   (max-w-3xl, borde fino, radio 12, sombra 2xl, fondo negro al 50 % con desenfoque, X arriba a la derecha).
+   Solo afecta a las clases .cm*: la ventana clásica del comparador público no cambia. */
+
+.cm { width: min(768px, calc(100vw - 32px)); max-height: 90vh; overflow-y: auto; overscroll-behavior: contain;
+      border-color: var(--ap-line); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); color: var(--ap-text); }
+.cm[open] { display: block; }
+.cm::backdrop { background: rgb(0 0 0 / .5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+/* Centrado en la zona de contenido: lo pone .dlg (portal.css). */
+
+/* Botón X del marco */
+.cm-x { position: absolute; top: 16px; right: 16px; z-index: 10; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--ap-r-sm); background: transparent; color: var(--ap-mute); cursor: pointer; transition: color .15s, background-color .15s; }
+.cm-x:hover { color: var(--ap-text); background: color-mix(in srgb, var(--ap-hover) 10%, transparent); }
+.cm-x:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.cm-x svg { width: 16px; height: 16px; stroke-width: 2; }
+
+/* Cabecera: qué factura es */
+.cm-h { padding: 26px 28px 18px; border-bottom: 1px solid var(--ap-line); }
+.cm-k { margin: 0; font-size: 12px; color: var(--ap-mute); }
+.cm-h h1 { margin: 4px 0 0; font: 500 22px/28px var(--ap-font-num); letter-spacing: -.01em; color: var(--ap-strong); }
+.cm-ocr { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; margin: 14px 0 0; }
+.cm-ocr > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 18px; }
+.cm-ocr > div:first-child { padding-left: 0; }
+.cm-ocr > div + div { border-left: 1px solid var(--ap-line); }
+.cm-ocr dt { font-size: 12px; color: var(--ap-mute); }
+.cm-ocr dd { margin: 0; font-size: 13px; color: var(--ap-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-ocr dd small { font-size: 12px; color: var(--ap-mute); }
+
+/* Cifras */
+.cm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ap-line); }
+.cm-kpis.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cm-kpis--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cm-kpis > div { min-width: 0; padding: 18px 28px; }
+.cm-kpis > div + div { padding-left: 20px; border-left: 1px solid var(--ap-line); }
+.cm-kpis--in { border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); }
+.cm-kpis--in > div, .cm-kpis--in > div + div { padding: 14px 16px; }
+.cm-lbl { margin: 0; font-size: var(--ap-fs-sm); font-weight: 500; color: var(--ap-mute); }
+.cm-num { margin: 6px 0 0; font: 500 22px/28px var(--ap-font-num); letter-spacing: -.01em; color: var(--ap-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-num.is-up { color: var(--ap-green); }
+.cm-num.is-down { color: var(--ap-red); }
+.cm-sub { margin: 2px 0 0; font-size: 12px; color: var(--ap-mute); }
+
+/* Precios ofertados, desplegable; la tabla lleva el estilo común de las tablas del portal */
+.cm-pr { padding: 18px 28px 20px; }
+.cm-pr summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; user-select: none; }
+.cm-pr summary::-webkit-details-marker { display: none; }
+.cm-pr summary:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 4px; border-radius: 2px; }
+.cm-pr summary small { font-size: 12px; color: var(--ap-mute); }
+.cm-pr summary svg { width: 16px; height: 16px; margin-left: auto; color: var(--ap-mute); stroke-width: 1.8; transition: transform .2s; }
+.cm-pr[open] summary svg { transform: rotate(180deg); }
+.cm-pr summary:hover .cm-lbl { color: var(--ap-strong); }
+.cm-pt { width: 100%; margin-top: 8px; border-collapse: collapse; font-family: var(--ap-font-ui); font-variant-numeric: tabular-nums; }
+.cm-pt thead th { padding: 12px 10px; text-align: left; white-space: nowrap; font: 500 var(--ap-fs-sm) var(--ap-font-ui); color: var(--ap-mute); border-bottom: 1px solid var(--ap-line); }
+.cm-pt tbody :is(th, td) { padding: 14px 10px; text-align: left; font-size: var(--ap-fs-md); font-weight: 400; color: var(--ap-text2); border-bottom: 1px solid var(--ap-line); vertical-align: middle; }
+.cm-pt tbody th { font-weight: 500; }
+.cm-pt :is(th, td):first-child { padding-left: 16px; }
+.cm-pt :is(th, td):last-child { padding-right: 16px; }
+.cm-pt tbody tr { transition: background-color .12s; }
+.cm-pt tbody tr:hover { background: var(--ap-raise); }
+.cm-pt tbody tr:last-child > * { border-bottom: 0; }
+.cm-empty { margin: 0; padding: 34px 28px; text-align: center; font-size: 13px; color: var(--ap-mute); }
+
+/* Pie: botones de ui-button (md) siempre a la vista */
+.cm-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 28px; border-top: 1px solid var(--ap-line); background: var(--ap-card); }
+.cm-foot > :first-child { margin-right: auto; }
+.cm-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 14px; border: 1px solid var(--ap-line); border-radius: var(--ap-r); background: var(--ap-card); color: var(--ap-mute); font: 400 13px/20px var(--ap-font-ui); white-space: nowrap; cursor: pointer; transition: color .15s, background-color .15s; }
+.cm-b:hover:not(:disabled) { background: var(--ap-bg); color: var(--ap-text); }
+.cm-b:disabled { opacity: .5; pointer-events: none; }
+.cm-b--pri { border-color: transparent; background: var(--ap-btn); color: var(--ap-btn-t); }
+.cm-b--pri:hover:not(:disabled) { background: var(--ap-btn-h); color: var(--ap-btn-t); }
+.cm-b--pri:disabled { opacity: 1; background: var(--ap-raise); color: var(--ap-soft); }
+.cm-b:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.cm-busy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-sm); background: var(--ap-card); color: var(--ap-text); font: 600 14px/20px var(--ap-font-ui); opacity: .8; cursor: not-allowed; }
+.cm-busy--pri { border: 0; background: var(--ap-raise); color: var(--ap-soft); }
+.cm-busy svg { width: 16px; height: 16px; flex: none; }
+.cm-spin { animation: ap-spin 1s linear infinite; }
+
+/* Iconos de trazo dentro de la ventana */
+.cm svg:not([fill]) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-spin { animation: none; }
+  .cm-pr summary svg, .cm-pt tbody tr { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .cm-h, .cm-cfg, .cm-pr { padding-left: 16px; padding-right: 16px; }
+  .cm-foot { flex-wrap: wrap; padding: 12px 16px; }
+  .cm-ocr { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  .cm-ocr > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .cm-kpis, .cm-kpis.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-kpis > div { padding: 14px 16px; }
+  .cm-kpis > div:nth-child(odd) { padding-left: 16px; border-left: 0; }
+  .cm-kpis > div:nth-child(n + 3) { border-top: 1px solid var(--ap-line); }
+}

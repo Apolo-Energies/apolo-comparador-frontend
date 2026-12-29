@@ -1,6 +1,6 @@
 <ui-alert />
 <div class="pg">
-<app-account-hub-nav section="comisiones" />
+<app-account-pg-nav section="comisiones" />
 
 <!-- Commission input cell -->
 <ng-template #commTpl let-row>
@@ -12,6 +12,7 @@
     [(ngModel)]="row.draftPercentage"
     placeholder="0"
     class="pe-in" style="width:88px"
+    [attr.aria-label]="'Comisión de ' + (row.fullName || row.email) + ' (%)'"
   />
 </ng-template>
 
@@ -19,6 +20,7 @@
 <ng-template #actionsTpl let-row>
   <div class="flex items-center gap-3">
     <button
+      type="button"
       class="text-xs font-medium text-primary-button hover:underline disabled:opacity-40"
       [disabled]="row.saving"
       (click)="onSave(row)"
@@ -27,6 +29,7 @@
     </button>
     @if (row.commissionPercentage !== null) {
       <button
+        type="button"
         class="inline-flex items-center gap-1 text-xs text-danger hover:text-red-700 transition-colors disabled:opacity-40"
         [disabled]="row.saving"
         (click)="onDelete(row)"

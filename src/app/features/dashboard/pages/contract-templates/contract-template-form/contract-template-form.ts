@@ -24,6 +24,7 @@ import { applyVersionMode, downloadHtmlExport, setBaseControls } from './contrac
   standalone: true,
   imports: [DialogComponent, ReactiveFormsModule, ButtonComponent, InputFieldComponent, SelectFieldComponent, NgxEditorModule],
   templateUrl: './contract-template-form.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContractTemplateFormComponent implements OnInit, OnDestroy {

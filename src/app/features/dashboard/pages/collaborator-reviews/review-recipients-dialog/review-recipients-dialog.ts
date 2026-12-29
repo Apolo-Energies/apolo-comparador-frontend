@@ -12,8 +12,9 @@ import { ReviewRecipients } from '../../../../../core/models/collaborator-review
   selector: 'app-review-recipients-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DialogComponent],
+  styleUrls: ['../noche-legado.css', '../noche-legado-pg.css'],
   template: `
-    <ui-dialog [open]="open()" [closeable]="!busy()" maxWidth="max-w-lg" (openChange)="$event ? null : closed.emit()">
+    <ui-dialog class="pg-in" [open]="open()" [closeable]="!busy()" maxWidth="max-w-lg" (openChange)="$event ? null : closed.emit()">
       <div class="border-b border-border px-6 pb-4 pt-5">
         <h3 class="pr-8 text-lg font-semibold text-foreground">Avisos de nuevas altas</h3>
         <p class="mt-0.5 text-sm text-muted-foreground">

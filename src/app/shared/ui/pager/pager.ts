@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { nfGroup } from '../../../core/helpers/format';
 
-const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+const nf = nfGroup;
 
 /**
  * Pie de tabla reutilizable: "1–10 de 7.538", páginas con elipsis y filas por página.

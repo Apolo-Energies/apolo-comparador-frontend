@@ -1,0 +1,32 @@
+/* Menú lateral: piezas propias sobre las .nv del catálogo (src/styles/portal.css). */
+
+/* Menú de cartera: a la derecha del botón (fijo), con dos líneas por opción */
+.nv-menu {
+  position: absolute; z-index: 40; display: flex; flex-direction: column; padding: 6px; border-radius: 11px;
+  background: var(--ap-raise); border: 1px solid var(--ap-line2); box-shadow: var(--ap-shadow); font-family: var(--ap-font-ui);
+  animation: ap-pop .18s var(--ap-ease) both;
+}
+.nv-menu--org { position: fixed; width: 240px; z-index: 60; transform-origin: left top; }
+.nv-menu__h { margin: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--ap-soft); }
+.nv-opt {
+  display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 7px; border: 0; background: transparent;
+  color: var(--ap-text); text-align: left; cursor: pointer; font: inherit;
+  &:hover { background: var(--ap-hover); }
+  &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: -2px; }
+  & > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  & b { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & small { font-size: var(--ap-fs-xs); color: var(--ap-soft); }
+}
+/* Inicial de la cartera: rellena = la propia; con borde = viendo como otro (colaborador o marca). */
+.nv-ini { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: normal 600 9.5px/1 var(--ap-font-ui); letter-spacing: .01em; background: var(--ap-strong); color: var(--ap-bg); }
+.nv-ini.is-view { background: transparent; color: var(--ap-strong); box-shadow: inset 0 0 0 1px var(--ap-line2); }
+.nv-check { flex: none; width: 15px; height: 15px; color: var(--ap-text); }
+.nv-add {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--ap-line2); border-radius: 0 0 7px 7px;
+  background: transparent; color: var(--ap-mute); font: 400 13px var(--ap-font-ui); cursor: pointer; text-align: left;
+  &:hover { color: var(--ap-text); }
+  &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: -2px; }
+  & svg { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .nv-menu { animation: none; } }
+

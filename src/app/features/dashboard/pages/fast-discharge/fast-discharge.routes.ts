@@ -8,7 +8,7 @@ import { SignaturePage } from './pages/signature/signature';
 
 export const FAST_DISCHARGE_ROUTES: Routes = [
   { path: '',              redirectTo: 'data', pathMatch: 'full' },
-  // Antes había una pantalla para elegir luz o gas; ahora se elige dentro del alta (18-12-2026).
+  // La elección de luz o gas está ahora dentro del alta (conmutador del marco): la entrada antigua lleva a luz.
   { path: 'select-type',   redirectTo: 'data', pathMatch: 'full' },
   { path: 'data',          component: DataPage },
   { path: 'supply-point',  component: SupplyPointPage },

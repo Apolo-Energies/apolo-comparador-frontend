@@ -4,16 +4,21 @@
     <a routerLink="/dashboard/collaborator-contracts">Contratos colaboradores</a>
     <a routerLink="/dashboard/templates">Editar contrato</a>
   </nav>
-  <app-page-header title="Revisión de altas"
-                   subtitle="Comprueba la documentación de cada colaborador invitado. Al aprobar el alta se crea su usuario y recibe por email el acceso a la plataforma.">
-    <div actions>
-      <button type="button" (click)="recipientsOpen.set(true)"
-              class="fx-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-        Avisos por email
-      </button>
+  <header class="pg-head">
+    <div class="min-w-0">
+      <h1>Revisión de altas</h1>
+      <p>Comprueba la documentación de cada colaborador invitado. Al aprobar el alta se crea su usuario y recibe por email el acceso a la plataforma.</p>
     </div>
-  </app-page-header>
+    <div class="pg-act">
+      <div actions>
+        <button type="button" (click)="recipientsOpen.set(true)"
+                class="fx-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Avisos por email
+        </button>
+      </div>
+    </div>
+  </header>
 
   <app-review-recipients-dialog [open]="recipientsOpen()" (closed)="recipientsOpen.set(false)" />
 

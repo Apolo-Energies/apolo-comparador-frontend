@@ -17,41 +17,34 @@
   <app-loading-overlay [loading]="loading()" />
 }
 
-<div class="h-full flex flex-col gap-3">
-
-  <!-- Misma entrada que luz, «A pantalla» (Javi, 16-12-2026) -->
-  <app-comparator-entry
-    v="4"
-    energy="gas"
-    [showMultiple]="false"
-    [showUserSelector]="isMaster()"
-    [users]="users()"
-    [usersLoading]="usersLoading()"
-    [selectedUserId]="selectedUserId()"
-    [loading]="loading()"
-    (compare)="onCompare($event)"
-    (userChange)="selectedUserId.set($event)"
-  />
-
+<app-comparator-entry
+  energy="gas"
+  [showMultiple]="false"
+  [showHistory]="canSeeHistory()"
+  [showUserSelector]="isMaster()"
+  [users]="users()"
+  [usersLoading]="usersLoading()"
+  [selectedUserId]="selectedUserId()"
+  [loading]="loading()"
+  (compare)="onCompare($event)"
+  (userChange)="selectedUserId.set($event)"
+>
   @if (errorMsg(); as err) {
-    <div class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-      {{ err }}
-    </div>
+    <div class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive" role="alert">{{ err }}</div>
   }
+</app-comparator-entry>
 
-  <app-comparator-gas-modal
-    [open]="modalOpen()"
-    [ocrResult]="ocrData()"
-    [result]="result()"
-    [pricingError]="pricingError()"
-    [pricingInfo]="pricingInfo()"
-    [downloadingType]="downloadingType()"
-    [awaitingManualConsumption]="awaitingManualConsumption()"
-    [suggestedManualKwh]="suggestedManualKwh()"
-    (openChange)="modalOpen.set($event)"
-    (download)="onDownload($event)"
-    (overridesChange)="onOverridesChange($event)"
-    (manualConsumptionSubmit)="onManualConsumptionSubmit($event)"
-  />
-
-</div>
+<app-comparator-gas-modal
+  [open]="modalOpen()"
+  [ocrResult]="ocrData()"
+  [result]="result()"
+  [pricingError]="pricingError()"
+  [pricingInfo]="pricingInfo()"
+  [downloadingType]="downloadingType()"
+  [awaitingManualConsumption]="awaitingManualConsumption()"
+  [suggestedManualKwh]="suggestedManualKwh()"
+  (openChange)="modalOpen.set($event)"
+  (download)="onDownload($event)"
+  (overridesChange)="onOverridesChange($event)"
+  (manualConsumptionSubmit)="onManualConsumptionSubmit($event)"
+/>

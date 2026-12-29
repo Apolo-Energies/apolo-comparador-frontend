@@ -84,7 +84,6 @@ export class UserDetailPageComponent implements OnInit {
   private readonly contractActions = new ContractActionsController(
     this.contractService, this.alertService,
     {
-      getUserId:     () => this.userId,
       getContractId: () => this.user()?.contract?.id,
       onSuccess:     () => this.load(),
       onClosePreview: () => this.preview.close(),
@@ -96,12 +95,7 @@ export class UserDetailPageComponent implements OnInit {
   readonly contractPreviewUrl  = this.preview.url;
   readonly loadingPreview      = this.preview.loading;
 
-  readonly requestingSignature     = this.contractActions.requestingSignature;
   readonly requestingContract      = this.contractActions.requestingContract;
-  readonly validatingContract      = this.contractActions.validatingContract;
-  readonly rejectingContract       = this.contractActions.rejectingContract;
-  readonly showContractRejectInput = this.contractActions.showContractRejectInput;
-  readonly contractRejectReason    = this.contractActions.contractRejectReason;
 
   readonly isMaster = computed(() => {
     const roles = getUserRoles(this.auth.currentUser());
@@ -136,13 +130,9 @@ export class UserDetailPageComponent implements OnInit {
   readonly isInProgress        = computed(() => this.signatureStatus() === 'InProgress');
   readonly isSignedPending     = computed(() => this.signatureStatus() === 'SignedPending');
   readonly isSignedVerified    = computed(() => this.signatureStatus() === 'SignedVerified');
-  readonly isSignedRejected    = computed(() => this.signatureStatus() === 'SignedRejected');
 
   // "Ver contrato" available to non-master as soon as they have customer data
   readonly canViewContract   = computed(() => !this.isMaster() && !!this.user()?.customer);
-
-  // Master can validate/reject a contract when it is pending review
-  readonly canReviewContract = computed(() => this.isMaster() && this.isSignedPending());
 
   readonly isExpiringSoon = computed(() => {
     const d = this.daysUntilExpiration();
@@ -214,10 +204,7 @@ export class UserDetailPageComponent implements OnInit {
   onContractSent(): void { this.preview.onContractSent(); }
   closeContractPreview(): void { this.preview.close(); }
 
-  onRequestSignature(): void { this.contractActions.onRequestSignature(); }
   handleRequestContract(): void { this.contractActions.handleRequestContract(); }
-  onValidateContract(): void { this.contractActions.onValidateContract(); }
-  onRejectContractSubmit(): void { this.contractActions.onRejectContractSubmit(); }
 
   goBack(): void {
     this.router.navigate(['/dashboard/settings/users']);

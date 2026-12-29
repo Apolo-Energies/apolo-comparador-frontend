@@ -1,104 +1,108 @@
-<!-- Mercado con la rejilla de líneas finas del Panel de control (21-12-2026) -->
-<div class="np mk2">
+<!-- Mercado con la rejilla de líneas finas del Panel -->
+<div class="np">
   <div class="np-main">
-    @if (error()) { <p class="mk2-err">{{ error() }}</p> }
+    @if (error()) { <p class="mk-err" role="alert">{{ error() }}</p> }
 
     <!-- Cifras de cada mercado: también eligen la gráfica -->
-    <section class="np-kpis mk2-kpis" role="tablist" aria-label="Mercado">
+    <section class="np-kpis mk-kpis" aria-label="Elegir mercado">
       @for (t of tiles(); track t.key) {
-        <button type="button" role="tab" class="np-kpi" [attr.aria-selected]="sel() === t.key" [class.is-on]="sel() === t.key" (click)="sel.set(t.key)">
-          <p class="np-lbl">{{ t.label }} <span>· {{ t.src }}</span></p>
-          @if (kpisLoading()) { <p class="np-num mk2-skel">—</p> } @else {
-            <p class="np-num">{{ n2(t.last) }} <small>{{ t.unit }}</small></p>
+        <button type="button" class="np-kpi" [attr.aria-pressed]="sel() === t.key" (click)="sel.set(t.key)">
+          <span class="np-lbl">{{ t.label }} <span class="mk-src">· {{ t.src }}</span></span>
+          @if (kpisLoading()) { <span class="np-num mk-skel">—</span> } @else {
+            <span class="np-num">{{ n2(t.last) }} <small>{{ t.unit }}</small></span>
           }
-          <p class="np-delta">
+          <span class="np-delta">
             @if (t.ch != null) { <i [class.is-down]="t.ch < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.ch < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="t.ch < 0">{{ pc(t.ch) }}</b> }
             frente al día anterior
-          </p>
+          </span>
         </button>
       }
     </section>
 
-    <section class="np-cell np-area">
+    <section class="np-cell mk-area" aria-labelledby="mk-cur">
       <div class="np-head">
         <div>
-          <p class="np-big">{{ n2(cur().last) }} <small class="mk2-u">{{ cur().unit }}</small></p>
-          <p class="np-sub">{{ cur().label }} · últimos {{ range() }} días</p>
+          <p class="np-big">{{ n2(cur().last) }} <small class="mk-u">{{ cur().unit }}</small></p>
+          <p class="np-sub" id="mk-cur">{{ cur().label }} · últimos {{ range() }} días</p>
           @if (stats(); as s) {
-            <p class="np-delta np-delta--l">@if (s.ch != null) { <i [class.is-down]="s.ch < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="s.ch < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="s.ch < 0">{{ pc(s.ch) }}</b> } desde el inicio del periodo</p>
+            <p class="np-delta mk-delta">@if (s.ch != null) { <i [class.is-down]="s.ch < 0" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="s.ch < 0 ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i><b [class.is-down]="s.ch < 0">{{ pc(s.ch) }}</b> } desde el inicio del periodo</p>
           }
         </div>
-        <div class="np-gright">
-          <div class="np-seg" role="group" aria-label="Rango">
-            @for (r of ranges; track r) { <button type="button" [class.is-on]="range() === r" (click)="range.set(r)">{{ r }} días</button> }
+        <div class="mk-gright">
+          <div class="seg mk-seg" role="group" aria-label="Rango">
+            @for (r of ranges; track r) {
+              <button type="button" [attr.aria-pressed]="range() === r" (click)="range.set(r)">{{ r }} días</button>
+            }
           </div>
-          @if (stats(); as s) { <p class="np-legend"><span><i class="np-lg1"></i>Precio diario</span><span><i class="np-lg2"></i>Media {{ n2(s.avg) }}</span></p> }
+          @if (stats(); as s) {
+            <p class="np-legend mk-legend"><span><i class="is-a"></i>Precio diario</span><span><i class="is-b"></i>Media {{ n2(s.avg) }}</span></p>
+          }
         </div>
       </div>
       @if (win().length) {
-        <app-nc-area [dates]="area().dates" [values]="area().values" [values2]="area().avg" [name]="cur().label" name2="Media" kind2="soft" [unit]="' ' + cur().unit" [zero]="false" [dec]="2" [h]="300" />
+        <app-nc-area [dates]="area().dates" [values]="area().values" [values2]="area().avg" [name]="cur().label" name2="Media" kind2="soft"
+                     [unit]="' ' + cur().unit" [zero]="false" [dec]="2" [h]="300" />
       } @else {
-        <p class="np-empty mk2-none">Sin datos para este mercado.</p>
+        <p class="np-empty mk-none">Sin datos para este mercado.</p>
       }
     </section>
 
     @if (stats(); as s) {
-    <section class="np-row2">
-      <div class="np-cell">
-        <div class="np-cellhead">
-          <span class="np-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 8v8M17 8v8"/></svg>Rango del periodo</span>
-          <span class="np-lbl">{{ range() }} días</span>
+      <section class="np-row2">
+        <div class="np-cell">
+          <div class="np-cellhead">
+            <span class="np-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 8v8M17 8v8"/></svg>Rango del periodo</span>
+            <span class="np-lbl">{{ range() }} días</span>
+          </div>
+          <p class="mk-sentence">El precio de hoy está <b>{{ abs(s.vsAvg) }} {{ s.vsAvg < 0 ? 'por debajo' : 'por encima' }}</b> de la media del periodo.</p>
+          <div class="mk-rng">
+            <div class="mk-rng__bar" aria-hidden="true"><i class="is-avg" [style.left.%]="s.avgPos"></i><i class="is-now" [style.left.%]="s.pos"></i></div>
+            <dl class="mk-rng__l">
+              <div><dt>Mínimo</dt><dd>{{ n2(s.min) }}</dd></div>
+              <div><dt>Media</dt><dd>{{ n2(s.avg) }}</dd></div>
+              <div><dt>Hoy</dt><dd>{{ n2(s.last) }}</dd></div>
+              <div><dt>Máximo</dt><dd>{{ n2(s.max) }}</dd></div>
+            </dl>
+          </div>
         </div>
-        <p class="np-sentence">El precio de hoy está <b>{{ pc(s.vsAvg).replace('+', '').replace('−', '') }} {{ s.vsAvg < 0 ? 'por debajo' : 'por encima' }}</b> de la media del periodo.</p>
-        <div class="mk2-rng">
-          <div class="mk2-rng__bar"><i class="is-avg" [style.left.%]="s.avgPos"></i><i class="is-now" [style.left.%]="s.pos"></i></div>
-          <dl class="mk2-rng__l">
-            <div><dt>Mínimo</dt><dd>{{ n2(s.min) }}</dd></div>
-            <div><dt>Media</dt><dd>{{ n2(s.avg) }}</dd></div>
-            <div><dt>Hoy</dt><dd>{{ n2(s.last) }}</dd></div>
-            <div><dt>Máximo</dt><dd>{{ n2(s.max) }}</dd></div>
-          </dl>
+        <div class="np-cell">
+          <div class="np-cellhead">
+            <div><p class="np-lbl">Media semanal</p><p class="np-num">{{ n2(weekBars().values.at(-1)) }} <small>{{ cur().unit }} esta semana</small></p></div>
+          </div>
+          <app-nc-bars [dates]="weekBars().dates" [values]="weekBars().values" name="Media semanal" [h]="170" />
         </div>
-      </div>
-      <div class="np-cell">
-        <div class="np-cellhead">
-          <div><p class="np-lbl">Media semanal</p><p class="np-num">{{ n2(weekBars().values.at(-1)) }} <small>{{ cur().unit }} esta semana</small></p></div>
-        </div>
-        <app-nc-bars [dates]="weekBars().dates" [values]="weekBars().values" name="Media semanal" [h]="170" />
-      </div>
-    </section>
+      </section>
     }
   </div>
 
   <aside class="np-side">
-    <section class="np-cell mk2-all">
-      <p class="np-lbl">Todos los mercados</p>
-      <ul>
+    <section class="np-cell mk-all">
+      <p class="np-lbl" id="mk-all">Todos los mercados</p>
+      <ul aria-labelledby="mk-all">
         @for (r of table(); track r.key) {
           <li>
-            <button type="button" [class.is-on]="sel() === r.key" (click)="sel.set(r.key)">
-              <span class="mk2-all__n"><b>{{ r.label }}</b><small>{{ r.unit }}</small></span>
-              <span class="mk2-all__v">{{ n2(r.last) }}</span>
+            <button type="button" [attr.aria-pressed]="sel() === r.key" (click)="sel.set(r.key)">
+              <span class="mk-all__n"><b>{{ r.label }}</b><small>{{ r.unit }}</small></span>
+              <span class="mk-all__v">{{ n2(r.last) }}</span>
             </button>
-            <div class="mk2-all__d">
+            <dl class="mk-all__d">
               @for (v of [r.d7, r.d30, r.d90]; track $index) {
-                <span><small>{{ ['7 d', '30 d', '90 d'][$index] }}</small><b [class.is-up]="(v ?? 0) > 0" [class.is-down]="(v ?? 0) < 0">{{ pc(v) }}</b></span>
+                <div><dt>{{ ['7 d', '30 d', '90 d'][$index] }}</dt><dd [class.up]="(v ?? 0) > 0" [class.down]="(v ?? 0) < 0">{{ pc(v) }}</dd></div>
               }
-            </div>
+            </dl>
           </li>
         }
       </ul>
     </section>
     @if (stats(); as s) {
-    <section class="np-cell mk2-ext">
-      <p class="np-lbl">Días más caros</p>
-      <ol>@for (d of extremes().hi; track $index) { <li><span>{{ d.d }}</span><i><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
-    </section>
-    <section class="np-cell mk2-ext">
-      <p class="np-lbl">Días más baratos</p>
-      <ol class="is-lo">@for (d of extremes().lo; track $index) { <li><span>{{ d.d }}</span><i><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
-    </section>
+      <section class="np-cell mk-ext">
+        <p class="np-lbl">Días más caros</p>
+        <ol>@for (d of extremes().hi; track $index) { <li><span>{{ d.d }}</span><i aria-hidden="true"><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
+      </section>
+      <section class="np-cell mk-ext">
+        <p class="np-lbl">Días más baratos</p>
+        <ol class="is-lo">@for (d of extremes().lo; track $index) { <li><span>{{ d.d }}</span><i aria-hidden="true"><u [style.width.%]="s.max ? (d.v / s.max) * 100 : 0"></u></i><b>{{ n2(d.v) }}</b></li> }</ol>
+      </section>
     }
-    @if (anyDemo()) { <p class="mk2-demo">Entorno local: los mercados sin datos del servidor se muestran con una serie de ejemplo.</p> }
   </aside>
 </div>

@@ -1,5 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { SidebarChildItem, SidebarMenuItem, SidebarSection } from '@apolo-energies/sidebar';
+import { computed, inject, Injectable } from '@angular/core';
+import { NavChildItem, NavMenuItem, NavSection } from './nav.types';
 import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../core/helpers/auth.utils';
 import { environment } from '../../environments/environment';
@@ -10,10 +10,10 @@ import { buildSidebarSections, hasAccess } from './layout.helpers';
 /** Herramienta visible para el usuario: un ítem del menú ya filtrado por acceso. */
 export interface NavTool {
   section: string;
-  item: SidebarMenuItem;
+  item: NavMenuItem;
   /** Ruta principal: la del ítem o la de su primer hijo visible. */
   url: string;
-  children: SidebarChildItem[];
+  children: NavChildItem[];
 }
 
 /**
@@ -29,12 +29,9 @@ export class NavSectionsService {
 
   readonly isApolo = environment.features.userDetail;
 
-  /** Logo efectivo (tenant o marca blanca). Lo publica Layout, que ya lo resuelve. */
-  readonly logoSrc = signal<string | null>(null);
-
   private readonly roles = computed(() => getUserRoles(this.auth.currentUser()));
 
-  readonly sections = computed<SidebarSection[]>(() => buildSidebarSections({
+  readonly sections = computed<NavSection[]>(() => buildSidebarSections({
     roles: this.roles(),
     isApolo: this.isApolo,
     userId: this.refreshTokenService.getUserIdFromToken(),
@@ -47,9 +44,7 @@ export class NavSectionsService {
     hasQuickAction: this.brandModules.isEnabled('quickAction'),
   }));
 
-  readonly accessFn = (access?: string[]): boolean => hasAccess(access, getUserRoles(this.auth.currentUser()));
-
-  /** Mismo filtrado que aplica lib-apolo-sidebar con accessFn, aplanado por herramienta. */
+  /** Secciones filtradas por los roles del usuario, aplanadas por herramienta. */
   readonly tools = computed<NavTool[]>(() => {
     const roles = this.roles();
     const can = (a?: string[]) => hasAccess(a, roles);
@@ -65,4 +60,10 @@ export class NavSectionsService {
     }
     return out;
   });
+
+  /** Rutas a las que el usuario tiene acceso por el menú (ítems e hijos). */
+  private readonly urls = computed(() => new Set(this.tools().flatMap(t => [t.url, ...t.children.map(c => c.url)])));
+
+  /** ¿El menú da acceso a esta ruta? Clave estable para mostrar accesos (no depende del texto del ítem). */
+  allows(url: string): boolean { return this.urls().has(url); }
 }

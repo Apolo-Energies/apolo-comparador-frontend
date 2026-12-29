@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { AlertComponent, AlertService, ButtonComponent, DialogComponent } from '@apolo-energies/ui';
+import { AlertComponent, AlertService, ButtonComponent, DialogComponent, InputFieldComponent } from '@apolo-energies/ui';
 import { LandingService } from '../../../../core/services/landing.service';
 import { LandingSummary } from '../../../../core/models/landing.model';
 import { LandingFormDialogComponent } from './landing-form-dialog';
@@ -15,7 +15,7 @@ import { LandingFormDialogComponent } from './landing-form-dialog';
 @Component({
   selector: 'app-landings-page',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, DialogComponent, LandingFormDialogComponent],
+  imports: [AlertComponent, ButtonComponent, DialogComponent, InputFieldComponent, LandingFormDialogComponent],
   templateUrl: './landings-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

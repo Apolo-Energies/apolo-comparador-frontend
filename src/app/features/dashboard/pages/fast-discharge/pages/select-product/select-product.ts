@@ -3,7 +3,6 @@ import { DecimalPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
-import { InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { CommissionService } from '../../../../../../core/services/commission.service';
 import { ProviderService } from '../../../../../../core/services/provider.service';
 import { EnergyExpertCatalogsService } from '../../../../../../core/services/energy-expert-catalogs.service';
@@ -32,9 +31,10 @@ import {
 
 @Component({
   selector: 'app-fd-select-product',
-  imports: [DecimalPipe, InputFieldComponent, SelectFieldComponent, SliderComponent, LoadingOverlayComponent, AutoconsumoFormComponent],
+  imports: [DecimalPipe, LoadingOverlayComponent, AutoconsumoFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './select-product.html',
+  styleUrl: './select-product.css',
 })
 export class SelectProductPage {
   private readonly router            = inject(Router);

@@ -1,45 +1,52 @@
-<!-- Consulta SIPS de gas (21-12-2026): buscador con el marco del alta y resultado con la rejilla del Panel -->
-@if (!mappedPs()) {
+<!-- Consulta SIPS de gas: buscador con vista previa y resultado en la rejilla del Panel (estilos en ../sips/sips-page.css) -->
+@if (!ps()) {
   <div class="cvc">
-    <section class="cvc-form">
+    <form class="cvc-form" (submit)="$event.preventDefault(); onConsultar()" novalidate>
       <header class="cvc-h">
         <p class="fd-k">Consulta SIPS</p>
         <h1>¿Qué punto de suministro consultamos?</h1>
       </header>
+
       <div class="cvc-row">
-        <span class="fd-lbl">Suministro</span>
-        <div class="fd-seg" role="radiogroup" aria-label="Suministro">
-          <a role="radio" aria-checked="false" routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
-          <a role="radio" aria-checked="true" class="is-on" routerLink="/dashboard/sips/gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
-        </div>
+        <span class="field__lbl" id="sp-sum">Suministro</span>
+        <nav class="seg cvc-seg" aria-labelledby="sp-sum">
+          <a routerLink="/dashboard/sips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Luz</a>
+          <a routerLink="/dashboard/sips/gas" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-6.2-4.4-8.2-.4 2.2-1.6 3.6-2.9 4.2C11.8 7.6 10.5 4.6 8.4 2 8.6 6 5 8.9 5 15.2 5 19.2 8 22 12 22z"/></svg>Gas</a>
+        </nav>
       </div>
-      <div class="flex flex-col gap-1 sp-cupsbox" [class.is-err]="!!error() || notFound() || (invalidCount() > 0 && validCount() === 0)">
-        <label class="fd-lbl" for="cups-textarea">CUPS de gas</label>
-        <textarea id="cups-textarea" rows="1" [value]="cups()" (input)="onCupsInput($any($event.target))"
-                  (keydown.enter)="$event.preventDefault(); isSingle() && onConsultar()"
-                  placeholder="ES0203000000000001WH" class="cups-field"></textarea>
-        <span class="fd-hint sp-meta2">
-          @if (validCount() > 0) { <span class="ok">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
-          @if (invalidCount() > 0) { <span class="ko">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
+
+      <div class="field">
+        <label class="field__lbl" for="cups-textarea">CUPS de gas</label>
+        <textarea id="cups-textarea" rows="1" class="inp sp-cups" [value]="cups()"
+                  [attr.aria-invalid]="!!error() || notFound() || (invalidCount() > 0 && validCount() === 0)"
+                  aria-describedby="cups-hint" autocomplete="off" spellcheck="false"
+                  (input)="onCupsInput($any($event.target))" (keydown.enter)="onCupsEnter($event)"
+                  placeholder="ES0203000000000001WH"></textarea>
+        <span class="field__hint sp-meta" id="cups-hint" aria-live="polite">
+          @if (validCount() > 0) { <span class="up">{{ validCount() }} CUPS válido{{ validCount() === 1 ? '' : 's' }}</span> }
+          @if (invalidCount() > 0) { <span class="down">{{ invalidCount() }} no válido{{ invalidCount() === 1 ? '' : 's' }}</span> }
           @if (validCount() === 0 && invalidCount() === 0) { Pega varios separados por comas o saltos de línea para exportarlos. }
         </span>
       </div>
-      @if (notFound()) { <p class="sp-err2">No hemos encontrado ese CUPS en la base SIPS.</p> }
-      @if (error()) { <p class="sp-err2">{{ error() }}</p> }
+
+      @if (notFound()) { <p class="sp-err" role="alert">No hemos encontrado ese CUPS en la base SIPS.</p> }
+      @if (error()) { <p class="sp-err" role="alert">{{ error() }}</p> }
+
       <div class="cvc-foot">
-        <button type="button" class="fd-btn" [disabled]="validCount() === 0 || loading() || exporting()" (click)="onExportClick()">{{ exporting() ? 'Generando…' : 'Exportar' }}</button>
-        <button type="button" class="fd-btn fd-btn--pri" [disabled]="!isSingle() || loading() || exporting()" (click)="onConsultar()">
+        <button type="button" class="btn" [disabled]="validCount() === 0 || loading() || exporting()" (click)="onExportClick()">{{ exporting() ? 'Generando…' : 'Exportar' }}</button>
+        <button type="submit" class="btn btn--primary" [disabled]="!isSingle() || loading() || exporting()">
           {{ loading() ? 'Consultando…' : 'Consultar' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
+
       <nav class="cvc-tools" aria-label="Otras herramientas"><a routerLink="/dashboard/comparator/gas">Comparador de gas</a></nav>
-    </section>
+    </form>
 
     <aside class="cvc-prev" aria-label="Vista previa del resultado">
-      <p class="cvc-prev__k">{{ loading() ? 'Consultando SIPS…' : isSingle() ? 'CUPS listo: pulsa «Consultar» para ver sus datos' : 'Así verás el resultado' }}</p>
-      <div class="cvc-prev__card" [class.is-ready]="isSingle()" [class.is-reading]="loading()">
+      <p class="cvc-prev__k" aria-live="polite">{{ loading() ? 'Consultando SIPS…' : isSingle() ? 'CUPS listo: pulsa «Consultar» para ver sus datos' : 'Así verás el resultado' }}</p>
+      <div class="cvc-prev__card" [class.is-ready]="isSingle()" [class.is-reading]="loading()" aria-hidden="true">
         <div class="cvc-prev__h">
-          <div><small>Punto de suministro</small><b>{{ isSingle() ? cups().trim().toUpperCase() : 'ES0000000000000000XX' }}</b></div>
+          <div><small>Punto de suministro</small><b>{{ isSingle() ? parsedCups().valid[0] : 'ES0000000000000000XX' }}</b></div>
           <div><small>Peaje</small><b>—</b></div>
         </div>
         <div class="cvc-prev__k4">
@@ -48,7 +55,7 @@
           <div><small>Caudal</small><b>— Nm³/h</b></div>
           <div><small>Presión</small><b>—</b></div>
         </div>
-        <div class="sp-prev-bars" aria-hidden="true">
+        <div class="sp-prev-bars">
           @for (h of [70, 62, 50, 38, 30, 26, 24, 25, 30, 44, 58, 68]; track $index) { <i [style.height.%]="h"></i> }
         </div>
         <div class="cvc-prev__t">
@@ -60,32 +67,41 @@
     </aside>
   </div>
 } @else {
-  @let p = mappedPs()!;
-  <div class="np sp9">
+  @let p = ps()!;
+  <div class="np">
     <div class="np-main">
-      <section class="np-kpis sp9-kpis">
+      <section class="np-kpis sp-kpis" aria-label="Resumen">
         <div class="np-kpi">
           <p class="np-lbl">Consumo anual</p>
           <p class="np-num">{{ fmtN(annual()) }} <small>kWh</small></p>
           @if (trend(); as t) {
-            <p class="np-delta">@if (t.trend !== 'equal') { <i [class.is-down]="t.trend === 'down'" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.trend === 'down' ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i> }<b [class.is-down]="t.trend === 'down'">{{ t.trend === 'up' ? '+' : t.trend === 'down' ? '−' : '' }}{{ t.percent }} %</b> último semestre</p>
+            <p class="np-delta">
+              @if (t.trend !== 'equal') { <i [class.is-down]="t.trend === 'down'" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="t.trend === 'down' ? 'M12 6v12m-5-5 5 5 5-5' : 'M12 18V6m-5 5 5-5 5 5'"/></svg></i> }
+              <b [class.is-down]="t.trend === 'down'">{{ t.trend === 'up' ? '+' : t.trend === 'down' ? '−' : '' }}{{ t.percent }} %</b> último semestre
+            </p>
           }
         </div>
         <div class="np-kpi"><p class="np-lbl">Media mensual</p><p class="np-num">{{ fmtN(media()) }} <small>kWh</small></p><p class="np-sub">{{ meses() }} meses con lectura</p></div>
-        <div class="np-kpi"><p class="np-lbl">Caudal contratado</p><p class="np-num">{{ caudal(p.caudalContratadoNm3H) }}</p><p class="np-sub">{{ p.caudalContratadoNm3H === 0 ? 'Sin caudal (residencial)' : 'Según SIPS' }}</p></div>
+        <div class="np-kpi">
+          <p class="np-lbl">Caudal contratado</p>
+          <p class="np-num">{{ caudal(p.caudalContratadoNm3H) }}</p>
+          <p class="np-sub">{{ p.caudalContratadoNm3H === 0 ? 'Sin caudal (residencial)' : 'Según SIPS' }}</p>
+        </div>
         <div class="np-kpi"><p class="np-lbl">Peaje</p><p class="np-num">{{ p.codigoPeajeAtr || '—' }}</p><p class="np-sub">Presión {{ p.presion ?? '—' }}</p></div>
       </section>
 
-      <section class="np-cell np-area">
+      <section class="np-cell sp-area" aria-labelledby="sp-mes">
         <div class="np-head">
           <div>
-            <p class="np-big">{{ fmtN(annual()) }} <small class="sp9-u">kWh</small></p>
-            <p class="np-sub">Consumo por mes y periodo</p>
+            <p class="np-big">{{ fmtN(annual()) }} <small class="sp-u">kWh</small></p>
+            <p class="np-sub" id="sp-mes">Consumo por mes y periodo</p>
           </div>
-          <p class="sp9-leg">@for (s of series(); track s.label) { <span><i [style.background]="colors[$index]"></i>{{ s.label }}</span> }</p>
+          <ul class="np-legend">
+            @for (s of series(); track s.label) { <li [attr.data-p]="s.label"><i></i>{{ s.label }}</li> }
+          </ul>
         </div>
         @if (hasConsumptions()) {
-          <app-sips-chart kind="mes" [labels]="mesLabels()" [series]="series()" class="sp-h260" />
+          <app-sips-chart kind="mes" class="sp-h260" [labels]="mesLabels()" [series]="series()" label="Consumo mensual por periodo" />
         } @else {
           <p class="np-empty">No hay histórico de consumos para este CUPS en la base local.</p>
         }
@@ -95,54 +111,58 @@
         <div class="np-cell">
           <p class="np-lbl">Reparto por periodo</p>
           @if (perRows().length) {
-            <div class="sp9-per">
-              <div class="sp9-per__d">
-                <app-sips-chart kind="donut" [labels]="perRows().map(r => r.label)" [series]="[{ label: 'kWh', values: perRows().map(r => r.value) }]" />
-                <div class="sp9-per__c"><b>{{ fmtN(annual()) }}</b><small>kWh al año</small></div>
+            <div class="sp-per">
+              <div class="sp-per__d">
+                <app-sips-chart kind="donut" [labels]="perLabels()" [series]="[{ label: 'kWh', values: perValues() }]" label="Reparto del consumo por periodo" />
+                <div class="sp-per__c"><b>{{ fmtN(annual()) }}</b><small>kWh al año</small></div>
               </div>
-              <ul class="np-gleg sp9-per__l">
-                @for (r of perRows(); track r.label) { <li><i [style.background]="colors[$index]"></i><u>{{ r.label }} · {{ fmtN(r.value) }} kWh</u><b>{{ r.pct }} %</b></li> }
+              <ul class="sp-per__l">
+                @for (r of perRows(); track r.label) {
+                  <li [attr.data-p]="r.label"><i></i><span>{{ r.label }} · {{ fmtN(r.value) }} kWh</span><b>{{ r.pct }} %</b></li>
+                }
               </ul>
             </div>
           } @else { <p class="np-empty">Sin consumos cargados.</p> }
         </div>
         <div class="np-cell">
-          <p class="np-lbl">Facturas registradas</p>
+          <p class="np-lbl" id="sp-fact">Facturas registradas</p>
           @if (hasConsumptions()) {
-            <table class="sp9-t">
-              <thead><tr><th>Desde</th><th>Hasta</th><th>Peaje</th><th>kWh</th><th>Nocturno</th></tr></thead>
-              <tbody>
-                @for (c of rawConsumptions(); track c.fechaInicio + c.fechaFin) {
-                  <tr>
-                    <td>{{ c.fechaInicio | date:'dd/MM/yy' }}</td><td>{{ c.fechaFin | date:'dd/MM/yy' }}</td>
-                    <td>{{ c.codigoTarifaPeaje ?? '—' }}</td><td>{{ c.totalKwh | number:'1.0-0' }}</td>
-                    <td>{{ c.porcentajeConsumoNocturno != null ? (c.porcentajeConsumoNocturno | number:'1.0-1') + ' %' : '—' }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <div class="tbl-wrap" tabindex="0" role="region" aria-labelledby="sp-fact">
+              <table class="tbl sp-tbl">
+                <thead><tr><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Peaje</th><th scope="col">kWh</th><th scope="col">Nocturno</th></tr></thead>
+                <tbody>
+                  @for (c of rawConsumptions(); track c.fechaInicio + c.fechaFin) {
+                    <tr>
+                      <td>{{ c.fechaInicio | date:'dd/MM/yy' }}</td><td>{{ c.fechaFin | date:'dd/MM/yy' }}</td>
+                      <td>{{ c.codigoTarifaPeaje ?? '—' }}</td><td>{{ c.totalKwh | number:'1.0-0' }}</td>
+                      <td>{{ c.porcentajeConsumoNocturno != null ? (c.porcentajeConsumoNocturno | number:'1.0-1') + ' %' : '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           } @else { <p class="np-empty">Sin facturas registradas.</p> }
         </div>
       </section>
     </div>
 
     <aside class="np-side">
-      <section class="np-cell sp9-id">
+      <section class="np-cell">
         <p class="np-lbl">Punto de suministro · Gas</p>
-        <p class="sp9-cups">{{ p.cups }}</p>
+        <p class="sp-cupsid">{{ p.cups }}</p>
         <p class="np-sub">{{ p.nombreDistribuidora || '—' }}</p>
-        <div class="sp9-acts">
-          <button type="button" class="np-btn sp9-main" (click)="onComparativa()">Comparar este CUPS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
-          <div class="sp9-acts__r">
-            <button type="button" class="np-btn" [disabled]="exporting()" (click)="onExport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Generando…' : 'Excel' }}</button>
-            <button type="button" class="np-btn" (click)="onClear()">Nueva consulta</button>
+        <div class="sp-acts">
+          <button type="button" class="btn btn--primary sp-main" (click)="onComparativa()">Comparar este CUPS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+          <div class="sp-acts__r">
+            <button type="button" class="btn" [disabled]="exporting()" (click)="onExport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ exporting() ? 'Generando…' : 'Excel' }}</button>
+            <button type="button" class="btn" (click)="onClear()">Nueva consulta</button>
           </div>
         </div>
       </section>
-      <section class="np-cell np-detail">
+      <section class="np-cell">
         <p class="np-lbl">Datos del suministro</p>
-        <dl>
-          <div><dt>Peaje</dt><dd><span class="np-chip">{{ p.codigoPeajeAtr || '—' }}</span></dd></div>
+        <dl class="np-detail">
+          <div><dt>Peaje</dt><dd><span class="chip">{{ p.codigoPeajeAtr || '—' }}</span></dd></div>
           <div><dt>Distribuidora</dt><dd [title]="p.nombreDistribuidora || ''">{{ p.nombreDistribuidora || '—' }}</dd></div>
           <div><dt>Dirección</dt><dd [title]="p.direccionCompleta || ''">{{ p.direccionCompleta || '—' }}</dd></div>
           <div><dt>Municipio</dt><dd>{{ p.municipio || '—' }}</dd></div>

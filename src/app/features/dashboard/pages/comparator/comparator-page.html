@@ -17,41 +17,36 @@
   <app-loading-overlay [loading]="loading()" />
 }
 
-<div class="h-full flex flex-col gap-3 cmp-page">
+<app-comparator-entry
+  energy="luz"
+  [gasAvailable]="gasAvailable"
+  [showUserSelector]="isMaster()"
+  [showMultiple]="!isComercial()"
+  [showHistory]="canSeeHistory()"
+  [users]="users()"
+  [usersLoading]="usersLoading()"
+  [selectedUserId]="selectedUserId()"
+  [loading]="loading()"
+  (compare)="onCompare($event)"
+  (userChange)="selectedUserId.set($event)"
+/>
 
-  <app-comparator-entry
-    v="4"
-    energy="luz"
-    [demo]="demo"
-    [gasAvailable]="gasAvailable"
-    [showUserSelector]="isMaster()"
-    [showMultiple]="!isComercial()"
-    [users]="users()"
-    [usersLoading]="usersLoading()"
-    [selectedUserId]="selectedUserId()"
-    [loading]="loading()"
-    (compare)="onCompare($event)"
-    (userChange)="selectedUserId.set($event)"
-  />
-
-
-  <app-comparator-modal
-    [open]="modalOpen()"
-    [ocrResult]="ocrResult()"
-    [productsByTariff]="productsByTariff()"
-    [tariffs]="tariffs()"
-    [downloadingType]="downloadingType()"
-    [isReferrer]="isReferrer()"
-    [comisionBase]="comisionBase()"
-    [referrerDefaultFee]="0.3"
-    [avgOmiePrice]="modalOmiePrice()"
-    [omieHint]="omieHint()"
-    [maxFeeEnergia]="30"
-    [maxFeePotencia]="5"
-    [result]="result()"
-    (openChange)="modalOpen.set($event)"
-    (formChange)="onFormChange($event)"
-    (download)="onDownload($event)"
-  />
-
-</div>
+<app-comparator-modal
+  variant="portal"
+  [open]="modalOpen()"
+  [ocrResult]="ocrResult()"
+  [productsByTariff]="productsByTariff()"
+  [tariffs]="tariffs()"
+  [downloadingType]="downloadingType()"
+  [isReferrer]="isReferrer()"
+  [comisionBase]="comisionBase()"
+  [referrerDefaultFee]="0.3"
+  [avgOmiePrice]="modalOmiePrice()"
+  [omieHint]="omieHint()"
+  [maxFeeEnergia]="30"
+  [maxFeePotencia]="5"
+  [result]="result()"
+  (openChange)="modalOpen.set($event)"
+  (formChange)="onFormChange($event)"
+  (download)="onDownload($event)"
+/>

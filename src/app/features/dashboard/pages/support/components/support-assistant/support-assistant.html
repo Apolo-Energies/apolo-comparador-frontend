@@ -1,0 +1,10 @@
+<section class="sup-bot" aria-labelledby="sup-bot-t">
+  <span class="sup-bot__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+  <span class="chip">Próximamente</span>
+  <h1 id="sup-bot-t">Asistente Apolo</h1>
+  <p>Estamos preparando un asistente que responderá al momento tus dudas sobre el portal, las tarifas y las comisiones. Mientras tanto, mira la ayuda o abre un ticket y te responderemos por email.</p>
+  <div class="sup-bot__a">
+    <button type="button" class="sup-btn sup-btn--pri" (click)="ticket.emit()">Abrir ticket</button>
+    <button type="button" class="sup-btn" (click)="help.emit()">Ver la ayuda</button>
+  </div>
+</section>

@@ -4,80 +4,81 @@
     <h1>Datos del cliente</h1>
     <p>Quién contrata el gas y cómo contactarle.</p>
   </header>
-<form (submit)="$event.preventDefault(); next()" class="fd-form">
 
-      <app-fd-invoice-upload energy="gas" [result]="invoice()" [fileName]="invoiceFileName()" [note]="invoiceNote()"
-                             (prefilled)="onInvoice($event)" />
+  <form class="fd-form" novalidate (submit)="$event.preventDefault(); next()">
+    <app-fd-invoice-upload energy="gas" [result]="invoice()" [fileName]="invoiceFileName()" [note]="invoiceNote()"
+                           (prefilled)="onInvoice($event)" />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-muted-foreground">Nombre completo *</label>
-        <input [class]="inputCls" placeholder="Nombre y apellidos / razón social"
-               [value]="draft().fullName" (input)="updateField('fullName', $any($event.target).value)" />
-        @if (errors()['fullName']) { <span class="text-danger text-xs">{{ errors()['fullName'] }}</span> }
-      </div>
+    <label class="field">
+      <span class="field__lbl">Nombre completo *</span>
+      <input class="inp" placeholder="Nombre y apellidos / razón social" autocomplete="off"
+             [attr.aria-invalid]="errors()['fullName'] ? true : null"
+             [value]="draft().fullName" (input)="updateField('fullName', $any($event.target).value)" />
+      @if (errors()['fullName']) { <span class="field__err">{{ errors()['fullName'] }}</span> }
+    </label>
 
-      <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Tipo de persona</label>
-          <select [class]="selectCls" (change)="onPersonTypeChange($any($event.target).value)">
-            @for (opt of personTypeOptions; track opt.value) {
-              <option [value]="opt.value" [selected]="draft().personType === opt.value">{{ opt.label }}</option>
+    <div class="fd-grid">
+      <label class="field">
+        <span class="field__lbl">Tipo de persona</span>
+        <select class="inp" (change)="onPersonTypeChange($any($event.target).value)">
+          @for (opt of personTypeOptions; track opt.value) {
+            <option [value]="opt.value" [selected]="draft().personType === opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__lbl">Tipo de documento</span>
+        <select class="inp" (change)="updateField('documentType', $any($event.target).value)">
+          @for (opt of documentTypeOptions; track opt) {
+            <option [value]="opt" [selected]="draft().documentType === opt">{{ opt }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="field__lbl">Número de documento *</span>
+      <input class="inp" autocomplete="off" [placeholder]="documentPlaceholder()"
+             [attr.aria-invalid]="errors()['documentNumber'] ? true : null"
+             [value]="draft().documentNumber" (input)="updateField('documentNumber', $any($event.target).value)" />
+      @if (errors()['documentNumber']) { <span class="field__err">{{ errors()['documentNumber'] }}</span> }
+    </label>
+
+    <div class="fd-grid">
+      <label class="field">
+        <span class="field__lbl">Email *</span>
+        <input class="inp" type="email" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="cliente@ejemplo.es"
+               [attr.aria-invalid]="errors()['email'] ? true : null"
+               [value]="draft().email" (input)="updateField('email', $any($event.target).value)" />
+        @if (errors()['email']) { <span class="field__err">{{ errors()['email'] }}</span> }
+      </label>
+      <div class="field">
+        <span class="field__lbl" id="fd-g-tel">Teléfono *</span>
+        <div class="fd-phone" [class.is-invalid]="!!errors()['phone']">
+          <select aria-label="Prefijo del país" (change)="onPhoneCountryChange($any($event.target).value)">
+            @for (c of phoneCountries; track c.code) {
+              <option [value]="c.code" [selected]="c.code === phoneCountryCode()">{{ c.flag }} {{ c.code }}</option>
             }
           </select>
+          <input type="tel" aria-labelledby="fd-g-tel" autocomplete="off" placeholder="612 345 678"
+                 [attr.aria-invalid]="errors()['phone'] ? true : null"
+                 [attr.maxlength]="phoneMaxLength()" [value]="phoneLocalNumber()" (input)="onPhoneInput($event)" />
         </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Tipo de documento</label>
-          <select [class]="selectCls" (change)="updateField('documentType', $any($event.target).value)">
-            @for (opt of documentTypeOptions; track opt) {
-              <option [value]="opt" [selected]="draft().documentType === opt">{{ opt }}</option>
-            }
-          </select>
-        </div>
+        @if (errors()['phone']) { <span class="field__err">{{ errors()['phone'] }}</span> }
       </div>
+    </div>
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-muted-foreground">Número de documento *</label>
-        <input [class]="inputCls" [placeholder]="documentPlaceholder()"
-               [value]="draft().documentNumber" (input)="updateField('documentNumber', $any($event.target).value)" />
-        @if (errors()['documentNumber']) { <span class="text-danger text-xs">{{ errors()['documentNumber'] }}</span> }
-      </div>
+    @if (isLegalPerson()) {
+      <label class="field">
+        <span class="field__lbl">CNAE</span>
+        <input class="inp" placeholder="Opcional" autocomplete="off" inputmode="numeric"
+               [value]="draft().cnae" (input)="updateField('cnae', $any($event.target).value)" />
+      </label>
+    }
 
-      <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Email *</label>
-          <input [class]="inputCls" type="email" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="cliente@ejemplo.es"
-                 [value]="draft().email" (input)="updateField('email', $any($event.target).value)" />
-          @if (errors()['email']) { <span class="text-danger text-xs">{{ errors()['email'] }}</span> }
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">Teléfono *</label>
-          <div class="flex">
-            <select [class]="phoneSelectCls" [value]="phoneCountryCode()"
-                    (change)="onPhoneCountryChange($any($event.target).value)">
-              @for (c of phoneCountries; track c.code) {
-                <option [value]="c.code">{{ c.flag }} {{ c.code }}</option>
-              }
-            </select>
-            <input type="tel" placeholder="612 345 678" [class]="phoneNumberCls"
-                   [attr.maxlength]="phoneMaxLength()"
-                   [value]="phoneLocalNumber()" (input)="onPhoneInput($event)" />
-          </div>
-          @if (errors()['phone']) { <span class="text-danger text-xs">{{ errors()['phone'] }}</span> }
-        </div>
-      </div>
-
-      @if (isLegalPerson()) {
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-muted-foreground">CNAE</label>
-          <input [class]="inputCls" placeholder="Opcional"
-                 [value]="draft().cnae" (input)="updateField('cnae', $any($event.target).value)" />
-        </div>
-      }
-
-      <div class="fd-foot">
-        <button type="button" class="fd-btn" (click)="cancel()">Cancelar</button>
-        <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
-
-    </form>
+    <div class="fd-foot">
+      <button type="button" class="fd-btn" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="fd-btn fd-btn--pri">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </form>
 </div>

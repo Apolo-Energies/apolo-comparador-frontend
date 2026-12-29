@@ -1,0 +1,5 @@
+/* Comerciales: tabla y botón con el aspecto del prototipo. */
+/* ui-button principal (azul en la librería): blanco sobre negro / negro sobre blanco, como en el prototipo. */
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled) { background-color: var(--ap-btn); color: var(--ap-btn-t); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:not(:disabled):hover { background-color: var(--ap-btn-h); }
+:host ::ng-deep ui-button > button.bg-\[\#12AFF0\]:disabled { background-color: var(--ap-raise); color: var(--ap-soft); }

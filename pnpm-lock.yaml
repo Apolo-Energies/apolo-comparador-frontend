@@ -35,15 +35,9 @@ importers:
       '@apolo-energies/auth':
         specifier: ^0.0.13
         version: 0.0.13(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@angular/router@21.2.13(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@angular/platform-browser@21.2.13(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))(rxjs@7.8.2))(@apolo-energies/ui@0.0.7(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))))
-      '@apolo-energies/header':
-        specifier: ^0.0.2
-        version: 0.0.2(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))
       '@apolo-energies/icons':
         specifier: ^0.0.4
         version: 0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))
-      '@apolo-energies/sidebar':
-        specifier: ^0.0.1
-        version: 0.0.1(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))
       '@apolo-energies/table':
         specifier: ^0.0.2
         version: 0.0.2(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))
@@ -421,25 +415,11 @@ packages:
       '@angular/router': ^21.2.0
       '@apolo-energies/ui': '*'
 
-  '@apolo-energies/header@0.0.2':
-    resolution: {integrity: sha512-bAHX1+G5aNVqds4OpWlPTVqTDYq/XqJnbQucsl+7U9AI/agHHkjMLwJvjmScdkGCyXGOGZ9zsuKurSC7/GNknw==, tarball: https://npm.pkg.github.com/download/@apolo-energies/header/0.0.2/922c7bde4e8cbfebabbe0cd18670f08bae92b87c}
-    peerDependencies:
-      '@angular/common': ^21.2.0
-      '@angular/core': ^21.2.0
-      '@apolo-energies/icons': '*'
-
   '@apolo-energies/icons@0.0.4':
     resolution: {integrity: sha512-JUpuBlFOBUT39eFQPv9B6rSynTVvlvXeiNhLmf4gozCzBVL0BEp7XacmvwqkfB06UxKL20vqlp3peitQN7frZg==, tarball: https://npm.pkg.github.com/download/@apolo-energies/icons/0.0.4/b1284b3903d306c3d75719e1b8bcfc0ac99190f9}
     peerDependencies:
       '@angular/common': ^21.2.0
       '@angular/core': ^21.2.0
-
-  '@apolo-energies/sidebar@0.0.1':
-    resolution: {integrity: sha512-6HG9opozuBzhPKcIehlmRcJaIGNDKmrGW90IXalN/oOdFH60RG9wXawjY8KBwuGfIO61NywO6EQ8mEC38jV1zg==, tarball: https://npm.pkg.github.com/download/@apolo-energies/sidebar/0.0.1/a4478dcb47b41b23bc9de27c34f95fb518d9d66d}
-    peerDependencies:
-      '@angular/common': ^21.2.0
-      '@angular/core': ^21.2.0
-      '@apolo-energies/icons': '*'
 
   '@apolo-energies/table@0.0.2':
     resolution: {integrity: sha512-c8Sb0TEdbcd3PVLyDPmFJ9yjL0WYw85rOKJ0HEjtcxJs7lnjdIW5dWsmat5F+FUUsQX7wZ8SLs8aDcZJWyCnKQ==, tarball: https://npm.pkg.github.com/download/@apolo-energies/table/0.0.2/3961ef750f367ff4ecd2db65fec155a3273ecf64}
@@ -5663,24 +5643,10 @@ snapshots:
       '@apolo-energies/ui': 0.0.7(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))
       tslib: 2.8.1
 
-  '@apolo-energies/header@0.0.2(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))':
-    dependencies:
-      '@angular/common': 21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)
-      '@apolo-energies/icons': 0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))
-      tslib: 2.8.1
-
   '@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))':
     dependencies:
       '@angular/common': 21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)
-      tslib: 2.8.1
-
-  '@apolo-energies/sidebar@0.0.1(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(@apolo-energies/icons@0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)))':
-    dependencies:
-      '@angular/common': 21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2)
-      '@apolo-energies/icons': 0.0.4(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))
       tslib: 2.8.1
 
   '@apolo-energies/table@0.0.2(@angular/common@21.2.13(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.13(@angular/compiler@21.2.13)(rxjs@7.8.2))':

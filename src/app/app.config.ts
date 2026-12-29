@@ -105,7 +105,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'es-ES' },
     provideRouter(routes, withComponentInputBinding(), withViewTransitions({
       skipInitialTransition: true,
-      // Se anima al cambiar de página y al abrir/cerrar la ficha de un contrato (?ficha=);
+      // Se anima al cambiar de página y al abrir o cerrar la ficha de un contrato (?ficha=);
       // los filtros (misma página, otra query) no.
       onViewTransitionCreated: ({ transition, from, to }) => {
         if (pagePath(from) === pagePath(to) && from.queryParamMap.get('ficha') === to.queryParamMap.get('ficha')) transition.skipTransition();

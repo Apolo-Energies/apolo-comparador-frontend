@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, isDevMode, signal, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
@@ -7,6 +7,7 @@ import { CommissionService } from '../../../../core/services/commission.service'
 import { UserService } from '../../../../core/services/user.service';
 import { SubUsersService } from '../../../../core/services/sub-users.service';
 import { SipsService } from '../../../../core/services/sips.service';
+import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { ComparatorEntryComponent } from './components/comparator-entry/comparator-entry';
 import { ComparatorModalComponent } from './components/comparator-modal/comparator-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
@@ -17,6 +18,8 @@ import { BrandLoaderComponent } from '../../../../shared/components/brand-loader
 import { environment } from '../../../../../environments/environment';
 import { ComparisonController } from './comparator-comparison.controller';
 import { buildProductsByTariff, shortIsoDate } from './comparator.helpers';
+
+const HISTORY_ROLES = ['Master', 'Colaborador', 'Colaborador - Referenciador'];
 
 @Component({
   selector: 'app-comparator',
@@ -32,14 +35,14 @@ export class Comparator {
   private userService       = inject(UserService);
   private subUsersService   = inject(SubUsersService);
   private sipsService       = inject(SipsService);
+  private brandModules      = inject(BrandModulesService);
   private platformId        = inject(PLATFORM_ID);
 
   // ── state ──────────────────────────────────────────────────────────────────
 
   readonly isApolo        = environment.clientName === 'apolo';
+  /** Conmutador Luz / Gas de la entrada: el gas solo existe en Apolo. */
   readonly gasAvailable   = environment.features.userDetail;
-
-  // Entrada del comparador: «A pantalla» con subida estilo BoardUI (Javi, 16-12-2026).
   readonly usersLoading   = signal(false);
   readonly users          = signal<ComparadorUser[]>([]);
   readonly subUserPoolPct = signal<number | null>(null);
@@ -59,6 +62,11 @@ export class Comparator {
 
   readonly isComercial = computed(() =>
     getUserRoles(this.currentUser()).includes('Comercial')
+  );
+
+  /** Pestaña «Historial»: mismo acceso que la ruta comparator/historial (roles + módulo de la marca). */
+  readonly canSeeHistory = computed(() =>
+    getUserRoles(this.currentUser()).some(r => HISTORY_ROLES.includes(r)) && this.brandModules.brandAllows('history')
   );
 
   // ── static config ──────────────────────────────────────────────────────────
@@ -132,11 +140,7 @@ export class Comparator {
 
   // ── handlers ───────────────────────────────────────────────────────────────
 
-  /** En esta copia local (21-12-2026) se ofrece una factura de ejemplo; solo esa no llama a la lectura de facturas. */
-  readonly demo = isDevMode();
-
   onCompare(event: ComparadorCompareEvent): void {
-    if (this.demo && event.file.name === 'factura-luz-ejemplo.pdf') { this.demoCompare(); return; }
     this.comparison.onCompare(event);
   }
 
@@ -165,27 +169,5 @@ export class Comparator {
       },
       error: () => this.usersLoading.set(false),
     });
-  }
-
-  private demoCompare(): void {
-    this.comparison.loading.set(true);
-    setTimeout(() => {
-      this.comparison.ocrResult.set({
-        total: 92.4, periodo_facturacion: { numero_dias: 30 },
-        cliente: { cups: 'ES0021000000000000AA0F', titular: 'Cliente de ejemplo' },
-        contrato: { tarifa: '2.0TD', nombre_comercializadora: 'Comercializadora actual' },
-        energia: [
-          { p: 1, activa: { kwh: 80, tarifa: 0.21, importe: 16.8 } },
-          { p: 2, activa: { kwh: 70, tarifa: 0.17, importe: 11.9 } },
-          { p: 3, activa: { kwh: 120, tarifa: 0.13, importe: 15.6 } },
-        ],
-        potencia: [{ contratada: { kw: 3.45, tarifa: 0.11, importe: 11.4 } }, { contratada: { kw: 3.45, tarifa: 0.04, importe: 4.1 } }],
-        totales_electricidad: { energia: { activa: 44.3 }, potencia: { contratada: 15.5 } },
-        ie: { base: 59.8, porcentaje: 5.11, importe: 3.06 },
-        iva: { base: 76.4, porcentaje: 21, importe: 16.0 },
-      } as never);
-      this.comparison.loading.set(false);
-      this.comparison.modalOpen.set(true);
-    }, 1800);
   }
 }

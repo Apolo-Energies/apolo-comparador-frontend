@@ -9,10 +9,12 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, InfoIcon, LightningIcon, SupportIcon, UiIconSource } from '@apolo-energies/icons';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
@@ -50,6 +52,7 @@ import {
   formatPriceValue,
   getPrecioEnergiaValue,
   getPrecioPotenciaValue,
+  rangePctValue,
   truncateValue,
 } from './comparator-modal.helpers';
 
@@ -58,12 +61,17 @@ import {
   standalone: true,
   imports: [DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
   templateUrl: './comparator-modal.html',
+  styleUrls: ['./comparator-dialog.css', './comparator-dialog-cfg.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComparatorModalComponent {
-  pct(v: number): string { return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
-
   // ── inputs ─────────────────────────────────────────────────────────────────
+  /**
+   * 'portal': ventana del portal (<dialog> con el diseño «noche»), la usa el comparador interno.
+   * 'classic' (por defecto): la ventana de siempre, para /comparador-publico y las landings /:slug,
+   * que viven fuera del portal y deben verse igual que antes.
+   */
+  readonly variant            = input<'classic' | 'portal'>('classic');
   readonly open               = input(false);
   readonly ocrResult          = input<OcrResult | null>(null);
   readonly productsByTariff   = input<ComparatorProductsByTariff>({});
@@ -126,6 +134,10 @@ export class ComparatorModalComponent {
 
   // ── UI state ───────────────────────────────────────────────────────────────
   readonly periodosOpen = signal(false);
+
+  // ── ventana del portal (<dialog>) ────────────────────────────────────────────
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('portalDialog');
 
   // ── "Tus datos" (comparador público) ───────────────────────────────────────
   private readonly injector = inject(Injector);
@@ -214,6 +226,15 @@ export class ComparatorModalComponent {
   readonly fixedNoAdjustmentMessage = FIXED_NO_ADJUSTMENT_MESSAGE;
 
   constructor() {
+    // Abre y cierra el <dialog> del portal según `open` (showModal: foco, Esc y fondo inerte del navegador).
+    effect(() => {
+      const el = this.dialogRef()?.nativeElement;
+      const open = this.open();
+      if (!el || !this.isBrowser) return;
+      if (open && !el.open) el.showModal();
+      else if (!open && el.open) el.close();
+    });
+
     effect(() => {
       const ocr = this.ocrResult();
       if (!ocr) return;
@@ -261,6 +282,11 @@ export class ComparatorModalComponent {
 
   close() {
     this.openChange.emit(false);
+  }
+
+  /** Cierre del <dialog> por Esc o por el botón: avisa al padre para que `open` vuelva a false. */
+  onDialogClose() {
+    if (this.open()) this.openChange.emit(false);
   }
 
   onDownload(type: 'pdf' | 'excel') {
@@ -370,6 +396,20 @@ export class ComparatorModalComponent {
   getPrecioPotencia(periodos: { periodo: number | string; precioPotenciaOferta?: number }[], p: number): string {
     return getPrecioPotenciaValue(periodos, p);
   }
+
+  /** Periodos de la tabla «Precios ofertados»: la serie más larga entre energía y potencia. */
+  readonly pricePeriods = computed(() => {
+    const e = this.energiaPeriods(), p = this.potenciaPeriods();
+    return e.length >= p.length ? e : p;
+  });
+
+  /** Porcentaje con signo menos tipográfico y coma decimal: «−3,5». */
+  pct(v: number): string {
+    return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+  }
+
+  /** Tramo recorrido del deslizador (lo pinta .cm-range con --p, como ui-slider). */
+  readonly rangePct    = rangePctValue;
 
   readonly truncate    = truncateValue;
   readonly formatEur   = formatEurValue;

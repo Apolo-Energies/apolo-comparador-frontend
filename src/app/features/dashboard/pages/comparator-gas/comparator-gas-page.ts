@@ -5,6 +5,7 @@ import { ApoloGasPricing, ComparatorGasService } from '../../../../core/services
 import { GasSipsService } from '../../../../core/services/gas-sips.service';
 import { UserService } from '../../../../core/services/user.service';
 import { ComparatorEntryComponent } from '../comparator/components/comparator-entry/comparator-entry';
+import { BrandModulesService } from '../../../../core/services/brand-modules.service';
 import { ComparatorGasModalComponent } from './components/comparator-gas-modal/comparator-gas-modal';
 import { LoadingOverlayComponent } from '../../../../shared/components/loading-overlay/loading-overlay.component';
 import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
@@ -35,6 +36,7 @@ export class ComparatorGas {
   private readonly sipsService = inject(GasSipsService);
   private readonly userService = inject(UserService);
   private readonly platformId  = inject(PLATFORM_ID);
+  private readonly brandModules = inject(BrandModulesService);
 
   readonly isApolo   = environment.clientName === 'apolo';
   readonly loading         = signal(false);
@@ -73,6 +75,10 @@ export class ComparatorGas {
 
   readonly currentUser = this.auth.currentUser;
   readonly isMaster    = computed(() => getUserRoles(this.currentUser()).includes('Master'));
+  /** Pestaña «Historial»: mismo acceso que la ruta comparator/historial (roles + módulo de la marca). */
+  readonly canSeeHistory = computed(() =>
+    getUserRoles(this.currentUser()).some(r => ['Master', 'Colaborador', 'Colaborador - Referenciador'].includes(r))
+    && this.brandModules.brandAllows('history'));
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;

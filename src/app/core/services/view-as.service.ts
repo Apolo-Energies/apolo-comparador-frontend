@@ -165,6 +165,13 @@ export class ViewAsService {
     this.busy.set(true);
     await this.endSession();
     if (!this.restoreMasterToken()) {
+      // Otra pestaña ya salió de la vista (la copia del Master se borra al restaurar y las cookies son
+      // compartidas): si el token guardado ya no es de vista, se recarga con él en vez de cerrar la sesión.
+      // Pasa sobre todo al caducar la vista con varias pestañas abiertas (cada una tiene su temporizador).
+      if (this.storedIsNormalSession()) {
+        window.location.assign(HOME);
+        return;
+      }
       // Sin copia del token del Master no hay a dónde volver: se cierra la sesión (evita
       // recargar con el mismo token de vista y entrar en bucle).
       this.refreshTokens.clear();
@@ -189,6 +196,16 @@ export class ViewAsService {
     // leer el token guardado y recarga usuario y permisos de golpe.
     (this.auth as unknown as { restoreSession(): void }).restoreSession();
     return true;
+  }
+
+  /**
+   * ¿El token guardado (compartido entre pestañas) es de una sesión normal y no de vista? Aunque esté
+   * caducado sirve: al recargar se renueva con el refresh token, y no hay bucle porque ya no es de vista.
+   */
+  private storedIsNormalSession(): boolean {
+    const stored = readCookie(environment.auth.accessTokenKey);
+    if (!stored) return false;
+    return !payloadOf(stored)?.[CLAIM_SESSION];
   }
 
   /** Antes de cerrar sesión: cierra la vista y deja el token del Master para el logout normal. */

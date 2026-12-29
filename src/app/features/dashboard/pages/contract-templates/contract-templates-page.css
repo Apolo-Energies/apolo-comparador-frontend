@@ -1,0 +1,3 @@
+/* Plantillas de contrato: la tabla (lib-data-table) con el aspecto de las tablas del prototipo dentro de .pg. */
+:host ::ng-deep lib-data-table table { border-collapse: collapse; font-family: var(--ap-font-ui); font-variant-numeric: tabular-nums; }
+:host ::ng-deep lib-data-table td :is(b, strong, .font-medium, .font-semibold) { color: var(--ap-strong); font-weight: 500; }

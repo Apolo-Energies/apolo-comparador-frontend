@@ -1,3 +1,227 @@
+@if (variant() === 'portal') {
+<!-- ═══ Ventana del portal: <dialog> nativo con el aspecto de la ventana «A» del prototipo (cabecera, cifras, configuración y precios) ═══ -->
+<dialog #portalDialog class="dlg cm" closedby="closerequest" aria-labelledby="cm-title" (close)="onDialogClose()">
+  <button type="button" class="cm-x" aria-label="Cerrar" (click)="close()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+
+  <header class="cm-h">
+    <p class="cm-k">Comparativa@if (ocrResult()?.contrato?.tarifa; as t) { · {{ t }} }</p>
+    <h1 id="cm-title">{{ showProductoSelector() ? 'Configura el producto' : 'Tu comparativa' }}</h1>
+    @if (ocrResult(); as o) {
+      <dl class="cm-ocr">
+        @if (o.cliente?.titular) { <div><dt>Titular</dt><dd>{{ o.cliente!.titular }}</dd></div> }
+        @if (o.cliente?.cups) { <div><dt>CUPS</dt><dd>{{ o.cliente!.cups }}</dd></div> }
+        @if (o.contrato?.nombre_comercializadora) { <div><dt>Comercializadora</dt><dd>{{ o.contrato!.nombre_comercializadora }}</dd></div> }
+        @if (o.total != null) {
+          <div><dt>Factura actual</dt><dd>{{ formatEur(o.total) }}@if (o.periodo_facturacion?.numero_dias) { <small> · {{ o.periodo_facturacion!.numero_dias }} días</small> }</dd></div>
+        }
+      </dl>
+    }
+  </header>
+
+  <div class="cm-cfg">
+    @if (showProductoSelector() || showPrecioMedio()) {
+      <div [class.cm-fields]="showPrecioMedio() && showProductoSelector()">
+        @if (showProductoSelector()) {
+          <div>
+            <label class="cm-flbl" for="cm-producto">Producto</label>
+            <div class="cm-sel">
+              <select id="cm-producto" class="cm-inp" (change)="onProductoChange($any($event.target).value)">
+                <option value="" [selected]="!producto()">Selecciona producto</option>
+                @for (o of productoOptions(); track o.value) {
+                  <option [value]="o.value" [selected]="o.value === producto()">{{ o.label }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+        }
+        @if (showPrecioMedio()) {
+          <div>
+            <label class="cm-flbl" for="cm-omie">Precio medio OMIE (€/MWh)</label>
+            <input id="cm-omie" class="cm-inp" type="number" inputmode="decimal" placeholder="20"
+                   [value]="precioMedio() === 0 ? '' : precioMedio()"
+                   [attr.aria-describedby]="omieHint() ? 'cm-omie-hint' : null"
+                   (input)="onPrecioMedioChange($any($event.target).value)" />
+          </div>
+          @if (omieHint()) { <p class="cm-omie" id="cm-omie-hint">{{ omieHint() }}</p> }
+        }
+      </div>
+    }
+
+    @if (showFixedNoAdjustmentNotice()) {
+      <div class="cm-warn"><p>{{ fixedNoAdjustmentMessage }}</p></div>
+    }
+
+    @if (showFeeEnergia() || showFeePotencia()) {
+      <div class="cm-fees">
+        <div class="cm-tabs" role="tablist" aria-label="Fee">
+          <button type="button" role="tab" class="cm-tab"
+                  [attr.aria-selected]="feeMode() === FeeMode.Global"
+                  [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
+                  (click)="onFeeModeChange(FeeMode.Global)">Global</button>
+          <button type="button" role="tab" class="cm-tab"
+                  [attr.aria-selected]="feeMode() === FeeMode.Periods"
+                  [disabled]="isFeeEnergiaBlocked() && isFeePotenciaBlocked()"
+                  (click)="onFeeModeChange(FeeMode.Periods)">
+            Por período
+            @if (feeMode() !== FeeMode.Periods && hasPerPeriodOverrides()) {
+              <i class="cm-dot" aria-label="Hay fees por período"></i>
+            }
+          </button>
+        </div>
+
+        @if (feeMode() === FeeMode.Global) {
+          @if (showFeeEnergia()) {
+            <div class="cm-fee">
+              <div class="cm-fee__h">
+                <label for="cm-fee-e">Fee Energía <small>€/MWh</small></label>
+                <output class="cm-val" for="cm-fee-e">{{ feeEnergia() }}</output>
+              </div>
+              <input id="cm-fee-e" class="cm-range" type="range" min="0" step="1" [max]="maxFeeEnergia()"
+                     [style.--p]="rangePct(feeEnergia(), maxFeeEnergia())"
+                     [value]="feeEnergia()" [disabled]="isFeeEnergiaBlocked()"
+                     (input)="onFeeEnergiaChange(+$any($event.target).value)" />
+              @if (isFeeEnergiaBlocked()) { <p class="cm-hint">Bloqueado en 0 para este producto</p> }
+            </div>
+          }
+          @if (showFeePotencia()) {
+            <div class="cm-fee">
+              <div class="cm-fee__h">
+                <label for="cm-fee-p">Fee Potencia <small>€/kW/año</small></label>
+                <output class="cm-val" for="cm-fee-p">{{ feePotencia() }}</output>
+              </div>
+              <input id="cm-fee-p" class="cm-range" type="range" min="0" step="1" [max]="maxFeePotencia()"
+                     [style.--p]="rangePct(feePotencia(), maxFeePotencia())"
+                     [value]="feePotencia()" [disabled]="isFeePotenciaBlocked()"
+                     (input)="onFeePotenciaChange(+$any($event.target).value)" />
+              @if (isFeePotenciaBlocked()) { <p class="cm-hint">Bloqueado en 0 para este producto</p> }
+            </div>
+          }
+        } @else {
+          @if (showFeeEnergia()) {
+            <fieldset class="cm-fee">
+              <legend class="cm-fee__h"><span>Fee Energía <small>€/MWh</small></span><span class="cm-hint">Global: {{ feeEnergia() }}</span></legend>
+              <div class="cm-pp">
+                @for (p of energiaPeriods(); track p) {
+                  <div class="cm-pp__r" [class.is-mod]="feeEnergiaByPeriod()[p - 1] !== feeEnergia()">
+                    <label class="cm-pp__p" [for]="'cm-fe-' + p">P{{ p }}</label>
+                    <input class="cm-range" type="range" min="0" step="0.5" [id]="'cm-fe-' + p" [max]="maxFeeEnergia()"
+                           [style.--p]="rangePct(feeEnergiaByPeriod()[p - 1], maxFeeEnergia())"
+                           [value]="feeEnergiaByPeriod()[p - 1]" [disabled]="isFeeEnergiaBlocked()"
+                           (input)="onFeeEnergiaPeriodChange(p - 1, $any($event.target).value)" />
+                    <output class="cm-val" [attr.for]="'cm-fe-' + p">{{ feeEnergiaByPeriod()[p - 1] }}</output>
+                  </div>
+                }
+              </div>
+              <button type="button" class="cm-reset" [disabled]="!hasEnergiaOverrides()" (click)="resetFeeEnergiaOverrides()">
+                Restablecer al global ({{ feeEnergia() }})
+              </button>
+            </fieldset>
+          }
+          @if (showFeePotencia()) {
+            <fieldset class="cm-fee">
+              <legend class="cm-fee__h"><span>Fee Potencia <small>€/kW/año</small></span><span class="cm-hint">Global: {{ feePotencia() }}</span></legend>
+              <div class="cm-pp">
+                @for (p of potenciaPeriods(); track p) {
+                  <div class="cm-pp__r" [class.is-mod]="feePotenciaByPeriod()[p - 1] !== feePotencia()">
+                    <label class="cm-pp__p" [for]="'cm-fp-' + p">P{{ p }}</label>
+                    <input class="cm-range" type="range" min="0" step="0.5" [id]="'cm-fp-' + p" [max]="maxFeePotencia()"
+                           [style.--p]="rangePct(feePotenciaByPeriod()[p - 1], maxFeePotencia())"
+                           [value]="feePotenciaByPeriod()[p - 1]" [disabled]="isFeePotenciaBlocked()"
+                           (input)="onFeePotenciaPeriodChange(p - 1, $any($event.target).value)" />
+                    <output class="cm-val" [attr.for]="'cm-fp-' + p">{{ feePotenciaByPeriod()[p - 1] }}</output>
+                  </div>
+                }
+              </div>
+              <button type="button" class="cm-reset" [disabled]="!hasPotenciaOverrides()" (click)="resetFeePotenciaOverrides()">
+                Restablecer al global ({{ feePotencia() }})
+              </button>
+            </fieldset>
+          }
+          @if (isFeeEnergiaBlocked() || isFeePotenciaBlocked()) {
+            <p class="cm-hint">Bloqueado en 0 para este producto</p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  @if (result(); as r) {
+    <div class="cm-kpis" [class.is-3]="!showComisionCard()">
+      @if (showComisionCard()) {
+        <div><p class="cm-lbl">Tu comisión</p><p class="cm-num">{{ truncate(r.comision) }} €</p><p class="cm-sub">+ 10 % extra</p></div>
+      }
+      <div><p class="cm-lbl">Ahorro al mes</p><p class="cm-num">{{ truncate(r.ahorroEstudio) }} €</p><p class="cm-sub">para el cliente</p></div>
+      <div><p class="cm-lbl">Ahorro al año</p><p class="cm-num" [class.is-up]="r.ahorroXAnio > 0" [class.is-down]="r.ahorroXAnio <= 0">{{ truncate(r.ahorroXAnio) }} €</p><p class="cm-sub">estimado</p></div>
+      <div><p class="cm-lbl">Ahorro</p><p class="cm-num" [class.is-up]="r.ahorro_porcent > 0" [class.is-down]="r.ahorro_porcent <= 0">{{ pct(r.ahorro_porcent) }} %</p><p class="cm-sub">frente a su factura</p></div>
+    </div>
+
+    <details class="cm-pr" [open]="periodosOpen()" (toggle)="periodosOpen.set($any($event.target).open)">
+      <summary>
+        <span class="cm-lbl">Precios ofertados</span><small>{{ pricePeriods().length }} periodos</small>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <table class="cm-pt">
+        <thead><tr><th scope="col">Periodo</th><th scope="col">Energía</th><th scope="col">Potencia</th></tr></thead>
+        <tbody>
+          @for (p of pricePeriods(); track p) {
+            <tr>
+              <th scope="row">P{{ p }}</th>
+              <td>{{ energiaPeriods().includes(p) ? getPrecioEnergia(r.periodos, p) : '—' }}</td>
+              <td>{{ potenciaPeriods().includes(p) ? getPrecioPotencia(r.periodos, p) : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  } @else {
+    <p class="cm-empty">Elige el producto para ver el ahorro del cliente, tu comisión y los precios.</p>
+  }
+
+  <!-- Botones siempre a la vista (pegados abajo mientras se desplaza la ventana) -->
+  <footer class="cm-foot">
+    @if (showExcelButton()) {
+      @if (downloadingType() === 'excel') {
+        <button type="button" disabled class="cm-busy">
+          <svg class="cm-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/><path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/></svg>
+          Exportando…
+        </button>
+      } @else {
+        <button type="button" class="cm-b" [disabled]="!result() || !!downloadingType()" (click)="onDownload('excel')">
+          <lib-apolo-icons [icon]="excelIcon" /><span>Exportar Excel</span>
+        </button>
+      }
+    }
+    @if (showContratarButton()) {
+      @if (downloadingType() === 'contratar') {
+        <button type="button" disabled class="cm-busy">
+          <svg class="cm-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/><path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor"/></svg>
+          Descargando…
+        </button>
+      } @else {
+        <button type="button" class="cm-b" [class.cm-b--pri]="contratarButtonVariant() === 'default'"
+                [disabled]="!result() || !!downloadingType()" (click)="onContratar()">
+          <span>{{ contratarButtonLabel() }}</span>
+        </button>
+      }
+    }
+    @if (downloadingType() === 'pdf') {
+      <button type="button" disabled class="cm-busy cm-busy--pri">
+        <svg class="cm-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="white"/></svg>
+        Descargando…
+      </button>
+    } @else {
+      <button type="button" class="cm-b" [class.cm-b--pri]="pdfButtonVariant() === 'default'"
+              [disabled]="!result() || !!downloadingType()" (click)="onDownload('pdf')">
+        <lib-apolo-icons [icon]="pdfIcon" /><span>{{ pdfButtonLabel() }}</span>
+      </button>
+    }
+  </footer>
+</dialog>
+} @else {
+<!-- ═══ Ventana clásica: comparador público y landings (fuera del portal, sin cambios) ═══ -->
 <ui-dialog
   [open]="open()"
   [closeable]="true"
@@ -581,3 +805,4 @@
   }
 
 </ui-dialog>
+}

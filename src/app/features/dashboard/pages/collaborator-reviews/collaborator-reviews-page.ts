@@ -6,8 +6,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { PaginatorComponent } from '@apolo-energies/table';
-import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header';
-import { TabsComponent, TabOption } from '../../../../shared/ui/tabs/tabs';
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { CollaboratorReviewsService } from '../../../../core/services/collaborator-reviews.service';
 import { ReviewPage, ReviewQuery, ReviewStatusFilter } from '../../../../core/models/collaborator-review.model';
@@ -18,11 +16,13 @@ import { REVIEW_FILTERS, isReviewFilter, personTypeLabel, reviewStatusMeta } fro
  * a que un Master valide cada documento y apruebe el alta (hasta entonces no tienen acceso).
  */
 import { ReviewRecipientsDialog } from './review-recipients-dialog/review-recipients-dialog';
+import { TabsComponent } from '../../../../shared/ui/tabs/tabs';
 @Component({
   selector: 'app-collaborator-reviews-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, PaginatorComponent, PageHeaderComponent, TabsComponent, TableSkeletonComponent, ReviewRecipientsDialog],
+  imports: [DatePipe, RouterLink, PaginatorComponent, TableSkeletonComponent, ReviewRecipientsDialog, TabsComponent],
   templateUrl: './collaborator-reviews-page.html',
+  styleUrls: ['./noche-legado.css', './noche-legado-pg.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollaboratorReviewsPage {
@@ -52,7 +52,7 @@ export class CollaboratorReviewsPage {
   });
 
   /** Pestañas con el número de altas de cada estado (los cuenta el backend en cada consulta). */
-  protected readonly tabs = computed<TabOption[]>(() => {
+  protected readonly tabs = computed<{ value: string; label: string }[]>(() => {
     const c = this.result()?.counts;
     const n = (v: number | undefined) => (c && v != null ? ` (${v})` : '');
     return REVIEW_FILTERS.map(f => ({

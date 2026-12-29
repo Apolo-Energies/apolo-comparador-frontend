@@ -1,14 +1,14 @@
-<ul class="fp-docs fp-docs--w">
+<ul class="fd-docs" aria-label="Documentos del titular">
   @for (doc of requiredDocs(); track doc.key) {
     <li [class.is-ok]="!!documents()[doc.key]">
-      <i aria-hidden="true">@if (documents()[doc.key]) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12 5 5 9-10"/></svg> }</i>
+      <i aria-hidden="true">@if (documents()[doc.key]) { <svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg> }</i>
       <div>
         <b>{{ doc.label }}</b>
-        @if (documents()[doc.key]; as file) { <span>{{ file.name }}</span> } @else { <span>Sin archivo</span> }
+        @if (documents()[doc.key]; as file) { <span [title]="file.name">{{ file.name }}</span> } @else { <span>Sin archivo</span> }
       </div>
-      <label class="fd-lnk fd-up">
-        {{ documents()[doc.key] ? 'Cambiar' : 'Subir' }}
-        <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onFileChange(doc.key, $event)" />
+      <label class="fd-lnk">
+        {{ documents()[doc.key] ? 'Cambiar' : 'Subir' }}<span class="sr-only"> {{ doc.label }}</span>
+        <input type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onFileChange(doc.key, $event)" />
       </label>
     </li>
   }

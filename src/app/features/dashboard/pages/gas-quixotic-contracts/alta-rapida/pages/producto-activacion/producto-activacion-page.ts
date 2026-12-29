@@ -6,14 +6,10 @@ import { GAS_ATR_RATES } from '../../utils/gas-options';
 import { QuixoticProductService } from '../../../../../../../core/services/quixotic-product.service';
 import { QuixoticProduct } from '../../../../../../../core/models/quixotic-product.model';
 
-const INPUT_CLS = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all';
-const SELECT_CLS = 'px-4 py-2.5 text-sm rounded-lg border bg-card border-border text-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all cursor-pointer';
-const TEXTAREA_CLS = `${INPUT_CLS} font-mono text-xs`;
-
 @Component({
   selector: 'app-arg-producto-activacion-page',
-  imports: [],
   templateUrl: './producto-activacion-page.html',
+  styleUrl: '../../../../fast-discharge/alta-campos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductoActivacionPage {
@@ -23,9 +19,6 @@ export class ProductoActivacionPage {
   private readonly platformId     = inject(PLATFORM_ID);
 
   readonly draft = this.store.draft;
-  readonly inputCls    = INPUT_CLS;
-  readonly selectCls   = SELECT_CLS;
-  readonly textareaCls = TEXTAREA_CLS;
 
   readonly products        = signal<QuixoticProduct[]>([]);
   readonly loadingProducts = signal(false);
@@ -60,6 +53,10 @@ export class ProductoActivacionPage {
     return invalid ? 'Cada elemento debe tener code, name y value (texto)' : null;
   });
 
+  /** El error del JSON se enseña al salir del campo o al intentar avanzar, no mientras se escribe. */
+  readonly paramsTouched   = signal(false);
+  readonly showParamsError = computed(() => this.paramsTouched() && !!this.contractParamsError());
+
   constructor() {
     if (isPlatformBrowser(this.platformId)) this.loadProducts();
   }
@@ -85,6 +82,7 @@ export class ProductoActivacionPage {
   }
 
   next(): void {
+    this.paramsTouched.set(true);
     if (this.contractParamsError()) return;
     this.router.navigate(['/dashboard/gas/quixotic-contracts/new/revision']);
   }

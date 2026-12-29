@@ -1,0 +1,104 @@
+/* Alta rápida (luz y gas), variante alta-shell del prototipo. Sin encapsulación: todo cuelga de .fd-alta.
+   Piezas de campo en alta-campos.css. Valores de noche.css del prototipo. */
+
+/* ── Marco: ocupa la ventana; el menú y el paso se desplazan por separado ── */
+.fd-alta { height: calc(100dvh - var(--ap-top-h)); min-height: 0; overflow: hidden; }
+.fd-alta > .fd-rail { position: static; height: 100%; min-height: 0; overflow-y: auto; padding: 0 12px 16px; gap: 14px; }
+.fd-alta > .fd-main { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ── Menú de pasos ── */
+.fd-alta .fd-rail__h { display: flex; flex-direction: column; gap: 12px; margin: 0 -12px; padding: 22px 24px; border-bottom: 1px solid var(--ap-line); }
+.fd-alta .fd-rail__t { margin: 0; }
+.fd-alta .fd-steps > li > * { align-items: center; padding: 9px 12px; }
+.fd-alta .fd-steps i { width: 18px; height: 18px; border: 0; background: transparent; font-size: 12.5px; color: var(--ap-mute); }
+.fd-alta .fd-steps li.is-on i { color: var(--ap-strong); }
+.fd-alta .fd-steps li.is-done i { background: transparent; color: #22C55E; }
+.fd-alta .fd-steps i svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.fd-alta .fd-steps b { font-size: 13px; }
+.fd-alta .fd-steps a:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: -2px; }
+.fd-alta .fd-rail__f { margin: auto -12px 0; padding: 16px 24px 4px; border: 0; border-top: 1px solid var(--ap-line); border-radius: 0; }
+.fd-alta .fd-rail__f li::before { background: light-dark(#D4D4D8, #3A3A3E); }
+
+/* ── Paso: cabecera, formulario y bloques a todo el ancho ── */
+.fd-alta .fd-step { flex: none; width: auto; max-width: none; padding: 0; }
+.fd-alta .fd-h { margin: 0; padding: 22px var(--ap-pad-x); border-bottom: 1px solid var(--ap-line); }
+.fd-alta .fd-h h1 { font-size: 22px; line-height: 28px; }
+.fd-alta .fd-form { margin: 0; padding: 0 var(--ap-pad-x) 22px; gap: 14px; }
+.fd-alta .fd-form > :first-child:not(.fd-sec, section) { margin-top: 18px; }
+.fd-alta .fd-form > :not(.fd-sec, .fd-foot) { max-width: 880px; }
+.fd-alta .fd-sec { margin: 10px calc(var(--ap-pad-x) * -1) 2px; padding: 18px var(--ap-pad-x) 0; border-top: 1px solid var(--ap-line); font: 600 13px/18px var(--ap-font-ui); letter-spacing: 0; color: var(--ap-strong); }
+.fd-alta .fd-form > .fd-sec:first-child { margin-top: 0; }
+.fd-alta .fd-form > h2.fd-sec:first-of-type, .fd-alta .fd-form > section:first-of-type > h2.fd-sec { margin-top: 0; border-top: 0; }
+.fd-alta .fd-form > section { display: flex; flex-direction: column; gap: 10px; }
+
+.fd-alta {
+  /* ── Segmento: Luz/Gas, tipo de persona, fecha de activación ── */
+  & .fd-seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--ap-line2); border-radius: 8px; background: var(--ap-raise); align-self: flex-start;
+    & > :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 7px; height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent;
+      font: 400 13px var(--ap-font-ui); color: var(--ap-text2); text-decoration: none; cursor: pointer; white-space: nowrap; }
+    & > :is(a, button):is([aria-pressed="true"], [aria-current="page"], .is-on) { background: var(--ap-card); color: var(--ap-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+    & > :is(a, button):focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 1px; }
+    & svg { width: 15px; height: 15px; stroke-width: 1.7; }
+  }
+  & .fd-seg--full { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
+  & .fd-form .fd-seg > button { padding: 0 14px; }
+
+  /* Barra de botones fija al pie (sigue al contenido, como en el prototipo) */
+  & .fd-foot { margin: 0; padding: 14px var(--ap-pad-x); background: var(--ap-bg); }
+  & .fd-form > .fd-foot { margin: 14px calc(var(--ap-pad-x) * -1) -22px; }
+
+  /* Botones del alta */
+  & .fd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--ap-line2);
+    background: var(--ap-card); color: var(--ap-text); font: 500 13px var(--ap-font-ui); text-decoration: none; white-space: nowrap; cursor: pointer;
+    &:hover { background: var(--ap-raise); color: var(--ap-strong); }
+    &:disabled { opacity: .5; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+    & svg { width: 15px; height: 15px; stroke-width: 1.8; } }
+  & .fd-btn--pri { background: var(--ap-strong); border-color: var(--ap-strong); color: var(--ap-bg);
+    &:hover { background: var(--ap-strong); color: var(--ap-bg); opacity: .9; } }
+  /* Botones del formulario (Validar, Consultar otro, Verificar titular) */
+  & .fd-btn--f { height: 38px; }
+  & .fd-btn--main { background: var(--ap-btn); border-color: transparent; color: var(--ap-btn-t);
+    &:hover { background: var(--ap-btn-h); color: var(--ap-btn-t); }
+    &:disabled { background: var(--ap-raise); color: var(--ap-soft); } }
+  & .fd-btn--sec { border-color: var(--ap-line); color: var(--ap-mute); font-weight: 400;
+    &:hover { background: var(--ap-bg); color: var(--ap-text); } }
+  & .fd-btn--out { border-color: var(--ap-line); background: transparent; color: var(--ap-text);
+    &:hover { background: var(--ap-raise); color: var(--ap-text); } }
+
+  /* ── Campos ── */
+  & .field { gap: 4px; }
+  & .field__lbl { margin-bottom: 2px; font-size: 12.5px; font-weight: 400; color: var(--ap-text2); }
+  & .inp { height: 38px; padding: 0 12px; border-color: var(--ap-line2); background: var(--ap-card); color: var(--ap-strong); font: 400 13.5px var(--ap-font-ui);
+    &::placeholder { color: var(--ap-mute); opacity: .8; }
+    &:focus { border-color: var(--ap-text2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-text2) 16%, transparent); }
+    &:disabled { background: var(--ap-card); color: var(--ap-strong); opacity: .5; cursor: not-allowed; }
+    &:is([aria-invalid="true"], .is-invalid) { border-color: #EF4444; } }
+  & select.inp { padding: 0 16px; cursor: pointer; }
+  & textarea.inp { height: auto; padding: 8px 12px; }
+  & .field__err { font-size: 12px; color: #EF4444; }
+  & .field__hint { font-size: 12px; color: var(--ap-mute); }
+  & .fd-grid { gap: 14px 16px; }
+  & .fd-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  & .fd-grid--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  /* Interruptor (caja sin borde) */
+  & .fd-sw { padding: 4px 0; border: 0; border-radius: 0; }
+}
+
+/* ── Por debajo de 1100 px: el menú pasa arriba y se quita «Tenga a mano» ── */
+@media (max-width: 1100px) {
+  .fd-alta { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  .fd-alta > .fd-rail { height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--ap-line); }
+  .fd-alta > .fd-main { height: auto; overflow: visible; }
+  .fd-alta .fd-steps { flex-direction: column; overflow: visible; }
+  .fd-alta .fd-steps small { display: block; }
+  .fd-alta .fd-rail__f { display: none; }
+}
+@media (max-width: 640px) {
+  .fd-alta .fd-grid--3 { grid-template-columns: 1fr; }
+  .fd-alta .fd-grid--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.fd-alta .fd-err-b { display: block; margin-top: 4px; }
+.fd-alta .fd-pot { margin-top: -4px; }
+

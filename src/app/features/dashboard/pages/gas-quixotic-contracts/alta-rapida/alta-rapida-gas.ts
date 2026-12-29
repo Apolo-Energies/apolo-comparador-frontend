@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { AltaShellComponent } from '../../fast-discharge/alta-shell';
+import { AltaShellComponent } from '../../altas/alta-shell/alta-shell';
 
 @Component({
   selector: 'app-alta-rapida-gas',

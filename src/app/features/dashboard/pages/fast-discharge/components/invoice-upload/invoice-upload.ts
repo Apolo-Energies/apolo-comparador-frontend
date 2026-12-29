@@ -14,6 +14,7 @@ const LABELS: Record<InvoiceMissingField, string> = {
   selector: 'app-fd-invoice-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './invoice-upload.html',
+  styleUrl: './invoice-upload.css',
   host: { class: 'block' },
 })
 export class InvoiceUploadComponent {

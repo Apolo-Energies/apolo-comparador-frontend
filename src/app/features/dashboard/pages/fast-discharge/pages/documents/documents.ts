@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertComponent, AlertService } from '@apolo-energies/ui';
+import { AlertService } from '@apolo-energies/ui';
+import { AlertComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { DocumentKey, DocumentState } from '../../models/person.model';
 import { FormDocumentComponent } from './forms/form-document';
@@ -10,6 +11,7 @@ import { FormDocumentComponent } from './forms/form-document';
   imports: [AlertComponent, FormDocumentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './documents.html',
+  styleUrl: '../../alta-bloques.css',
 })
 export class DocumentsPage {
   private readonly router = inject(Router);

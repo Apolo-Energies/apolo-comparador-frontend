@@ -6,8 +6,12 @@
     <a class="is-on" aria-current="page" routerLink="/dashboard/collaborator-contracts">Contratos colaboradores</a>
     <a routerLink="/dashboard/templates">Editar contrato</a>
   </nav>
-  <app-page-header title="Contratos de colaboradores"
-                   subtitle="Invitaciones de alta, estado del contrato de colaboración de cada colaborador, versión firmada y documentos de la firma.">
+  <header class="pg-head">
+    <div class="min-w-0">
+      <h1>Contratos de colaboradores</h1>
+      <p>Invitaciones de alta, estado del contrato de colaboración de cada colaborador, versión firmada y documentos de la firma.</p>
+    </div>
+    <div class="pg-act">
     <div actions class="flex flex-wrap items-center gap-2">
       @if (tab() === 'contracts') {
         <button type="button" (click)="downloadZip()" [disabled]="zipping() || loading() || totalCount() === 0"
@@ -28,7 +32,8 @@
         Invitar colaborador
       </button>
     </div>
-  </app-page-header>
+    </div>
+  </header>
 
   <app-tabs [tabs]="tabs" [value]="tab()" (valueChange)="onTab($event)" ariaLabel="Secciones de colaboradores" />
 
@@ -42,6 +47,12 @@
       <button type="button" class="pg-kpi" [class.is-on]="status() === 'NoContract'" (click)="setStatus('NoContract')"><p>Sin contrato</p><b>{{ s?.noContract ?? '—' }}</b></button>
       <button type="button" class="pg-kpi" [class.is-on]="status() === 'Expired'" (click)="setStatus('Expired')"><p>Caducados</p><b>{{ s?.expired ?? '—' }}</b></button>
     </section>
+    @if (cardState() === 'error') {
+      <p class="fx-note" role="alert">
+        No se pudieron cargar las cifras.
+        <button type="button" class="text-sm font-medium text-primary hover:underline" (click)="reload()">Reintentar</button>
+      </p>
+    }
 
     <!-- Filtros -->
     <div class="pg-chips" role="group" aria-label="Filtrar por estado">
@@ -79,7 +90,7 @@
     </div>
 
     @if (truncated()) {
-      <p class="fx-note" style="color:var(--n-text2)">
+      <p class="fx-note" style="color:var(--ap-text2)">
         Hay más colaboradores de los que se cargan de una vez; el listado y los totales solo incluyen los primeros.
       </p>
     }

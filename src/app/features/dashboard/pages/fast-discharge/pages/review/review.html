@@ -7,32 +7,31 @@
     <p>Comprueba que todo está bien. Al enviar, el cliente recibe el contrato para firmarlo.</p>
   </header>
 
-  @if (phase() !== 'idle') {
-    <div class="fd-modal">
-      <div class="fd-dialog fd-dialog--state" role="status">
-        @if (phase() === 'done') {
-          <span class="fd-big-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
-          <h2>Contrato enviado</h2>
-          <p>El cliente lo ha recibido para firmarlo. Lo verás en Contratos, pendiente de firma.</p>
-        } @else {
-          <span class="fd-spin" aria-hidden="true"></span>
-          <h2>{{ phase() === 'alta' ? 'Dando de alta el contrato…' : 'Enviando el contrato al cliente…' }}</h2>
-          <p>No cierres esta página.</p>
-        }
-      </div>
+  <!-- Estado del envío: no se puede cerrar mientras se da de alta y se manda a firmar -->
+  <dialog #stateDlg class="dlg fd-state-dlg" closedby="none" aria-labelledby="fd-state-t" (cancel)="$event.preventDefault()">
+    <div class="dlg-body fd-state" role="status">
+      @if (phase() === 'done') {
+        <span class="fd-big-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+        <h2 id="fd-state-t">Contrato enviado</h2>
+        <p>El cliente lo ha recibido para firmarlo. Lo verás en Contratos, pendiente de firma.</p>
+      } @else {
+        <span class="fd-spin" aria-hidden="true"></span>
+        <h2 id="fd-state-t">{{ phase() === 'alta' ? 'Dando de alta el contrato…' : 'Enviando el contrato al cliente…' }}</h2>
+        <p>No cierres esta página.</p>
+      }
     </div>
-  }
+  </dialog>
 
-  <div class="fp-kpis fd-kpis2">
-    <div><p class="fp-lbl">Tu comisión</p><p class="fp-num">{{ product() ? commissionFmt() + ' €' : '—' }}<small>al año</small></p></div>
-    <div><p class="fp-lbl">Factura estimada</p><p class="fp-num">{{ product() ? monthlySavingsFmt() + ' €' : '—' }}<small>al mes</small></p><p class="fd-sub">{{ annualSavingsFmt() }} € al año</p></div>
-    <div><p class="fp-lbl">Producto</p><p class="fp-num fp-num--t">{{ product()?.productName || '—' }}</p><p class="fd-sub">{{ product()?.tariffCode || '—' }} · {{ tramiteLabels() }}</p></div>
-    <div><p class="fp-lbl">Documentos</p><p class="fp-num">{{ docsCount() }}<small>subidos</small></p></div>
+  <div class="fd-kp">
+    <div><p class="np-lbl">Tu comisión</p><p class="np-num">{{ product() ? commissionFmt() + ' €' : '—' }}<small>al año</small></p></div>
+    <div><p class="np-lbl">Factura estimada</p><p class="np-num">{{ product() ? monthlySavingsFmt() + ' €' : '—' }}<small>al mes</small></p><p class="fd-sub">{{ annualSavingsFmt() }} € al año</p></div>
+    <div><p class="np-lbl">Producto</p><p class="np-num fd-num--t" [title]="product()?.productName || ''">{{ product()?.productName || '—' }}</p><p class="fd-sub">{{ product()?.tariffCode || '—' }} · {{ tramiteLabels() }}</p></div>
+    <div><p class="np-lbl">Documentos</p><p class="np-num">{{ docsCount() }}<small>subidos</small></p></div>
   </div>
 
-  <section class="fp-cell fp-cell--2">
-    <div class="fp-dl">
-      <div class="fp-h"><p class="fp-lbl">Cliente</p><a class="fd-lnk" routerLink="/dashboard/fast-discharge/data">Cambiar</a></div>
+  <section class="fd-cell fd-pair">
+    <div class="fd-rdl">
+      <div class="fd-cell__h"><h2>Cliente</h2><a class="fd-lnk" routerLink="/dashboard/fast-discharge/data">Cambiar<span class="sr-only"> los datos del cliente</span></a></div>
       @if (person(); as p) {
         <dl>
           <div><dt>{{ p.type === 'Company' ? 'Razón social' : 'Nombre' }}</dt><dd>{{ p.type === 'Company' ? asCompany(p).companyName : p.name + ' ' + p.surnames }}</dd></div>
@@ -43,10 +42,10 @@
           <div><dt>Población</dt><dd>{{ p.cp }}{{ p.townName ? ' ' + p.townName : '' }}</dd></div>
           @if (p.type === 'Company') { <div><dt>Representante</dt><dd>{{ p.name }} {{ p.surnames }} · {{ p.dni }}</dd></div> }
         </dl>
-      } @else { <p class="fp-empty">Faltan los datos del cliente.</p> }
+      } @else { <p class="fd-empty">Faltan los datos del cliente.</p> }
     </div>
-    <div class="fp-dl">
-      <div class="fp-h"><p class="fp-lbl">Punto de suministro</p><a class="fd-lnk" routerLink="/dashboard/fast-discharge/supply-point">Cambiar</a></div>
+    <div class="fd-rdl">
+      <div class="fd-cell__h"><h2>Punto de suministro</h2><a class="fd-lnk" routerLink="/dashboard/fast-discharge/supply-point">Cambiar<span class="sr-only"> el punto de suministro</span></a></div>
       @if (supplyPoint(); as sp) {
         <dl>
           <div><dt>CUPS</dt><dd>{{ sp.cups }}</dd></div>
@@ -54,35 +53,36 @@
           <div><dt>Población</dt><dd>{{ sp.zipCode }} {{ sp.city }}</dd></div>
           <div><dt>Provincia</dt><dd>{{ sp.province }}</dd></div>
           <div><dt>Tarifa de acceso</dt><dd>{{ sp.tariffType || '—' }}</dd></div>
-          <div><dt>Potencias</dt><dd>{{ potLinea() }}</dd></div>
+          <div><dt>Potencias</dt><dd [title]="potLinea()">{{ potLinea() }}</dd></div>
         </dl>
-      } @else { <p class="fp-empty">Faltan los datos del suministro.</p> }
+      } @else { <p class="fd-empty">Faltan los datos del suministro.</p> }
     </div>
   </section>
 
-  <section class="fp-cell fp-cell--2">
-    <div class="fp-dl">
-      <div class="fp-h"><p class="fp-lbl">Producto y precio</p><a class="fd-lnk" routerLink="/dashboard/fast-discharge/select-product">Cambiar</a></div>
+  <section class="fd-cell fd-pair">
+    <div class="fd-rdl">
+      <div class="fd-cell__h"><h2>Producto y precio</h2><a class="fd-lnk" routerLink="/dashboard/fast-discharge/select-product">Cambiar<span class="sr-only"> el producto</span></a></div>
       @if (product(); as pr) {
         <dl>
-          <div><dt>Producto</dt><dd>{{ pr.productName || '—' }}</dd></div>
+          <div><dt>Producto</dt><dd [title]="pr.productName">{{ pr.productName || '—' }}</dd></div>
           <div><dt>Tarifa</dt><dd>{{ pr.tariffCode || '—' }}</dd></div>
           <div><dt>Trámite</dt><dd>{{ tramiteLabels() }}</dd></div>
           <div><dt>OMIE</dt><dd>{{ pr.omiePrice }} €/MWh</dd></div>
           <div><dt>Fee de energía</dt><dd>{{ pr.feeEnergia }}</dd></div>
           <div><dt>Fee de potencia</dt><dd>{{ pr.feePotencia }}</dd></div>
         </dl>
-      } @else { <p class="fp-empty">Falta elegir el producto.</p> }
+      } @else { <p class="fd-empty">Falta elegir el producto.</p> }
     </div>
-    <div class="fp-dl">
-      <div class="fp-h"><p class="fp-lbl">Fecha de activación</p></div>
+    <div class="fd-rdl">
+      <div class="fd-cell__h"><h2 id="fd-rv-act">Fecha de activación</h2></div>
       <div class="fd-act">
-        <div class="fd-seg" role="radiogroup" aria-label="Fecha de activación">
-          <button type="button" role="radio" [attr.aria-checked]="activationAsap()" [class.is-on]="activationAsap()" (click)="!activationAsap() && toggleActivationAsap()">Lo antes posible</button>
-          <button type="button" role="radio" [attr.aria-checked]="!activationAsap()" [class.is-on]="!activationAsap()" (click)="activationAsap() && toggleActivationAsap()">Elegir fecha</button>
+        <div class="fd-seg" role="group" aria-labelledby="fd-rv-act">
+          <button type="button" [attr.aria-pressed]="activationAsap()" (click)="!activationAsap() && toggleActivationAsap()">Lo antes posible</button>
+          <button type="button" [attr.aria-pressed]="!activationAsap()" (click)="activationAsap() && toggleActivationAsap()">Elegir fecha</button>
         </div>
         @if (!activationAsap()) {
-          <input type="date" [min]="todayStr" [value]="activationDate()" (change)="onActivationDateChange($any($event.target).value)" />
+          <input class="inp fd-date" type="date" aria-label="Fecha de activación" [min]="todayStr"
+                 [value]="activationDate()" (change)="onActivationDateChange($any($event.target).value)" />
         }
         <p class="fd-hint">{{ activationAsap() ? 'La distribuidora lo activa en cuanto el contrato esté firmado y validado.' : 'El contrato empieza a contar desde esa fecha.' }}</p>
       </div>
@@ -91,6 +91,6 @@
 
   <div class="fd-foot">
     <button type="button" class="fd-btn" (click)="onBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
-    <button type="button" class="fd-btn fd-btn--pri" [disabled]="sending()" (click)="onSend()">Enviar contrato al cliente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="fd-btn fd-btn--pri" [disabled]="sending()" (click)="onSend()">{{ pendingFirmaId() !== null ? 'Reintentar envío' : 'Enviar contrato al cliente' }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </div>

@@ -22,6 +22,7 @@ export function defaultNotifySubject(version: string): string {
   standalone: true,
   imports: [DialogComponent],
   templateUrl: './notify-collaborators-dialog.html',
+  styleUrls: ['../../collaborator-reviews/noche-legado.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotifyCollaboratorsDialogComponent {

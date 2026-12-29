@@ -1,0 +1,77 @@
+/* Panel de control: piezas propias sobre la rejilla .np del catálogo (src/styles/portal.css).
+   Valores del prototipo (panel-noche.ts + noche.css de estilo-video-oscuro), en claro y en oscuro. */
+
+/* Barra de «Estado de la cartera»: los degradados son tokens (--ap-seg-1..3); home-page.ts usa estos alias. */
+.np { --hp-seg1: var(--ap-seg-1); --hp-seg2: var(--ap-seg-2); --hp-seg3: var(--ap-seg-3); }
+.np.is-loading .hp-sentence b { opacity: .45; }
+
+.np-attn h2.np-lbl { font-family: var(--ap-font-ui); letter-spacing: normal; }
+
+/* Pestañas y leyenda de la gráfica grande */
+.hp-gright { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.hp-tabs { gap: 4px; margin-top: 20px; }
+.hp-lines { display: flex; gap: 18px; margin: 16px 0 0; padding: 0; font-size: 12px; color: var(--ap-mute); }
+.hp-lines span { display: inline-flex; align-items: center; gap: 6px; }
+.hp-lines i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: light-dark(#D4D4D8, #3A3A3E); }
+.hp-l1 { border-top: 2px solid light-dark(#52525B, #8E8E93); }
+.hp-l2 { border-top: 2px dashed light-dark(#DC2626, #F2555A); }
+
+/* Resumen en una frase */
+.hp-sentence { margin: 28px 0 4px; max-width: 30ch; font: 400 20px/28px var(--ap-font-num); letter-spacing: -0.01em; color: var(--ap-mute); }
+.hp-sentence b { font-weight: 500; color: var(--ap-strong); }
+
+/* Barra apilada de «Estado de la cartera», dentro de su recuadro con borde */
+.hp-stack { display: flex; gap: 4px; margin-top: 20px; padding: 3px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); }
+.hp-stack__p { flex-basis: 0; min-width: 18px; display: flex; flex-direction: column; gap: 8px; }
+.hp-stack__pct { position: relative; padding-bottom: 6px; font-size: 12px; line-height: 14px; color: var(--ap-mute); }
+.hp-stack__pct::after { content: ''; position: absolute; left: 0; top: 18px; height: 10px; border-left: 1px solid var(--ap-line2); }
+.hp-stack__bar { display: block; height: 12px; margin-top: 4px; border-radius: 4px; }
+.hp-legend { gap: 18px; margin-top: 16px; }
+.hp-legend li { gap: 7px; }
+.hp-legend i { width: 7px; height: 7px; border-radius: 50%; border-top: 2px solid #8E8E93; }
+
+/* Medidor con flechas y puntos */
+.hp-gauge.np-cell { padding-top: 14px; }
+.hp-gnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.hp-gnav__b {
+  width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--ap-line); border-radius: var(--ap-r);
+  background: transparent; color: var(--ap-mute); cursor: pointer;
+}
+.hp-gnav__b:hover { color: var(--ap-strong); background: var(--ap-hover); }
+.hp-gnav__b svg { width: 14px; height: 14px; stroke-width: 1.8; }
+.hp-gnav__m { min-width: 0; text-align: center; }
+.hp-gnav__t { margin: 0; font: 500 13px var(--ap-font-ui); color: var(--ap-strong); }
+.hp-gnav__dots { display: flex; justify-content: center; gap: 5px; margin: 6px 0 0; }
+/* Punto de 5 px como en el prototipo; el ::after amplía la zona táctil sin moverlo. */
+.hp-gnav__dots button { position: relative; width: 5px; height: 5px; padding: 0; border: 0; border-radius: 50%; background: var(--ap-line2); cursor: pointer; }
+.hp-gnav__dots button::after { content: ''; position: absolute; inset: -6px -3px; }
+.hp-gnav__dots button[aria-selected='true'] { width: 14px; border-radius: 3px; background: var(--ap-strong); }
+:is(.hp-gnav__b, .hp-gnav__dots button):focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+
+.hp-gauge__c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 6px; text-align: center; }
+.hp-iso { display: block; height: 26px; width: auto; margin-bottom: 8px; }
+.hp-gauge__v { margin: 2px 0 0; font: 500 15px var(--ap-font-num); color: var(--ap-strong); font-variant-numeric: tabular-nums; }
+.hp-gleg { list-style: none; display: grid; gap: 7px; margin: 6px 0 14px; padding: 0; font-size: 12px; color: var(--ap-mute); }
+.hp-gleg li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hp-gleg i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.hp-gleg span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-gleg b { font-weight: 500; color: var(--ap-text2); font-variant-numeric: tabular-nums; }
+/* «Ver detalle» (.np-btn del prototipo) */
+.hp-more {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: var(--ap-h-ctl); margin-top: 14px; border-radius: var(--ap-r);
+  background: var(--ap-raise); border: 1px solid var(--ap-line2); color: var(--ap-text); font-size: 13px; text-decoration: none;
+}
+.hp-more:hover { background: var(--ap-hover); }
+.hp-more:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.hp-more svg { width: 14px; height: 14px; }
+
+/* Pico de las altas diarias */
+.hp-peak { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.hp-peak p { margin: 0; font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+.hp-peak p b { font-weight: 500; color: var(--ap-text); }
+.hp-peak .np-delta { margin: 0; justify-content: flex-end; }
+
+/* En una columna, sin raya entre el resumen y «Requiere atención» (como en el prototipo) */
+@media (max-width: 1180px) {
+  .np-side { border-top: 0; }
+}

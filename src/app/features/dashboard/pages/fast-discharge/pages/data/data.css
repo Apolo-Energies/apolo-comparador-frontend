@@ -1,0 +1,13 @@
+/* Interruptor «el firmante es otra persona» (44 × 24, bola de 16, como el del prototipo) */
+.fd-sw > span { font-size: 13px; color: var(--ap-text); }
+.fd-toggle { position: relative; flex: none; width: 44px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: var(--ap-line2); cursor: pointer; transition: background-color .15s ease; }
+.fd-toggle::after { content: ''; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--ap-card); transition: translate .15s ease; }
+.fd-toggle[aria-checked="true"] { background: var(--ap-strong); }
+.fd-toggle[aria-checked="true"]::after { translate: 20px 0; }
+.fd-toggle:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fd-toggle, .fd-toggle::after { transition: none; } }
+
+/* Resultado de «Verificar titular» */
+.fd-txt-ok { font-size: 12px; color: var(--ap-st-ok); }
+.fd-txt-warn { font-size: 12px; color: oklch(76.9% .188 70.08); }
+.fd-txt-err { font-size: 12px; color: var(--ap-st-err); }

@@ -2,12 +2,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "@angular/cdk/overlay-prebuilt.css";
-@import "./noche.css";
+/* Diseño «noche» del portal: fuentes, tokens (blanco y negro) y catálogo de piezas reutilizables. */
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/portal.css";
 @source "../node_modules/@apolo-energies/auth";
 @source "../node_modules/@apolo-energies/ui";
 @source "../node_modules/@apolo-energies/icons";
-@source "../node_modules/@apolo-energies/sidebar";
-@source "../node_modules/@apolo-energies/header";
 @source "../node_modules/@apolo-energies/table";
 
 @layer theme, base, components, utilities;
@@ -205,86 +206,7 @@
   --p-border-radius-lg:          0.75rem;
 }
 
-lib-apolo-header .text-primary-foreground {
-  color: var(--color-primary-button-foreground);
-  font-weight: 400;
-}
-
-lib-apolo-sidebar > div > aside,
-lib-apolo-sidebar aside {
-  background-color: #17181A;
-}
-
-/* Menú lateral acoplado en escritorio: ocupa su columna y desplaza el contenido.
-   Plegado, la columna mide 0 y el panel se desliza fuera con un leve fundido.
-   En móvil el contenedor no ocupa ancho ni se transforma: un transform crearía un bloque
-   contenedor para el drawer `fixed` del paquete y lo descolocaría. */
-.app-menu { position: relative; z-index: 20; flex: none; }
-@media (min-width: 768px) {
-  .app-menu {
-    width: 16rem;
-    overflow: hidden;
-    transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .app-menu[data-open="false"] { width: 0; }
-  .app-menu__inner {
-    width: 16rem;
-    height: 100%;
-    transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1), translate 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out;
-  }
-  .app-menu[data-open="false"] .app-menu__inner { translate: -1.5rem 0; opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-menu, .app-menu__inner { transition: none; }
-}
-/* El sidebar del paquete usa h-full: su host debe ocupar el alto de la columna. */
-.app-menu lib-apolo-sidebar { display: block; height: 100%; }
-.app-menu lib-apolo-sidebar > .md\:block { height: 100%; }
-/* ── Menú compacto: solo iconos ─────────────────────────────────────────────
-   Los textos siguen en el árbol de accesibilidad (ocultos solo a la vista) y el layout
-   les pone el nombre como tooltip. Los submenús no se pintan: abrirlos despliega el menú. */
-@media (min-width: 768px) {
-  .app-menu[data-mode="compact"],
-  .app-menu[data-mode="compact"] .app-menu__inner { width: 4.5rem; }
-  .app-menu[data-mode="compact"] aside { width: 100%; }
-  .app-menu[data-mode="compact"] aside > a { padding-inline: 0.875rem; }
-  .app-menu[data-mode="compact"] lib-sidebar-section nav > div > p {
-    height: 0; margin: 0 0 0.75rem; overflow: hidden;
-  }
-  .app-menu[data-mode="compact"] lib-sidebar-section lib-sidebar-item > button {
-    justify-content: center; padding-inline: 0; height: 2.5rem;
-  }
-  .app-menu[data-mode="compact"] lib-sidebar-section lib-sidebar-item > button > div { gap: 0; }
-  .app-menu[data-mode="compact"] lib-sidebar-section lib-sidebar-item > button > div > span,
-  .app-menu[data-mode="compact"] aside > button span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .app-menu[data-mode="compact"] lib-sidebar-section lib-sidebar-item > button > lib-apolo-icons,
-  .app-menu[data-mode="compact"] lib-sidebar-section div.ml-4.mt-1 { display: none; }
-  .app-menu[data-mode="compact"] aside > button { justify-content: center; padding-inline: 0; }
-  .app-menu[data-mode="compact"] aside > button > div { margin-left: 0; }
-  /* Badge de oportunidades: pastilla pequeña en la esquina del icono. */
-  .app-menu[data-mode="compact"] lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"]::after {
-    top: 0.1rem; right: 0.1rem; transform: none;
-    min-width: 1rem; height: 0.95rem; padding: 0 0.25rem; font-size: 0.6rem;
-  }
-}
-
-/* Selector del modo del menú (barra superior). */
-.menu-mode {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2rem; height: 1.75rem; border-radius: 0.375rem;
-  color: var(--color-muted-foreground);
-  transition: background-color 150ms ease-out, color 150ms ease-out;
-}
-.menu-mode:hover { color: var(--color-foreground); background-color: var(--color-muted); }
-.menu-mode[aria-pressed="true"] {
-  color: var(--color-primary);
-  background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
-}
-.menu-mode:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-
-/* ── Color por herramienta (menú lateral y tarjetas del Inicio, ver nav-icons.ts) ── */
+/* ── Color por herramienta (ver nav-icons.ts). Valor por defecto: dentro del portal tokens.css los pone en gris. ── */
 :root {
   --tool-inicio:        #38bdf8;
   --tool-mercado:       #2dd4bf;
@@ -299,20 +221,6 @@ lib-apolo-sidebar aside {
   --tool-soporte:       #34d399;
   --tool-cuenta:        #cbd5e1;
 }
-body.portal-light {
-  --tool-inicio:        #0872ad;
-  --tool-mercado:       #0f766e;
-  --tool-resumen:       #c2410c;
-  --tool-contratos:     #2f4b7c;
-  --tool-autofacturas:  #1d4ed8;
-  --tool-oportunidades: #c2255c;
-  --tool-comparador:    #a16207;
-  --tool-sips:          #0e7490;
-  --tool-alta:          #6741d9;
-  --tool-colaboradores: #a21caf;
-  --tool-soporte:       #1a7f4b;
-  --tool-cuenta:        #475569;
-}
 .tool-ic--inicio        { color: var(--tool-inicio); }
 .tool-ic--mercado       { color: var(--tool-mercado); }
 .tool-ic--resumen       { color: var(--tool-resumen); }
@@ -325,160 +233,6 @@ body.portal-light {
 .tool-ic--colaboradores { color: var(--tool-colaboradores); }
 .tool-ic--soporte       { color: var(--tool-soporte); }
 .tool-ic--cuenta        { color: var(--tool-cuenta); }
-
-/* Durante el tour, el menú sube sobre el fondo del overlay de CDK (z-index 1000). */
-.app-menu[data-tour="true"] { z-index: 1001; }
-
-lib-apolo-sidebar lib-sidebar-section {
-  flex: 1;
-  min-height: 0;
-}
-
-lib-apolo-sidebar lib-sidebar-section nav {
-  display: flex !important;
-  flex-direction: column;
-  height: 100%;
-}
-
-lib-apolo-sidebar.pin-last-section lib-sidebar-section nav > div:last-child {
-  margin-top: auto;
-  border-bottom: none !important;
-  padding-bottom: 0;
-}
-
-/* Submenú expandido: línea guía a la izquierda + items compactos y alineados.
-   Reemplazamos el CircleIcon (SVG con padding interno) por un bullet CSS que
-   podemos pintar según el estado (inactivo / hover / activo). */
-lib-apolo-sidebar div.ml-4.mt-1 {
-  position: relative;
-  margin-left: 1rem;
-  padding-left: 0.75rem;
-  gap: 0.125rem;
-  border-left: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
-}
-
-/* Botón compacto, contenido pegado a la izquierda (sobreescribe justify-between) */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button {
-  padding: 0.375rem 0.625rem !important;
-  min-width: 0;
-  justify-content: flex-start !important;
-  border-radius: 0.375rem;
-}
-
-/* Contenedor interno del botón: gap ajustado y alineado a la izquierda */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button > div {
-  gap: 0.625rem !important;
-  min-width: 0;
-  flex: 1;
-  justify-content: flex-start;
-}
-
-/* Oculta el CircleIcon default — lo reemplazamos por un bullet CSS. */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button > div > lib-apolo-icons {
-  display: none;
-}
-
-/* Bullet: círculo hueco por defecto */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button > div::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: transparent;
-  border: 1.5px solid color-mix(in oklab, var(--color-muted-foreground) 70%, transparent);
-  flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-
-/* Texto con ellipsis para evitar wrap en labels largos */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button > div > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-  flex: 1;
-  text-align: left;
-}
-
-/* Hover: bullet más definido + fondo suave */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button:hover {
-  background-color: color-mix(in oklab, var(--color-accent) 45%, transparent) !important;
-}
-
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button:hover > div::before {
-  border-color: var(--color-foreground);
-}
-
-/* Hover legible en ambos temas (el default de la lib se pierde). */
-lib-data-table tbody tr {
-  transition: none !important;
-}
-lib-data-table tbody tr:hover {
-  background-color: color-mix(in oklab, var(--color-foreground) 6%, transparent) !important;
-}
-
-/* Activo: bullet relleno (misma clase que usa la librería en isSelected) */
-lib-apolo-sidebar div.ml-4.mt-1 > a lib-sidebar-item button.bg-accent > div::before {
-  background-color: currentColor;
-  border-color: currentColor;
-  transform: scale(1.15);
-}
-
-/* Badge de oportunidades pendientes.
-   - Children Luz/Gas: count individual por tipo (--opp-count-luz / --opp-count-gas)
-   - Parent "Oportunidades": total (Luz + Gas) via [data-opp-parent="true"], inyectado
-     por JS en Layout (ver markOpportunitiesParent). Funciona en colapsado y expandido. */
-
-lib-apolo-sidebar a[href$="/analytics/opportunities/luz"] lib-sidebar-item button,
-lib-apolo-sidebar a[href$="/analytics/opportunities/gas"] lib-sidebar-item button,
-lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"] {
-  position: relative;
-}
-
-lib-apolo-sidebar a[href$="/analytics/opportunities/luz"] lib-sidebar-item button::after {
-  content: var(--opp-count-luz);
-}
-lib-apolo-sidebar a[href$="/analytics/opportunities/gas"] lib-sidebar-item button::after {
-  content: var(--opp-count-gas);
-}
-lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"]::after {
-  content: var(--opp-count);
-}
-
-lib-apolo-sidebar a[href$="/analytics/opportunities/luz"] lib-sidebar-item button::after,
-lib-apolo-sidebar a[href$="/analytics/opportunities/gas"] lib-sidebar-item button::after,
-lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"]::after {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  height: 1.25rem;
-  padding: 0 0.4rem;
-  border-radius: 9999px;
-  background: #1AD5981A;
-  color: #1AD598;
-  border: none;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  pointer-events: none;
-}
-
-/* Children: pegado al borde derecho (no hay chevron). */
-lib-apolo-sidebar a[href$="/analytics/opportunities/luz"] lib-sidebar-item button::after,
-lib-apolo-sidebar a[href$="/analytics/opportunities/gas"] lib-sidebar-item button::after {
-  right: 0.75rem;
-}
-
-/* Parent: corrido a la izquierda para no chocar con el chevron de expand/collapse. */
-lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"]::after {
-  right: 2.25rem;
-}
 
 /* ─────────────────────────────────────────────────────────────────────────
    Tema del comparador público (claro). Conservado para no romperlo.
@@ -730,87 +484,12 @@ html.apolo-public, html.apolo-public body { background-color: #ffffff; }
    overlays que se pintan fuera del layout. El login y las páginas públicas no cambian.
    ═══════════════════════════════════════════════════════════════════════════ */
 body.portal-light {
-  --color-background:          #ffffff;
-  --color-body:                #f4f5f7;  /* fondo de página gris muy suave: las tarjetas blancas se separan del fondo */
-  --color-foreground:          #111111;
-
-  --color-card:                #ffffff;
-  --color-card-foreground:     #111111;
-  --color-popover:             #ffffff;
-  --color-popover-foreground:  #111111;
-
-  --color-primary:             #0872ad;  /* azul de marca oscurecido: 5,2:1 sobre blanco (AA) */
-  --color-primary-foreground:  #ffffff;
-  --color-primary-button:      #12AFF0;
-  --color-primary-button-foreground: #04131B;
-
-  --color-secondary:           #f6f7f9;
-  --color-secondary-foreground:#111111;
-  --color-accent:              #f1f3f5;  /* hover y selección */
-  --color-accent-foreground:   #111111;
-
-  --color-destructive:         #b3261e;
-  --color-destructive-foreground:#ffffff;
-
-  --color-border:              #e8e8e8;
-  --color-input:               #ffffff;
-  --color-ring:                #94a3b8;
-
-  --color-muted:               #f6f7f9;
-  --color-muted-foreground:    #6b6b6b;
-
-  --color-success:             #176f42;
-  --color-warning:             #965800;
-  --color-danger:              #b3261e;
-
-  background-color: #ffffff;
-  color: #111111;
-  color-scheme: light;
-}
-html:has(body.portal-light) { background-color: #ffffff; }
+  color-scheme: light;}
 body.portal-light input[type="date"] { color-scheme: light; }
 body.portal-light input[type="date"]::-webkit-calendar-picker-indicator { filter: none !important; opacity: 0.6; }
 body.portal-light ::selection { background-color: rgba(18, 175, 240, 0.22); }
 
-/* PrimeNG: sus variables se declaran sobre cada componente, hay que repetirlas aquí. */
-body.portal-light,
-body.portal-light .p-component,
-body.portal-light [class*="p-"] {
-  --surface-ground:  #ffffff;
-  --surface-section: #ffffff;
-  --surface-card:    #ffffff;
-  --surface-overlay: #ffffff;
-  --surface-border:  #e8e8e8;
-  --surface-hover:   #f1f3f5;
-  --p-content-background:        #ffffff;
-  --p-content-hover-background:  #f1f3f5;
-  --p-content-border-color:      #e8e8e8;
-  --p-content-color:             #111111;
-  --p-content-hover-color:       #111111;
-  --p-form-field-background:     #ffffff;
-  --p-form-field-disabled-background:#f6f7f9;
-  --p-form-field-filled-background:  #f6f7f9;
-  --p-form-field-border-color:   #e8e8e8;
-  --p-form-field-hover-border-color: #cbd5e1;
-  --p-form-field-focus-border-color: #0872ad;
-  --p-form-field-color:          #111111;
-  --p-form-field-placeholder-color:#6b6b6b;
-  --p-overlay-modal-background:  #ffffff;
-  --p-overlay-modal-border-color:#e8e8e8;
-  --p-overlay-popover-background:#ffffff;
-  --p-overlay-popover-border-color:#e8e8e8;
-  --p-text-color:                #111111;
-  --p-text-muted-color:          #6b6b6b;
-  --p-text-hover-color:          #111111;
-  --p-primary-color:             #0872ad;
-  --p-primary-hover-color:       #06608f;
-  --p-primary-active-color:      #05517a;
-  --p-button-primary-background: #0872ad;
-  --p-button-primary-hover-background:#06608f;
-  --p-button-primary-active-background:#05517a;
-  --p-button-primary-border-color:#0872ad;
-  --p-focus-ring-color:          #0872ad;
-}
+
 body.portal-light .p-dialog { box-shadow: 0 20px 48px -12px rgba(17, 17, 17, 0.18) !important; }
 body.portal-light .p-dialog-mask { background-color: rgba(17, 17, 17, 0.35) !important; }
 
@@ -819,25 +498,11 @@ body.portal-light .NgxEditor__MenuBar { background-color: #f6f7f9 !important; }
 body.portal-light .NgxEditor,
 body.portal-light .NgxEditor__Content hr::after { background-color: #ffffff !important; }
 
-/* Menú lateral del paquete */
-body.portal-light lib-apolo-sidebar > div > aside,
-body.portal-light lib-apolo-sidebar aside { background-color: #ffffff; border-right: 1px solid #e8e8e8; }
-body.portal-light lib-apolo-sidebar .text-\[\#99B2C6\] { color: #6b6b6b; letter-spacing: 0.06em; }
-body.portal-light lib-apolo-sidebar lib-sidebar-item button.bg-accent { background-color: rgba(18, 175, 240, 0.12) !important; color: #0872ad; }
-body.portal-light lib-apolo-sidebar lib-sidebar-item button:hover { background-color: #f6f7f9; }
-body.portal-light lib-data-table tbody tr:hover { background-color: #f6f7f9 !important; }
-
 /* Logo de tenant blanco sin versión oscura (Coexpal): se oscurece. */
-body.portal-light.logo-invert lib-apolo-sidebar img,
 body.portal-light.logo-invert .tenant-logo { filter: brightness(0); opacity: 0.88; }
 
 /* Loaders del layout (sin velo oscuro): pista del anillo visible sobre blanco. */
 body.portal-light .portal-loader svg circle:first-child { stroke: rgba(17, 17, 17, 0.08); }
-
-/* Badge de oportunidades del menú */
-body.portal-light lib-apolo-sidebar a[href$="/analytics/opportunities/luz"] lib-sidebar-item button::after,
-body.portal-light lib-apolo-sidebar a[href$="/analytics/opportunities/gas"] lib-sidebar-item button::after,
-body.portal-light lib-apolo-sidebar lib-sidebar-item button[data-opp-parent="true"]::after { background: #e6f4ec; color: #1a7f4b; }
 
 /* ── Compatibilidad: clases pensadas para fondo oscuro ────────────────────
    Pantallas aún no migradas usan grises y colores claros fijos (zinc-100…300,
@@ -1081,8 +746,8 @@ body.portal-light .hover\:text-primary-button:hover { color: var(--color-primary
 /* Bordes de campos: #e8e8e8 (1,2:1) no delimita el control. */
 body.portal-light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 body.portal-light select,
-body.portal-light textarea { border-color: #8b9199; }
-body.portal-light input:focus, body.portal-light select:focus, body.portal-light textarea:focus { border-color: var(--color-primary); }
+body.portal-light textarea { border-color: var(--ap-line2); }
+body.portal-light input:focus, body.portal-light select:focus, body.portal-light textarea:focus { border-color: var(--ap-focus); }
 /* Tonos 500/600 como texto o fondo de botón con texto blanco → tono 700. */
 body.portal-light .text-red-500,
 body.portal-light .hover\:text-red-500:hover,
@@ -1821,7 +1486,6 @@ body.portal-light ui-dropzone .bg-body.border.rounded-lg.cursor-pointer:hover {
    - ui-combobox: opción resaltada (hover:bg-accent hover:text-white) → se perdía.
    - header: icono del menú (text-white) sobre la cabecera blanca. */
 body.portal-light .hover\:bg-accent.hover\:text-white:hover { color: var(--color-foreground); }
-body.portal-light lib-apolo-header .text-white { color: var(--color-foreground); }
 
 /* ═══ Tema negro del portal ═══════════════
    El negro es la paleta original (@theme base: #25272A fondo, #17181A tablas, modales y
@@ -1830,19 +1494,10 @@ body.portal-light lib-apolo-header .text-white { color: var(--color-foreground);
 html:has(body.portal-light),
 html.portal-boot-light:not(:has(body.portal-dark)) { color-scheme: light; background-color: #ffffff; }
 html:has(body.portal-dark),
-html.portal-boot-dark:not(:has(body.portal-light)) { color-scheme: dark; background-color: #25272A; }
+html.portal-boot-dark:not(:has(body.portal-light)) { color-scheme: dark; background-color: #0A0A0B; }
 
 body.portal-dark {
-  /* Acento: azul de marca (6,0:1 sobre #25272A) con letra oscura (7,5:1). #3b82f6 daba 4,1 y 3,7 con blanco. */
-  --color-primary:            #12AFF0;
-  --color-primary-foreground: #04131B;
-  --color-ring:               #12AFF0;
-  --color-success:            #1AD598;
-  --color-warning:            #f59e0b;
-  --color-danger:             #f87171;  /* #ef4444 daba 4,0:1 */
-  --color-destructive:        #dc2626;
-  color-scheme: dark;
-}
+  color-scheme: dark;}
 body.portal-dark ::selection { background-color: rgba(18, 175, 240, 0.32); }
 
 /* Botones de acento con letra blanca → letra oscura sobre el azul de marca. */
@@ -1932,7 +1587,6 @@ body.portal-dark .text-muted-foreground\/90 { color: #a1a1aa; }
 /* Paginador del paquete: página activa legible. */
 body.portal-dark lib-paginator button.bg-accent.text-white { background-color: #12AFF0; border-color: #12AFF0; color: #04131B; }
 /* Menú lateral: elemento activo con el acento. */
-body.portal-dark lib-apolo-sidebar lib-sidebar-item button.bg-accent { background-color: rgba(18, 175, 240, 0.14) !important; color: #7dd3fc; }
 /* ui-button por defecto desactivado: gris neutro también en negro. */
 body.portal-dark button.bg-\[\#12AFF0\]:disabled { opacity: 1; background-color: #2f3134; color: #8b9097; }
 /* Zona para soltar archivos reconocible. */
@@ -1941,8 +1595,8 @@ body.portal-dark ui-dropzone .bg-body.border.rounded-lg.cursor-pointer:hover { b
 /* Bordes de campos ≥ 3:1 sobre #17181A. */
 body.portal-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 body.portal-dark select,
-body.portal-dark textarea { border-color: #6b6f76; }
-body.portal-dark input:focus, body.portal-dark select:focus, body.portal-dark textarea:focus { border-color: #12AFF0; }
+body.portal-dark textarea { border-color: var(--ap-line2); }
+body.portal-dark input:focus, body.portal-dark select:focus, body.portal-dark textarea:focus { border-color: var(--ap-focus); }
 
 /* ── Colores propios de componentes nuevos, por tema ── */
 /* Tarifa en la tarjeta de oportunidad */
@@ -2042,9 +1696,6 @@ body.portal-dark  a.bg-primary.text-white:hover {
   opacity: 1;
   box-shadow: none;
 }
-body.portal-light lib-apolo-header .bg-primary-button,
-body.portal-light lib-apolo-header .bg-primary-button lib-apolo-icons,
-body.portal-dark  lib-apolo-header .bg-primary-button lib-apolo-icons { color: #04131B; }
 /* Iconos y contadores dentro de esos botones heredan la letra oscura. */
 body.portal-light .bg-primary.text-white svg,
 body.portal-dark  .bg-primary.text-white svg { color: inherit; }
@@ -2073,8 +1724,7 @@ body.portal-dark {
   --chart-tooltip-fg: #fafafa;
   --chart-surface: #17181A;
 }
-body.portal-light {
-  --series-1: #2a78d6; --series-1-ink: #ffffff;
+body.portal-light {--series-1: #2a78d6; --series-1-ink: #ffffff;
   --series-2: #eb6834; --series-2-ink: #111111;
   --series-3: #1baf7a; --series-3-ink: #111111;
   --series-4: #eda100; --series-4-ink: #111111;
@@ -2087,8 +1737,7 @@ body.portal-light {
   --chart-tooltip-bg: #111111;
   --chart-tooltip-border: #111111;
   --chart-tooltip-fg: #ffffff;
-  --chart-surface: #ffffff;
-}
+  --chart-surface: #ffffff;}
 
 /* ═══ Selector de tema en la cabecera ═══════════════════════════════════
    Interruptor sol/luna, mismo alto y radio que el botón de usuario (h-10, rounded-xl).
@@ -2156,65 +1805,6 @@ body.portal-dark lib-data-table tbody .text-muted-foreground { color: #b0b4ba; }
 body.portal-light lib-data-table tbody tr:nth-child(even) { background-color: #f7f8fa; }
 body.portal-dark  lib-data-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.035); }
 
-/* ── Filtro "ver como colaborador" en la cabecera (Master; ver moveScopePicker en layout.ts) ── */
-.scope-picker { display: none; align-items: center; gap: 0.125rem; margin-right: 0.5rem; }
-.scope-picker.is-placed.is-visible { display: inline-flex; }
-.scope-btn {
-  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 16rem; height: 2.25rem; padding-inline: 0.75rem;
-  border-radius: 0.625rem; border: 1px solid var(--color-border); background: transparent;
-  font-size: 13px; font-weight: 500; color: var(--color-foreground);
-  transition: border-color 150ms ease-out, background-color 150ms ease-out;
-}
-.scope-btn:hover { background: var(--color-muted); }
-.scope-btn[data-active] {
-  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-}
-.scope-btn__icon { color: var(--color-muted-foreground); }
-.scope-btn[data-active] .scope-btn__icon { color: var(--color-primary); }
-.scope-clear {
-  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
-  border-radius: 0.5rem; color: var(--color-muted-foreground); transition: background-color 150ms ease-out, color 150ms ease-out;
-}
-.scope-clear:hover { color: var(--color-foreground); background: var(--color-muted); }
-.scope-btn:focus-visible, .scope-clear:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-
-/* ── Acceso rápido "Alta rápida" (cabecera) ──
-   Minimalista: plano, mismo tamaño y radio que "Colaborador". Solo el color lo distingue:
-   fondo suave del color principal y texto/rayo en ese color. */
-.quick-add { display: none; }
-.quick-add.is-placed.is-visible {
-  display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding-inline: 0.75rem;
-  margin-right: 0.5rem; border-radius: 0.625rem;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  color: var(--color-primary);
-  font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none;
-  transition: background-color 150ms ease-out;
-}
-.quick-add.is-placed.is-visible:hover { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
-.quick-add:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-@media (max-width: 639px) { .quick-add.is-placed.is-visible { width: 2.25rem; padding: 0; justify-content: center; } }
-
-/* ── Cabecera del paquete: alineación ──
-   La barra mide 74px pero el paquete mete el contenido en una fila de 64px pegada arriba:
-   se estira para que todo quede centrado en vertical. La bienvenida se centra con los botones
-   del menú (el paquete la alinea arriba), lleva un separador y el subtítulo va en una sola línea. */
-lib-apolo-header header > div { height: 100%; }
-lib-apolo-header header > div > div:first-child { gap: 1rem; }
-lib-apolo-header header > div > div:first-child > div.items-start { align-items: center; gap: 0.75rem; }
-lib-apolo-header .menu-modes.is-placed ~ div.items-start { padding-left: 1rem; border-left: 1px solid var(--color-border); }
-lib-apolo-header div.items-start > lib-apolo-icons {
-  display: flex; flex-shrink: 0; align-items: center; justify-content: center;
-  width: 2rem; height: 2rem; border-radius: 9999px;
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
-lib-apolo-header div.items-start p { line-height: 1.25rem; }
-lib-apolo-header div.items-start p + p {
-  display: block; -webkit-line-clamp: unset; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px;
-}
-/* En Inicio la bienvenida va vacía (sin icono): no se pinta, ni su separador. */
-lib-apolo-header header > div > div:first-child > div.items-start:not(:has(> lib-apolo-icons)) { display: none; }
-
 /* ═══ Color por estado del contrato (Resumen: tarjetas y donut) ═══
    Validado con dataviz validate_palette (todas las parejas, ambos temas): separación con
    daltonismo y visión normal ≥ 15. Bajas va en gris a propósito (contrato cerrado: neutro).
@@ -2226,11 +1816,9 @@ lib-apolo-header header > div > div:first-child > div.items-start:not(:has(> lib
   --estado-bajas: #71717a;   --estado-estudio: #9085e9;
   --serie-renovaciones: #b8961c;
 }
-body.portal-light {
-  --estado-activos: #2a78d6; --estado-firma: #1baf7a; --estado-tramitar: #c98500;
+body.portal-light {--estado-activos: #2a78d6; --estado-firma: #1baf7a; --estado-tramitar: #c98500;
   --estado-bajas: #737373;   --estado-estudio: #6250d6;
-  --serie-renovaciones: #b3901a;
-}
+  --serie-renovaciones: #b3901a;}
 
 /* Tema blanco: tarjetas blancas sobre el fondo gris suave, con una sombra mínima que les da
    cuerpo (en negro la separación ya la da el contraste entre fondo y tarjeta). */
@@ -2258,8 +1846,7 @@ body.portal-light main .stat {
   --tone-luz: #a5c8f0; --tone-luz-bg: #1e2735; --tone-luz-dot: #6ea8ea;
   --tone-gas: #e8b48c; --tone-gas-bg: #30251e; --tone-gas-dot: #e08a4e;
 }
-body.portal-light {
-  --tone-ring-a: 40%;
+body.portal-light {--tone-ring-a: 40%;
   --tone-success: #14532d; --tone-success-bg: #dcfce7; --tone-success-dot: #22c55e;
   --tone-warning: #78350f; --tone-warning-bg: #fef3c7; --tone-warning-dot: #f59e0b;
   --tone-danger:  #7f1d1d; --tone-danger-bg:  #fee2e2; --tone-danger-dot:  #ef4444;
@@ -2268,8 +1855,7 @@ body.portal-light {
   --tone-orange:  #7c2d12; --tone-orange-bg:  #ffedd5; --tone-orange-dot:  #f97316;
   --tone-neutral: #374151; --tone-neutral-bg: #f3f4f6; --tone-neutral-dot: #9ca3af;
   --tone-luz: #1e40af; --tone-luz-bg: #dbeafe; --tone-luz-dot: #2563eb;
-  --tone-gas: #9a3412; --tone-gas-bg: #ffedd5; --tone-gas-dot: #ea580c;
-}
+  --tone-gas: #9a3412; --tone-gas-bg: #ffedd5; --tone-gas-dot: #ea580c;}
 .tone-success { color: var(--tone-success); background-color: var(--tone-success-bg); --dot: var(--tone-success-dot); --ring: color-mix(in srgb, var(--tone-success-dot) var(--tone-ring-a, 40%), transparent); }
 .tone-warning { color: var(--tone-warning); background-color: var(--tone-warning-bg); --dot: var(--tone-warning-dot); --ring: color-mix(in srgb, var(--tone-warning-dot) var(--tone-ring-a, 40%), transparent); }
 .tone-danger  { color: var(--tone-danger);  background-color: var(--tone-danger-bg);  --dot: var(--tone-danger-dot); --ring: color-mix(in srgb, var(--tone-danger-dot) var(--tone-ring-a, 40%), transparent); }
@@ -2329,622 +1915,9 @@ lib-data-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(-
 body.portal-light lib-data-table thead th { background: #f3f5f7; box-shadow: inset 0 -1px 0 #d5d9de; }
 body.portal-dark  lib-data-table thead th { background: #1d1e20; box-shadow: inset 0 -1px 0 #3a3d42; }
 
-/* ═══ Tablas HTML propias (.ui-table): el mismo estilo que lib-data-table ═══
-   Uso: <div class="ui-table-wrap"><table class="ui-table">…</table></div>
-   Para tablas anidadas dentro de una fila expandida: <table class="ui-table ui-table--sub">. */
-.ui-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-card);
-}
-.ui-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; color: var(--color-foreground); }
-.ui-table thead th {
-  padding: 0.75rem 0.875rem;
-  white-space: nowrap;
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 600;
-  position: sticky; top: 0; z-index: 3;
-}
-.ui-table tbody td { padding: 0.625rem 0.875rem; vertical-align: middle; }
-.ui-table :is(th, td):first-child { padding-left: 1.25rem; }
-.ui-table :is(th, td):last-child { padding-right: 1.25rem; }
-.ui-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent); }
-.ui-table tbody tr.is-clickable { cursor: pointer; }
-.ui-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ui-table .sub { font-size: 0.6875rem; color: var(--color-muted-foreground); }
-.ui-table tr.is-open > td { background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
-.ui-table tr.ui-table__detail > td { padding: 0.75rem 1.25rem 1rem; }
-
-body.portal-light .ui-table thead th { background: #f3f5f7; color: #3d4148; box-shadow: inset 0 -1px 0 #d5d9de; }
-body.portal-dark  .ui-table thead th { background: #1d1e20; color: #c4c7cc; box-shadow: inset 0 -1px 0 #3a3d42; }
-body.portal-light .ui-table > tbody > tr:not(.ui-table__detail):hover > td { background: #f6f7f9; }
-body.portal-dark  .ui-table > tbody > tr:not(.ui-table__detail):hover > td { background: rgba(255, 255, 255, 0.045); }
-body.portal-light .ui-table .sub { color: #52565c; }
-body.portal-dark  .ui-table .sub { color: #b0b4ba; }
-
-/* Anidada: sin fondo de cabecera, más compacta */
-.ui-table--sub { font-size: 0.75rem; }
-.ui-table.ui-table--sub thead th { position: static; background: transparent !important; box-shadow: inset 0 -1px 0 var(--color-border) !important; padding: 0.375rem 0.625rem; }
-.ui-table.ui-table--sub tbody td { padding: 0.4375rem 0.625rem; }
-.ui-table.ui-table--sub :is(th, td):first-child { padding-left: 0.25rem; }
-.ui-table.ui-table--sub :is(th, td):last-child { padding-right: 0.25rem; }
-
-/* Acción de texto dentro de una fila (Detalle, PDF, Ver…) */
-.ui-link {
-  display: inline-flex; align-items: center; gap: 0.25rem;
-  height: 1.75rem; padding: 0 0.5rem; border-radius: 0.5rem;
-  font-size: 0.75rem; font-weight: 600; color: var(--color-primary);
-  transition: background-color 150ms ease-out;
-}
-.ui-link:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
-.ui-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-.ui-link:disabled { opacity: 0.5; cursor: wait; }
-
-/* ═══ Control segmentado reutilizable (.seg) ═══ */
-.seg {
-  display: inline-flex;
-  gap: 0.125rem;
-  padding: 0.1875rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-}
-.seg__btn {
-  height: 1.75rem;
-  padding: 0 0.875rem;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-muted-foreground);
-  transition: color 150ms ease-out, background-color 150ms ease-out;
-  cursor: pointer;
-}
-.seg__btn:hover { color: var(--color-foreground); background: var(--color-muted); }
-.seg__btn[aria-pressed='true'] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); }
-.seg__btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-
-@media (forced-colors: active) {
-  .seg__btn[aria-pressed='true'] { outline: 2px solid Highlight; }
-  .ui-table thead th { border-bottom: 1px solid CanvasText; }
-}
-
 /* Interruptor de tema en el login: esquina superior derecha, sobre el fondo */
 .auth-theme-switch { position: absolute; top: 1rem; right: 1rem; z-index: 10; }
 
-/* Filas alternas en .ui-table (sin contar las filas de detalle) y negativos en rojo */
-body.portal-light .ui-table:not(.ui-table--sub) > tbody > tr:nth-child(even of :not(.ui-table__detail)) > td { background-color: #f7f8fa; }
-body.portal-dark  .ui-table:not(.ui-table--sub) > tbody > tr:nth-child(even of :not(.ui-table__detail)) > td { background-color: rgba(255, 255, 255, 0.035); }
-.ui-table tr.is-open > td { background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important; }
 .neg { color: var(--tone-danger) !important; }
-.ui-link--outline { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent); margin-left: 0.25rem; }
-@media (forced-colors: active) { .ui-link--outline { border: 1px solid ButtonText; } }
-body.portal-light .ui-table > tbody > tr.is-clickable:not(.is-open):hover > td { background-color: #eef1f5 !important; }
-body.portal-dark  .ui-table > tbody > tr.is-clickable:not(.is-open):hover > td { background-color: rgba(255, 255, 255, 0.06) !important; }
-
-/* Tarjeta de tabla: zona con desplazamiento propio + pie (paginador) siempre visible */
-.ui-table-card {
-  display: flex; flex-direction: column;
-  min-height: 0; flex: 1 1 auto;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-card);
-  overflow: hidden;
-}
-.ui-table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
-
-/* Fila de totales fija al pie de la tabla */
-.ui-table tfoot :is(th, td) {
-  position: sticky; bottom: 0; z-index: 2;
-  padding: 0.75rem 0.875rem;
-  font-weight: 600; text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-.ui-table tfoot :is(th, td).num { text-align: right; }
-.ui-table tfoot :is(th, td):first-child { padding-left: 1.25rem; }
-.ui-table tfoot :is(th, td):last-child { padding-right: 1.25rem; }
-.ui-table__foot-sub { font-weight: 400; color: var(--color-muted-foreground); }
-.ui-table__foot-total { font-size: 0.9375rem; color: var(--color-primary); }
-body.portal-light .ui-table tfoot :is(th, td) { background: #f3f5f7; box-shadow: inset 0 1px 0 #d5d9de; }
-body.portal-dark  .ui-table tfoot :is(th, td) { background: #1d1e20; box-shadow: inset 0 1px 0 #3a3d42; }
-
-/* Cifras compactas sobre una tabla (.ui-kpis): poco alto, valor grande, total destacado */
-.ui-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-@media (min-width: 768px) { .ui-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.ui-kpi {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-card);
-  min-width: 0;
-}
-.ui-kpi__label { font-size: 0.75rem; font-weight: 500; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ui-kpi__hint { font-weight: 400; }
-.ui-kpi__value {
-  margin-top: 0.25rem;
-  font-size: 1.25rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: var(--color-foreground);
-}
-.ui-kpi--main {
-  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-card));
-}
-.ui-kpi--main .ui-kpi__label { color: var(--color-foreground); }
-.ui-kpi--main .ui-kpi__value:not(.neg) { color: var(--color-primary); }
 
 
-/* ═══════════ Versiones de las barras superior y lateral (body[data-bars]) ═══════════ */
-.bars-picker { position: fixed; right: 16px; bottom: 16px; z-index: 9000; display: flex; gap: 4px; align-items: center; padding: 5px; border-radius: 999px; background: #0F1B2B; color: #fff; box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); font-family: 'Space Grotesk', sans-serif; }
-.bars-picker__t { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 0 10px; opacity: .7; }
-.bars-picker__b { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 5px; border-radius: 999px; font-size: 12px; color: #C9D3DF; }
-.bars-picker__b b { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 11px; }
-.bars-picker__b.is-on { background: #fff; color: #0F1B2B; } .bars-picker__b.is-on b { background: #0F1B2B; color: #fff; }
-
-/* Título de la cabecera en Space Grotesk y algo mayor en todas las versiones */
-body:not([data-bars="0"]) lib-apolo-header header p.text-sm.font-semibold { font-family: 'Space Grotesk', sans-serif !important; font-size: 17px !important; letter-spacing: -0.01em; }
-body:not([data-bars="0"]) lib-apolo-sidebar nav p.text-xs { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: .1em !important; font-size: 10.5px !important; }
-
-/* 1 · Flotante: menú en tarjeta blanca separada del borde; cabecera transparente */
-@media (min-width: 768px) {
-  body[data-bars="1"] .app-menu { padding: 12px 0 12px 12px; background: var(--color-body, #F4F6F9); }
-  body[data-bars="1"] lib-apolo-sidebar aside { border: 0 !important; border-radius: 22px; box-shadow: 0 10px 30px -18px rgba(16,32,56,.35); overflow: hidden; }
-  body[data-bars="1"] lib-apolo-sidebar aside > a { border-bottom: 0 !important; }
-  body[data-bars="1"] lib-apolo-sidebar nav > div { border-bottom: 0 !important; }
-  body[data-bars="1"] lib-apolo-sidebar aside > button { border-top: 0 !important; }
-  body[data-bars="1"] lib-apolo-sidebar nav button { border-radius: 12px !important; padding-top: 9px !important; padding-bottom: 9px !important; }
-  body[data-bars="1"] lib-apolo-sidebar nav button.bg-accent { background: #0F1B2B !important; color: #fff !important; }
-  body[data-bars="1"] lib-apolo-header header { background: transparent !important; border-bottom: 0 !important; backdrop-filter: none !important; }
-  body[data-bars="1"] lib-apolo-header header :is(.scope-btn, .quick-add, .theme-switch, lib-user-menu button) { background: #fff !important; border-color: transparent !important; box-shadow: 0 2px 8px -4px rgba(16,32,56,.25); border-radius: 999px !important; }
-}
-
-/* 2 · Oscura: menú azul noche con texto claro; cabecera blanca con sombra suave */
-body[data-bars="2"] lib-apolo-sidebar aside { background: #0E1A2A !important; border-right: 0 !important; color: #C7D2DE; }
-body[data-bars="2"] lib-apolo-sidebar aside > a { border-bottom-color: rgba(255,255,255,.08) !important; }
-body[data-bars="2"] lib-apolo-sidebar aside > a img { filter: brightness(0) invert(1); }
-body[data-bars="2"] lib-apolo-sidebar nav > div { border-bottom-color: rgba(255,255,255,.08) !important; }
-body[data-bars="2"] lib-apolo-sidebar nav p.text-xs { color: #5F7690 !important; }
-body[data-bars="2"] lib-apolo-sidebar nav button { color: #AEBBCB !important; }
-body[data-bars="2"] lib-apolo-sidebar nav button:hover { background: rgba(255,255,255,.06) !important; color: #fff !important; }
-body[data-bars="2"] lib-apolo-sidebar nav button.bg-accent { background: rgba(59,130,246,.18) !important; color: #fff !important; box-shadow: inset 3px 0 0 #4D9BFF; }
-body[data-bars="2"] lib-apolo-sidebar aside > button { border-top-color: rgba(255,255,255,.08) !important; }
-body[data-bars="2"] lib-apolo-header header { border-bottom: 0 !important; box-shadow: 0 1px 0 #E7ECF2, 0 8px 20px -16px rgba(16,32,56,.4); }
-
-/* 3 · Iconos: menú estrecho solo con iconos; cabecera alta con título grande */
-@media (min-width: 768px) {
-  body[data-bars="3"] .app-menu, body[data-bars="3"] .app-menu__inner { width: 84px !important; min-width: 84px !important; }
-  body[data-bars="3"] lib-apolo-sidebar aside { width: 84px !important; }
-  body[data-bars="3"] lib-apolo-sidebar aside > a > div { max-width: 40px !important; overflow: hidden; }
-  body[data-bars="3"] lib-apolo-sidebar aside > a img { max-width: none !important; height: 26px; object-position: left; object-fit: cover; width: 34px; }
-  body[data-bars="3"] lib-apolo-sidebar nav p.text-xs { font-size: 0 !important; height: 1px; margin: 0 14px 10px !important; background: #E6EBF1; }
-  body[data-bars="3"] lib-apolo-sidebar nav button { justify-content: center !important; padding: 12px 0 !important; border-radius: 14px !important; }
-  body[data-bars="3"] lib-apolo-sidebar nav button span:not(.inline-flex), body[data-bars="3"] lib-apolo-sidebar nav button > :not(div), body[data-bars="3"] lib-apolo-sidebar nav button > div ~ * { display: none !important; }
-  body[data-bars="3"] lib-apolo-sidebar nav [class*="pl-"] { display: none !important; }
-  body[data-bars="3"] lib-apolo-sidebar nav button.bg-accent { background: #1F5FA8 !important; color: #fff !important; }
-  body[data-bars="3"] lib-apolo-sidebar nav button.bg-accent svg { color: #fff; }
-  body[data-bars="3"] lib-apolo-sidebar aside > button > div { margin-left: 0 !important; justify-content: center; }
-  body[data-bars="3"] lib-apolo-sidebar aside > button span.text-sm { display: none; }
-  body[data-bars="3"] lib-apolo-header header { border-bottom: 0 !important; background: transparent !important; }
-  body[data-bars="3"] lib-apolo-header header p.text-sm.font-semibold { font-size: 22px !important; font-weight: 600 !important; }
-}
-
-/* 4 · Unificada: menú y cabecera sobre el mismo fondo; el contenido va en un panel blanco */
-@media (min-width: 768px) {
-  body[data-bars="4"] .relative.flex.h-screen { background: #EEF2F6; }
-  body[data-bars="4"] lib-apolo-sidebar aside { background: transparent !important; border-right: 0 !important; }
-  body[data-bars="4"] lib-apolo-sidebar :is(aside > a, nav > div) { border-bottom: 0 !important; }
-  body[data-bars="4"] lib-apolo-sidebar aside > button { border-top: 0 !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: #fff !important; box-shadow: 0 1px 3px rgba(16,32,56,.12); }
-  body[data-bars="4"] lib-apolo-header header { background: transparent !important; border-bottom: 0 !important; backdrop-filter: none !important; }
-  body[data-bars="4"] main { background: var(--color-body, #F7F9FB) !important; margin: 0 12px 12px 0; border-radius: 20px; border: 1px solid #E2E8EF; }
-}
-
-/* 5 · Azul de marca: menú en degradado azul Apolo; cabecera blanca con filo azul */
-body[data-bars="5"] lib-apolo-sidebar aside { background: linear-gradient(180deg, #1F5FA8 0%, #163F74 100%) !important; border-right: 0 !important; }
-body[data-bars="5"] lib-apolo-sidebar aside > a img { filter: brightness(0) invert(1); }
-body[data-bars="5"] lib-apolo-sidebar :is(aside > a, nav > div) { border-bottom-color: rgba(255,255,255,.14) !important; }
-body[data-bars="5"] lib-apolo-sidebar nav p.text-xs { color: rgba(255,255,255,.55) !important; }
-body[data-bars="5"] lib-apolo-sidebar nav button { color: rgba(255,255,255,.82) !important; }
-body[data-bars="5"] lib-apolo-sidebar nav button:hover { background: rgba(255,255,255,.1) !important; color: #fff !important; }
-body[data-bars="5"] lib-apolo-sidebar nav button.bg-accent { background: #fff !important; color: #1F5FA8 !important; border-radius: 999px !important; }
-body[data-bars="5"] lib-apolo-sidebar aside > button { border-top-color: rgba(255,255,255,.14) !important; }
-body[data-bars="5"] lib-apolo-sidebar aside > button span { color: #fff !important; }
-body[data-bars="5"] lib-apolo-header header { border-bottom: 0 !important; box-shadow: inset 0 -3px 0 #1F5FA8; }
-
-@media (min-width: 768px) {
-  body[data-bars="4"] :is(.app-menu, lib-apolo-sidebar aside, lib-apolo-header, lib-apolo-header header) { background: #E8EEF4 !important; }
-  body[data-bars="4"] .relative.flex.h-screen > div:last-child { background: #E8EEF4 !important; }
-  body[data-bars="4"] main { background: #F9FBFC !important; box-shadow: 0 1px 2px rgba(16,32,56,.06); }
-}
-@media (min-width: 768px) { body[data-bars="3"] lib-apolo-sidebar nav button [class*="rounded-full"] { display: none !important; } }
-
-/* Selector de versiones del Panel de control */
-.pv-picker { position: fixed; right: 16px; bottom: 16px; z-index: 9000; display: flex; gap: 4px; align-items: center; padding: 5px; border-radius: 999px; background: #0F1B2B; color: #fff; box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); font-family: 'Space Grotesk', sans-serif; }
-.pv-picker__t { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 0 10px; opacity: .7; }
-.pv-picker button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 5px; border-radius: 999px; font-size: 12px; color: #C9D3DF; }
-.pv-picker button b { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 11px; }
-.pv-picker button.is-on { background: #fff; color: #0F1B2B; } .pv-picker button.is-on b { background: #0F1B2B; color: #fff; }
-
-/* Unificada en blanco: menú lateral y cabecera blancos; el contenido en un panel gris muy claro con borde sutil */
-@media (min-width: 768px) {
-  body[data-bars="4"] :is(.app-menu, lib-apolo-sidebar aside, lib-apolo-header, lib-apolo-header header) { background: #fff !important; }
-  body[data-bars="4"] .relative.flex.h-screen, body[data-bars="4"] .relative.flex.h-screen > div:last-child { background: #fff !important; }
-  body[data-bars="4"] main { background: var(--color-body) !important; border: 1px solid var(--color-border) !important; box-shadow: none !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button.bg-accent { background: var(--color-accent) !important; box-shadow: none !important; }
-  body[data-bars="4"] lib-apolo-sidebar nav button:hover { background: var(--color-muted) !important; }
-}
-
-/* Cabecera: sin botón de la cuenta (está en el menú lateral); «Alta rápida» ocupa su sitio, a la derecha */
-lib-apolo-header lib-user-menu { display: none !important; }
-.quick-add.is-placed.is-visible { background: var(--color-primary) !important; color: #fff !important; border-color: transparent !important; }
-.quick-add.is-placed.is-visible:hover { background: color-mix(in srgb, var(--color-primary) 88%, black) !important; }
-
-/* ═════ Selector de versiones del menú lateral ═════ */
-.mv-picker { position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #111; color: #fff; font: 500 12px 'Space Grotesk', system-ui, sans-serif; box-shadow: 0 8px 24px -8px rgba(0,0,0,.4); }
-.mv-picker__t { padding: 0 8px 0 10px; opacity: .6; }
-.mv-picker button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 999px; color: #fff; background: transparent; cursor: pointer; }
-.mv-picker button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 11px; }
-.mv-picker button.is-on { background: #fff; color: #111; } .mv-picker button.is-on b { background: #111; color: #fff; }
-
-/* Comunes: todo el menú en Space Grotesk */
-body[data-menu] #app-menu, body[data-menu] #app-menu * { font-family: 'Space Grotesk', system-ui, sans-serif; }
-
-/* 2 · Un color: iconos azul de marca, trazo redondeado algo más grueso, texto 14,5 */
-body[data-menu="2"] #app-menu .tool-ic { color: #0872AD !important; stroke-width: 1.9; }
-body[data-menu="2"] #app-menu lib-sidebar-item > button { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; border-radius: 10px; }
-body[data-menu="2"] #app-menu lib-sidebar-item > button.bg-accent { background: #E8F2F9 !important; color: #0872AD !important; }
-
-/* 3 · Iconos en caja: cada icono dentro de un cuadrado redondeado azul claro, un solo color */
-body[data-menu="3"] #app-menu lib-sidebar-item > button { font-size: 14px; font-weight: 500; padding-top: 6px; padding-bottom: 6px; border-radius: 12px; }
-body[data-menu="3"] #app-menu button > div:first-child lib-svg-icon > span { width: 30px !important; height: 30px !important; border-radius: 9px; background: #EEF5FA; }
-body[data-menu="3"] #app-menu .tool-ic { color: #0872AD !important; width: 17px; height: 17px; stroke-width: 1.9; }
-body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent { background: #fff !important; box-shadow: 0 1px 3px rgba(16,32,56,.08), 0 0 0 1px #ECECEE; }
-body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: #0872AD; }
-body[data-menu="3"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
-
-/* 4 · Grande: texto 16, iconos en círculo gris, activo en píldora negra */
-body[data-menu="4"] #app-menu lib-sidebar-item > button { text-align: left; white-space: nowrap; font-size: 15px; font-weight: 500; letter-spacing: -.015em; padding-top: 7px; padding-bottom: 7px; border-radius: 999px; }
-body[data-menu="4"] #app-menu button > div:first-child lib-svg-icon > span { width: 32px !important; height: 32px !important; border-radius: 50%; background: #F2F2F3; }
-body[data-menu="4"] #app-menu .tool-ic { color: #3F3F46 !important; width: 17px; height: 17px; stroke-width: 1.8; }
-body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent { background: #111 !important; color: #fff !important; }
-body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: rgba(255,255,255,.14); }
-body[data-menu="4"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
-body[data-menu="4"] #app-menu nav p { font-size: 12px; letter-spacing: .08em; color: #A1A1AA !important; }
-
-/* 5 · Fino gris: iconos grises finos, texto 13,5, activo con barra azul a la izquierda */
-body[data-menu="5"] #app-menu .tool-ic { color: #8A8A8A !important; stroke-width: 1.5; }
-body[data-menu="5"] #app-menu lib-sidebar-item > button { font-size: 13.5px; font-weight: 400; color: #52525B; border-radius: 8px; position: relative; }
-body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent { background: #F4F4F5 !important; color: #111 !important; font-weight: 500; }
-body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent::before { content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: #0872AD; }
-body[data-menu="5"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
-body[data-menu="5"] #app-menu nav p { font-size: 11px; letter-spacing: .1em; font-weight: 500; }
-
-/* 6 · Negro: iconos y texto en negro, 15 px, activo con fondo gris y texto en negrita */
-body[data-menu="6"] #app-menu .tool-ic { color: #111 !important; stroke-width: 1.8; }
-body[data-menu="6"] #app-menu lib-sidebar-item > button { font-size: 15px; font-weight: 500; color: #27272A; letter-spacing: -.01em; border-radius: 10px; }
-body[data-menu="6"] #app-menu lib-sidebar-item > button.bg-accent { background: #EDEDEF !important; color: #000 !important; font-weight: 600; }
-body[data-menu="6"] #app-menu nav p { color: #A1A1AA !important; }
-body[data-menu="4"] #app-menu lib-sidebar-item > button { padding-left: 8px; padding-right: 10px; }
-
-/* ═════ Menú con bloques nuevos (versiones 7–11) ═════ */
-.mx-host { display: none; }
-#app-menu .mx-top, #app-menu .mx-bottom { display: none; }
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu .mx-top,
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu .mx-bottom { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
-#app-menu .mx-top > *, #app-menu .mx-bottom > * { display: none; }
-/* Base común de las versiones nuevas: Space Grotesk, iconos de un solo color, esquinas redondas */
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu .tool-ic { color: #0872AD !important; stroke-width: 1.9; }
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu lib-sidebar-item > button { border-radius: 10px; font-size: 14px; font-weight: 500; }
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu lib-sidebar-item > button.bg-accent { background: #E8F2F9 !important; color: #0872AD !important; }
-body:is([data-menu="7"],[data-menu="8"],[data-menu="9"],[data-menu="10"],[data-menu="11"]) #app-menu nav { padding-top: 6px; }
-
-/* Bloques */
-#app-menu .mx-user { align-items: center; gap: 10px; padding: 10px; border: 1px solid #ECECEE; border-radius: 14px; background: #fff; }
-#app-menu .mx-ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(135deg, #0872AD, #3D94C8); color: #fff; font: 600 13px 'Space Grotesk', sans-serif; }
-#app-menu .mx-user__t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-#app-menu .mx-user__t b { font: 600 14px 'Space Grotesk', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#app-menu .mx-user__t small { font-size: 11.5px; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#app-menu .mx-user__go { position: relative; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #52525B; border: 1px solid #ECECEE; flex: none; }
-#app-menu .mx-user__go svg { width: 16px; height: 16px; } #app-menu .mx-user__go i { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #E07A6A; border: 1.5px solid #fff; }
-#app-menu .mx-search { align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 10px; background: #F4F4F5; color: #8A8A8A; }
-#app-menu .mx-search svg { width: 16px; height: 16px; flex: none; }
-#app-menu .mx-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font: 13.5px 'Space Grotesk', sans-serif; color: #111; }
-#app-menu .mx-search kbd { font: 11px 'Space Grotesk', sans-serif; padding: 1px 6px; border-radius: 5px; background: #fff; border: 1px solid #E4E4E7; color: #8A8A8A; }
-#app-menu .mx-actions { gap: 8px; }
-#app-menu .mx-actions a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; border: 1px solid #E4E4E7; background: #fff; font: 500 13px 'Space Grotesk', sans-serif; color: #18181B; text-decoration: none; }
-#app-menu .mx-actions a.is-main { background: #0872AD; border-color: #0872AD; color: #fff; }
-#app-menu .mx-actions svg { width: 15px; height: 15px; }
-#app-menu .mx-goal { flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: linear-gradient(160deg, #0872AD, #0A5C8A); color: #fff; text-decoration: none; }
-#app-menu .mx-goal__h { display: flex; justify-content: space-between; font-size: 12.5px; opacity: .85; }
-#app-menu .mx-goal__h em { font-style: normal; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 11.5px; }
-#app-menu .mx-goal b { font: 600 28px 'Space Grotesk', sans-serif; letter-spacing: -.02em; line-height: 1.1; } #app-menu .mx-goal b small { font-size: 13px; font-weight: 500; opacity: .8; }
-#app-menu .mx-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; } #app-menu .mx-bar i { display: block; height: 100%; border-radius: inherit; background: #fff; }
-#app-menu .mx-goal__s { font-size: 11.5px; opacity: .8; }
-#app-menu .mx-stats { display: none; grid-template-columns: 1fr 1fr; gap: 6px; }
-#app-menu .mx-stats a { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 11px; background: #fff; border: 1px solid #ECECEE; text-decoration: none; color: #111; }
-#app-menu .mx-stats small { font-size: 11px; color: #8A8A8A; } #app-menu .mx-stats b { font: 600 17px 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
-#app-menu .mx-stats a.is-alert b { color: #D2604F; }
-#app-menu .mx-alert { align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #FDF1EF; border: 1px solid #F6D8D2; color: #9A3B2C; text-decoration: none; }
-#app-menu .mx-alert__i { width: 30px; height: 30px; border-radius: 9px; background: #fff; display: grid; place-items: center; color: #E07A6A; flex: none; } #app-menu .mx-alert__i svg { width: 16px; height: 16px; }
-#app-menu .mx-alert > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; } #app-menu .mx-alert b { font: 600 13px 'Space Grotesk', sans-serif; } #app-menu .mx-alert small { font-size: 11.5px; opacity: .8; }
-#app-menu .mx-help { flex-direction: column; gap: 3px; padding: 14px; border-radius: 14px; background: #F4F4F5; text-decoration: none; color: #111; }
-#app-menu .mx-help b { font: 600 14px 'Space Grotesk', sans-serif; } #app-menu .mx-help small { font-size: 12px; color: #71717A; } #app-menu .mx-help span { margin-top: 6px; font: 500 12.5px 'Space Grotesk', sans-serif; color: #0872AD; }
-
-/* 7 · Perfil y objetivo */
-body[data-menu="7"] #app-menu .mx-user, body[data-menu="7"] #app-menu .mx-goal { display: flex; }
-body[data-menu="7"] #app-menu .mx-top { padding-bottom: 0; }
-
-/* 8 · Buscador y accesos */
-body[data-menu="8"] #app-menu :is(.mx-search, .mx-actions, .mx-alert) { display: flex; }
-body[data-menu="8"] #app-menu .mx-top { border-bottom: 1px solid #ECECEE; padding-bottom: 14px; }
-
-/* 9 · Tarjetas: fondo gris y cada grupo del menú en su caja blanca */
-body[data-menu="9"] #app-menu aside { background: #F4F4F5 !important; }
-body[data-menu="9"] #app-menu aside > a { border-bottom-color: transparent !important; }
-body[data-menu="9"] #app-menu nav > div { margin: 0 !important; padding: 8px 4px !important; border: 1px solid #ECECEE !important; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(16,32,56,.04); }
-body[data-menu="9"] #app-menu nav > div > p { margin: 4px 0 6px; }
-body[data-menu="9"] #app-menu lib-svg-icon > span { border-radius: 8px; }
-body[data-menu="9"] #app-menu button > div:first-child lib-svg-icon > span { width: 28px !important; height: 28px !important; background: #EEF5FA; }
-body[data-menu="9"] #app-menu .tool-ic { width: 16px; height: 16px; }
-body[data-menu="9"] #app-menu lib-sidebar-item > button.bg-accent { background: #0872AD !important; color: #fff !important; }
-body[data-menu="9"] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: rgba(255,255,255,.18); }
-body[data-menu="9"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
-body[data-menu="9"] #app-menu .mx-help { display: flex; background: #fff; border: 1px solid #ECECEE; }
-body[data-menu="9"] #app-menu aside > button { border-top-color: transparent !important; }
-
-/* 10 · Cifras: resumen de la cartera en el propio menú */
-body[data-menu="10"] #app-menu :is(.mx-stats) { display: grid; }
-body[data-menu="10"] #app-menu .mx-bottom { background: #FAFAFA; border-top: 1px solid #ECECEE; }
-body[data-menu="10"] #app-menu .mx-bottom::before { content: 'Su cartera'; font: 600 11px 'Space Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #99B2C6; padding: 0 2px; }
-body[data-menu="10"] #app-menu .mx-alert { display: flex; }
-
-/* 11 · Completo: perfil, buscador, accesos, objetivo y avisos */
-body[data-menu="11"] #app-menu :is(.mx-user, .mx-search, .mx-actions, .mx-goal) { display: flex; }
-body[data-menu="11"] #app-menu .mx-bottom { gap: 8px; }
-body[data-menu="11"] #app-menu nav > div > p { font-size: 10.5px; letter-spacing: .1em; }
-
-body[data-menu="9"] #app-menu lib-sidebar-item > button { font-size: 13.5px; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-body[data-menu="9"] #app-menu button > div:first-child { gap: 10px; }
-body[data-menu="11"] #app-menu .mx-search { display: none !important; }
-body[data-menu="11"] #app-menu lib-sidebar-item > button { padding-top: 6px; padding-bottom: 6px; }
-body[data-menu="11"] #app-menu .mx-goal__s { display: none; }
-body[data-menu="9"] #app-menu nav { padding-left: 8px !important; padding-right: 8px !important; } body[data-menu="9"] #app-menu nav > div > div { padding-left: 2px !important; padding-right: 2px !important; }
-.mv-picker { display: none !important; }
-.pv-picker.pv-picker--up { bottom: 60px; }
-
-/* ═════ CRM en blanco y negro (16-12-2026): paleta monocroma; el color queda solo para variaciones y estados ═════ */
-body.portal-light {
-  --color-primary: #111111;
-  --color-primary-foreground: #ffffff;
-  --color-primary-button: #111111;
-  --color-primary-button-foreground: #ffffff;
-  --color-accent: #F1F1F1;
-  --color-ring: #9A9A9A;
-  --tool-inicio: #111111; --tool-mercado: #111111; --tool-resumen: #111111; --tool-contratos: #111111;
-  --tool-autofacturas: #111111; --tool-oportunidades: #111111; --tool-comparador: #111111; --tool-sips: #111111;
-  --tool-alta: #111111; --tool-colaboradores: #111111; --tool-soporte: #111111; --tool-cuenta: #111111;
-}
-body.portal-light .tool-ic { color: #111111 !important; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #111111 !important; color: #fff !important; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
-body.portal-light #app-menu nav p { color: #9A9A9A !important; }
-body.portal-light .quick-add.is-placed.is-visible { background: #111111 !important; color: #fff !important; }
-body.portal-light .quick-add.is-placed.is-visible:hover { background: #000 !important; }
-body.portal-light :is(.text-primary, .text-accent) { color: #111111 !important; }
-body.portal-light :is(.bg-primary\/10, .bg-primary\/5) { background-color: #F1F1F1 !important; }
-body.portal-light .pv-picker { background: #111111; }
-/* Etiquetas de tipo (luz/gas/info/violeta) en grises; los estados de éxito/aviso/error conservan su color discreto */
-body.portal-light {
-  --tone-luz: #111111; --tone-luz-bg: #EDEDED; --tone-luz-dot: #111111;
-  --tone-gas: #3A3A3A; --tone-gas-bg: #F5F5F5; --tone-gas-dot: #6B6B6B;
-  --tone-info: #111111; --tone-info-bg: #EDEDED; --tone-info-dot: #111111;
-  --tone-violet: #111111; --tone-violet-bg: #EDEDED; --tone-violet-dot: #111111;
-}
-body.portal-light app-section-icon, body.portal-light .section-icon { background: #111111 !important; color: #fff !important; }
-/* Acento azul de marca para lo activo y lo principal (Javi, 16-12-2026: base en blanco y negro + color en lo activo) */
-body.portal-light {
-  --color-primary: #0872AD;
-  --color-primary-button: #0872AD;
-  --color-primary-button-foreground: #ffffff;
-  --tone-info: #0872AD; --tone-info-bg: #E6F1F8; --tone-info-dot: #0872AD;
-}
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #0872AD !important; color: #fff !important; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #fff !important; }
-body.portal-light .quick-add.is-placed.is-visible { background: #0872AD !important; }
-body.portal-light .quick-add.is-placed.is-visible:hover { background: #065D8E !important; }
-body.portal-light :is(.text-primary) { color: #0872AD !important; }
-body.portal-light :is(.bg-primary\/10, .bg-primary\/5) { background-color: #E6F1F8 !important; }
-body.portal-light app-section-icon, body.portal-light .section-icon { background: #0872AD !important; }
-body.portal-light .pv-picker button.is-on b { background: #0872AD; color: #fff; }
-/* Opción activa del menú: versiones (data-act en body) */
-body.portal-light[data-act="2"] #app-menu lib-sidebar-item > button.bg-accent { background: #EEF4F9 !important; color: #0872AD !important; font-weight: 600; }
-body.portal-light[data-act="2"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
-body.portal-light[data-act="3"] #app-menu lib-sidebar-item > button.bg-accent { background: transparent !important; color: #111 !important; font-weight: 600; box-shadow: inset 3px 0 0 #0872AD; border-radius: 0 8px 8px 0 !important; }
-body.portal-light[data-act="3"] #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #0872AD !important; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent { background: #F2F2F2 !important; color: #111 !important; font-weight: 600; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent .tool-ic { color: #111 !important; }
-body.portal-light #app-menu lib-sidebar-item > button.bg-accent::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0872AD; margin-left: auto; margin-right: 4px; }
-/* Mismo aire arriba que a los lados dentro del marco de contenido (24px) */
-body.portal-light main.bg-body.py-4 { padding-top: 24px; }
-
-/* ═════════ Menú lateral: versiones de limpieza (16-12-2026) · body[data-menu="20|21|22"] ═════════ */
-.mv-picker.mv-picker--on { display: flex !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu .px-2:has(> a[href*="fast-discharge"]) { display: none !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu nav > div { border-bottom: 0 !important; padding-bottom: 0 !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto { border-top: 0 !important; padding: 12px 16px 18px !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto span.text-sm { color: #8A8A8A !important; font-size: 13px !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto:hover { background: transparent !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto:hover span.text-sm { color: #B3412F !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu aside > button.mt-auto lib-svg-icon > span { width: 17px !important; height: 17px !important; color: #A0A0A0; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"]) #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { background: transparent !important; color: #9A9A9A !important; font: 500 12px 'Space Grotesk', sans-serif !important; padding: 0 !important; }
-
-/* 20 · Limpio: misma estructura, menos ruido */
-body[data-menu="20"][data-bars] #app-menu nav > div > p { font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .1em !important; color: #ABABAB !important; margin-bottom: 4px !important; }
-body[data-menu="20"][data-bars] #app-menu nav { padding-top: 8px !important; }
-body[data-menu="20"][data-bars] #app-menu nav > div + div { margin-top: 22px !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button { padding: 7px 12px !important; font-size: 14px !important; font-weight: 500 !important; color: #5A5A5A !important; min-height: 0 !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child { gap: 11px !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 18px !important; height: 18px !important; color: #9A9A9A !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg, body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg * { stroke-width: 1.6 !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: .35; transform: scale(.85); }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #111 !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { color: #0872AD !important; }
-body[data-menu="20"][data-bars] #app-menu lib-sidebar-item > button:not(.bg-accent):hover { background: #F6F6F6 !important; color: #111 !important; }
-
-/* 21 · Solo texto: sin iconos, tipografía como protagonista, raya azul en lo activo */
-body[data-menu="21"][data-bars] #app-menu nav > div > p { visibility: hidden; height: 0; margin: 0 !important; }
-body[data-menu="21"][data-bars] #app-menu nav > div + div { margin-top: 18px !important; padding-top: 18px !important; border-top: 1px solid #EFEFEF !important; }
-body[data-menu="21"][data-bars] #app-menu nav { padding-top: 18px !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-apolo-icons { display: none !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { display: none !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button { padding: 6px 14px 6px 16px !important; font: 500 15px 'Space Grotesk', sans-serif !important; letter-spacing: -.01em; color: #7A7A7A !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button:hover { color: #111 !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #111 !important; font-weight: 600 !important; background: transparent !important; box-shadow: inset 2px 0 0 #0872AD !important; border-radius: 0 !important; }
-body[data-menu="21"][data-bars] #app-menu lib-sidebar-item > button.bg-accent::after { display: none !important; }
-body[data-menu="21"][data-bars] #app-menu aside > button.mt-auto lib-apolo-icons { display: none !important; }
-body[data-menu="21"][data-bars] #app-menu aside > button.mt-auto > div { margin-left: 4px !important; }
-
-/* 22 · Agrupado: tres grupos con nombre y el icono en una pastilla */
-body[data-menu="22"][data-bars] #app-menu nav > div > p { font-size: 0 !important; margin: 0 0 6px !important; }
-body[data-menu="22"][data-bars] #app-menu nav > div:first-child > p::after { content: 'Cartera'; }
-body[data-menu="22"][data-bars] #app-menu nav > div:nth-child(2) > p::after { content: 'Ayuda'; }
-body[data-menu="22"][data-bars] #app-menu nav > div > p::after,
-body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(5)::before,
-body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(8)::before { display: block; font: 600 11.5px 'Space Grotesk', sans-serif; letter-spacing: .02em; text-transform: none; color: #9A9A9A; padding: 0 0 0 14px; }
-body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(5)::before { content: 'Contratos'; margin: 18px 0 6px; }
-body[data-menu="22"][data-bars] #app-menu nav > div:first-child > .px-2:nth-child(8)::before { content: 'Ventas'; margin: 18px 0 6px; }
-body[data-menu="22"][data-bars] #app-menu nav > div + div { margin-top: 20px !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button { padding: 4px 10px 4px 6px !important; font-size: 13.5px !important; font-weight: 500 !important; color: #4A4A4A !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child { gap: 10px !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 30px !important; height: 30px !important; padding: 7px; border-radius: 9px; background: #F3F3F3; color: #5A5A5A !important; box-sizing: border-box; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg, body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > div:first-child svg * { stroke-width: 1.7 !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: .3; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button:hover { background: transparent !important; color: #111 !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent { background: transparent !important; color: #111 !important; font-weight: 600 !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent::after { display: none !important; }
-body[data-menu="22"][data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { background: #0872AD !important; color: #fff !important; }
-:is(body[data-menu="20"], body[data-menu="21"], body[data-menu="22"])[data-bars] #app-menu nav > div:last-child:not(:first-child) { margin-top: auto !important; }
-
-/* ═════════ Menú nítido (16-12-2026): texto oscuro, tamaños enteros, iconos a 1,5 px reales ═════════ */
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button { color: #262626 !important; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button span { color: inherit !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent { color: #000 !important; font-weight: 600 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button > div:first-child lib-svg-icon > span { width: 20px !important; height: 20px !important; color: #262626 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item svg,
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item svg * { stroke-width: 1.8 !important; shape-rendering: geometricPrecision; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent > div:first-child lib-svg-icon > span { color: #0872AD !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button > lib-apolo-icons { opacity: 1 !important; color: #8A8A8A !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu nav > div > p { color: #6B6B6B !important; font-size: 11px !important; line-height: 16px !important; font-weight: 600 !important; letter-spacing: .08em !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { background: #EDEDED !important; color: #262626 !important; font-weight: 600 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto span.text-sm { color: #262626 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto:hover span.text-sm { color: #B3412F !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto lib-svg-icon > span { color: #262626; }
-/* 24: misma nitidez con la fuente del sistema (San Francisco en Mac, Segoe en Windows), dibujada para pantalla */
-body[data-menu="24"][data-bars] #app-menu :is(lib-sidebar-item > button, lib-sidebar-item > button span, nav > div > p, aside > button.mt-auto span) { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important; }
-body[data-menu="24"][data-bars] #app-menu nav > div > p { letter-spacing: .04em !important; }
-/* Sin negritas: 400 en las opciones, 500 en la activa (Javi: «quizás es la negrita») */
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button, :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button span { font-weight: 400 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent, :is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item > button.bg-accent span { font-weight: 500 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu nav > div > p { font-weight: 500 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu lib-sidebar-item button[data-opp-parent="true"]::after { font-weight: 500 !important; }
-:is(body[data-menu="23"], body[data-menu="24"])[data-bars] #app-menu aside > button.mt-auto span.text-sm { font-weight: 400 !important; }
-
-/* ═════════ Menú lateral propio «lista con separadores» (app-side-nav, body[data-menu="30"]) ═════════ */
-app-side-nav { display: none; }
-body[data-menu="30"] #app-menu lib-apolo-sidebar { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; visibility: hidden !important; pointer-events: none; }
-body[data-menu="30"] #app-menu app-side-nav { display: block; height: 100%; }
-body[data-menu="30"] .mx-host { display: none !important; }
-.sn { width: 256px; height: 100%; display: flex; flex-direction: column; background: var(--color-card); padding: 0 16px 16px; box-sizing: border-box; -webkit-font-smoothing: antialiased; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #262626; }
-.sn-brand { display: flex; align-items: center; height: 74px; padding: 0 6px; flex: none; }
-.sn-brand img { height: 34px; width: auto; }
-.sn-nav { flex: 1; display: flex; flex-direction: column; overflow-y: auto; margin: 8px -16px 0; padding: 0 16px; }
-.sn-group:last-child:not(:first-child) { margin-top: auto; padding-top: 20px; }
-.sn-label { margin: 0 0 4px; padding: 0 6px; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #8A8A8A; }
-.sn-nav ul { list-style: none; margin: 0; padding: 0; }
-.sn-nav li + li { border-top: 1px solid #EFEFEF; }
-.sn-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 46px; padding: 0 6px; font-size: 14px; line-height: 20px; font-weight: 400; color: #3A3A3A; text-decoration: none; background: transparent; border: 0; cursor: pointer; text-align: left; }
-.sn-item > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #3A3A3A; }
-.sn-item > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sn-item:hover { color: #000; } .sn-item:hover > svg { color: #000; }
-.sn-item.is-on { color: #000; font-weight: 500; }
-.sn-item.is-on > svg { color: #0872AD; }
-.sn-item.is-on::before { content: ''; position: absolute; left: -16px; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: #0872AD; }
-.sn-chev { width: 16px !important; height: 16px !important; color: #9A9A9A !important; stroke-width: 2 !important; transition: transform .15s; }
-.sn-chev.is-open { transform: rotate(180deg); }
-.sn-badge { flex: none; font-style: normal; font-size: 11.5px; line-height: 18px; font-weight: 500; padding: 0 7px; border-radius: 999px; background: #EAF3F9; color: #0872AD; }
-.sn-sub { display: flex; flex-direction: column; padding: 0 0 8px 38px; }
-.sn-sub a { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 6px; border-radius: 8px; font-size: 13.5px; color: #5A5A5A; text-decoration: none; }
-.sn-sub a:hover { color: #000; background: #F6F6F6; }
-.sn-sub a.is-on { color: #0872AD; font-weight: 500; background: #F1F7FB; }
-.sn-user { position: relative; flex: none; display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 10px 10px 10px; border-radius: 999px; background: #F4F4F4; }
-.sn-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #111; color: #fff; font: 600 13px 'Space Grotesk', sans-serif; }
-.sn-user__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sn-user__t b { font-size: 13.5px; line-height: 18px; font-weight: 500; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sn-user__t small { font-size: 12px; line-height: 16px; color: #7A7A7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sn-more { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: transparent; border: 0; cursor: pointer; color: #5A5A5A; }
-.sn-more:hover { background: #E8E8E8; } .sn-more svg { width: 18px; height: 18px; fill: currentColor; }
-.sn-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid #E6E6E6; box-shadow: 0 12px 30px -12px rgba(0,0,0,.25); z-index: 5; }
-.sn-pop a, .sn-pop button { display: block; text-align: left; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: #262626; text-decoration: none; background: transparent; border: 0; cursor: pointer; }
-.sn-pop a:hover, .sn-pop button:hover { background: #F4F4F4; } .sn-pop .is-out { color: #B3412F; }
-/* Solo iconos */
-.app-menu[data-mode="compact"] .sn { width: 76px; padding: 0 12px 12px; }
-.app-menu[data-mode="compact"] .sn :is(.sn-item > span, .sn-label, .sn-badge, .sn-chev, .sn-sub, .sn-user__t, .sn-more) { display: none !important; }
-.app-menu[data-mode="compact"] .sn-item { justify-content: center; } .app-menu[data-mode="compact"] .sn-user { justify-content: center; padding: 6px; }
-.app-menu[data-mode="compact"] .sn-brand img { height: 24px; max-width: 48px; object-fit: cover; object-position: left; }
-
-/* ═════════ Menú propio: versiones sin separadores (16-12-2026) ═════════ */
-.sn[data-v] .sn-nav li + li { border-top: 0; }
-.sn[data-v] .sn-item.is-on::before { display: none; }
-.sn[data-v] .sn-nav ul { display: flex; flex-direction: column; gap: 2px; }
-.sn[data-v] .sn-item { height: 42px; padding: 0 12px; border-radius: 12px; }
-.sn[data-v] .sn-item:hover { background: #F5F5F5; }
-.sn[data-v] .sn-label { padding: 0 12px; margin-bottom: 6px; }
-.sn[data-v] .sn-sub { padding-left: 44px; }
-/* a · Píldora: fondo azul suave en la activa */
-.sn[data-v="a"] .sn-item.is-on { background: #EDF5FA; color: #0872AD; }
-.sn[data-v="a"] .sn-item.is-on > svg { color: #0872AD; }
-/* b · Fichas: cada icono en una ficha redondeada; la activa se rellena de azul */
-.sn[data-v="b"] .sn-item { height: 48px; padding: 0 8px; gap: 12px; }
-.sn[data-v="b"] .sn-item > svg:not(.sn-chev) { box-sizing: content-box; padding: 7px; border-radius: 11px; background: #F3F3F3; width: 18px; height: 18px; }
-.sn[data-v="b"] .sn-item:hover { background: transparent; } .sn[data-v="b"] .sn-item:hover > svg:not(.sn-chev) { background: #E9E9E9; }
-.sn[data-v="b"] .sn-item.is-on > svg:not(.sn-chev) { background: #0872AD; color: #fff; box-shadow: 0 4px 10px -4px rgba(8,114,173,.6); }
-.sn[data-v="b"] .sn-sub { padding-left: 52px; }
-/* c · Negro: la activa en píldora negra con texto blanco y punto azul */
-.sn[data-v="c"] .sn-item { border-radius: 999px; }
-.sn[data-v="c"] .sn-item.is-on { background: #111; color: #fff; }
-.sn[data-v="c"] .sn-item.is-on > svg { color: #fff; }
-.sn[data-v="c"] .sn-item.is-on .sn-chev { color: #fff !important; }
-.sn[data-v="c"] .sn-item.is-on::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #3BA3DC; flex: none; }
-.sn[data-v="c"] .sn-item.is-on:has(.sn-chev)::after { display: none; }
-.sn[data-v="c"] .sn-sub a { border-radius: 999px; }
-/* d · Flotante: menú gris claro y la activa como tarjeta blanca con sombra */
-.sn[data-v="d"] { background: #F4F4F5; }
-.sn[data-v="d"] .sn-item:hover { background: rgba(255,255,255,.6); }
-.sn[data-v="d"] .sn-item.is-on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 12px -6px rgba(0,0,0,.12); }
-.sn[data-v="d"] .sn-item.is-on > svg { color: #0872AD; }
-.sn[data-v="d"] .sn-sub a.is-on { background: #fff; }
-.sn[data-v="d"] .sn-user { background: #fff; }
-/* e · Aire: sin fondos, filas amplias; la activa en azul con su icono en un círculo */
-.sn[data-v="e"] .sn-nav ul { gap: 6px; }
-.sn[data-v="e"] .sn-item { height: 44px; font-size: 14.5px; color: #6B6B6B; }
-.sn[data-v="e"] .sn-item > svg:not(.sn-chev) { color: #8A8A8A; }
-.sn[data-v="e"] .sn-item:hover { background: transparent; color: #111; }
-.sn[data-v="e"] .sn-item.is-on { color: #0872AD; }
-.sn[data-v="e"] .sn-item.is-on > svg:not(.sn-chev) { color: #0872AD; box-sizing: content-box; padding: 6px; margin: -6px; border-radius: 50%; background: #EDF5FA; }
-.sn[data-v="e"] .sn-label { letter-spacing: .1em; color: #B0B0B0; }
-/* Menú fijado en «Píldora» (16-12-2026): Ajustes vive en el «…» del usuario */
-.sn-pop hr { border: 0; border-top: 1px solid #EFEFEF; margin: 4px 6px; }
-.sn-pop__h { margin: 4px 10px 2px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9A9A9A; }
-.sn-nav { justify-content: flex-start; }
-/* Menú sin etiqueta de grupo y en Space Grotesk (16-12-2026) */
-.sn-label { display: none; }
-.sn, .sn-item, .sn-sub a, .sn-pop a, .sn-pop button, .sn-user__t b, .sn-user__t small, .sn-badge { font-family: 'Space Grotesk', system-ui, sans-serif; }
-.sn-nav { margin-top: 4px; }
-
-/* Ficha del servicio a pantalla (página) y en ventana centrada (16-12-2026) */
-.p-drawer-mask:has(.cd-page) { background: transparent !important; backdrop-filter: none !important; }
-.p-drawer-mask:has(.cd-modal) { align-items: center !important; justify-content: center !important; background: rgba(17,17,17,.32) !important; }
-.p-drawer.cd-page { position: fixed !important; inset: 0 0 0 256px !important; width: auto !important; height: 100vh !important; border-left: 0 !important; box-shadow: none !important; background: #F4F4F3 !important; }
-.p-drawer.cd-modal { width: min(1120px, 92vw) !important; height: 90vh !important; margin: auto !important; border-radius: 26px !important; overflow: hidden; border: 0 !important; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35) !important; }
-.p-drawer.cd-modal { position: fixed !important; inset: 5vh auto auto 50% !important; translate: -50% 0; margin: 0 !important; box-shadow: 0 0 0 100vmax rgba(17,17,17,.34), 0 40px 80px -30px rgba(0,0,0,.35) !important; }

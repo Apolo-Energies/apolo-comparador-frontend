@@ -60,7 +60,7 @@ export const EMPTY_AUTOCONSUMO_FORM: AutoconsumoFormValue = {
   urlDocumento1:           '',
 };
 
-/** Mapea un catálogo de Control (PascalCase: Text/Value) a las opciones que espera ui-select. */
+/** Mapea un catálogo de Control (PascalCase: Text/Value) a opciones { value, label } para un <select>. */
 export function toSelectOptions(opts: CatalogOption[] | null | undefined): { value: string; label: string }[] {
   return (opts ?? []).map(o => ({ value: o.Value, label: o.Text }));
 }

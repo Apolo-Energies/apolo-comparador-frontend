@@ -1,19 +1,19 @@
-import { HeaderActionLink, UserMenuItem } from '@apolo-energies/header';
 import { OnboardingTourService } from '../shared/components/onboarding-tour/onboarding-tour.service';
 import { RefreshTokenService } from '../core/services/refresh-token.service';
-import { buildOnboardingTourSteps, tourSeenKey, TOUR_MENU_ITEM_ID } from './onboarding-tour-steps';
+import { buildOnboardingTourSteps, tourSeenKey } from './onboarding-tour-steps';
 
 export interface OnboardingTourControllerDeps {
   tour: OnboardingTourService;
   refreshTokenService: RefreshTokenService;
-  quickAction: () => HeaderActionLink | null;
+  /** La marca tiene «Alta rápida» en la barra superior (el tour la señala). */
+  hasQuickAction: () => boolean;
   /** Master viendo el portal como un colaborador: el tour es del colaborador, no del Master. */
   inViewAs: () => boolean;
 }
 
 const AUTO_START_DELAY_MS = 800;
 
-/** Dispara el tour guiado: automático la primera vez, manual desde el menú de usuario. */
+/** Dispara el tour guiado: automático la primera vez, manual desde el menú de usuario (layout.startTour). */
 export class OnboardingTourController {
   constructor(private readonly deps: OnboardingTourControllerDeps) {}
 
@@ -27,11 +27,7 @@ export class OnboardingTourController {
 
   start(): void {
     this.deps.tour.start(buildOnboardingTourSteps({
-      hasQuickAction: !!this.deps.quickAction(),
+      hasQuickAction: this.deps.hasQuickAction(),
     }));
-  }
-
-  onMenuItemSelected(item: UserMenuItem): void {
-    if (item.id === TOUR_MENU_ITEM_ID) this.start();
   }
 }

@@ -1,21 +1,20 @@
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { DownloadIcon, SearchIcon, UiIconSource } from '@apolo-energies/icons';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GasSipsService } from '../../../../core/services/gas-sips.service';
 import { GasSipsPs, GasSipsConsumption } from '../../../../core/models/gas-sips.model';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
-import { DonutDatum } from '../sips/components/donut-chart/donut-chart.component';
-import { SipsChartComponent, SIPS_PAL, SipsSerie } from '../sips/components/sips-chart/sips-chart';
-import { NocheToneService } from '../../../../layout/noche-tone.service';
+import { PeriodDatum } from '../sips/sips-page.helpers';
+import { SipsChartComponent, SipsSerie } from '../../../../shared/ui/charts/sips-chart';
 import { getGasMonthlyStackedChartData } from '../../../../shared/utils/chart.utils';
-import { Period } from '../../../../shared/constants/period';
+import { fmtInt, nfUpTo2 } from '../../../../core/helpers/format';
 
 @Component({
   selector: 'app-sips-gas-page',
   standalone: true,
   imports: [RouterLink, SipsChartComponent, DecimalPipe, DatePipe],
   templateUrl: './sips-gas-page.html',
+  styleUrl: '../sips/sips-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SipsGasPageComponent {
@@ -23,8 +22,11 @@ export class SipsGasPageComponent {
   private readonly router = inject(Router);
   private readonly globalLoading = inject(GlobalLoadingService);
 
-  readonly downloadIcon: UiIconSource = { type: 'apolo', icon: DownloadIcon, size: 16 };
-  readonly searchIcon: UiIconSource = { type: 'apolo', icon: SearchIcon, size: 16 };
+  constructor() {
+    // ?cups= deja el CUPS escrito, listo para consultar.
+    const fromLink = inject(ActivatedRoute).snapshot.queryParamMap.get('cups');
+    if (fromLink) this.cups.set(fromLink.trim().toUpperCase());
+  }
 
   readonly cups = signal('');
   readonly loading = signal(false);
@@ -61,16 +63,10 @@ export class SipsGasPageComponent {
   readonly rawConsumptions = signal<GasSipsConsumption[]>([]);
   private readonly rawAnnualKwh = signal<number>(0);
 
-  readonly mappedPs = computed(() => this.rawPs());
-  readonly hasData = computed(() => !!this.rawPs());
-
-  /** Gas solo tiene 2 periodos (P1 diurno, P2 nocturno). Restringe legend e iteracion del monthly chart. */
-  readonly gasPeriods: readonly Period[] = ['P1', 'P2'];
-
-  readonly donutTotal = computed(() => `${this.rawAnnualKwh().toLocaleString('es-ES')} kWh`);
+  readonly ps = this.rawPs.asReadonly();
 
   /** P2=0 para residencial — filtramos para que la leyenda no muestre slice fantasma. */
-  readonly donutData = computed<DonutDatum[]>(() => {
+  readonly donutData = computed<PeriodDatum[]>(() => {
     const cons = this.rawConsumptions();
     const p1 = cons.reduce((s, c) => s + (c.consumoP1Kwh ?? 0), 0);
     const p2 = cons.reduce((s, c) => s + (c.consumoP2Kwh ?? 0), 0);
@@ -96,19 +92,37 @@ export class SipsGasPageComponent {
 
   readonly hasConsumptions = computed(() => this.rawConsumptions().length > 0);
 
-  // ── Piezas del Panel (21-12-2026) ──
-  private readonly tone = inject(NocheToneService).tone;
-  get colors(): string[] { return SIPS_PAL[this.tone()].per; }
+  // ── Cifras del resultado ──
   readonly annual = computed(() => this.rawAnnualKwh());
-  readonly mesLabels = computed(() => this.monthlyRows().map(r => r.month));
-  readonly series = computed<SipsSerie[]>(() => (['P1', 'P2'] as const)
-    .map(k => ({ label: k, values: this.monthlyRows().map(r => (r as unknown as Record<string, number>)[k] ?? 0) }))
-    .filter(x => x.values.some(v => v > 0)));
-  readonly perRows = computed(() => { const t = this.donutData().reduce((a, d) => a + d.value, 0) || 1; return this.donutData().map(d => ({ ...d, pct: Math.round(d.value / t * 100) })); });
-  readonly media = computed(() => { const n = Math.min(12, this.monthlyRows().length); return n ? this.annual() / n : 0; });
   readonly meses = computed(() => Math.min(12, this.monthlyRows().length));
-  fmtN(v: number): string { return Math.round(v).toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions); }
-  caudal(cc: number | null | undefined): string { return cc == null ? '—' : cc === 0 ? '0 Nm³/h' : `${(cc / 1000 / 11.7).toLocaleString('es-ES', { maximumFractionDigits: 2 })} Nm³/h`; }
+  readonly media = computed(() => (this.meses() ? this.annual() / this.meses() : 0));
+  readonly mesLabels = computed(() => this.monthlyRows().map(r => r.month));
+  /** Gas solo tiene 2 periodos (P1 diurno, P2 nocturno). */
+  readonly series = computed<SipsSerie[]>(() => (['P1', 'P2'] as const)
+    .map(k => ({ label: k, values: this.monthlyRows().map(r => r[k] ?? 0) }))
+    .filter(x => x.values.some(v => v > 0)));
+  readonly perRows = computed(() => {
+    const t = this.donutData().reduce((a, d) => a + d.value, 0) || 1;
+    return this.donutData().map(d => ({ ...d, pct: Math.round((d.value / t) * 100) }));
+  });
+  readonly perLabels = computed(() => this.perRows().map(r => r.label));
+  readonly perValues = computed(() => this.perRows().map(r => r.value));
+
+  private readonly nf2 = nfUpTo2;
+  fmtN(v: number): string { return fmtInt(v); }
+  /** Caudal contratado: SIPS lo da en Wh/h; se muestra en Nm³/h (PCS 11,7 kWh/Nm³), como en develop. */
+  caudal(cc: number | null | undefined): string {
+    if (cc == null) return '—';
+    return cc === 0 ? '0 Nm³/h' : `${this.nf2.format(cc / 1000 / 11.7)} Nm³/h`;
+  }
+
+  /** Enter consulta si hay un solo CUPS; con varios deja escribir otra línea. Respeta el IME. */
+  onCupsEnter(ev: Event): void {
+    const e = ev as KeyboardEvent;
+    if (e.shiftKey || e.isComposing || e.keyCode === 229 || !this.isSingle()) return;
+    e.preventDefault();
+    this.onConsultar();
+  }
 
   onCupsInput(el: HTMLTextAreaElement): void {
     this.cups.set(el.value);
@@ -145,7 +159,7 @@ export class SipsGasPageComponent {
         this.globalLoading.stop();
       },
       error: () => {
-        this.error.set('No se pudo consultar el CUPS. Reintentá en unos segundos.');
+        this.error.set('No se pudo consultar el CUPS. Inténtalo de nuevo en unos segundos.');
         this.rawPs.set(null);
         this.rawConsumptions.set([]);
         this.rawAnnualKwh.set(0);
@@ -164,7 +178,7 @@ export class SipsGasPageComponent {
   onComparativa(): void {
     const ps = this.rawPs();
     if (!ps?.cups) return;
-    this.router.navigate(['/dashboard/comparator-gas'], { queryParams: { cups: ps.cups } });
+    this.router.navigate(['/dashboard/comparator/gas'], { queryParams: { cups: ps.cups } });
   }
 
   onClear(): void {

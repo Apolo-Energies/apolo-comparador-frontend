@@ -46,13 +46,19 @@ export const DASHBOARD_ROUTES: Routes = [
       },
 
       // All roles. `brandModule`: lo valida featureGuard contra los módulos de la marca blanca.
-      // Directo a la herramienta (21-12-2026): el cambio Luz / Gas está en la columna izquierda de cada una.
-      { path: 'comparador', redirectTo: 'comparator', pathMatch: 'full' },
+      // Comparador y Consulta SIPS van directos a la herramienta: el cambio Luz / Gas está dentro.
+      // Las rutas antiguas con el paso previo redirigen (?herramienta=sips era la consulta SIPS).
+      {
+        path: 'comparador',
+        pathMatch: 'full',
+        redirectTo: ({ queryParams }) => queryParams['herramienta'] === 'sips' ? '/dashboard/sips' : '/dashboard/comparator',
+      },
       { path: 'consulta-sips', redirectTo: 'sips', pathMatch: 'full' },
+      // Historial de comparaciones dentro del Comparador: mismo acceso que Analítica › Historial.
       {
         path: 'comparator/historial',
-        canActivate: [featureGuard],
-        data: { brandModule: 'comparator' },
+        canActivate: [permissionGuard, featureGuard],
+        data: { roles: ['Master', 'Colaborador', 'Colaborador - Referenciador'], brandModule: 'history' },
         loadComponent: () =>
           import('./pages/comparator-history/comparator-history-page').then(m => m.ComparatorHistoryPage),
       },
@@ -68,8 +74,6 @@ export const DASHBOARD_ROUTES: Routes = [
       { path: 'comparator-multiple', component: ComparatorMultiple, canActivate: [permissionGuard, featureGuard], data: { excludeRoles: ['Comercial'], brandModule: 'comparator' } },
       { path: 'sips',                component: SipsPageComponent,    canActivate: [featureGuard], data: { brandModule: 'sips' } },
       { path: 'sips/gas',            component: SipsGasPageComponent, canActivate: [featureGuard], data: { brandModule: 'sips' } },
-      // Propuesta de alta simplificada para comparar con la actual (18-12-2026).
-      { path: 'fast-discharge/simple', loadComponent: () => import('./pages/fast-discharge/simple/alta-simple').then(m => m.AltaSimplePage), canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       { path: 'fast-discharge', component: FastDischarge, children: FAST_DISCHARGE_ROUTES, canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       { path: 'altaRapida',     component: FastDischarge, children: FAST_DISCHARGE_ROUTES, canActivate: [featureGuard], data: { brandModule: 'quickAction' } },
       {
@@ -168,29 +172,6 @@ export const DASHBOARD_ROUTES: Routes = [
         component: SubUserCommissionsPage,
         canActivate: [featureGuard, permissionGuard, notBrandOwnerGuard],
         data: { feature: 'userDetail', brandModule: 'commissions', roles: ['Colaborador', 'Colaborador - Referenciador', 'Master'] },
-      },
-
-      // Productos de la marca blanca (admin de la marca; vista «Marca blanca» del Master).
-      {
-        path: 'productos',
-        canActivate: [brandOwnerGuard],
-        loadComponent: () =>
-          import('./pages/brand-products/brand-products-page').then(m => m.BrandProductsPage),
-      },
-      {
-        path: 'productos/nuevo',
-        canActivate: [brandOwnerGuard],
-        loadComponent: () =>
-          import('./pages/brand-product-new/brand-product-new-page').then(m => m.BrandProductNewPage),
-      },
-
-      // Aprobación de precios de marcas blancas (Administrador, solo Master).
-      {
-        path: 'precios-marcas',
-        canActivate: [permissionGuard],
-        data: { roles: ['Master'] },
-        loadComponent: () =>
-          import('./pages/brand-prices/brand-prices-page').then(m => m.BrandPricesPage),
       },
 
       // Admin de marca blanca only — gestiona los colaboradores de su propia marca

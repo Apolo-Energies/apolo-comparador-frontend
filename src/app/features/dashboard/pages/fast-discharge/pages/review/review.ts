@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AlertComponent, AlertService } from '@apolo-energies/ui';
+import { AlertService } from '@apolo-energies/ui';
+import { AlertComponent } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { ArtificialPerson, DocumentKey, NaturalPerson } from '../../models/person.model';
 import { ContractService } from '../../../../../../core/services/contract.service';
+import { DashStatsService } from '../../../../../../core/services/dash-stats.service';
 import { SipsConsumo } from '../../../../../../core/models/sips.model';
 import { toEeDecimal } from '../../utils/format.utils';
 import { normalizeBic } from '../data/data.helpers';
@@ -24,15 +26,45 @@ const TRAMITE_LABELS: Record<string, string> = {
   imports: [AlertComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './review.html',
+  styleUrls: ['../../alta-bloques.css', './review.css'],
 })
 export class ReviewPage {
   private readonly router          = inject(Router);
   private readonly store           = inject(FastDischargeStore);
   private readonly alertService    = inject(AlertService);
   private readonly contractService = inject(ContractService);
+  private readonly dashStats       = inject(DashStatsService);
 
   readonly phase = signal<'idle' | 'alta' | 'firma' | 'done'>('idle');
+  /**
+   * Contrato ya creado cuyo envío a firma falló: el botón pasa a «Reintentar envío» y solo vuelve a
+   * llamar a enviarFirma. Volver a llamar a altaRapida crearía un segundo contrato para el mismo cliente.
+   */
+  readonly pendingFirmaId = signal<number | null>(null);
+  /** Paso a /fast-discharge 2,5 s después de terminar; se cancela si el usuario sale antes. */
+  private doneTimer: ReturnType<typeof setTimeout> | null = null;
   readonly sending = () => this.phase() !== 'idle' && this.phase() !== 'done';
+
+  /** Ventana de estado del envío: se abre mientras se da de alta y se manda a firmar. */
+  private readonly stateDlg = viewChild<ElementRef<HTMLDialogElement>>('stateDlg');
+
+  constructor() {
+    // Si el usuario sale durante los 2,5 s finales, el store se vacía ahora (antes de que monte la
+    // pantalla siguiente) y el temporizador no lo saca de donde esté ni borra otra alta a medias.
+    inject(DestroyRef).onDestroy(() => {
+      if (!this.doneTimer) return;
+      clearTimeout(this.doneTimer);
+      this.doneTimer = null;
+      this.store.reset();
+    });
+    effect(() => {
+      const dlg = this.stateDlg()?.nativeElement;
+      if (!dlg || typeof dlg.showModal !== 'function') return; // SSR
+      const open = this.phase() !== 'idle';
+      if (open && !dlg.open) dlg.showModal();
+      else if (!open && dlg.open) dlg.close();
+    });
+  }
 
   readonly activationAsap  = signal(true);
   readonly activationDate  = signal('');
@@ -95,6 +127,9 @@ export class ReviewPage {
   };
 
   onSend(): void {
+    if (this.sending()) return;
+    const pending = this.pendingFirmaId();
+    if (pending !== null) { this.sendFirma(pending); return; }
     const person      = this.store.person();
     const supplyPoint = this.store.supplyPoint();
     if (!person || !supplyPoint) return;
@@ -209,19 +244,9 @@ export class ReviewPage {
           return;
         }
 
-        this.phase.set('firma');
-        this.contractService.enviarFirma(res.idContratoServicio).subscribe({
-          next: () => {
-            this.phase.set('done');
-            setTimeout(() => {
-              this.router.navigate(['/dashboard/fast-discharge']).then(() => this.store.reset());
-            }, 2500);
-          },
-          error: () => {
-            this.phase.set('idle');
-            this.alertService.show('Alta completada, pero no se pudo enviar el contrato.', 'error');
-          },
-        });
+        this.dashStats.invalidate();
+        this.pendingFirmaId.set(res.idContratoServicio);
+        this.sendFirma(res.idContratoServicio);
       },
       error: () => {
         this.phase.set('idle');
@@ -230,13 +255,33 @@ export class ReviewPage {
     });
   }
 
+  /** Manda a firmar el contrato ya creado (primer intento o «Reintentar envío»). */
+  private sendFirma(id: number): void {
+    this.phase.set('firma');
+    this.contractService.enviarFirma(id).subscribe({
+      next: () => {
+        this.pendingFirmaId.set(null);
+        this.phase.set('done');
+        this.doneTimer = setTimeout(() => {
+          this.doneTimer = null;
+          this.router.navigate(['/dashboard/fast-discharge']).then(() => this.store.reset());
+        }, 2500);
+      },
+      error: () => {
+        this.phase.set('idle');
+        this.alertService.show('El contrato ya está dado de alta, pero no se pudo enviar al cliente. Pulsa «Reintentar envío».', 'error');
+      },
+    });
+  }
+
   /** Documentos subidos en el paso anterior. */
-  docsCount(): number { return Object.values(this.store.documents()).filter(Boolean).length; }
+  readonly docsCount = computed(() => Object.values(this.store.documents()).filter(Boolean).length);
+
   /** Potencias en una línea: «P1 3,45 · P2 3,45 kW». */
-  potLinea(): string {
+  readonly potLinea = computed(() => {
     const r = this.potencias().filter(x => x.value > 0);
     return r.length ? r.map(x => `${x.label} ${x.value.toLocaleString('es-ES')}`).join(' · ') + ' kW' : '—';
-  }
+  });
 
   private annualKwhByPeriod(consumos: SipsConsumo[]): number[] {
     const last12 = consumos.slice(0, 12);

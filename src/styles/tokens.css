@@ -1,0 +1,176 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tokens del portal (diseño «noche»): blanco y negro con los mismos grises.
+   - Cada color es light-dark(<blanco>, <negro>): sigue al color-scheme que fija
+     ThemeService (<meta name="color-scheme"> + body.portal-light / body.portal-dark).
+   - Solo existen dentro del portal autenticado: el login y las páginas públicas no cambian.
+   - Verde y rojo solo significan subida/bajada o correcto/error; el resto es escala de grises.
+   - Los selectores llevan `html` delante porque styles.css declara después los temas
+     antiguos con `body.portal-*`: a igual capa, gana el más específico.
+   Catálogo de clases que los usa: src/styles/portal.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html body:is(.portal-light, .portal-dark) {
+  /* Superficies */
+  --ap-bg:      light-dark(#FFFFFF, #0A0A0B);
+  --ap-card:    light-dark(#FFFFFF, #111113);
+  --ap-raise:   light-dark(#F4F4F5, #18181B);
+  --ap-hover:   light-dark(#EDEDEF, #1C1C1F);
+  --ap-line:    light-dark(#ECECEE, #1E1E21);
+  --ap-line2:   light-dark(#E0E0E4, #2A2A2E);
+  /* Texto */
+  --ap-text:    light-dark(#0A0A0B, #EDEDED);
+  --ap-text2:   light-dark(#3F3F46, #C7C7CC);
+  --ap-mute:    light-dark(#71717A, #8E8E93);   /* los del prototipo · 4,8:1 sobre blanco · 6,3:1 sobre negro */
+  --ap-soft:    light-dark(#A1A1AA, #6E6E73);   /* solo para texto no esencial (migas, placeholder) */
+  --ap-strong:  light-dark(#0A0A0B, #FFFFFF);
+  /* Acción principal: negro sobre blanco, blanco sobre negro */
+  --ap-btn:     light-dark(#111113, #EDEDED);
+  --ap-btn-t:   light-dark(#FFFFFF, #0A0A0B);
+  --ap-btn-h:   light-dark(#000000, #FFFFFF);
+  /* Foco */
+  --ap-focus:   light-dark(#A1A1AA, #5A5A60);
+  --ap-ring:    light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+  --ap-sel:     light-dark(rgb(0 0 0 / .12), rgb(255 255 255 / .18));
+  /* Significado */
+  --ap-green:    light-dark(#16A34A, #3DD68C);
+  --ap-on-green: light-dark(#FFFFFF, #06140C);
+  --ap-red:      light-dark(#DC2626, #F2555A);
+  --ap-on-red:   light-dark(#FFFFFF, #1A0607);
+  --ap-amber:    #F59E0B;
+  --ap-blue:     #3B82F6;   /* estado «info» del prototipo */
+  /* Punto de las etiquetas de estado (iguales en blanco y negro, como el prototipo) */
+  --ap-st-ok:   #22C55E;
+  --ap-st-warn: #F59E0B;
+  --ap-st-err:  #EF4444;
+  --ap-st-info: var(--ap-blue);
+  --ap-st-off:  #71717A;
+  /* Tipo de suministro */
+  --ap-luz: #FACC15;
+  --ap-gas: var(--ap-blue);
+  /* Series de gráficas, de fuerte a suave */
+  --ap-chart-1: light-dark(#3F3F46, #C7C7CC);
+  --ap-chart-2: light-dark(#8E8E96, #8E8E93);
+  --ap-chart-3: light-dark(#C9C9CF, #4A4A4F);
+  --ap-chart-4: light-dark(#ECECEE, #26262A);
+  /* Barra de «Estado de la cartera»: activos, en curso, otros (--n-seg1..3 del prototipo) */
+  --ap-seg-1: linear-gradient(180deg, light-dark(#3F3F46, #8E8E93), light-dark(#27272A, #6B6B70));
+  --ap-seg-2: linear-gradient(180deg, light-dark(#A1A1AA, #4A4A4F), light-dark(#8E8E93, #3A3A3E));
+  --ap-seg-3: linear-gradient(180deg, light-dark(#E4E4E7, #2E2E32), light-dark(#D4D4D8, #242427));
+  --ap-tick-on:  light-dark(rgb(40 40 45 / .8), rgb(220 220 225 / .75));
+  --ap-tick-off: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .10));
+  --ap-shadow:   light-dark(0 14px 34px -14px rgb(0 0 0 / .25), 0 18px 40px -12px rgb(0 0 0 / .7));
+  --ap-backdrop: light-dark(rgb(0 0 0 / .3), rgb(0 0 0 / .6));
+
+  /* Menú lateral: negro también en modo blanco (lo fija .nv con color-scheme: dark) */
+  --ap-side:    #0E0E10;
+
+  /* Tipografía */
+  --ap-font-ui:  'Geist', 'Geist Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --ap-font-num: 'Space Grotesk', 'Space Grotesk Fallback', 'Geist', system-ui, sans-serif;
+
+  /* Medidas */
+  --ap-r-sm: 6px;
+  --ap-r: 8px;
+  --ap-r-lg: 10px;
+  --ap-r-xl: 12px;
+  --ap-h-ctl: 32px;
+  /* Escala de texto pequeño del prototipo (etiquetas, celdas, cabeceras) */
+  --ap-fs-xs: 11.5px;
+  --ap-fs-sm: 12.5px;
+  --ap-fs-md: 13.5px;
+  --ap-pad-x: 28px;
+  --ap-top-h: 64px;
+  --ap-side-w: 248px;
+  --ap-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Puente con los tokens semánticos de Tailwind (bg-card, text-foreground…) ──
+     Así las pantallas que no se rediseñan heredan los mismos grises sin tocar su código. */
+  --color-background: var(--ap-bg);
+  --color-body: var(--ap-bg);
+  --color-foreground: var(--ap-text);
+  --color-card: var(--ap-card);
+  --color-card-foreground: var(--ap-text);
+  --color-popover: var(--ap-raise);
+  --color-popover-foreground: var(--ap-text);
+  --color-primary: var(--ap-btn);
+  --color-primary-foreground: var(--ap-btn-t);
+  --color-primary-button: var(--ap-btn);
+  --color-primary-button-foreground: var(--ap-btn-t);
+  --color-secondary: var(--ap-raise);
+  --color-secondary-foreground: var(--ap-text);
+  --color-accent: var(--ap-hover);
+  --color-accent-foreground: var(--ap-text);
+  --color-border: var(--ap-line);
+  --color-input: var(--ap-line2);
+  --color-ring: light-dark(#D4D4D8, #3A3A3E);   /* --n-ring del prototipo */
+  --color-muted: var(--ap-raise);
+  --color-muted-foreground: var(--ap-mute);
+  --color-success: var(--ap-green);
+  --color-warning: light-dark(#965800, #F59E0B);   /* texto de aviso legible en blanco, como el prototipo */
+  --color-danger: var(--ap-red);
+  --color-destructive: light-dark(#B3261E, #DC2626);
+  --color-destructive-foreground: var(--ap-on-red);
+  /* Color por herramienta (Resumen y Oportunidades): todo a gris, como el prototipo. */
+  --tool-inicio: var(--ap-text2); --tool-mercado: var(--ap-text2); --tool-resumen: var(--ap-text2); --tool-contratos: var(--ap-text2);
+  --tool-autofacturas: var(--ap-text2); --tool-oportunidades: var(--ap-text2); --tool-comparador: var(--ap-text2); --tool-sips: var(--ap-text2);
+  --tool-alta: var(--ap-text2); --tool-colaboradores: var(--ap-text2); --tool-soporte: var(--ap-text2); --tool-cuenta: var(--ap-text2);
+  --font-sans: var(--ap-font-ui);
+
+  background-color: var(--ap-bg);
+  color: var(--ap-text);
+  font-family: var(--ap-font-ui);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--ap-btn);
+}
+
+/* PrimeNG declara sus variables en cada componente: hay que repetirlas a ese nivel. */
+html body:is(.portal-light, .portal-dark) :is(.p-component, [class*="p-"]),
+html body:is(.portal-light, .portal-dark) {
+  --surface-ground: var(--ap-bg);
+  --surface-section: var(--ap-card);
+  --surface-card: var(--ap-card);
+  --surface-overlay: var(--ap-raise);
+  --surface-border: var(--ap-line);
+  --surface-hover: var(--ap-hover);
+  --p-content-background: var(--ap-card);
+  --p-content-hover-background: var(--ap-hover);
+  --p-content-border-color: var(--ap-line);
+  --p-content-color: var(--ap-text);
+  --p-content-hover-color: var(--ap-strong);
+  --p-form-field-background: var(--ap-card);
+  --p-form-field-disabled-background: var(--ap-raise);
+  --p-form-field-filled-background: var(--ap-raise);
+  --p-form-field-border-color: var(--ap-line2);
+  --p-form-field-hover-border-color: light-dark(#D4D4D8, #3A3A3E);
+  --p-form-field-focus-border-color: var(--ap-focus);
+  --p-form-field-color: var(--ap-text);
+  --p-form-field-placeholder-color: var(--ap-soft);
+  --p-overlay-modal-background: var(--ap-card);
+  --p-overlay-modal-border-color: var(--ap-line);
+  --p-overlay-popover-background: var(--ap-raise);
+  --p-overlay-popover-border-color: var(--ap-line2);
+  --p-text-color: var(--ap-text);
+  --p-text-muted-color: var(--ap-mute);
+  --p-text-hover-color: var(--ap-strong);
+  --p-primary-color: var(--ap-btn);
+  --p-primary-contrast-color: var(--ap-btn-t);
+  --p-primary-hover-color: var(--ap-btn-h);
+  --p-primary-active-color: var(--ap-btn-h);
+  --p-button-primary-background: var(--ap-btn);
+  --p-button-primary-hover-background: var(--ap-btn-h);
+  --p-button-primary-active-background: var(--ap-btn-h);
+  --p-button-primary-border-color: var(--ap-btn);
+  --p-button-primary-color: var(--ap-btn-t);
+  --p-focus-ring-color: var(--ap-focus);
+}
+
+/* Lienzo de la ventana (barras de desplazamiento y fondo al hacer rebote). */
+:root:has(> body.portal-light) { color-scheme: light; background-color: #FFFFFF; }
+:root:has(> body.portal-dark)  { color-scheme: dark;  background-color: #0A0A0B; }
+:root:has(> body:is(.portal-light, .portal-dark)) {
+  scrollbar-color: light-dark(#C9C9CF, #3A3A3E) transparent;
+}
+html body:is(.portal-light, .portal-dark) ::selection { background-color: var(--ap-sel); }
+html body:is(.portal-light, .portal-dark) :is(input, textarea)::placeholder { color: var(--ap-soft); }
+html body.portal-dark :is(.p-dialog-mask, .cdk-overlay-dark-backdrop),
+html body.portal-light :is(.p-dialog-mask, .cdk-overlay-dark-backdrop) { background-color: var(--ap-backdrop); }

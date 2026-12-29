@@ -1,0 +1,35 @@
+/* Piezas de campo del alta (luz y gas): fila con botón, aviso de validado, teléfono, caja de carga y buscador de municipio.
+   Hoja compartida por los pasos que las usan (styleUrls). */
+.fd-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fd-row > .inp { flex: 1 1 220px; width: auto; }
+.fd-ok { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--ap-st-ok);
+  & svg { width: 12px; height: 12px; fill: currentColor; stroke: none; } }
+/* Teléfono: prefijo y número en una sola caja */
+.fd-phone { display: flex; height: 38px; border: 1px solid var(--ap-line2); border-radius: var(--ap-r); background: var(--ap-card);
+  &:focus-within { border-color: var(--ap-text2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-text2) 16%, transparent); }
+  &.is-invalid { border-color: var(--ap-st-err); }
+  & :is(select, input) { height: 100%; border: 0; background: transparent; color: var(--ap-strong); font: 400 var(--ap-fs-md) var(--ap-font-ui); outline: none; }
+  & select { flex: none; width: 92px; padding: 0 6px 0 10px; border-right: 1px solid var(--ap-line); border-radius: 8px 0 0 8px; cursor: pointer; }
+  & input { flex: 1; min-width: 0; padding: 0 12px; &::placeholder { color: var(--ap-mute); opacity: .8; } } }
+
+/* Caja de solo lectura o de carga («Cargando…», provincia de gas) */
+.fd-ro { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1px solid var(--ap-line); border-radius: var(--ap-r); background: var(--ap-card); font-size: 14px; color: var(--ap-mute);
+  &.is-raise { min-height: 2.6rem; background: var(--ap-raise); color: var(--ap-text); } }
+.fd-mute { color: var(--ap-mute); }
+.fd-svgspin { flex: none; width: 16px; height: 16px; color: oklch(62.3% .214 259.815); animation: ap-spin 1s linear infinite;
+  & circle { opacity: .25; fill: none; stroke: currentColor; stroke-width: 4; } & path { opacity: .75; fill: currentColor; stroke: none; } }
+
+/* Buscador con lista (municipio) */
+.fd-combo { position: relative;
+  & > svg { position: absolute; left: 12px; top: 11px; width: 16px; height: 16px; stroke-width: 2; color: var(--ap-mute); pointer-events: none; }
+  & > .inp { padding-left: 36px; padding-right: 36px; }
+  & > button { position: absolute; right: 12px; top: 11px; display: grid; padding: 0; border: 0; background: none; color: var(--ap-mute); cursor: pointer;
+    &:hover { color: var(--ap-text); } & svg { width: 16px; height: 16px; stroke-width: 2; } } }
+.fd-combo__list { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 4px); max-height: 240px; overflow-y: auto; border: 1px solid var(--ap-line2); border-radius: var(--ap-r);
+  background: var(--ap-card); box-shadow: 0 12px 32px rgb(0 0 0 / .25);
+  & > button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 10px 16px; border: 0; background: transparent; font: 400 13px var(--ap-font-ui); color: var(--ap-text); text-align: left; cursor: pointer;
+    &:hover { background: var(--ap-raise); } &.is-on { background: var(--ap-hover); color: var(--ap-strong); }
+    & svg { width: 16px; height: 16px; stroke-width: 2.5; } } }
+.fd-combo__none { margin: 0; padding: 12px 16px; font-size: 14px; color: var(--ap-mute); text-align: center; }
+.fd-row--top { align-items: flex-start; }
+@media (prefers-reduced-motion: reduce) { .fd-svgspin { animation-duration: 2.4s; } }

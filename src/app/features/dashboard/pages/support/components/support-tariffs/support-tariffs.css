@@ -1,0 +1,70 @@
+/* Soporte › Tarifas activas de Apolo, igual que el prototipo: cada tipo en su tarjeta, columna lateral con BOE y descargas.
+   Los tokens de gris, foco, verde y rojo los ajusta la hoja de Soporte (:host) con los valores del prototipo. */
+:host { display: block; }
+
+.stf { border-top: 1px solid var(--ap-line); }
+.stf .np-main { padding: 22px 28px 32px 24px; gap: 16px; }
+
+.stf-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.stf-seg {
+  display: inline-flex; min-width: 0; padding: 3px; gap: 3px; border: 1px solid var(--ap-line2); border-radius: var(--ap-r); background: var(--ap-raise);
+  & button { height: 30px; padding: 0 12px; border: 0; border-radius: var(--ap-r-sm); background: transparent; font: 400 13px var(--ap-font-ui); color: var(--ap-text2); cursor: pointer;
+    &[aria-pressed="true"] { background: var(--ap-card); color: var(--ap-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+    &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 1px; } }
+}
+
+.stf-grp { padding: 20px 8px 8px; border: 1px solid var(--ap-line); border-radius: 14px; background: var(--ap-card); }
+.stf-gh {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; row-gap: 2px; padding: 0 12px 12px;
+  & h3 { margin: 0; font: 600 18px/24px var(--ap-font-num); letter-spacing: -.01em; color: var(--ap-strong); }
+  & span { font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+  & small { grid-column: 1 / -1; font-size: var(--ap-fs-sm); color: var(--ap-text2); }
+}
+
+/* Tabla con el lenguaje de las tablas del portal del prototipo */
+.stf-wrap { overflow-x: auto; &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: -2px; } }
+.stf-t {
+  width: 100%; border-collapse: collapse; font: var(--ap-fs-md) var(--ap-font-ui); font-variant-numeric: tabular-nums;
+  & th { padding: 12px 10px; text-align: left; white-space: nowrap; font: 500 var(--ap-fs-sm) var(--ap-font-ui); color: var(--ap-mute); background: transparent; border-bottom: 1px solid var(--ap-line); }
+  & th:first-child { width: 28%; }
+  & td { padding: 14px 10px; text-align: left; font-size: var(--ap-fs-md); color: var(--ap-text2); border-bottom: 1px solid var(--ap-line); vertical-align: middle; transition: background-color .12s; }
+  & :is(th, td):first-child { padding-left: 16px; }
+  & :is(th, td):last-child { padding-right: 16px; }
+  & :is(th, td).r { text-align: right; }
+  & tbody tr:last-child td { border-bottom: 0; }
+  & tbody tr:hover td { background: var(--ap-hover); }
+  & td b { display: block; font-weight: 500; color: var(--ap-strong); }
+  & td small { display: block; max-width: 260px; margin-top: 2px; font-size: 12px; color: var(--ap-mute); }
+  & td.num { white-space: nowrap; color: var(--ap-strong); }
+  & td.mute { white-space: nowrap; font-size: var(--ap-fs-sm); color: var(--ap-mute); }
+}
+.stf-empty { color: var(--ap-mute); }
+.stf-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ap-line2); font-size: var(--ap-fs-xs); color: var(--ap-text2);
+  &.is-idx { background: var(--ap-raise); } }
+.stf-none { margin: 0; padding: 4px 12px 14px; font-size: 13px; color: var(--ap-mute); }
+.stf-note { margin: 0; padding-left: 4px; font-size: 12px; color: var(--ap-mute); }
+
+.stf-boe {
+  display: flex; flex-direction: column; margin: 6px 0;
+  & div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--ap-line); font-size: 13px; color: var(--ap-mute); }
+  & dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ap-strong); }
+}
+.stf-help { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.stf-dl { display: flex; gap: 8px; align-self: stretch; margin-top: 4px; }
+.stf-btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px;
+  border-radius: var(--ap-r); border: 1px solid var(--ap-line2); background: var(--ap-card); color: var(--ap-text);
+  font: 500 13px var(--ap-font-ui); white-space: nowrap; cursor: pointer;
+  &:hover:not(:disabled) { background: var(--ap-raise); color: var(--ap-strong); }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+}
+.stf-lnk {
+  padding: 0; border: 0; background: none; cursor: pointer; font: 400 var(--ap-fs-sm) var(--ap-font-ui); color: var(--ap-text2);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ap-line2);
+  &:hover { color: var(--ap-strong); }
+  &:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+}
+.stf-err { margin: 0; font-size: 12px; color: var(--ap-red); }
+
+@media (prefers-reduced-motion: reduce) { .stf-t td { transition: none; } }

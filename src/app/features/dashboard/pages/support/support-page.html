@@ -1,47 +1,51 @@
 @if (isApolo) {
-  <!-- Soporte rehecho con el estilo del portal (21-12-2026) -->
+  <!-- Soporte con el estilo del portal -->
   <div class="sup">
-    <nav class="cx-tabs" aria-label="Secciones de soporte">
+    <div class="sup-tabs" role="tablist" appTablist aria-label="Secciones de soporte">
       @for (t of sectionTabs; track t.value) {
-        <a href="#" [class.is-on]="section() === t.value" [attr.aria-current]="section() === t.value ? 'page' : null" (click)="$event.preventDefault(); section.set(t.value)">{{ t.label }}</a>
+        <button type="button" role="tab" [id]="'sup-tab-' + t.value"
+                [attr.aria-selected]="section() === t.value" [attr.tabindex]="section() === t.value ? 0 : -1"
+                (click)="showSection(t.value)">{{ t.label }}</button>
       }
-    </nav>
+    </div>
 
-    <!-- ═══ Ayuda: temas, vídeos y preguntas frecuentes ═══ -->
-    @if (section() === 'videos') {
+    <!-- ═══ Ayuda: temas, vídeos, tarifas y preguntas frecuentes ═══ -->
+    <div class="sup-panel" role="tabpanel" aria-labelledby="sup-tab-videos" [hidden]="section() !== 'videos'">
       @if (activeTab() === 'home') {
         <header class="sup-hero">
           <h1>¿En qué podemos ayudarte?</h1>
-          <label class="chx-s sup-q">
+          <label class="sup-q">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" placeholder="Busca un tema o una pregunta" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
+            <span class="sr-only">Buscar en la ayuda</span>
+            <input type="search" placeholder="Busca un tema o una pregunta" [value]="searchQuery()"
+                   (input)="searchQuery.set($any($event.target).value)" />
           </label>
         </header>
 
         <div class="np sup-np">
           <div class="np-main">
-            <section class="sup-topics">
+            <section class="sup-topics" aria-label="Temas">
               @for (topic of filteredCardTopics(); track topic.key) {
                 <button type="button" class="sup-topic" (click)="selectTopic(topic)">
                   <span class="sup-topic__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="topicIcon(topic.key)"/></svg></span>
                   <b>{{ topic.title }}</b>
                   <small>{{ topic.tag }}</small>
-                  <em>{{ topic.tariffs ? 'Precios y productos activos' : (topic.videos?.length ?? 0) + ' vídeo' + ((topic.videos?.length ?? 0) === 1 ? '' : 's') }}</em>
+                  <em>{{ topicMeta(topic) }}</em>
                 </button>
               } @empty {
                 <p class="np-empty">No hay temas para «{{ searchQuery() }}».</p>
               }
             </section>
 
-            <section class="np-cell sup-faq">
-              <div class="np-cellhead"><p class="np-lbl">Preguntas frecuentes</p><span class="np-sub">{{ filteredFaqs().length }}</span></div>
+            <section class="np-cell sup-faq" aria-labelledby="sup-faq-h">
+              <div class="np-cellhead"><h2 id="sup-faq-h" class="np-lbl">Preguntas frecuentes</h2><span class="np-sub">{{ filteredFaqs().length }}</span></div>
               @for (faq of filteredFaqs(); track faq.question; let i = $index) {
                 <div class="sup-faq__i" [class.is-open]="isFaqOpen(i)">
-                  <button type="button" [attr.aria-expanded]="isFaqOpen(i)" (click)="toggleFaq(i)">
+                  <button type="button" [id]="'sup-faq-' + i" [attr.aria-expanded]="isFaqOpen(i)" (click)="toggleFaq(i)">
                     <span>{{ faq.question }}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                  @if (isFaqOpen(i)) { <p>{{ faq.answer }}</p> }
+                  @if (isFaqOpen(i)) { <p role="region" [attr.aria-labelledby]="'sup-faq-' + i">{{ faq.answer }}</p> }
                 </div>
               } @empty {
                 <p class="np-empty">No hay preguntas para «{{ searchQuery() }}».</p>
@@ -52,11 +56,13 @@
           <aside class="np-side">
             <section class="np-cell sup-help">
               <p class="np-lbl">¿No lo encuentras?</p>
-              <p class="np-sentence">Escríbenos y el equipo de soporte te responde por email.</p>
-              <button type="button" class="np-btn sup-pri" (click)="section.set('ticket')">Abrir ticket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+              <p class="sup-help__t">Escríbenos y el equipo de soporte te responde por email.</p>
+              <button type="button" class="sup-pri" (click)="showSection('ticket')">
+                Abrir ticket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+              </button>
             </section>
             <section class="np-cell sup-help">
-              <p class="np-lbl">Asistente Apolo <span class="np-chip">Próximamente</span></p>
+              <p class="np-lbl">Asistente Apolo <span class="chip">Próximamente</span></p>
               <p class="np-sub">Responderá al momento tus dudas sobre el portal, las tarifas y las comisiones.</p>
             </section>
           </aside>
@@ -65,131 +71,32 @@
       } @else {
         <!-- Tema abierto -->
         <header class="sup-th">
-          <button type="button" class="fd-lnk sup-back" (click)="goHome()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Ayuda</button>
+          <button type="button" class="sup-lnk sup-back" (click)="goHome()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Ayuda</button>
           <div class="sup-th__r">
             <div>
               <h1>{{ selected()?.title }}</h1>
               <p>{{ selected()?.tag }}</p>
             </div>
-            <div class="fd-seg" role="tablist" aria-label="Temas">
+            <div class="sup-seg" role="group" aria-label="Temas">
               @for (topic of topics; track topic.key) {
-                <button type="button" role="tab" [attr.aria-selected]="isActiveTab(topic.key)" [class.is-on]="isActiveTab(topic.key)" (click)="selectTopic(topic)">{{ topic.switchLabel }}</button>
+                <button type="button" [attr.aria-pressed]="isActiveTab(topic.key)" (click)="selectTopic(topic)">{{ topic.switchLabel }}</button>
               }
             </div>
           </div>
         </header>
 
         @if (selected()?.tariffs; as kind) {
-          @if (tariffsError()) {
-            <p class="np-empty">No se han podido cargar las tarifas. Prueba de nuevo en un momento.</p>
-          } @else if (!provider()) {
-            <p class="np-empty">Cargando tarifas…</p>
-          } @else if (tariffGroups().length === 0) {
-            <p class="np-empty">Ahora mismo no hay productos de {{ kind }} activos.</p>
-          } @else {
-            <div class="np sup-tf">
-              <div class="np-main">
-                <div class="sup-tf__bar">
-                  @if (tariffGroups().length > 1) {
-                    <div class="fd-seg" role="tablist" aria-label="Tarifa de acceso">
-                      @for (g of tariffGroups(); track g.code) {
-                        <button type="button" role="tab" [class.is-on]="activeGroup().code === g.code" [attr.aria-selected]="activeGroup().code === g.code" (click)="tariffCode.set(g.code)">{{ g.code }}</button>
-                      }
-                    </div>
-                  }
-                </div>
-
-                @if (kind === 'luz') {
-                  @for (grp of typeGroups(); track grp.type) {
-                    <section class="sup-tf__grp">
-                      <header class="sup-tf__gh">
-                        <h3>{{ grp.label }}</h3>
-                        <span>{{ grp.products.length }} {{ grp.products.length === 1 ? 'producto' : 'productos' }} · {{ activeGroup().code }}</span>
-                        <small>{{ grp.hint }}</small>
-                      </header>
-                      @if (grp.products.length) {
-                        <div class="sup-tf__wrap">
-                          <table class="chx-t sup-tf__t">
-                            <thead>
-                              <tr><th>Producto</th>
-                                @for (per of periodList(); track per) { <th class="r">{{ per }}</th> }
-                                <th>Fee</th></tr>
-                            </thead>
-                            <tbody>
-                              @for (p of grp.products; track p.id) {
-                                <tr>
-                                  <td><b>{{ p.name }}</b>@if (hasOwnPower(p)) { <small>Potencia propia: {{ ownPowerText(p) }}</small> }</td>
-                                  @for (per of periodList(); track per) { <td class="r num">{{ fmt(energy(p, per)) }}</td> }
-                                  <td class="mute">{{ fees(p) }}</td>
-                                </tr>
-                              }
-                            </tbody>
-                          </table>
-                        </div>
-                      } @else {
-                        <p class="sup-tf__none">No hay productos {{ grp.label.toLowerCase() }}s activos en {{ activeGroup().code }}.</p>
-                      }
-                    </section>
-                  }
-                  <p class="sup-tf__note">Precio de la energía en €/kWh por periodo. En los indexados es el precio de referencia actual.</p>
-                } @else {
-                  <table class="chx-t sup-tf__t">
-                    <thead><tr><th>Producto</th><th>Tipo</th><th class="r">Margen</th><th>Fee</th></tr></thead>
-                    <tbody>
-                      @for (p of shownProducts(); track p.id) {
-                        <tr>
-                          <td><b>{{ p.name }}</b></td>
-                          <td><span class="sup-tag" [class.is-idx]="p.type === 'Indexed'">{{ typeLabel(p.type) }}</span></td>
-                          <td class="r num">{{ gasMargin(p) }}</td>
-                          <td class="mute">{{ fees(p) }}</td>
-                        </tr>
-                      } @empty {
-                        <tr><td colspan="4" class="chx-empty">No hay productos de este tipo.</td></tr>
-                      }
-                    </tbody>
-                  </table>
-                }
-              </div>
-
-              <aside class="np-side">
-                @if (kind === 'luz' && boePowers().length) {
-                  <section class="np-cell">
-                    <p class="np-lbl">Potencia {{ activeGroup().code }} (BOE)</p>
-                    <div class="sup-tf__boe">
-                      @for (b of boePowers(); track b.period) {
-                        <div><span>{{ b.period }}</span><b>{{ fmt(b.value) }}</b></div>
-                      }
-                    </div>
-                    <p class="np-sub">€/kW y día. Se aplica salvo en los productos con potencia propia.</p>
-                  </section>
-                }
-                @if (kind === 'luz') {
-                  <section class="np-cell sup-help">
-                    <p class="np-lbl">Descargar tarifario</p>
-                    <p class="np-sub">Todas las tarifas de luz activas, listas para enviar al cliente.</p>
-                    <div class="sup-tf__dl">
-                      <button type="button" class="fd-btn" [disabled]="!!downloading()" (click)="download('pdf')">{{ downloading() === 'pdf' ? 'Preparando…' : 'PDF' }}</button>
-                      <button type="button" class="fd-btn" [disabled]="!!downloading()" (click)="download('excel')">{{ downloading() === 'excel' ? 'Preparando…' : 'Excel' }}</button>
-                    </div>
-                  </section>
-                }
-                <section class="np-cell sup-help">
-                  <p class="np-lbl">¿Dudas con una tarifa?</p>
-                  <button type="button" class="fd-lnk" (click)="section.set('ticket')">Abrir ticket</button>
-                </section>
-              </aside>
-            </div>
-          }
+          <app-support-tariffs [kind]="kind" (ticket)="showSection('ticket')" (preview)="openPreview()" />
         }
 
-        @if (selected()?.videos) {
+        @if (selected()?.videos; as videos) {
           <div class="sup-vids">
-            @for (video of selected()!.videos!; track video.url; let i = $index) {
-              <button type="button" class="sup-vid" [class.is-soon]="!hasVideo(video.url)" [disabled]="!hasVideo(video.url)" (click)="openReel(i)">
+            @for (video of videos; track video.url; let i = $index) {
+              <button type="button" class="sup-vid" [disabled]="!hasVideo(video.url)" (click)="openReel(i)">
                 <span class="sup-vid__img">
                   @if (hasVideo(video.url)) {
-                    <img [src]="thumbnail(video.url)" [alt]="" loading="lazy" />
-                    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i>
+                    <img [src]="thumbnail(video.url)" alt="" loading="lazy" width="320" height="180" />
+                    <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></i>
                   } @else {
                     <small>Vídeo en preparación</small>
                   }
@@ -201,91 +108,95 @@
             }
           </div>
         }
+      }
 
-      <!-- Reel viewer: overlay fullscreen tipo YouTube Shorts/Reels -->
-      @if (reelOpen() && currentVideo(); as reel) {
-        <div
-          class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center"
-          (touchstart)="onReelTouchStart($event)"
-          (touchend)="onReelTouchEnd($event)"
-        >
-          <button
-            type="button"
-            class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-            title="Cerrar"
-            (click)="closeReel()">
-            <lucide-icon [img]="closeReelIcon" [size]="20" />
+      <!-- Visor de vídeo a pantalla completa -->
+      <dialog #reelDlg class="sup-reel" closedby="any" aria-labelledby="sup-reel-t"
+              (close)="onReelClosed()" (keydown)="onReelKey($event)"
+              (touchstart)="onReelTouchStart($event)" (touchend)="onReelTouchEnd($event)">
+        @if (reelOpen() && currentVideo(); as reel) {
+          <button type="button" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label="Cerrar vídeo" title="Cerrar" (click)="closeReel()">
+            <svg class="sup-reel__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
-
           <div class="relative w-[min(92vw,163.5vh)] aspect-video bg-neutral-950">
-            <iframe
-              [src]="safeUrl(reel.url)"
-              class="w-full h-full"
-              frameborder="0"
-              allowfullscreen
-              [title]="reel.title"
-            ></iframe>
-
+            <iframe [src]="safeUrl(reel.url)" class="w-full h-full border-0" allowfullscreen [title]="reel.title"></iframe>
           </div>
-
           <div class="w-[min(92vw,163.5vh)] mt-3 px-1">
-            <p class="text-sm font-medium text-white">{{ reel.title }}</p>
+            <p id="sup-reel-t" class="text-sm font-medium text-white">{{ reel.title }}</p>
             <p class="text-xs text-white/60 mt-0.5">{{ currentVideoIndex() + 1 }}/{{ totalVideos() }}</p>
-
             @if (totalVideos() > 1) {
-              <div class="flex gap-1.5 mt-2">
-                @for (video of selected()!.videos!; track video.url; let i = $index) {
-                  <span
-                    class="w-1.5 h-1.5 rounded-full"
-                    [class.bg-white]="currentVideoIndex() === i"
-                    [class.bg-white/30]="currentVideoIndex() !== i"
-                  ></span>
+              <div class="flex gap-1.5 mt-2" aria-hidden="true">
+                @for (v of selected()?.videos ?? []; track v.url; let i = $index) {
+                  <span class="w-1.5 h-1.5 rounded-full" [class.bg-white]="currentVideoIndex() === i" [class.bg-white/30]="currentVideoIndex() !== i"></span>
                 }
               </div>
             }
           </div>
-
           @if (totalVideos() > 1) {
             <div class="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4">
-              <button
-                type="button"
-                class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center cursor-pointer"
-                title="Anterior"
-                (click)="prevReel()">
-                <lucide-icon [img]="reelPrevIcon" [size]="20" />
+              <button type="button" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center cursor-pointer"
+                      aria-label="Vídeo anterior" title="Anterior" (click)="prevReel()">
+                <svg class="sup-reel__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
               </button>
-              <button
-                type="button"
-                class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center cursor-pointer"
-                title="Siguiente"
-                (click)="nextReel()">
-                <lucide-icon [img]="reelNextIcon" [size]="20" />
+              <button type="button" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center cursor-pointer"
+                      aria-label="Vídeo siguiente" title="Siguiente" (click)="nextReel()">
+                <svg class="sup-reel__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
             </div>
           }
+        }
+      </dialog>
+
+      <!-- Vista previa del tarifario de luz (PDF del backend) -->
+      <dialog #previewDlg class="dlg dlg--wide sup-pv" [class.is-full]="expanded()" closedby="any"
+              aria-labelledby="sup-pv-t" (close)="onPreviewClosed()">
+        <header class="dlg-head">
+          <div>
+            <h1 id="sup-pv-t">Vista previa del tarifario</h1>
+            <p>Tarifas de luz activas de Apolo</p>
+          </div>
+          <div class="pg-act">
+            <button type="button" class="btn btn--sm" [disabled]="!pdfUrl()" (click)="downloadExcel()">Descargar Excel</button>
+            <button type="button" class="btn btn--icon btn--ghost" [attr.aria-pressed]="expanded()"
+                    [attr.aria-label]="expanded() ? 'Contraer' : 'Expandir'" (click)="toggleExpand()">
+              @if (expanded()) {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              }
+            </button>
+            <button type="button" class="btn btn--icon btn--ghost" aria-label="Cerrar" (click)="closePreview()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="sup-pv__body">
+          @if (previewLoading()) {
+            <app-brand-loader [visible]="true" [size]="100" [fullscreen]="false" [showBackdrop]="false"
+                              [showDescription]="false" [showWordmark]="false" [showBar]="true" [showPercent]="false"
+                              [showMicrocopy]="false" title="Generando vista previa" />
+          } @else if (previewError(); as err) {
+            <div class="pg-empty" role="alert">
+              <b>{{ err }}</b>
+              <button type="button" class="btn" (click)="openPreview()">Reintentar</button>
+            </div>
+          } @else if (pdfUrl(); as url) {
+            <iframe [src]="url" title="Vista previa del tarifario de luz"></iframe>
+          }
         </div>
-      }
-      }
-    }
+      </dialog>
+    </div>
 
     <!-- ═══ Abrir ticket ═══ -->
-    @if (section() === 'ticket') {
-      <app-support-ticket-form (help)="section.set('videos')" />
-    }
+    <div class="sup-panel" role="tabpanel" aria-labelledby="sup-tab-ticket" [hidden]="section() !== 'ticket'">
+      <app-support-ticket-form (help)="showSection('videos')" />
+    </div>
 
     <!-- ═══ Asistente ═══ -->
-    @if (section() === 'chatbot') {
-      <section class="sup-bot">
-        <span class="sup-bot__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-        <span class="np-chip">Próximamente</span>
-        <h1>Asistente Apolo</h1>
-        <p>Estamos preparando un asistente que responderá al momento tus dudas sobre el portal, las tarifas y las comisiones. Mientras tanto, mira la ayuda o abre un ticket y te responderemos por email.</p>
-        <div class="sup-bot__a">
-          <button type="button" class="fd-btn fd-btn--pri" (click)="section.set('ticket')">Abrir ticket</button>
-          <button type="button" class="fd-btn" (click)="section.set('videos')">Ver la ayuda</button>
-        </div>
-      </section>
-    }
+    <div class="sup-panel" role="tabpanel" aria-labelledby="sup-tab-chatbot" [hidden]="section() !== 'chatbot'">
+      <app-support-assistant (ticket)="showSection('ticket')" (help)="showSection('videos')" />
+    </div>
   </div>
 
 } @else {
@@ -308,7 +219,7 @@
       rel="noopener noreferrer"
       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-green-500 hover:bg-green-600 text-white font-semibold text-sm transition-colors"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
       </svg>
       Contactar por WhatsApp
