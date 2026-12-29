@@ -25,7 +25,7 @@ export interface SignupApi {
   start(): Promise<SignupStart>;
   /**
    * Contrato vigente en blanco (sin datos ni firmas) para leerlo y descargarlo antes de empezar.
-   * Con invitación el tipo lo fija la invitación y `personType` se ignora.
+   * Si la invitación fija el tipo de alta, `personType` se ignora.
    */
   blankContract(personType: PersonType): Promise<BlankContract>;
   /** Comprueba que no exista ya un colaborador con ese DNI/CIF, email o móvil. */

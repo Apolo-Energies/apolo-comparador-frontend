@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { ContractService } from '../../../../../../core/services/contract.service';
 import { EeMunicipio, EeTown } from '../../../../../../core/models/energy-expert.model';
+import { findMunicipio } from '../../utils/municipio.utils';
 
 export interface SupplyPointLocationDeps {
   contractService: ContractService;
@@ -126,15 +127,8 @@ export class SupplyPointLocationController {
           const m = list.find(m => m.IdPoblacion === savedId);
           if (m) this.municipioSearch.set(m.Nombre);
         } else {
-          const diacritics = new RegExp('[̀-ͯ]', 'g');
-          const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(diacritics, '');
-          const cityName = norm(this.city().trim());
-          if (cityName) {
-            const m = list.find(m => norm(m.Nombre) === cityName)
-                    ?? list.find(m => norm(m.Nombre).split('/').some(p => p.trim() === cityName))
-                    ?? list.find(m => norm(m.Nombre).includes(cityName) || cityName.includes(norm(m.Nombre).split('/')[0].trim()));
-            if (m) { this.municipioId.set(m.IdPoblacion); this.municipioSearch.set(m.Nombre); }
-          }
+          const m = findMunicipio(list, this.city());
+          if (m) { this.municipioId.set(m.IdPoblacion); this.municipioSearch.set(m.Nombre); }
         }
       },
       error: () => this.loadingMunicipios.set(false),

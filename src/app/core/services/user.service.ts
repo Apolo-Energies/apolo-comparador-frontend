@@ -114,6 +114,16 @@ export class UserService {
     return this.http.delete<void>(`${environment.apiUrl}/user/${userId}`);
   }
 
+  /** Usuarios activos que conservan la contraseña inicial. Solo Master. */
+  countDefaultPasswords(): Observable<{ total: number }> {
+    return this.http.get<{ total: number }>(`${environment.apiUrl}/user/default-password/count`);
+  }
+
+  /** Envía el aviso por correo a esos usuarios (en segundo plano). Solo Master. */
+  notifyDefaultPasswords(): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/user/default-password/notify`, {});
+  }
+
   /** Metadata de las API keys del colaborador — nunca incluye la key ni su hash. */
   listApiCredentials(id: string): Observable<UserApiCredential[]> {
     return this.http.get<UserApiCredential[]>(`${environment.apiUrl}/user/${id}/api-credentials`);

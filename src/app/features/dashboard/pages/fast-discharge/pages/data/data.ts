@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, WritableSignal, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { Person, PersonType } from '../../models/person.model';
@@ -6,12 +6,15 @@ import { ContractService } from '../../../../../../core/services/contract.servic
 import { IbanVerificationService } from '../../../../../../core/services/iban-verification.service';
 import { EeMunicipio } from '../../../../../../core/models/energy-expert.model';
 import { formatIbanES } from '../../utils/format.utils';
+import { InvoicePrefill } from '../../../../../../core/models/invoice-prefill.model';
+import { InvoiceUploadComponent } from '../../components/invoice-upload/invoice-upload';
 import { DataLocationController } from './data-location.controller';
 import { IbanVerificationController } from './data-iban.controller';
 import { PHONE_COUNTRIES, computeDataErrors, detectBicFromIban, splitPhone } from './data.helpers';
 
 @Component({
   selector: 'app-fd-data',
+  imports: [InvoiceUploadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data.html',
   styleUrls: ['./data.css', '../../alta-campos.css'],
@@ -21,6 +24,10 @@ export class DataPage {
   private readonly store                   = inject(FastDischargeStore);
   private readonly contractService         = inject(ContractService);
   private readonly ibanVerificationService = inject(IbanVerificationService);
+
+  private invoiceApplied   = !!this.store.invoicePrefill();
+  readonly invoice         = this.store.invoicePrefill;
+  readonly invoiceFileName = computed(() => this.store.documents().factura_estudio?.name ?? '');
 
   readonly submitted      = signal(false);
   readonly tipoPersona     = signal<PersonType>('Individual');
@@ -130,6 +137,31 @@ export class DataPage {
       firmanteEmail: this.firmanteEmail(),
     })
   );
+
+  onInvoice({ invoice, file }: { invoice: InvoicePrefill; file: File }): void {
+    this.store.setInvoice(invoice, file);
+    this.applyInvoice(invoice);
+  }
+
+  /** Al cambiar de factura se vacía lo que la nueva no trae, para no mezclar clientes. */
+  applyInvoice(invoice: InvoicePrefill): void {
+    const replacing = this.invoiceApplied;
+    this.invoiceApplied = true;
+    const put = (field: WritableSignal<string>, value: string | null | undefined) => {
+      if (value || replacing) field.set(value ?? '');
+    };
+
+    if (invoice.taxId || invoice.holderName) this.tipoPersona.set(invoice.isCompany ? 'Company' : 'Individual');
+    put(this.cif, invoice.isCompany ? invoice.taxId : null);
+    put(this.nif, invoice.isCompany ? null : invoice.taxId);
+    put(this.companyName, invoice.isCompany ? invoice.holderName : null);
+    put(this.nombre, invoice.personName?.firstName);
+    put(this.apellido1, invoice.personName?.surname1);
+    put(this.apellido2, invoice.personName?.surname2);
+    put(this.direccion, invoice.supplyAddress?.line);
+    const postalCode = invoice.supplyAddress?.postalCode;
+    if (postalCode || replacing) this.location.prefill(postalCode ?? '', invoice.supplyAddress?.city ?? '');
+  }
 
   toggleOtroFirmante(): void {
     this.otroFirmante.update(v => !v);

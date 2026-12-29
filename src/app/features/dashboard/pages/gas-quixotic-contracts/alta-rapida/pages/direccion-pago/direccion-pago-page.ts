@@ -3,11 +3,7 @@ import { Router } from '@angular/router';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { ContractService } from '../../../../../../../core/services/contract.service';
 import { formatIbanES } from '../../../../fast-discharge/utils/format.utils';
-
-const STREET_TYPES = [
-  'Calle', 'Avenida', 'AGREGADO', 'ARROYO', 'AUTOPISTA', 'BAJADA',
-  'BARRANCO', 'BARRIO', 'CALEYA', 'CAMPA',
-];
+import { GAS_STREET_TYPES } from '../../utils/gas-options';
 
 /** IBAN español: ES + 2 dígitos de control + 20 dígitos de cuenta = 24 caracteres. */
 const IBAN_ES_LENGTH = 24;
@@ -24,7 +20,7 @@ export class DireccionPagoPage {
   private readonly contractService = inject(ContractService);
 
   readonly draft = this.store.draft;
-  readonly streetTypes = STREET_TYPES;
+  readonly streetTypes = GAS_STREET_TYPES;
 
   readonly loadingProvincia = signal(false);
   readonly provinceName     = signal<string | null>(null);

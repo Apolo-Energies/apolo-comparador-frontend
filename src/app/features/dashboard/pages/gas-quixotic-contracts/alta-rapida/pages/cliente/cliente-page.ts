@@ -2,11 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
+import { InvoicePrefill } from '../../../../../../../core/models/invoice-prefill.model';
+import { InvoiceUploadComponent } from '../../../../fast-discharge/components/invoice-upload/invoice-upload';
+import { toAtrRate } from '../../utils/gas-invoice';
 import { getUserRoles } from '../../../../../../../core/helpers/auth.utils';
 import { PHONE_COUNTRIES, splitPhone } from '../../../../fast-discharge/pages/data/data.helpers';
 
 @Component({
   selector: 'app-arg-cliente-page',
+  imports: [InvoiceUploadComponent],
   templateUrl: './cliente-page.html',
   styleUrl: '../../../../fast-discharge/alta-campos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +54,17 @@ export class ClientePage {
   readonly isLegalPerson = computed(() => this.draft().personType === 'legal_entity');
 
   readonly submitted = signal(false);
+
+  readonly invoice         = this.store.invoicePrefill;
+  readonly invoiceFileName = this.store.invoiceFileName;
+  readonly invoiceNote     = computed(() => {
+    const tariff = this.invoice()?.tariff;
+    return tariff && !toAtrRate(tariff) ? `La factura indica la tarifa ${tariff}, que no está en la lista: compruébala en el paso 4.` : '';
+  });
+
+  onInvoice({ invoice, file }: { invoice: InvoicePrefill; file: File }): void {
+    this.store.setInvoice(invoice, file.name);
+  }
 
   readonly errors = computed<Record<string, string | null>>(() => {
     if (!this.submitted()) return { fullName: null, documentNumber: null, email: null, phone: null };

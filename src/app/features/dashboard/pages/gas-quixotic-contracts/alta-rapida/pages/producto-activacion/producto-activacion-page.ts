@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, sign
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
+import { GAS_ATR_RATES } from '../../utils/gas-options';
 import { QuixoticProductService } from '../../../../../../../core/services/quixotic-product.service';
 import { QuixoticProduct } from '../../../../../../../core/models/quixotic-product.model';
 
@@ -24,7 +25,7 @@ export class ProductoActivacionPage {
   readonly productsError   = signal(false);
 
   // Grupos tarifarios de acceso de gas (CNMC): R1 = residencial/pequeño ... R8 = industrial alto.
-  readonly atrRateOptions = ['R1', 'R3', 'R4', 'R8'];
+  readonly atrRateOptions = GAS_ATR_RATES;
 
   // "A" (cuanto antes) es el único valor usado en la práctica; F/L existen en el manual pero no se usan.
   readonly activationTypeOptions = [

@@ -5,6 +5,7 @@ import { SipsPs } from '../../../../../../core/models/sips.model';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { ContractService } from '../../../../../../core/services/contract.service';
 import { EeMunicipio } from '../../../../../../core/models/energy-expert.model';
+import { InvoicePrefill } from '../../../../../../core/models/invoice-prefill.model';
 import { SupplyPointLocationController } from './supply-point-location.controller';
 
 @Component({
@@ -67,6 +68,24 @@ export class SupplyPointPage {
         province: sp.province, city: sp.city, zipCode: sp.zipCode,
         idProvincia: sp.idProvincia, idPoblacion: sp.idPoblacion,
       });
+      return;
+    }
+    const invoice = this.store.invoicePrefill();
+    if (invoice) this.applyInvoice(invoice);
+  }
+
+  /** Datos de la factura y consulta al SIPS, que manda si responde. */
+  private applyInvoice(invoice: InvoicePrefill): void {
+    const address = invoice.supplyAddress;
+    if (address) {
+      this.address.set(address.line);
+      this.location.prefillFromSips(address.province ?? '', address.city ?? '', address.postalCode ?? '');
+    }
+    this.tariffType.set(invoice.tariff);
+    invoice.contractedPowersKw.forEach((kw, i) => this.setPotencia(`P${i + 1}`, String(kw)));
+    if (invoice.cups) {
+      this.cups.set(invoice.cups);
+      this.onValidate();
     }
   }
 
@@ -145,7 +164,7 @@ export class SupplyPointPage {
   }
 
   private prefillFromSips(ps: SipsPs): void {
-    this.tariffType.set(ps.codigoTarifaATREnVigor ?? null);
+    this.tariffType.set(ps.codigoTarifaATREnVigor || this.tariffType());
     if (ps['cnae']) this.cnae.set(String(ps['cnae']));
     this.p1.set((ps.potenciaContratadaP1 ?? 0) / 1000);
     this.p2.set((ps.potenciaContratadaP2 ?? 0) / 1000);
@@ -154,7 +173,7 @@ export class SupplyPointPage {
     this.p5.set((ps.potenciaContratadaP5 ?? 0) / 1000);
     this.p6.set((ps.potenciaContratadaP6 ?? 0) / 1000);
     // Load province/municipio IDs using zip code prefix
-    this.location.prefillFromSips(ps.codigoProvinciaPS ?? '', ps.municipioPS ?? '', ps.codigoPostalPS ?? '');
+    this.location.prefillFromSips(ps.codigoProvinciaPS || this.province(), ps.municipioPS || this.city(), ps.codigoPostalPS || this.zipCode());
   }
 
   readonly isValid = computed(() =>

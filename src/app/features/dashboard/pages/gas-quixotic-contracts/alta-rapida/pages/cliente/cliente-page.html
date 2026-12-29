@@ -6,6 +6,9 @@
   </header>
 
   <form class="fd-form" novalidate (submit)="$event.preventDefault(); next()">
+    <app-fd-invoice-upload energy="gas" [result]="invoice()" [fileName]="invoiceFileName()" [note]="invoiceNote()"
+                           (prefilled)="onInvoice($event)" />
+
     <label class="field">
       <span class="field__lbl">Nombre completo *</span>
       <input class="inp" placeholder="Nombre y apellidos / razón social" autocomplete="off"

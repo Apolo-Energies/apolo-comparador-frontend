@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { ContractService } from '../../../../../../core/services/contract.service';
 import { EeMunicipio, EeTown } from '../../../../../../core/models/energy-expert.model';
+import { findMunicipio } from '../../utils/municipio.utils';
 
 export interface DataLocationDeps {
   contractService: ContractService;
@@ -15,6 +16,7 @@ export class DataLocationController {
   constructor(private readonly deps: DataLocationDeps) {}
 
   readonly cp = signal('');
+  private pendingCity = '';
 
   readonly provinces         = signal<EeTown[]>([]);
   readonly provinciaId       = signal(0);
@@ -45,7 +47,18 @@ export class DataLocationController {
     }
   }
 
+  /** CP y población de la factura: el municipio se elige al llegar la lista. */
+  prefill(cp: string, city: string): void {
+    this.pendingCity = city;
+    this.applyCp(cp);
+  }
+
   onCpChange(value: string): void {
+    this.pendingCity = '';
+    this.applyCp(value);
+  }
+
+  private applyCp(value: string): void {
     const digits = value.replace(/\D/g, '').substring(0, 5);
     this.cp.set(digits);
     this.provinciaId.set(0);
@@ -112,7 +125,11 @@ export class DataLocationController {
         if (saved > 0) {
           const m = list.find(m => m.IdPoblacion === saved);
           if (m) this.municipioSearch.set(m.Nombre);
+        } else if (this.pendingCity) {
+          const m = findMunicipio(list, this.pendingCity);
+          if (m) this.selectMunicipio(m);
         }
+        this.pendingCity = '';
       },
       error: () => this.loadingMunicipios.set(false),
     });

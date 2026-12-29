@@ -6,6 +6,8 @@
   </header>
 
   <form class="fd-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+    <app-fd-invoice-upload [result]="invoice()" [fileName]="invoiceFileName()" (prefilled)="onInvoice($event)" />
+
     <h2 class="fd-sec">Cliente</h2>
 
     <div class="field">
