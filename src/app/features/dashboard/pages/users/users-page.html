@@ -317,6 +317,9 @@
         <ui-button label="Exportar" variant="secondary" size="md" [leadingIcon]="downloadIcon" (click)="usersData.onExport()" />
       }
       <ui-button label="Limpiar filtros" variant="secondary" size="md" [leadingIcon]="xIcon" (click)="tableFilters.onClearFilters()" />
+      @if (isMaster()) {
+        <ui-button label="Avisar contraseñas" variant="secondary" size="md" (click)="passwordAlertOpen.set(true)" />
+      }
       <ui-button label="Nuevo usuario" variant="default" size="md" [leadingIcon]="starIcon" (click)="modalOpen.set(true)" />
     </div>
   </header>
@@ -512,6 +515,10 @@
   (saved)="onSaved()"
   (cancelled)="modalOpen.set(false)"
 />
+
+@if (isMaster()) {
+  <app-default-password-alert-modal [open]="passwordAlertOpen()" (closed)="passwordAlertOpen.set(false)" />
+}
 
 <app-add-commercial-modal
   [open]="commercialFlow.modalOpen()"

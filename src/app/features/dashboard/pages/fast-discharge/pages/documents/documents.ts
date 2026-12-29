@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent, AlertService } from '@apolo-energies/ui';
-import { AlertComponent } from '@apolo-energies/ui';
+import { AlertComponent, AlertService } from '@apolo-energies/ui';
 import { FastDischargeStore } from '../../store/fast-discharge.store';
 import { DocumentKey, DocumentState } from '../../models/person.model';
 import { FormDocumentComponent } from './forms/form-document';
 
 @Component({
   selector: 'app-fd-documents',
-  imports: [ButtonComponent, AlertComponent, FormDocumentComponent],
+  imports: [AlertComponent, FormDocumentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './documents.html',
 })

@@ -15,7 +15,6 @@ import { ContratoClienteRow, ContratosCards } from '../../../../core/models/cont
 import { PorMesResponse } from '../../../../core/models/autofactura.model';
 import { NavSectionsService } from '../../../../layout/nav-sections.service';
 import { HOME_URL } from '../../../../layout/layout.helpers';
-import { PanelVersionsComponent } from './panel-versions';
 import { PanelNocheComponent } from './panel-noche';
 import { TOOL_ICONS, ToolKey, toolColor } from '../../../../layout/nav-icons';
 
@@ -106,7 +105,7 @@ function ym(d: Date): string {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [PanelNocheComponent, RouterLink, NgTemplateOutlet, PanelVersionsComponent],
+  imports: [PanelNocheComponent, RouterLink, NgTemplateOutlet],
   templateUrl: './home-page.html',
   styles: `
     /* Banda de bienvenida: azul de la marca en ambos temas (texto blanco ≥ 4,5:1). */

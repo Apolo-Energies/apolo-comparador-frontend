@@ -7,7 +7,6 @@ import { ApoloIcons, chevronDownIcon, InfoIcon, SearchIcon, XIcon, UiIconSource 
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LucideAngularModule, X } from 'lucide-angular';
 import { environment } from '../../../../../environments/environment';
 import { ProviderService } from '../../../../core/services/provider.service';
-import { BrandLoaderComponent } from '../../../../shared/components/brand-loader/brand-loader.component';
 import { SupportTopic, SUPPORT_TOPICS, SUPPORT_FAQS, WHATSAPP_NUMBERS, TARIFF_PROVIDER_ID, youtubeThumbnail } from './support-page.helpers';
 import { Provider, Product, Tariff } from '../../../../core/models/provider.model';
 import { GasApoloProductService } from '../../../../core/services/gas-apolo-product.service';
@@ -18,7 +17,7 @@ import { GasApoloProductService } from '../../../../core/services/gas-apolo-prod
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './support-page.html',
   styleUrl: './support-page.scss',
-  imports: [SupportTicketFormComponent, ApoloIcons, BrandLoaderComponent, LucideAngularModule],
+  imports: [SupportTicketFormComponent, ApoloIcons, LucideAngularModule],
 })
 export class SupportPageComponent {
   private sanitizer       = inject(DomSanitizer);

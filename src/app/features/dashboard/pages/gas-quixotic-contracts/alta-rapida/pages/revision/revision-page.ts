@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonComponent, AlertComponent, AlertService } from '@apolo-energies/ui';
+import { AlertComponent, AlertService } from '@apolo-energies/ui';
 import { AuthService } from '@apolo-energies/auth';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
 import { AltaRapidaGasService } from '../../../../../../../core/services/alta-rapida-gas.service';
@@ -9,7 +9,7 @@ import { getUserRoles } from '../../../../../../../core/helpers/auth.utils';
 
 @Component({
   selector: 'app-arg-revision-page',
-  imports: [ButtonComponent, AlertComponent],
+  imports: [AlertComponent],
   templateUrl: './revision-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

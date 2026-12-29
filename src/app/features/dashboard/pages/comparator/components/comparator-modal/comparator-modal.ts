@@ -13,7 +13,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent, DialogComponent, InputFieldComponent, SelectFieldComponent, SliderComponent } from '@apolo-energies/ui';
 import { ApoloIcons, FileDownIcon, FileSpreadsheetIcon, InfoIcon, LightningIcon, SupportIcon, UiIconSource } from '@apolo-energies/icons';
 import { ComparadorFormValue, ComparadorResult, FeeMode, OcrResult } from '../../../../../../core/models/comparator.model';
@@ -57,7 +56,7 @@ import {
 @Component({
   selector: 'app-comparator-modal',
   standalone: true,
-  imports: [NgTemplateOutlet, DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
+  imports: [DialogComponent, SelectFieldComponent, InputFieldComponent, SliderComponent, ButtonComponent, ApoloIcons],
   templateUrl: './comparator-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

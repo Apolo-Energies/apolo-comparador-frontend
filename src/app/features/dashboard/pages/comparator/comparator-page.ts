@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, isDevMode, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '@apolo-energies/auth';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { ComparatorService } from '../../../../core/services/comparator.service';
@@ -22,7 +21,7 @@ import { buildProductsByTariff, shortIsoDate } from './comparator.helpers';
 @Component({
   selector: 'app-comparator',
   standalone: true,
-  imports: [ComparatorEntryComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent, RouterLink],
+  imports: [ComparatorEntryComponent, ComparatorModalComponent, BrandLoaderComponent, LoadingOverlayComponent],
   templateUrl: './comparator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -5,6 +5,8 @@
   <p>Quién contrata, cómo contactarle, su cuenta y su dirección fiscal.</p>
 </header>
 <form (submit)="$event.preventDefault(); onSubmit()" class="fd-form">
+          <app-fd-invoice-upload [result]="invoice()" [fileName]="invoiceFileName()" (prefilled)="onInvoice($event)" />
+
           <h2 class="fd-sec">Cliente</h2>
 
           <!-- Tipo de persona -->

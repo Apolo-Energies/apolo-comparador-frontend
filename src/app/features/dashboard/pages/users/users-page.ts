@@ -13,6 +13,7 @@ import { SubUsersService } from '../../../../core/services/sub-users.service';
 import { AddUserModalComponent } from './add-user-modal/add-user-modal';
 import { AddCommercialModalComponent } from './add-commercial-modal/add-commercial-modal';
 import { ManageCommissionsModalComponent, CommissionsParent } from './manage-commissions-modal/manage-commissions-modal';
+import { DefaultPasswordAlertModalComponent } from './default-password-alert-modal/default-password-alert-modal.component';
 import { UserActionsMenuComponent, UserRow } from './user-actions-menu/user-actions-menu.component';
 import { getUserRoles } from '../../../../core/helpers/auth.utils';
 import { GlobalLoadingService } from '../../../../core/services/global-loading.service';
@@ -35,7 +36,7 @@ import { UsersDataController } from './users-data.controller';
     DataTableComponent, PagerComponent,
     ComboboxComponent, ButtonComponent, AlertComponent,
     AddUserModalComponent, AddCommercialModalComponent, ManageCommissionsModalComponent,
-    UserActionsMenuComponent, TableSkeletonComponent,
+    DefaultPasswordAlertModalComponent, UserActionsMenuComponent, TableSkeletonComponent,
     ApoloIcons,
   ],
   templateUrl: './users-page.html',
@@ -94,6 +95,7 @@ export class UsersPageComponent implements AfterViewInit {
   });
 
   readonly modalOpen = signal(false);
+  readonly passwordAlertOpen = signal(false);
 
   // Add-commercial contextual modal (state + save/error flow live in the controller; R1).
   readonly commercialFlow = new UsersCommercialFlowController({

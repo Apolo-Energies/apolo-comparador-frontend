@@ -14,7 +14,7 @@
             @for (p of g.ps; track p.name) {
               <button type="button" class="pfx-pick__o" [class.is-on]="producto() === p.name" (click)="producto.set(p.name)">
                 <b>{{ p.name }}</b>
-                <span class="pfx-pick__v">{{ nf(precioRef()[p.name] ?? 0, 4) }} <small>€/kWh en P1</small></span>
+                <span class="pfx-pick__v">{{ nf(precioRef()[p.name], 4) }} <small>€/kWh en P1</small></span>
               </button>
             }
           </div>

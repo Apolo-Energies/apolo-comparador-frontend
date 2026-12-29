@@ -93,7 +93,7 @@
                   @if (tariffGroups().length > 1) {
                     <div class="fd-seg" role="tablist" aria-label="Tarifa de acceso">
                       @for (g of tariffGroups(); track g.code) {
-                        <button type="button" role="tab" [class.is-on]="activeGroup()?.code === g.code" [attr.aria-selected]="activeGroup()?.code === g.code" (click)="tariffCode.set(g.code)">{{ g.code }}</button>
+                        <button type="button" role="tab" [class.is-on]="activeGroup().code === g.code" [attr.aria-selected]="activeGroup().code === g.code" (click)="tariffCode.set(g.code)">{{ g.code }}</button>
                       }
                     </div>
                   }
@@ -104,7 +104,7 @@
                     <section class="sup-tf__grp">
                       <header class="sup-tf__gh">
                         <h3>{{ grp.label }}</h3>
-                        <span>{{ grp.products.length }} {{ grp.products.length === 1 ? 'producto' : 'productos' }} · {{ activeGroup()?.code }}</span>
+                        <span>{{ grp.products.length }} {{ grp.products.length === 1 ? 'producto' : 'productos' }} · {{ activeGroup().code }}</span>
                         <small>{{ grp.hint }}</small>
                       </header>
                       @if (grp.products.length) {
@@ -127,7 +127,7 @@
                           </table>
                         </div>
                       } @else {
-                        <p class="sup-tf__none">No hay productos {{ grp.label.toLowerCase() }}s activos en {{ activeGroup()?.code }}.</p>
+                        <p class="sup-tf__none">No hay productos {{ grp.label.toLowerCase() }}s activos en {{ activeGroup().code }}.</p>
                       }
                     </section>
                   }
@@ -154,7 +154,7 @@
               <aside class="np-side">
                 @if (kind === 'luz' && boePowers().length) {
                   <section class="np-cell">
-                    <p class="np-lbl">Potencia {{ activeGroup()?.code }} (BOE)</p>
+                    <p class="np-lbl">Potencia {{ activeGroup().code }} (BOE)</p>
                     <div class="sup-tf__boe">
                       @for (b of boePowers(); track b.period) {
                         <div><span>{{ b.period }}</span><b>{{ fmt(b.value) }}</b></div>

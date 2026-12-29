@@ -1,4 +1,6 @@
 import { Injectable, signal } from '@angular/core';
+import { InvoicePrefill } from '../../../../../../core/models/invoice-prefill.model';
+import { invoiceToGasDraft } from '../utils/gas-invoice';
 import { AltaRapidaGasResponse, AltaRapidaPersonType } from '../../../../../../core/models/alta-rapida-gas.model';
 
 /** Borrador del wizard: todo en string para que los inputs mapeen 1:1; se tipa/convierte al enviar. */
@@ -68,6 +70,24 @@ export class AltaRapidaGasStore {
   readonly draft  = signal<AltaRapidaGasDraft>({ ...EMPTY_ALTA_RAPIDA_GAS_DRAFT });
   readonly result = signal<AltaRapidaGasResponse | null>(null);
 
+  readonly invoicePrefill  = signal<InvoicePrefill | null>(null);
+  readonly invoiceFileName = signal('');
+  /** El CUPS de la factura se consulta en el SIPS una sola vez, al llegar al paso 3. */
+  cupsPendingValidation = false;
+
+  /** La primera factura respeta lo escrito; al cambiarla se vacía lo que la nueva no trae. */
+  setInvoice(invoice: InvoicePrefill, fileName: string): void {
+    const replacing = !!this.invoicePrefill();
+    const patch = Object.fromEntries(
+      Object.entries(invoiceToGasDraft(invoice)).filter(([, value]) => replacing || value !== ''),
+    ) as Partial<AltaRapidaGasDraft>;
+    this.update({ ...patch, ...(replacing ? { cnae: '', contractQa: '', contractQd: '', contractCode: '' } : {}) });
+    if (!this.draft().contractAtrRate) this.update({ contractAtrRate: EMPTY_ALTA_RAPIDA_GAS_DRAFT.contractAtrRate });
+    this.invoicePrefill.set(invoice);
+    this.invoiceFileName.set(fileName);
+    this.cupsPendingValidation = !!invoice.cups;
+  }
+
   update(patch: Partial<AltaRapidaGasDraft>): void {
     this.draft.update(d => ({ ...d, ...patch }));
   }
@@ -79,5 +99,8 @@ export class AltaRapidaGasStore {
   reset(): void {
     this.draft.set({ ...EMPTY_ALTA_RAPIDA_GAS_DRAFT });
     this.result.set(null);
+    this.invoicePrefill.set(null);
+    this.invoiceFileName.set('');
+    this.cupsPendingValidation = false;
   }
 }

@@ -276,7 +276,7 @@
                 @default { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg> }
               }{{ fi.l }}</span></td> }
             @if (has('col')) { <td class="ap-g">{{ r.NombreDelegacion || '—' }}</td> }
-            @if (has('cups')) { <td class="ap-mono">{{ r.CUPS?.[0] || '—' }}</td> }
+            @if (has('cups')) { <td class="ap-mono">{{ r.CUPS[0] || '—' }}</td> }
             @if (has('tipo')) {
               <td><span class="ap-tipo" [class.is-gas]="r.TipoEnergia === 'gas'">
                 @if (r.TipoEnergia === 'gas') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3 4.5 5.2 4.5 10a4.5 4.5 0 0 1-9 0c0-2 .8-3.3 2-4.5.3 1.5 1 2.5 2 2.5 0-2.5-1-4.5.5-8Z"/></svg>Gas }
@@ -308,7 +308,7 @@
             <b>{{ r.RazonSocialCliente || r.NombreCliente || '—' }}</b>
             <small>{{ r.TipoEnergia === 'gas' ? 'Gas' : 'Luz' }}{{ r.NIF ? ' · ' + r.NIF : '' }}{{ r.Producto ? ' · ' + r.Producto : '' }}</small>
           </span>
-          <span class="ct-list__cups">{{ r.CUPS?.[0] || '—' }}@if ((r.CUPS?.length ?? 0) > 1) { <em>+{{ r.CUPS.length - 1 }}</em> }</span>
+          <span class="ct-list__cups">{{ r.CUPS[0] || '—' }}@if (r.CUPS.length > 1) { <em>+{{ r.CUPS.length - 1 }}</em> }</span>
           <span class="ct-list__d"><small>Inicio</small>{{ fmtDate(r.FechaInicio) }}</span>
           <span class="ct-list__d"><small>Creado</small>{{ fmtDate(r.FechaCreacion) }}</span>
           <span class="ct-list__e">

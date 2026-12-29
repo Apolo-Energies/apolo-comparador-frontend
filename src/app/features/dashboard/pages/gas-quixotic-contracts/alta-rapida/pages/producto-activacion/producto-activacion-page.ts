@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { ButtonComponent } from '@apolo-energies/ui';
 import { AltaRapidaGasStore } from '../../store/alta-rapida-gas.store';
+import { GAS_ATR_RATES } from '../../utils/gas-options';
 import { QuixoticProductService } from '../../../../../../../core/services/quixotic-product.service';
 import { QuixoticProduct } from '../../../../../../../core/models/quixotic-product.model';
 
@@ -12,7 +12,7 @@ const TEXTAREA_CLS = `${INPUT_CLS} font-mono text-xs`;
 
 @Component({
   selector: 'app-arg-producto-activacion-page',
-  imports: [ButtonComponent],
+  imports: [],
   templateUrl: './producto-activacion-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,7 +32,7 @@ export class ProductoActivacionPage {
   readonly productsError   = signal(false);
 
   // Grupos tarifarios de acceso de gas (CNMC): R1 = residencial/pequeño ... R8 = industrial alto.
-  readonly atrRateOptions = ['R1', 'R3', 'R4', 'R8'];
+  readonly atrRateOptions = GAS_ATR_RATES;
 
   // "A" (cuanto antes) es el único valor usado en la práctica; F/L existen en el manual pero no se usan.
   readonly activationTypeOptions = [

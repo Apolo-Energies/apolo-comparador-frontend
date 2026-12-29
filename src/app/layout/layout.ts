@@ -130,6 +130,11 @@ export class Layout {
     const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
     return !path.startsWith('/dashboard/fast-discharge');
   });
+  /** El picker "Ver como" (Administrador/Colaborador/Marca blanca) estorba dentro del propio alta. */
+  readonly showVistaPicker = computed(() => {
+    const path = (this.currentUrl() ?? '').split(/[?#]/)[0];
+    return !path.startsWith('/dashboard/fast-discharge') && !path.startsWith('/dashboard/altaRapida');
+  });
   /** true cuando los botones del menú ya están en la cabecera: la barra de migas vacía no ocupa sitio. */
   readonly menuModesPlaced = signal(false);
   readonly isDesktop = signal(true);

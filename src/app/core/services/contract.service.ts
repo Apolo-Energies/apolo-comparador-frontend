@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { ContractDetail } from '../models/user-detail.model';
 import { ContratosCards, ContratosPageResponse, TipoEnergia } from '../models/contrato.model';
 import { ContratoIncidencia } from '../models/contrato-incidencia.model';
+import { InvoicePrefill } from '../models/invoice-prefill.model';
 import { ServicioListItem } from '../models/servicio.model';
 import {
   AltaRapidaResponse,
@@ -84,6 +85,13 @@ export class ContractService {
       `${environment.apiUrl}/energy-expert/alta-rapida`,
       formData,
     );
+  }
+
+  /** Lee la factura para rellenar el alta; el backend no la guarda. */
+  readInvoice(file: File): Observable<InvoicePrefill> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<InvoicePrefill>(`${environment.apiUrl}/energy-expert/alta-rapida/leer-factura`, form);
   }
 
   getMunicipios(idProvincia: number): Observable<EeMunicipio[]> {

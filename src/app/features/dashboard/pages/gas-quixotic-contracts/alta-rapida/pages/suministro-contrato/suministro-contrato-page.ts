@@ -40,6 +40,12 @@ export class SuministroContratoPage {
     };
   });
 
+  constructor() {
+    if (!this.store.cupsPendingValidation) return;
+    this.store.cupsPendingValidation = false;
+    this.onValidate();
+  }
+
   updateField<K extends keyof ReturnType<typeof this.store.draft>>(key: K, value: string): void {
     this.store.update({ [key]: value } as never);
   }

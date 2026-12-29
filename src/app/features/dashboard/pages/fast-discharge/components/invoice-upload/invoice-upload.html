@@ -1,0 +1,24 @@
+<div class="fd-sw">
+  <div class="min-w-0">
+    <p class="fd-sw__l">Rellenar con una factura de {{ energy() }}</p>
+    <p class="fd-sub">{{ fileName() || 'PDF o foto. Es opcional: también puedes escribir los datos.' }}</p>
+  </div>
+  <button type="button" class="fd-btn" [disabled]="reading()" (click)="fileInput.click()">
+    {{ reading() ? 'Leyendo…' : result() ? 'Cambiar factura' : 'Subir factura' }}
+  </button>
+  <input #fileInput type="file" hidden [attr.aria-label]="'Factura de ' + energy()" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onFileChange($event)" />
+</div>
+
+<div role="status">
+  @if (error(); as message) {
+    <div class="fd-note fd-note--warn"><p>{{ message }}</p></div>
+  } @else if (result(); as r) {
+    <div class="fd-note" [class.fd-note--warn]="missing() || r.hasUnreadPages || note()">
+      <p>Datos copiados de la factura. Revísalos antes de continuar, sobre todo el nombre y los apellidos.</p>
+      @if (r.supplyAddress) { <p>Como dirección {{ energy() === 'gas' ? 'de facturación' : 'fiscal' }} hemos puesto la del suministro; cámbiala si es otra.</p> }
+      @if (missing()) { <p>No hemos encontrado: {{ missing() }}.</p> }
+      @if (note()) { <p>{{ note() }}</p> }
+      @if (r.hasUnreadPages) { <p>Alguna página no se ha podido leer.</p> }
+    </div>
+  }
+</div>

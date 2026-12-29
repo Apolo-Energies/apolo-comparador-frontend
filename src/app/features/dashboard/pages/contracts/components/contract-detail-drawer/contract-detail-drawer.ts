@@ -9,7 +9,7 @@ import { Drawer } from 'primeng/drawer';
 import { Dialog } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
 import {
-  ApoloIcons, DateIcon, HomeIcon, InfoIcon, LightningIcon,
+  DateIcon, HomeIcon, InfoIcon, LightningIcon,
   NoteIcon, UiIconSource, UserSimpleIcon, XIcon,
 } from '@apolo-energies/icons';
 import { AuthService } from '@apolo-energies/auth';
@@ -29,7 +29,7 @@ import { EnergyPillComponent } from '../../../../../../shared/ui/pill/energy-pil
 @Component({
   selector: 'app-contract-detail-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule, Drawer, Dialog, ApoloIcons, BrandLoaderComponent, PillComponent, EnergyPillComponent],
+  imports: [CommonModule, FormsModule, Drawer, Dialog, BrandLoaderComponent, PillComponent, EnergyPillComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contract-detail-drawer.html',
   styleUrl: './contract-detail-drawer.scss',
