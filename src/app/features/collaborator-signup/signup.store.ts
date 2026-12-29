@@ -15,8 +15,10 @@ export type SignupView = 'loading' | 'blocked' | 'wizard' | 'review';
 export class SignupStore {
   readonly view        = signal<SignupView>('loading');
   readonly block       = signal<SignupBlock | null>(null);
-  /** Invitación con la que se abrió el asistente (fija email y tipo de alta). */
+  /** Invitación con la que se abrió el asistente (fija el email y, si lo trae, el tipo de alta). */
   readonly invitation  = signal<SignupInvitation | null>(null);
+  /** La invitación fija si es autónomo o empresa; si no lo trae (o en demo), se elige en el asistente. */
+  readonly typeLocked  = computed(() => !!this.invitation()?.personType);
   readonly steps       = signal<SignupStepDef[]>(SIGNUP_STEPS);
 
   readonly step        = signal<SignupStep>('preview');
