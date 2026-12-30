@@ -22,6 +22,8 @@
     </div>
   </div>
 } @else {
+  <!-- Aviso para lectores de pantalla; a la vista lo dicen la barra de arriba y los bloques que laten. -->
+  <p class="sr-only" role="status">{{ loading() ? 'Cargando las cifras del panel…' : '' }}</p>
   <div class="np" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
     <div class="np-main">
       <!-- Tres cifras -->

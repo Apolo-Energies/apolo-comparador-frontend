@@ -330,7 +330,23 @@
   .np-attn__ic { width: 17px; height: 17px; color: var(--ap-mute); flex: none; }
   .np-attn__t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .np-attn__chev { width: 14px; height: 14px; color: var(--ap-soft); flex: none; }
-  .np.is-loading :is(.np-num, .np-big) { opacity: .45; }
+  /* Cargando: una barra recorre el borde de arriba, las cifras son bloques que laten y las gráficas se
+     atenúan. Así no se ven ceros que parezcan datos ni una página quieta que parezca colgada. */
+  .np.is-loading { position: relative; }
+  .np.is-loading::before {
+    content: ''; position: absolute; inset: 0 0 auto; z-index: 2; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0 35%, var(--ap-strong) 50%, transparent 65% 100%) 100% 0 / 300% 100% no-repeat;
+    animation: ap-bar 1.2s ease-in-out infinite;
+  }
+  .np.is-loading :is(.np-num, .np-big, .np-sub) {
+    width: fit-content; min-width: 6ch; border-radius: 6px; background: var(--ap-hover); color: transparent;
+    animation: ap-pulse 1.4s ease-in-out infinite;
+    & :is(b, small) { color: transparent; }
+  }
+  .np.is-loading .np-sub { min-width: 18ch; }
+  .np.is-loading .count { color: transparent; border-radius: 6px; background: var(--ap-hover); animation: ap-pulse 1.4s ease-in-out infinite; }
+  .np.is-loading .np-delta { visibility: hidden; }
+  .np.is-loading :is(app-nc-area, app-nc-bars, app-nc-gauge) { opacity: .3; filter: grayscale(1); }
   @media (max-width: 1180px) {
     .np { grid-template-columns: 1fr; }
     .np-main { border-right: 0; }
@@ -474,7 +490,10 @@
 /* Giro de los indicadores de carga y parpadeo de lectura: las hojas de componente solo fijan duración. */
 @keyframes ap-spin { to { rotate: 360deg; } }
 @keyframes ap-pulse { 50% { opacity: .35; } }
+@keyframes ap-bar { to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
+  .np.is-loading::before { animation: none; background: var(--ap-line2); }
+  .np.is-loading * { animation: none !important; }
   .nv-sub, .ap-menu { animation: none; }
   .nv-chev { transition: none; }
 }

@@ -3,7 +3,17 @@
 
 /* Barra de «Estado de la cartera»: los degradados son tokens (--ap-seg-1..3); home-page.ts usa estos alias. */
 .np { --hp-seg1: var(--ap-seg-1); --hp-seg2: var(--ap-seg-2); --hp-seg3: var(--ap-seg-3); }
-.np.is-loading .hp-sentence b { opacity: .45; }
+/* Cargando (la base está en portal.css): las piezas propias del panel tampoco enseñan ceros. */
+.np.is-loading :is(.hp-sentence, .hp-gauge__v, .hp-peak p) {
+  width: fit-content; min-width: 6ch; border-radius: 6px; background: var(--ap-hover); color: transparent;
+  animation: ap-pulse 1.4s ease-in-out infinite;
+}
+.np.is-loading :is(.hp-sentence, .hp-peak p) b { color: transparent; }
+.np.is-loading .hp-sentence { min-width: 24ch; }
+.np.is-loading :is(.hp-stack, .hp-legend, .hp-lines, .hp-gleg, .hp-iso) { opacity: .3; filter: grayscale(1); }
+.np.is-loading .hp-stack__pct { visibility: hidden; }
+.np.is-loading :is(.hp-tabs, .hp-gnav, .hp-more) { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .np.is-loading :is(.hp-sentence, .hp-gauge__v, .hp-peak p) { animation: none; } }
 
 .np-attn h2.np-lbl { font-family: var(--ap-font-ui); letter-spacing: normal; }
 
